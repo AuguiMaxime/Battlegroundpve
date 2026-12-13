@@ -1,0 +1,44 @@
+config_version=5
+
+[application]
+
+config/name="Mini Battleground"
+config/description="Auto-battler solo : recrute, fusionne et survis aux vagues."
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/icons/icon_192.png"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.055, 0.031, 0, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Profile="*res://scripts/autoload/profile.gd"
+Sfx="*res://scripts/autoload/sfx.gd"
+Game="*res://scripts/autoload/game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true
+}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=2
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.055, 0.031, 0, 1)

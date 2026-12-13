@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+/android/
+*.import.tmp
+*.apk
+*.aab
+*.apk.idsig
+build/
+# Secrets de signature
+*.keystore
+*.jks
+# OS
+.DS_Store
+Thumbs.db
+# Outil local, lié aux fichiers de l'ancien projet
+tools/convert_art.gd*

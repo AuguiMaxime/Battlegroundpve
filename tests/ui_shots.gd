@@ -1,0 +1,193 @@
+extends Node
+## Parcourt le vrai jeu avec des gestes simulés et prend des captures de chaque écran.
+##   godot --path . --resolution 1280x720 res://tests/ui_shots.tscn -- --out=DOSSIER
+## Utilise un profil à part : la sauvegarde du joueur n'est pas touchée.
+
+var _out := "user://shots"
+var _main: Main
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
+	DirAccess.make_dir_recursive_absolute(_out)
+	Profile.path = "user://test_profile.json"
+	Profile.run = {}
+	Profile.records = {}
+	Profile.seen_help = true
+	Profile.settings = Profile.DEFAULT_SETTINGS.duplicate()
+	Profile.settings["music"] = 0.0
+	Profile.settings["sfx"] = 0.0
+	Game.rng.seed = 42
+	_main = load("res://scenes/main.tscn").instantiate()
+	add_child(_main)
+	await _pause(1.6)
+	await _snap("01_menu")
+	_main.go("collection")
+	await _pause(0.8)
+	await _snap("02_collection")
+	_main.go("heroes")
+	await _pause(0.9)
+	await _snap("03_heros")
+
+	Game.new_run("raph")
+	_main.go("game")
+	await _pause(0.9)
+	await _snap("04_taverne_tour1")
+	var gs: GameScreen = _main.screen
+	# Achat au toucher, puis pose au glisser-déposer.
+	var first: CardInst = Game.shop[0]
+	await _click(gs._views[first.uid].center())
+	await _pause(0.5)
+	_expect(first in Game.hand, "un toucher achète la carte")
+	await _drag(gs._views[first.uid].center(), gs._slot_pos(3) + Vector2(50, 80))
+	await _pause(0.5)
+	_expect(Game.board[3] == first, "glisser pose la carte dans la bonne case")
+	await _drag(gs._views[first.uid].center(), gs._slot_pos(1) + Vector2(50, 80))
+	await _pause(0.4)
+	_expect(Game.board[1] == first, "glisser déplace la carte sur le plateau")
+	await _snap("05_carte_posee")
+
+	# Milieu de partie
+	Game.gold = 10
+	Game.turn = 8
+	Game.level = 5
+	Game._set_level(5)
+	Game.spell_atk = 2
+	Game.spell_hp = 1
+	for id in ["ours", "s_frappe", "s_bouclier", "martyr", "liche", "s_canard"]:
+		Game._add(id)
+	var ids := ["golem", "swat", "zeus", "mecagodzilla", "phenix", "kamikaz"]
+	for i in ids.size():
+		var c := CardInst.make(ids[i])
+		c.buff(i * 2, i * 3)
+		Game.board[[0, 2, 3, 4, 5, 6][i]] = c
+	Game.board[3].stars = 2
+	Game._roll_shop()
+	Game.changed.emit()
+	await _pause(0.6)
+	await _snap("06_taverne_tour8")
+	# Sort ciblé : toucher le sort puis la cible
+	var spell: CardInst = Game.hand.filter(func(c: CardInst) -> bool: return c.id == "s_frappe")[0]
+	var target: CardInst = Game.board[0]
+	var atk := target.atk
+	await _click(gs._views[spell.uid].position + Vector2(20, 60))
+	await _pause(0.3)
+	await _snap("07_ciblage")
+	await _click(gs._views[target.uid].center())
+	await _pause(0.3)
+	_expect(target.atk == atk + 7, "le sort ciblé donne +5 et le bonus de +2")
+	# Vente au glisser
+	var sold: CardInst = Game.board[1]
+	var gold := Game.gold
+	await _drag(gs._views[sold.uid].center(), Vector2(600, 150), "08_vente")
+	await _pause(0.4)
+	_expect(not sold in Game.board and Game.gold == gold + 1, "glisser vers la taverne vend la carte")
+	# Fusion
+	for i in 2:
+		Game._add("ours")
+	Game.changed.emit()
+	await _pause(0.25)
+	await _snap("09_fusion")
+	_expect(Game.hand.any(func(c: CardInst) -> bool: return c.id == "ours" and c.stars == 2), "trois Ours fusionnent")
+	gs._details(Game.board[3])
+	await _pause(0.5)
+	await _snap("10_fiche")
+	_main.close()
+	await _pause(0.3)
+	gs._show_wave()
+	await _pause(0.5)
+	await _snap("11_vague")
+	_main.close()
+	Game._offer("bonus", ["gold_cap", "all_hp", "tavern_up", "gift"])
+	await _pause(0.5)
+	await _snap("12_bonus")
+	Game.choose("all_hp")
+	_main.close_all()
+	Overlays.pause()
+	await _pause(0.5)
+	await _snap("13_pause")
+	_main.close_all()
+	Overlays.help()
+	await _pause(0.5)
+	await _snap("14_aide")
+	_main.close_all()
+
+	# Sauvegarde et reprise
+	Game.save()
+	Profile.save_file()
+	var before := [Game.gold, Game.turn, Game.hand.size(), Game.board[3].atk]
+	Profile.load_file()
+	_expect(Game.resume() and before == [Game.gold, Game.turn, Game.hand.size(), Game.board[3].atk], "la partie se recharge à l'identique")
+
+	gs = _main.screen
+	var turn_before := Game.turn
+	gs._start_fight()
+	for i in 9:
+		await _pause(0.95)
+		await _snap("2%d_combat" % i)
+
+	for i in 60:
+		if not _main.screen is CombatScreen:
+			break
+		await _pause(0.5)
+	_expect(_main.screen is GameScreen and Game.turn == turn_before + 1, "le combat revient à la taverne au tour suivant")
+	await _pause(0.6)
+	await _snap("30_apres_combat")
+	_main.go("menu")
+	await _pause(1.4)
+	await _snap("31_menu_continuer")
+	Overlays.finish(false)
+	await _pause(0.5)
+	await _snap("32_fin")
+	DirAccess.remove_absolute(Profile.path)
+	print("Captures : ", ProjectSettings.globalize_path(_out))
+	get_tree().quit()
+
+
+func _expect(ok: bool, what: String) -> void:
+	print("OK    " if ok else "ÉCHEC ", what)
+
+
+func _pause(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+
+func _snap(shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_out.path_join(shot + ".png"))
+
+
+func _mouse(p: Vector2, pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = p
+	e.global_position = p
+	get_viewport().push_input(e, true)
+
+
+func _click(p: Vector2) -> void:
+	_mouse(p, true)
+	await get_tree().process_frame
+	_mouse(p, false)
+	await get_tree().process_frame
+
+
+func _drag(from: Vector2, to: Vector2, shot := "") -> void:
+	_mouse(from, true)
+	var last := from
+	for i in range(1, 11):
+		var e := InputEventMouseMotion.new()
+		e.position = from.lerp(to, i / 10.0)
+		e.global_position = e.position
+		e.relative = e.position - last
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		last = e.position
+		get_viewport().push_input(e, true)
+		await get_tree().process_frame
+	if shot != "":
+		await _snap(shot)
+	_mouse(to, false)
+	await get_tree().process_frame
