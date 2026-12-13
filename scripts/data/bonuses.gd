@@ -25,4 +25,6 @@ const WISHES := {
 
 
 static func info(id: String) -> Array:
+	if Events.OPTIONS.has(id):
+		return Events.OPTIONS[id]
 	return LIST[id] if LIST.has(id) else WISHES[id]

@@ -32,7 +32,8 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 		kind += " de niveau %d" % Cards.tier(card.id)
 	if card.stars > 1:
 		kind += " · %d étoiles" % card.stars
-	v.add_child(UiKit.label(kind, 17, UiKit.MUTED))
+	var genre := Sets.of(card.id)
+	v.add_child(UiKit.label(kind + (" · %s" % Sets.LIST[genre]["name"] if genre != "" else "" if card.is_spell() else " · Neutre"), 17, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
 	v.add_child(UiKit.paragraph(Cards.describe(card.id, card.stars, Game.spell_atk, Game.spell_hp), 430, 22))
 	var words := Cards.tags(card.id).duplicate()
 	if card.shield and not "bouclier" in words:
@@ -108,6 +109,21 @@ static func tuto_done() -> void:
 		["Campagne", "flag", func() -> void: Main.I.go("campaign")], ["Menu", "home", func() -> void: Main.I.go("menu")])
 
 
+## Page d'histoire : une illustration et quelques phrases.
+static func story(title: String, text: String, art: Texture2D, caption: String, color: Color) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(UiKit.portrait(art, caption, 270, "frame_enemy"))
+	var pv := _panel(18)
+	pv[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pv[1].add_child(UiKit.title(title, 34, color))
+	pv[1].add_child(UiKit.paragraph(text, 560, 22))
+	_close_button(pv[1], "Continuer")
+	row.add_child(pv[0])
+	Main.I.open(row)
+
+
 static func records() -> void:
 	var pv := _panel(14)
 	var v: VBoxContainer = pv[1]
@@ -124,15 +140,15 @@ static func records() -> void:
 		lists[1][1].append([Campaign.DIFFICULTIES[id]["name"], "%d / %d" % [int(r.get("best", 0)), Campaign.ROUNDS], int(r.get("wins", 0))])
 	for list: Array in lists:
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 10)
+		col.add_theme_constant_override("separation", 3)
 		cols.add_child(col)
 		col.add_child(UiKit.label(list[0], 24, UiKit.NEON_BRIGHT, true))
 		for line: Array in list[1]:
 			var h := HBoxContainer.new()
 			h.add_theme_constant_override("separation", 10)
 			col.add_child(h)
-			var n := UiKit.label(line[0], 20)
-			n.custom_minimum_size.x = 130
+			var n := UiKit.label(line[0], 18)
+			n.custom_minimum_size.x = 120
 			h.add_child(n)
 			var best := UiKit.label(line[1], 20, UiKit.GOLD, true)
 			best.custom_minimum_size.x = 90
@@ -150,9 +166,25 @@ static func choice() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 18)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(UiKit.title("Exaucez un souhait" if c["kind"] == "wish" else "Choisissez un bonus", 46, UiKit.GOLD))
+	if Events.LIST.has(c["kind"]):
+		var e: Dictionary = Events.LIST[c["kind"]]
+		var top := HBoxContainer.new()
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		top.add_theme_constant_override("separation", 26)
+		v.add_child(top)
+		top.add_child(UiKit.portrait(Cards.art(e["art"]), {"marchand": "Gwen", "autel": "La Gemme", "tresor": "Le Coffre", "camp": "La Chope", "carrefour": "???"}.get(c["kind"], ""), 150))
+		var words := VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.add_child(UiKit.title(e["name"], 42, UiKit.GOLD))
+		var t := UiKit.paragraph(e["text"], 620, 21)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.add_child(t)
+		top.add_child(words)
+	else:
+		v.add_child(UiKit.title("Exaucez un souhait" if c["kind"] == "wish" else "Choisissez un bonus", 46, UiKit.GOLD))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
 	for id: String in c["options"]:
@@ -167,12 +199,12 @@ static func choice() -> void:
 		inner.add_theme_constant_override("separation", 14)
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(inner)
-		inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+		inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 26)
 		var icon := UiKit.Icon.make(info[2], 84, tint)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inner.add_child(icon)
-		for line: Array in [[info[0], 23, tint.lightened(0.35)], [info[1], 18, UiKit.TEXT]]:
-			var l := UiKit.paragraph(line[0], 215, line[1], line[2])
+		for line: Array in [[info[0], 21, tint.lightened(0.35)], [info[1], 17, UiKit.TEXT]]:
+			var l := UiKit.paragraph(line[0], 196, line[1], line[2])
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			inner.add_child(l)
 		b.pressed.connect(func() -> void:
@@ -264,6 +296,7 @@ static func help() -> void:
 		["star", "Trois serviteurs identiques fusionnent : puissance additionnée, effets renforcés et +3 or."],
 		["bolt", "Les sorts s'utilisent depuis la main. Glissez-les sur un serviteur s'ils ont besoin d'une cible."],
 		["sell", "Glissez un serviteur vers l'étal pour le vendre."],
+		["paw", "Posez 2, 4 ou 6 serviteurs du même genre : leur synergie s'active. Touchez les jauges à droite pour la lire."],
 		["eye", "Appui long (ou clic droit) sur une carte : tous ses détails."],
 		["sword", "Le combat est automatique. Cinq défaites et c'est fini. Battez Satan au tour 15 !"],
 	]:
@@ -307,7 +340,9 @@ static func finish(victory: bool) -> void:
 		text = "%s tombe %s %d, face à « %s »." % [Heroes.LIST[Game.hero]["name"], "à la manche" if campaign else "au tour", Game.turn, Game.wave_name()]
 		if Game.won:
 			text += "\nSatan avait déjà mordu la poussière. Bravo !"
-	var l := UiKit.paragraph(text, 560, 22)
+	if campaign and victory:
+		text += "\n" + Campaign.ENDING
+	var l := UiKit.paragraph(text, 640, 21)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
 	var team := HBoxContainer.new()
@@ -322,6 +357,14 @@ static func finish(victory: bool) -> void:
 		v.add_child(_centered("Campagne %s : %d / %d manches" % [Campaign.DIFFICULTIES[Game.difficulty]["name"].to_lower(), int(Profile.campaign.get(Game.difficulty, {}).get("best", 0)), Campaign.ROUNDS]))
 	else:
 		v.add_child(_centered("Meilleur tour atteint : %d" % Profile.best_turn()))
+	v.add_child(ProgressScreen.bar(Profile.xp, 640))
+	var gains := _centered("+%d XP" % Game.run_xp)
+	for l2 in range(Game.start_level + 1, Profile.level() + 1):
+		var r := Progress.reward_info(l2)
+		gains.text += "   ·   Niveau %d : %s" % [l2, r[0]]
+	gains.add_theme_color_override("font_color", UiKit.GOLD)
+	UiKit.fit(gains, 660, 20)
+	v.add_child(gains)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 14)
@@ -342,6 +385,7 @@ static func finish(victory: bool) -> void:
 		if victory:
 			Main.I.close(dim)
 		Main.I.next_mode = "survie"
+		Main.I.next_sets = Profile.random_sets()
 		Main.I.go("game" if victory else "heroes"))
 	h.add_child(next)
 

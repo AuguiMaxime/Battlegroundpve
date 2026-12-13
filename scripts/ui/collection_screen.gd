@@ -2,7 +2,7 @@ class_name CollectionScreen
 extends Control
 ## Toutes les cartes du jeu, par catégorie. Un appui ouvre la fiche.
 
-const CARD_W := 138.0
+const CARD_W := 168.0
 
 var _scroll: ScrollContainer
 var _grid: HFlowContainer
@@ -29,9 +29,15 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	top.add_child(title)
-	for t: Array in [["Serviteurs", Cards.MINIONS], ["Sorts", Cards.SPELLS], ["Ennemis", Cards.TOKENS]]:
-		var b := UiKit.NeonButton.make("%s (%d)" % [t[0], t[1].size()], "", 18)
-		b.pressed.connect(_show.bind(t[0], t[1]))
+	var tabs := []
+	for s: String in Sets.LIST:
+		tabs.append([Sets.LIST[s]["name"], Sets.LIST[s]["icon"], Sets.LIST[s]["color"], Sets.LIST[s]["cards"]])
+	tabs.append(["Neutres", "grid", UiKit.TEXT, Cards.MINIONS.keys().filter(func(id: String) -> bool: return Sets.of(id) == "")])
+	tabs.append(["Sorts", "bolt", UiKit.SPELL, Cards.SPELLS.keys()])
+	tabs.append(["Ennemis", "sword", UiKit.BAD, Cards.TOKENS.keys()])
+	for t: Array in tabs:
+		var b := UiKit.NeonButton.make("", t[1], 22, Vector2(72, 56)).paint("gray")
+		b.pressed.connect(_show.bind(t))
 		_tabs[t[0]] = b
 		top.add_child(b)
 	_scroll = ScrollContainer.new()
@@ -45,31 +51,40 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("v_separation", 14)
 	_grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	_scroll.add_child(_grid)
-	_show("Serviteurs", Cards.MINIONS)
+	_title = title
+	_show(tabs[0])
 
 
-func _show(tab: String, source: Dictionary) -> void:
+func _show(tab: Array) -> void:
 	for t: String in _tabs:
-		_tabs[t].self_modulate = Color(1.6, 1.4, 1.1) if t == tab else Color.WHITE
+		_tabs[t].paint("orange" if t == tab[0] else "gray")
+	_title.text = "%s · %d cartes" % [tab[0], tab[3].size()]
+	_title.add_theme_color_override("font_color", tab[2])
 	for c in _grid.get_children():
 		c.queue_free()
 	_scroll.scroll_vertical = 0
-	var ids := source.keys()
+	var ids: Array = tab[3].duplicate()
 	ids.sort_custom(func(a: String, b: String) -> bool: return Cards.tier(a) < Cards.tier(b))
 	for id: String in ids:
-		var card := CardInst.make(id)
-		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(CARD_W, CARD_W * 1.5 + 4)
-		holder.mouse_filter = Control.MOUSE_FILTER_PASS
-		holder.add_child(CardView.make(card, CARD_W))
-		holder.gui_input.connect(_tapped.bind(card))
-		_grid.add_child(holder)
+		_grid.add_child(holder(id, CARD_W))
 
 
-var _press := Vector2.ZERO
+var _title: Label
+static var _press := Vector2.ZERO
 
 
-func _tapped(e: InputEvent, card: CardInst) -> void:
+## Une carte à toucher pour ouvrir sa fiche.
+static func holder(id: String, width: float) -> Control:
+	var card := CardInst.make(id)
+	var h := Control.new()
+	h.custom_minimum_size = Vector2(width, width * 1.5 + 4)
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
+	h.add_child(CardView.make(card, width))
+	h.gui_input.connect(_tapped.bind(card))
+	return h
+
+
+static func _tapped(e: InputEvent, card: CardInst) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_press = e.global_position

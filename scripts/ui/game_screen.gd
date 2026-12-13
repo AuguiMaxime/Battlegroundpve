@@ -38,6 +38,9 @@ var _wave_panel: PanelContainer
 var _wave: Label
 var _preview: Control
 var _hint: Label
+## Jauges de synergie : {genre: [jauge, icône, texte]}
+var _chips := {}
+var _chip_box: VBoxContainer
 
 var _margin := Vector2.ZERO
 var _press_view: CardView
@@ -193,10 +196,68 @@ func _build_side() -> void:
 	_bonus = UiKit.game_label("", 15, Color("e0a8ff"))
 	_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_bonus)
+	_chip_box = VBoxContainer.new()
+	_chip_box.add_theme_constant_override("separation", 6)
+	_chip_box.visible = Game.mode != "tuto"
+	add_child(_chip_box)
+	for s: String in Game.sets:
+		_build_chip(s)
 	_hint = UiKit.game_label("", 18, UiKit.TEXT)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.z_index = 3
 	add_child(_hint)
+
+
+func _build_chip(id: String) -> void:
+	var s: Dictionary = Sets.LIST[id]
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(176, 52)
+	for st: String in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, UiKit.box(Color(0.08, 0.035, 0.015, 0.92), Color("6b4a2a"), 2, 10, 0))
+	b.draw.connect(func() -> void:
+		var n := Game.count_set(id)
+		var step := Sets.step(n)
+		var c: Color = s["color"] if step > 0 else Color(s["color"], 0.45)
+		if step > 0:
+			b.draw_style_box(UiKit.box(Color(s["color"], 0.16), s["color"], 2, 10, 0), Rect2(Vector2.ZERO, b.size))
+		UiKit.draw_icon(b, s["icon"], Vector2(26, b.size.y * 0.5), 15, c)
+		for i in 6:
+			var r := Rect2(50 + i * 14 + floori(i / 2.0) * 6, b.size.y * 0.5 - 9, 11, 18)
+			b.draw_rect(r, s["color"] if i < n else Color(1, 1, 1, 0.13))
+		b.draw_string(UiKit.bold(), Vector2(148, b.size.y * 0.5 + 7), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiKit.TEXT if n > 0 else UiKit.MUTED))
+	b.pressed.connect(_show_set.bind(id))
+	_chip_box.add_child(b)
+	_chips[id] = [b, 0]
+
+
+func _show_set(id: String) -> void:
+	var s: Dictionary = Sets.LIST[id]
+	var n := Game.count_set(id)
+	var pv := Overlays._panel(10)
+	pv[1].add_child(UiKit.label("%s · %s" % [s["name"], s["power"]], 29, s["color"], true))
+	pv[1].add_child(UiKit.label("%d sur votre plateau" % n, 18, UiKit.MUTED))
+	for i in 3:
+		var on := Sets.step(n) == i + 1
+		pv[1].add_child(UiKit.paragraph("%d cartes : %s" % [Sets.STEPS[i], Sets.text(id, i + 1)], 620, 19, UiKit.GOLD if on else UiKit.TEXT))
+	var see := UiKit.NeonButton.make("Voir les cartes", "eye", 19, Vector2(0, 54)).paint("blue")
+	see.pressed.connect(SetsScreen.show_cards.bind(id))
+	pv[1].add_child(see)
+	Main.I.open(pv[0])
+
+
+## Une jauge qui passe un palier clignote et le dit.
+func _update_chips() -> void:
+	for id: String in _chips:
+		var b: Button = _chips[id][0]
+		b.queue_redraw()
+		var step := Sets.step(Game.count_set(id))
+		if step > _chips[id][1] and not _first:
+			b.pivot_offset = b.size * 0.5
+			b.scale = Vector2.ONE * 1.25
+			b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_fx.sparks(b.global_position - global_position + b.size * 0.5, Sets.LIST[id]["color"], 22, 360)
+			Game.toast.emit("%s : palier %d" % [Sets.LIST[id]["power"], step], true)
+		_chips[id][1] = step
 
 
 func _show_hero() -> void:
@@ -213,6 +274,11 @@ func _show_wave() -> void:
 	v.add_theme_constant_override("separation", 20)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiKit.title(Game.wave_name(), 44, UiKit.BAD if Game.is_boss() else UiKit.NEON_BRIGHT))
+	if Game.mode == "campagne" and Campaign.BOSS_RULES.has(Game.turn):
+		var r: Array = Campaign.BOSS_RULES[Game.turn]
+		var rl := UiKit.paragraph("%s : %s" % [r[1], r[2]], 900, 21, UiKit.GOLD)
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(rl)
 	var row := _row(v, 12)
 	for c in Game.enemy_team():
 		var col := VBoxContainer.new()
@@ -302,6 +368,7 @@ func _refresh_all() -> void:
 	_power.enable(Game.can_power())
 	_bonus.text = "Sorts +%s/+%s" % [UiKit.short(Game.spell_atk), UiKit.short(Game.spell_hp)] if Game.spell_atk + Game.spell_hp > 0 else ""
 	UiKit.fit(_bonus, 108, 15)
+	_update_chips()
 	_layout_side()
 	_layout_cards()
 	_update_hint()
@@ -397,6 +464,8 @@ func _layout_side() -> void:
 	_power.position = Vector2(_hero_card.position.x + hw + 8, size.y - 122)
 	_bonus.position = Vector2(_power.position.x, _power.position.y - 30)
 	_bonus.size = Vector2(112, 24)
+	_chip_box.size = Vector2(176, 0)
+	_chip_box.position = Vector2(size.x - 186 - _margin.y, size.y - 12 - 58 * _chips.size())
 	_hint.size = Vector2(_play_right() - _play_left(), 26)
 	_hint.position = Vector2(_play_left(), _stall_bottom() - 13)
 
@@ -549,7 +618,7 @@ func _draw_table() -> void:
 	var stall := _stall_bottom()
 	var desk := _table_top()
 	# Plateau de pierre
-	_strip(t, "board_stone", Rect2(0, stall - 4, size.x, desk - stall + 16), Color(0.8, 0.86, 0.95))
+	_strip(t, "board_stone", Rect2(0, stall - 4, size.x, desk - stall + 16), Color(0.8, 0.86, 0.95) * (Progress.BOARDS.get(Profile.board, Progress.BOARDS["pierre"])[1] as Color))
 	# Étal : mur de planches, auvent et étagère
 	_strip(t, "tavern_wall", Rect2(0, 0, size.x, stall - 20), Color(0.62, 0.8, 1.0) if Game.frozen else Color(0.78, 0.72, 0.68))
 	_shade(t, AWNING - 6, 46, 0.6)

@@ -1,0 +1,152 @@
+class_name SetsScreen
+extends Control
+## Choix des 2 ou 3 sets de la campagne. Les sets verrouillés montrent leur niveau de déblocage.
+
+const MIN := 2
+const MAX := 3
+
+var _picked: Array = []
+var _tiles := {}
+var _go: UiKit.NeonButton
+var _count: Label
+
+
+func _ready() -> void:
+	Sfx.music("menu")
+	var m := UiKit.safe_margins(self)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_top = 66
+	center.offset_bottom = -92
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	center.add_child(row)
+	var i := 0
+	for id: String in Sets.LIST:
+		var t := _tile(id)
+		row.add_child(t)
+		UiKit.enter(t, i * 0.06)
+		i += 1
+
+	var bar := HBoxContainer.new()
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 26)
+	add_child(bar)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 20 + m.x
+	bar.offset_right = -20 - m.y
+	bar.offset_top = -84
+	bar.offset_bottom = -14
+	_count = UiKit.game_label("", 21)
+	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(_count)
+	_go = UiKit.NeonButton.make("Choisir un héros", "play", 22, Vector2(280, 66)).paint("green")
+	_go.pressed.connect(func() -> void:
+		Main.I.next_sets = _picked.duplicate()
+		Profile.last_sets = _picked.duplicate()
+		Profile.save_file()
+		Main.I.go("heroes"))
+	bar.add_child(_go)
+	UiKit.header(self, "Choisissez 2 ou 3 sets", func() -> void: Main.I.go("campaign"))
+	for s: Variant in Profile.last_sets:
+		if Sets.LIST.has(s) and Profile.unlocked("set", s) and _picked.size() < MAX:
+			_picked.append(s)
+	_update()
+
+
+func _tile(id: String) -> Control:
+	var s: Dictionary = Sets.LIST[id]
+	var open := Profile.unlocked("set", id)
+	var b := UiKit.tile(Cards.art(s["art"]), Vector2(200, 530), Vector2(168, 210))
+	b.pressed.connect(_toggle.bind(id))
+	if not open:
+		(b.get_child(0) as Control).modulate = Color(0.28, 0.25, 0.25)
+	var icon := UiKit.Icon.make(s["icon"] if open else "lock", 50, s["color"] if open else UiKit.MUTED)
+	icon.position = Vector2(75, 158)
+	icon.size = Vector2(50, 50)
+	b.add_child(icon)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 7)
+	col.position = Vector2(19, 212)
+	col.size = Vector2(162, 300)
+	b.add_child(col)
+	var n := UiKit.game_label(s["name"], 24, s["color"])
+	UiKit.fit(n, 162, 24)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(n)
+	if not open:
+		_para(col, "Se débloque au niveau %d" % Progress.unlock_level("set", id), 17, UiKit.TEXT)
+		_para(col, s["desc"], 15, UiKit.MUTED)
+		return b
+	_para(col, s["desc"], 15, UiKit.MUTED)
+	_para(col, s["power"], 17, UiKit.NEON_BRIGHT)
+	var values: Array = s["values"]
+	_para(col, (s["synergy"] as String).replace("{v}", "%d/%d/%d" % values).replace("+%d/%d/%d/+%d/%d/%d" % (values + values), "+%d/%d/%d" % values), 15, UiKit.TEXT)
+	var see := UiKit.NeonButton.make("%d cartes" % s["cards"].size(), "eye", 15, Vector2(162, 46)).paint("gray")
+	see.pressed.connect(show_cards.bind(id))
+	see.position = Vector2(19, 466)
+	see.size = Vector2(162, 46)
+	b.add_child(see)
+	var tick := UiKit.Icon.make("check", 44, UiKit.GOOD)
+	tick.position = Vector2(142, 18)
+	tick.size = Vector2(44, 44)
+	tick.visible = false
+	b.add_child(tick)
+	_tiles[id] = [b, tick]
+	return b
+
+
+func _para(parent: Control, text: String, fs: int, color: Color) -> void:
+	var l := UiKit.paragraph(text, 162, fs, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(l)
+
+
+func _toggle(id: String) -> void:
+	if not Profile.unlocked("set", id):
+		Sfx.play("error")
+		Game.toast.emit("Se débloque au niveau %d" % Progress.unlock_level("set", id), false)
+		return
+	if id in _picked:
+		_picked.erase(id)
+	elif _picked.size() >= MAX:
+		Sfx.play("error")
+		Game.toast.emit("Trois sets au maximum", false)
+		return
+	else:
+		_picked.append(id)
+	Sfx.play("click")
+	Sfx.vibrate(10)
+	_update()
+
+
+func _update() -> void:
+	for id: String in _tiles:
+		var on: bool = id in _picked
+		_tiles[id][1].visible = on
+		_tiles[id][0].self_modulate = (Sets.LIST[id]["color"] as Color).lightened(0.2) * 1.5 if on else Color.WHITE
+	var ok := _picked.size() >= MIN
+	_go.enable(ok)
+	_go.disabled = not ok
+	_count.text = "Encore %d set%s à choisir" % [MIN - _picked.size(), "s" if MIN - _picked.size() > 1 else ""] if not ok else "%d sets, plus les cartes neutres" % _picked.size()
+
+
+## Toutes les cartes d'un set, dans une fenêtre.
+static func show_cards(id: String) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(UiKit.title(Sets.LIST[id]["name"], 40, Sets.LIST[id]["color"]))
+	var flow := HFlowContainer.new()
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.custom_minimum_size.x = 1130
+	flow.add_theme_constant_override("h_separation", 12)
+	flow.add_theme_constant_override("v_separation", 14)
+	v.add_child(flow)
+	for c: String in Sets.LIST[id]["cards"]:
+		flow.add_child(CollectionScreen.holder(c, 146.0))
+	Main.I.open(v)

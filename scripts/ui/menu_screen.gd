@@ -7,14 +7,17 @@ func _ready() -> void:
 	Sfx.music("menu")
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 16)
+	box.add_theme_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var name_l := UiKit.title("Mini Battleground", 66)
+	var name_l := UiKit.title("Mini Battleground", 58)
 	name_l.add_theme_constant_override("outline_size", 18)
 	name_l.add_theme_color_override("font_outline_color", UiKit.BG)
 	box.add_child(name_l)
+	var xp := ProgressScreen.bar(Profile.xp, 420)
+	xp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(xp)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -38,6 +41,7 @@ func _ready() -> void:
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 14)
 	box.add_child(bar)
+	_button(bar, "Progression", "star", func() -> void: Main.I.go("progress"), "green")
 	_button(bar, "Tutoriel", "school", Guide.start, "blue")
 	_button(bar, "Options", "gear", func() -> void: Main.I.go("options"), "orange")
 	_button(bar, "Records", "trophy", Overlays.records, "purple")
@@ -71,7 +75,7 @@ func _tile(row: Control, art: String, title: String, sub: String, icon: String, 
 
 
 func _button(parent: Control, text: String, icon: String, action: Callable, color: String) -> void:
-	var b := UiKit.NeonButton.make(text, icon, 21, Vector2(212, 64)).paint(color)
+	var b := UiKit.NeonButton.make(text, icon, 19, Vector2(192, 64)).paint(color)
 	b.pressed.connect(action)
 	parent.add_child(b)
 
@@ -103,4 +107,5 @@ func _survival() -> void:
 
 func _new_survival() -> void:
 	Main.I.next_mode = "survie"
+	Main.I.next_sets = Profile.random_sets()
 	Main.I.go("heroes")

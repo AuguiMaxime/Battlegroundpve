@@ -18,6 +18,8 @@ var reborn := false
 var side := 0
 var slot := 0
 var dead := false
+## Carte du camp ennemi : cadre rouge et pas de niveau affiché.
+var foe := false
 var stunned := false
 var counter := 0
 var stored := 0
@@ -53,6 +55,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.reborn = reborn
 	c.side = on_side
 	c.slot = at_slot
+	c.foe = foe
 	return c
 
 

@@ -14,6 +14,7 @@ var _switching := false
 ## Mode choisi dans les menus, lu par l'écran des héros.
 var next_mode := "survie"
 var next_difficulty := "moyen"
+var next_sets: Array = []
 var _warm: Array[Texture2D] = []
 
 
@@ -97,6 +98,8 @@ func go(screen_name: String) -> void:
 		"collection": screen = CollectionScreen.new()
 		"campaign": screen = CampaignScreen.new()
 		"map": screen = MapScreen.new()
+		"sets": screen = SetsScreen.new()
+		"progress": screen = ProgressScreen.new()
 		"options": screen = OptionsScreen.new()
 	_screens.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -192,6 +195,8 @@ func _back() -> void:
 	elif screen is GameScreen:
 		Overlays.pause()
 	elif screen is HeroScreen and next_mode == "campagne":
+		go("sets")
+	elif screen is SetsScreen:
 		go("campaign")
 	elif not screen is CombatScreen:
 		go("menu")

@@ -36,6 +36,8 @@ func _ready() -> void:
 			Profile.reset_progress()
 			Game.toast.emit("Progression effacée", true)))
 	play.add_child(wipe)
+	if OS.is_debug_build():
+		_switch(sound, "lock", "Version test : tout débloquer", "")
 	UiKit.header(self, "Options", func() -> void: Main.I.go("menu"))
 	UiKit.enter(grid.get_child(0).get_parent(), 0.0)
 
@@ -65,12 +67,16 @@ func _line(parent: Control, icon: String, text: String) -> HBoxContainer:
 func _switch(parent: Control, icon: String, text: String, key: String) -> void:
 	var h := _line(parent, icon, text)
 	var b := UiKit.NeonButton.make("Non", "", 19, Vector2(110, 54))
+	var read := func() -> bool: return Profile.unlock_all if key == "" else bool(Profile.settings[key])
 	var show := func() -> void:
-		b.caption("Oui" if Profile.settings[key] else "Non")
-		b.paint("green" if Profile.settings[key] else "gray")
+		b.caption("Oui" if read.call() else "Non")
+		b.paint("green" if read.call() else "gray")
 	show.call()
 	b.pressed.connect(func() -> void:
-		Profile.settings[key] = not Profile.settings[key]
+		if key == "":
+			Profile.unlock_all = not Profile.unlock_all
+		else:
+			Profile.settings[key] = not Profile.settings[key]
 		Profile.save_file()
 		show.call()
 		Sfx.vibrate(20))

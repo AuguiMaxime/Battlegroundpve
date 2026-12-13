@@ -64,4 +64,5 @@ static func _enemy(id: String, atk: int, hp: int) -> CardInst:
 	c.atk = atk
 	c.hp = hp
 	c.max_hp = hp
+	c.foe = true
 	return c

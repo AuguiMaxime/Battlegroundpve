@@ -122,11 +122,38 @@ func _campaign() -> void:
 	await _snap("30_difficulte")
 	_main.screen._new("difficile")
 	await _pause(1.0)
+	await _snap("30b_sets_verrouilles")
+	Profile.xp = 900
+	_main.screen._toggle("mythe")
+	_expect(not "mythe" in _main.screen._picked, "un set verrouillé ne se choisit pas")
+	_main.go("sets")
+	await _pause(1.0)
+	var picker: SetsScreen = _main.screen
+	_expect(picker._go.disabled, "il faut au moins deux sets")
+	for s in ["humain", "mort", "meca", "bete"]:
+		picker._toggle(s)
+	_expect(picker._picked == ["humain", "mort", "meca"], "trois sets au maximum")
+	await _pause(0.4)
+	await _snap("30c_sets")
+	SetsScreen.show_cards("mort")
+	await _pause(0.6)
+	await _snap("30d_cartes_du_set")
+	_main.close_all()
+	picker._go.pressed.emit()
+	await _pause(1.0)
 	await _snap("31_heros")
-	Game.new_run("vlady", "campagne", "difficile")
+	_main.screen._show("shen")
+	await _pause(0.3)
+	await _snap("31b_heros_verrouille")
+	Game.new_run("vlady", "campagne", "difficile", ["humain", "mort", "meca"])
+	_expect(Game.shop.all(func(c: CardInst) -> bool: return Sets.of(c.id) in ["", "humain", "mort", "meca"]), "l'étal ne propose que les sets choisis")
 	_expect(Game.hp == 3, "la campagne difficile commence avec trois cœurs")
 	_main.go("map")
 	await _pause(1.0)
+	_expect(_main._top() != null and Game.told == 1, "le chapitre raconte son histoire")
+	await _snap("31c_histoire")
+	_main.close_all()
+	await _pause(0.3)
 	await _snap("32_carte_debut")
 	await _tap(_main.screen._node(20))
 	await _pause(0.5)
@@ -136,13 +163,20 @@ func _campaign() -> void:
 	Game.turn = 7
 	Game.results = ["win", "win", "lose", "win", "win", "win"]
 	Game.hp = 2
-	for id in ["golem", "zeus", "mecagodzilla", "thor"]:
+	Game.told = 2
+	for id in ["sniper", "swat", "mecagodzilla", "liche", "robot", "paladin", "moine"]:
 		var c := CardInst.make(id)
 		c.buff(20, 60)
 		Game.board[Game.board.find(null)] = c
 	_main.go("game")
 	await _pause(1.6)
 	await _snap("34_taverne_campagne")
+	_expect(Game.synergies() == {"humain": 2, "meca": 1}, "les synergies comptent les genres du plateau")
+	_main.screen._show_set("humain")
+	await _pause(0.5)
+	await _snap("34b_synergie")
+	_main.close_all()
+	await _pause(0.2)
 	_main.screen._start_fight()
 	await _until(func() -> bool: return _main.screen is MapScreen, 60)
 	_expect(_main.screen is MapScreen and Game.turn == 8, "après le combat, la carte avance")
@@ -150,6 +184,18 @@ func _campaign() -> void:
 	await _snap("35_carte_avance")
 	await _until(func() -> bool: return _main.screen is GameScreen, 8)
 	_expect(_main.screen is GameScreen, "la manche suivante s'ouvre seule")
+	await _pause(1.0)
+	_expect(not Game.choices.is_empty() and Events.LIST.has(Game.choices[0]["kind"]), "une rencontre attend après la manche 7")
+	await _snap("35b_rencontre")
+	Game.choose(Game.choices[0]["options"][-1])
+	_main.close_all()
+	for id: String in Events.LIST:
+		Game._offer(id, Events.LIST[id]["options"])
+		await _pause(0.7)
+		await _snap("35c_" + id)
+		Game.choices.clear()
+		_main.close_all()
+		await _pause(0.2)
 	Game.save()
 	var r := Game.results.duplicate()
 	Profile.save_file()
@@ -179,6 +225,7 @@ func _campaign() -> void:
 	Game.turn = 20
 	Game.last_outcome = "win"
 	Game.over = false
+	Game.start_level = 5
 	_expect(Game.end_combat() == "victory" and Game.over, "gagner la manche 20 termine la campagne")
 	_expect(int(Profile.campaign["difficile"]["wins"]) == 1 and Profile.campaign_run.is_empty(), "la victoire est enregistrée")
 	Overlays.finish(true)
@@ -188,11 +235,17 @@ func _campaign() -> void:
 	_main.go("campaign")
 	await _pause(0.9)
 	await _snap("38_difficulte_gagnee")
+	_main.go("progress")
+	await _pause(0.9)
+	await _snap("39_progression")
+	_main.go("collection")
+	await _pause(0.9)
+	await _snap("39b_collection")
 
 
 ## Gestes tactiles difficiles : second doigt, lâcher hors zone, retour à l'accueil.
 func _touch() -> void:
-	Game.new_run("raph")
+	Game.new_run("raph", "survie", "moyen", ["nature", "bete", "mythe"])
 	_main.go("game")
 	await _pause(1.6)
 	var gs: GameScreen = _main.screen
@@ -259,6 +312,7 @@ func _numbers() -> void:
 	Game.changed.emit()
 	await _pause(0.8)
 	await _snap("50_grands_nombres")
+	Profile.board = "or"
 	Profile.settings["speed"] = 0
 	_main.go("combat")
 	await _pause(5.0)

@@ -7,20 +7,34 @@ const ROUNDS := 20
 
 ## hearts : cœurs de départ. power : force des ennemis. gold : or bonus à chaque manche.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "power": 0.8, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "power": 0.9, "gold": 1,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "power": 1.0, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "power": 1.1, "gold": 0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "power": 1.2, "gold": 0,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "power": 1.35, "gold": 0,
 		"desc": "Trois cœurs, des ennemis enragés. Aucune erreur permise."},
 }
 
 const CHAPTERS := [
-	{"name": "Le Cimetière", "color": Color("6f9a4e")},
-	{"name": "Les Terres Gelées", "color": Color("4f94b8")},
-	{"name": "La Forge", "color": Color("c9782f")},
-	{"name": "Les Enfers", "color": Color("b3342a")},
+	{"name": "Le Cimetière", "color": Color("6f9a4e"),
+		"intro": "Les tombes s'ouvrent une à une et la taverne est la dernière lumière du village. Le Boucher rôde derrière les grilles. Il a faim, et il a entendu parler de votre équipe."},
+	{"name": "Les Terres Gelées", "color": Color("4f94b8"),
+		"intro": "Le Boucher gardait une carte, dessinée sur une peau. Elle mène au nord, là où les loups hurlent même en plein jour. Au bout du chemin, une montagne respire."},
+	{"name": "La Forge", "color": Color("c9782f"),
+		"intro": "Sous la glace du Géant brûlait une forge. On y fabrique des armes pour une guerre que personne n'a déclarée. Un Dragon en surveille l'entrée."},
+	{"name": "Les Enfers", "color": Color("b3342a"),
+		"intro": "Le Dragon n'était que le portier. Derrière la dernière porte, Satan vous attend avec un contrat et un très mauvais sourire. Personne n'est jamais remonté pour raconter la suite."},
 ]
+
+const ENDING := "Satan pose sa hache et vous tend les clés de la taverne. « Prenez-la. Le loyer est infernal. » Au village, on refait déjà la fête."
+
+## Mécanique propre à chaque boss, appliquée dans combat_sim.gd.
+const BOSS_RULES := {
+	5: ["crochet", "Crochet", "Il commence le combat en attrapant votre serviteur le plus faible, et le frappe sans riposte."],
+	10: ["blizzard", "Blizzard", "Il gèle vos deux plus gros attaquants : ils sautent leur première attaque."],
+	15: ["ecailles", "Écailles", "Il commence avec un Bouclier et le retrouve toutes les deux attaques."],
+	20: ["rage", "Rage infernale", "Sous la moitié de ses PV, il gagne 50 % d'ATQ et appelle un Démon."],
+}
 
 ## [nom, équipe]. Dans les manches de boss, la créature marquée "!" est le boss.
 const LIST := [
@@ -47,8 +61,8 @@ const LIST := [
 ]
 
 ## Force d'une créature ordinaire à chaque manche.
-const ATK := [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.5, 10.0, 11.5, 13.0, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0, 28.0]
-const HP := [1.5, 2.5, 3.0, 4.0, 5.0, 6.5, 8.0, 10.0, 12.0, 15.0, 18.0, 21.0, 25.0, 29.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0]
+const ATK := [1.0, 1.4, 1.7, 2.3, 2.6, 3.8, 5.0, 6.0, 7.0, 8.5, 10.0, 11.5, 13.0, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0, 28.0]
+const HP := [1.0, 2.0, 2.4, 3.6, 4.2, 6.3, 8.0, 10.0, 12.0, 15.0, 18.0, 21.0, 25.0, 29.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0]
 
 
 static func chapter(turn: int) -> int:

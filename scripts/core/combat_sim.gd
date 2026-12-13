@@ -10,6 +10,12 @@ var sides: Array = [[], []]
 var events: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var _last := [-1, -1]
+## Synergies du joueur : {genre: palier de 1 à 3}. Vide : aucune.
+var synergies := {}
+## Règle du boss ("crochet", "blizzard", "ecailles", "rage") et le boss lui-même.
+var boss_rule := ""
+var _boss: CardInst = null
+var _undying := 0
 
 
 ## Renvoie "win", "lose" ou "draw".
@@ -20,7 +26,10 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 		rng.randomize()
 	_place(player, 0)
 	_place(enemies, 1)
+	_apply_synergies()
+	_boss_opening()
 	_start_of_combat()
+	_resolve_deaths()
 	var turn := 0
 	for i in MAX_ATTACKS:
 		if _alive(0).is_empty() or _alive(1).is_empty():
@@ -97,6 +106,9 @@ func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 	if u.shield:
 		u.shield = false
 		_ev("shield", {"u": u.uid})
+		for a in _alive(u.side):
+			if a.id == "mecafeu":
+				_buff(a, 3 * a.stars, 3 * a.stars)
 		return
 	var was_alive := u.hp > 0
 	u.hp -= n
@@ -122,6 +134,7 @@ func _summon(id: String, side: int, near: int, atk := -1, hp := -1) -> void:
 		c.atk = atk
 		c.hp = hp
 		c.max_hp = hp
+	c.foe = side == 1
 	_enter(c, side, spot, "summon")
 
 
@@ -135,6 +148,88 @@ func _enter(c: CardInst, side: int, spot: int, kind: String) -> void:
 	_ev(kind, {"u": c.uid, "side": side, "slot": spot, "card": snap})
 
 
+func _give_shield(u: CardInst) -> void:
+	if u.shield:
+		return
+	u.shield = true
+	_ev("shield_up", {"u": u.uid})
+
+
+func _strongest(side: int) -> CardInst:
+	var best: CardInst = null
+	for u in _alive(side):
+		if best == null or u.atk + u.max_hp > best.atk + best.max_hp:
+			best = u
+	return best
+
+
+# --- Synergies et boss ----------------------------------------------------------------------
+
+func _kin(set_id: String) -> Array:
+	return _alive(0).filter(func(u: CardInst) -> bool: return Sets.of(u.id) == set_id)
+
+
+func _power(set_id: String) -> int:
+	return Sets.value(set_id, int(synergies.get(set_id, 0)))
+
+
+func _apply_synergies() -> void:
+	var v := _power("humain")
+	if v > 0:
+		_ev("synergy", {"set": "humain"})
+		for u: CardInst in _kin("humain"):
+			_buff(u, ceili(u.atk * v / 100.0), ceili(u.max_hp * v / 100.0))
+	v = _power("meca")
+	if v > 0:
+		_ev("synergy", {"set": "meca"})
+		for u: CardInst in _kin("meca").filter(func(c: CardInst) -> bool: return not c.shield).slice(0, v):
+			_give_shield(u)
+	_undying = _power("mort")
+	v = _power("mythe")
+	if v > 0:
+		_ev("synergy", {"set": "mythe"})
+		var sum := 0
+		for u: CardInst in _kin("mythe"):
+			sum += u.atk
+		var foes := _alive(1)
+		var gods := _kin("mythe")
+		if not gods.is_empty():
+			_ev("bolt", {"a": gods[0].uid, "targets": _uids(foes)})
+			for f in foes:
+				_damage(f, maxi(1, int(sum * v / 100.0)), gods[0])
+			_resolve_deaths()
+
+
+func _boss_opening() -> void:
+	if boss_rule == "":
+		return
+	for u in _alive(1):
+		if _boss == null or u.max_hp > _boss.max_hp:
+			_boss = u
+	if _boss == null:
+		return
+	match boss_rule:
+		"crochet":
+			var weak: CardInst = null
+			for u in _alive(0):
+				if weak == null or u.hp < weak.hp:
+					weak = u
+			if weak:
+				_say(_boss, "Viens par ici !")
+				_strike(_boss, weak, _boss.atk)
+				_resolve_deaths()
+		"blizzard":
+			_say(_boss, "Gelez sur place !")
+			var mine := _alive(0)
+			mine.sort_custom(func(a: CardInst, b: CardInst) -> bool: return a.atk > b.atk)
+			_ev("wave", {"a": _boss.uid, "targets": _uids(mine.slice(0, 2))})
+			for u: CardInst in mine.slice(0, 2):
+				u.stunned = true
+				_ev("stun", {"u": u.uid})
+		"ecailles":
+			_give_shield(_boss)
+
+
 # --- Déroulement ----------------------------------------------------------------------------
 
 func _start_of_combat() -> void:
@@ -143,6 +238,24 @@ func _start_of_combat() -> void:
 			if u.hp <= 0 or u.dead:
 				continue
 			match u.id:
+				"demolisseur":
+					for a in _alive(side):
+						if absi(a.slot - u.slot) == 1:
+							_give_shield(a)
+				"clone":
+					var best := _strongest(side)
+					if best and best != u:
+						_say(u, "Copie conforme !")
+						_buff(u, maxi(0, best.atk - u.atk), maxi(0, best.max_hp - u.max_hp))
+				"vague":
+					_ev("wave", {"a": u.uid, "targets": _uids(_alive(1 - side))})
+					for f in _alive(1 - side):
+						_buff(f, -ceili(f.atk * 0.15), 0)
+				"ifrit":
+					_ev("wave", {"a": u.uid, "targets": _uids(_alive(1 - side))})
+					for f in _alive(1 - side):
+						_damage(f, ceili(u.atk * 0.5), u)
+					_resolve_deaths()
 				"dieu_nature":
 					_say(u, "Bénédiction de la nature !")
 					for a in _alive(side):
@@ -173,8 +286,13 @@ func _side_attack(side: int) -> void:
 		u.stunned = false
 		_ev("wake", {"u": u.uid})
 		return
-	_attack(u, _pick(_alive(1 - side)))
+	var target := _pick(_alive(1 - side))
+	_attack(u, target)
 	_resolve_deaths()
+	if u.id == "leviathan" and target.dead and not u.dead and u.hp > 0 and not _alive(1 - side).is_empty():
+		_say(u, "Encore faim !")
+		_attack(u, _pick(_alive(1 - side)))
+		_resolve_deaths()
 
 
 func _next_attacker(side: int) -> CardInst:
@@ -269,6 +387,10 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			_splash(u, target, int(u.atk * 0.5))
 		"satan":
 			_splash(u, target, int(u.atk * 0.3))
+		"dino":
+			for f in _alive(1 - u.side):
+				if f != target and absi(f.slot - target.slot) == 1:
+					_damage(f, int(u.atk * 0.5), u)
 		"gorille":
 			var near: CardInst = null
 			for f in _alive(1 - u.side):
@@ -284,6 +406,12 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 	# Le reste ne concerne que les attaquants encore debout.
 	if u.hp <= 0:
 		return
+	if u.side == 0 and _power("bete") > 0 and Sets.of(u.id) == "bete":
+		_buff(u, ceili(u.atk * _power("bete") / 100.0), 0)
+	if u == _boss and boss_rule == "ecailles":
+		u.counter += 1
+		if u.counter % 2 == 0:
+			_give_shield(u)
 	match u.id:
 		"vampire", "vlad":
 			_heal(u, u.atk)
@@ -315,10 +443,18 @@ func _uids(arr: Array) -> Array:
 
 
 func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
+	if u == _boss and boss_rule == "rage" and u.counter == 0 and u.hp > 0 and u.hp * 2 < u.max_hp:
+		u.counter = 1
+		_say(u, "ASSEZ !")
+		_buff(u, ceili(u.atk * 0.5), 0)
+		_summon("demon", u.side, u.slot, maxi(6, floori(u.atk / 2.0)), maxi(6, floori(u.max_hp / 6.0)))
 	match u.id:
 		"geant_glace":
 			if u.hp > 0:
 				_buff(u, 2 * u.stars, 0)
+		"sylvain":
+			if u.hp > 0:
+				_buff(u, 2 * u.stars, 2 * u.stars)
 		"tombe":
 			u.counter += 1
 			_summon("squelette", u.side, u.slot, u.counter * u.stars, u.stars)
@@ -365,13 +501,20 @@ func _resolve_deaths() -> void:
 				_on_death(u)
 			if u.reborn:
 				_revive(u)
+			elif u.side == 0 and _undying > 0 and Sets.of(u.id) == "mort":
+				_undying -= 1
+				_revive(u, ceili(u.max_hp * 0.3))
 			for side in 2:
 				for a in _alive(side):
 					if a.id == "necromancien" and a.uid != u.uid:
 						_buff(a, 2 * a.stars, 2 * a.stars)
+					elif a.id == "croque" and a.side == u.side and a.uid != u.uid:
+						_buff(a, 2 * a.stars, 2 * a.stars)
+					elif a.id == "demon" and a.side != u.side:
+						_buff(a, a.stars, a.stars)
 
 
-func _revive(u: CardInst) -> void:
+func _revive(u: CardInst, hp := 0) -> void:
 	var spot := u.slot
 	if sides[u.side][spot] != null:
 		spot = sides[u.side].find(null)
@@ -380,7 +523,7 @@ func _revive(u: CardInst) -> void:
 	var c := u.battle_copy(u.side, spot)
 	c.reborn = false
 	c.shield = false
-	c.hp = c.max_hp if u.id == "phenix" else 1
+	c.hp = hp if hp > 0 else (c.max_hp if u.id == "phenix" else 1)
 	_enter(c, u.side, spot, "revive")
 
 
@@ -394,7 +537,7 @@ func _on_kill(u: CardInst, victim: CardInst) -> void:
 		"trex":
 			_buff(u, 4 * u.stars, 4 * u.stars)
 		"boucher":
-			_buff(u, 2, 2)
+			_buff(u, 2 * u.stars, 2 * u.stars)
 
 
 func _on_death(u: CardInst) -> void:
@@ -409,6 +552,17 @@ func _on_death(u: CardInst) -> void:
 			_ev("blast", {"side": u.side, "slot": u.slot})
 			for f in foes:
 				_damage(f, (3 if u.id == "bombe" else 2) * m, u)
+		"main":
+			var t := _pick(foes)
+			if t:
+				_ev("shot", {"a": u.uid, "d": t.uid})
+				_damage(t, 3 * m, u)
+		"box":
+			_summon("clown", u.side, u.slot, 3 * m, 3 * m)
+		"paladin":
+			for a in _alive(u.side):
+				if Sets.of(a.id) == "humain":
+					_give_shield(a)
 		"kamikaz":
 			var t := _pick(foes)
 			if t:

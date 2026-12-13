@@ -15,6 +15,14 @@ var campaign_run := {}
 ## difficulté -> {"best": manches franchies, "wins": victoires, "hearts": cœurs restants}
 var campaign := {}
 var seen_help := false
+## Expérience totale et plateau choisi.
+var xp := 0
+var board := "pierre"
+var tuto_done := false
+var last_sets: Array = []
+var last_hero := "raph"
+## Débloque tout, pour essayer le jeu (versions de test seulement).
+var unlock_all := false
 
 
 func _ready() -> void:
@@ -34,6 +42,12 @@ func load_file() -> void:
 	run = d.get("run", {})
 	campaign_run = d.get("campaign_run", {})
 	campaign = d.get("campaign", {})
+	xp = int(d.get("xp", 0))
+	board = d.get("board", "pierre")
+	last_sets = d.get("last_sets", [])
+	last_hero = d.get("last_hero", "raph")
+	tuto_done = bool(d.get("tuto_done", false))
+	unlock_all = bool(d.get("unlock_all", false)) and OS.is_debug_build()
 	seen_help = bool(d.get("seen_help", false))
 
 
@@ -45,7 +59,29 @@ func save_file() -> void:
 	f.store_string(JSON.stringify({
 		"settings": settings, "records": records, "runs": runs, "run": run, "seen_help": seen_help,
 		"campaign_run": campaign_run, "campaign": campaign,
+		"xp": xp, "last_sets": last_sets, "last_hero": last_hero, "board": board, "tuto_done": tuto_done, "unlock_all": unlock_all,
 	}))
+
+
+# --- Progression ----------------------------------------------------------------------------
+
+func level() -> int:
+	return Progress.level_of(xp)[0]
+
+
+func unlocked(type: String, id: String) -> bool:
+	return unlock_all or level() >= Progress.unlock_level(type, id)
+
+
+func sets() -> Array:
+	return Sets.LIST.keys().filter(func(s: String) -> bool: return unlocked("set", s))
+
+
+## Trois sets au hasard pour une partie de survie.
+func random_sets() -> Array:
+	var all := sets()
+	all.shuffle()
+	return all.slice(0, 3)
 
 
 func get_run(mode: String) -> Dictionary:
@@ -76,6 +112,9 @@ func reset_progress() -> void:
 	run = {}
 	campaign_run = {}
 	runs = 0
+	xp = 0
+	board = "pierre"
+	tuto_done = false
 	seen_help = false
 	save_file()
 

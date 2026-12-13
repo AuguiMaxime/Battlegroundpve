@@ -120,7 +120,7 @@ func sync() -> void:
 		style = "spell"
 	elif card.stars > 1:
 		style = "gold"
-	elif Cards.TOKENS.has(card.id):
+	elif card.foe or Cards.TOKENS.has(card.id):
 		style = "enemy"
 	_frame.texture = UiKit.tex("frame_" + style)
 	redraw()
@@ -325,9 +325,15 @@ func _draw_over() -> void:
 		s.set_corner_radius_all(int(w * 0.11))
 		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
 	_text(card.title(), Vector2(w * 0.5, h * 0.7335), int(15.5 * k), UiKit.TEXT, w * 0.8)
-	if not Cards.TOKENS.has(card.id):
+	var genre := Sets.of(card.id)
+	if not card.foe and not Cards.TOKENS.has(card.id):
 		_gem("tier", Vector2(15, 15) * k, 17 * k)
 		_text(str(Cards.tier(card.id)), Vector2(15, 15) * k, int(17 * k), Color.WHITE)
+		if genre != "":
+			var at := Vector2(w - 15 * k, 15 * k)
+			_over.draw_circle(at, 14 * k, Color("d9a441"), true, -1, true)
+			_over.draw_circle(at, 12 * k, Color(0.09, 0.04, 0.02), true, -1, true)
+			UiKit.draw_icon(_over, Sets.LIST[genre]["icon"], at, 9 * k, Sets.LIST[genre]["color"])
 	if card.stars > 1:
 		for i in card.stars:
 			var x := w * 0.5 + (i - (card.stars - 1) * 0.5) * 21 * k
@@ -382,6 +388,6 @@ func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
 	var color := Color.WHITE
 	if stat == "hp" and value < max_hp:
 		color = Color("ffb0a0")
-	elif card.stars == 1 and not Cards.TOKENS.has(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
+	elif card.stars == 1 and not card.foe and not Cards.TOKENS.has(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
 		color = Color("8dff9f")
 	_text(UiKit.short(maxi(0, value)), at + Vector2(0, k), int(25 * k * p), color, r * 1.45)

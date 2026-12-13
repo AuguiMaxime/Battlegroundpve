@@ -24,6 +24,11 @@ const STRIKES := {
 	"heraut": ["slash", UiKit.GOLD], "mecaange": ["slash", UiKit.GOLD], "moine": ["slash", UiKit.GOLD],
 	"clown": ["slash", BLOOD], "thor": ["punch", FROST], "titus": ["punch", FROST], "golem": ["punch", FROST],
 	"geant_glace": ["punch", FROST], "necromancien": ["punch", VENOM], "liche": ["punch", VENOM],
+	"leviathan": ["claws", FROST], "croque": ["claws", BLOOD], "dino": ["claws", FIRE], "aigle": ["claws", STEEL],
+	"main": ["claws", VENOM], "box": ["claws", BLOOD], "sylvain": ["claws", VENOM], "ifrit": ["slash", FIRE],
+	"naga": ["slash", VENOM], "paladin": ["slash", UiKit.GOLD], "poseidon": ["slash", FROST], "chene": ["punch", VENOM],
+	"mecafeu": ["punch", FIRE], "demolisseur": ["punch", FIRE], "feu_follet": ["punch", FIRE], "vague": ["punch", FROST],
+	"nuage": ["punch", FROST], "grimoire": ["punch", FROST], "clone": ["punch", FROST], "sapin": ["punch", VENOM],
 	"spectre": ["punch", DARK], "kamikaz": ["punch", FIRE], "bombe": ["punch", FIRE],
 }
 const SHOTS := {"zeus": FROST, "alien": VENOM, "baron": DARK}
@@ -447,6 +452,17 @@ func _event(e: Dictionary) -> void:
 			if v:
 				_hurt(v, e["n"], e["hp"])
 			await _wait(0.06)
+		"shield_up":
+			if v:
+				v.shield = true
+				v.redraw()
+				_fx.ring(v.center(), Color("bfe6ff"), v.size.x, 0.3)
+				Sfx.play("buff", -6.0, 1.2)
+			await _wait(0.1)
+		"synergy":
+			var s: Dictionary = Sets.LIST[e["set"]]
+			_fx.banner(s["power"], s["name"], s["color"], 0.45 / _rate())
+			await _wait(0.75)
 		"shield":
 			if v:
 				v.shield = false

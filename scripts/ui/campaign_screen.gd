@@ -99,4 +99,4 @@ func _choose(id: String) -> void:
 func _new(id: String) -> void:
 	Main.I.next_mode = "campagne"
 	Main.I.next_difficulty = id
-	Main.I.go("heroes")
+	Main.I.go("sets")

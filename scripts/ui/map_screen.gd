@@ -18,6 +18,7 @@ var _fx: Fx
 var _margin := Vector2.ZERO
 var _title: Label
 var _kind: Label
+var _rule: Label
 var _team: Control
 var _go: UiKit.NeonButton
 
@@ -79,6 +80,8 @@ func _build_bar() -> void:
 	col.add_child(_kind)
 	_title = UiKit.game_label("", 30, UiKit.GOLD)
 	col.add_child(_title)
+	_rule = UiKit.paragraph("", 390, 14, UiKit.TEXT)
+	col.add_child(_rule)
 	_team = Control.new()
 	_team.custom_minimum_size.y = 112
 	_team.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -142,6 +145,14 @@ func _draw_map() -> void:
 				b.draw_circle(p, 3.6, Color("a3210f") if t < Game.turn else Color(INK, 0.45), true, -1, true)
 	for t in range(1, Campaign.ROUNDS + 1):
 		_draw_node(t)
+	# Rencontres entre deux manches
+	for t: int in Events.AFTER:
+		var bow := (_node(t + 1) - _node(t)).orthogonal().normalized() * (14.0 if t % 2 == 0 else -14.0)
+		var at := (_node(t) + _node(t + 1)) * 0.5 + bow
+		var met := t < Game.turn
+		b.draw_circle(at, 15, INK, true, -1, true)
+		b.draw_circle(at, 12.5, Color("8a6f45") if met else Color("f0cf7a"), true, -1, true)
+		UiKit.draw_icon(b, "check" if met else "star", at, 9, INK)
 	UiKit.draw_face(b, Heroes.art(Game.hero), _token + Vector2(0, -58 - absf(sin(_token_hop)) * 22 - sin(_time * 3.0) * 4), 27, UiKit.GOLD)
 	var tip := _token + Vector2(0, -22 - absf(sin(_token_hop)) * 22 - sin(_time * 3.0) * 4)
 	b.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -10), tip + Vector2(9, -10)]), UiKit.GOLD)
@@ -206,6 +217,8 @@ func _show(turn: int) -> void:
 	var boss := Campaign.is_boss(turn)
 	_title.text = Campaign.round_name(turn)
 	UiKit.fit(_title, 290, 30)
+	_rule.text = "%s : %s" % [Campaign.BOSS_RULES[turn][1], Campaign.BOSS_RULES[turn][2]] if boss else ""
+	_rule.visible = boss
 	_kind.text = "Manche %d / %d%s" % [turn, Campaign.ROUNDS, "  ·  BOSS" if boss else ""]
 	_kind.add_theme_color_override("font_color", UiKit.BAD if boss else UiKit.MUTED)
 	_go.enable(turn == Game.turn)
@@ -222,11 +235,24 @@ func _show(turn: int) -> void:
 		v.pop(0.7)
 
 
+## Raconte le chapitre à sa première manche. Vrai si une fenêtre s'est ouverte.
+func _tell() -> bool:
+	var c := Campaign.chapter(Game.turn) + 1
+	if Game.told >= c:
+		return false
+	Game.told = c
+	Game.save()
+	var info: Dictionary = Campaign.CHAPTERS[c - 1]
+	Overlays.story("Chapitre %d : %s" % [c, info["name"]], info["intro"], Cards.art(Campaign.lead(c * 5)), Campaign.round_name(c * 5), (info["color"] as Color).lightened(0.3))
+	return true
+
+
 func _arrive() -> void:
 	var walk := from_combat and Game.turn > 1 and Game.results.size() == Game.turn - 1
 	from_combat = false
 	_token = _node(Game.turn)
 	if not walk:
+		_tell()
 		return
 	var from := _node(Game.turn - 1)
 	_token = from
@@ -244,6 +270,8 @@ func _arrive() -> void:
 	await tw.finished
 	_fx.puff(to, 6, 80)
 	_fx.ring(to, UiKit.GOLD, 80, 0.4)
+	if _tell():
+		return
 	await get_tree().create_timer(1.3).timeout
 	if not _touched and is_inside_tree() and Main.I.screen == self:
 		Main.I.go("game")

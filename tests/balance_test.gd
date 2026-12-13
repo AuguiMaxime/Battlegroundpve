@@ -2,6 +2,7 @@ extends Node
 ## Fait jouer des centaines de parties à un robot simple pour mesurer la difficulté.
 ##   godot --headless --path . res://tests/balance_test.tscn -- --runs=200
 
+##   ajouter --sets=humain,bete pour choisir les sets (sinon trois au hasard)
 ##   ajouter --campagne=facile, moyen ou difficile pour mesurer la campagne
 
 const CAP := 30
@@ -10,11 +11,15 @@ const CAP := 30
 func _ready() -> void:
 	var runs := 100
 	var difficulty := ""
+	var sets: Array = []
+	var by_set := {}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--runs="):
 			runs = int(a.trim_prefix("--runs="))
 		if a.begins_with("--campagne="):
 			difficulty = a.trim_prefix("--campagne=")
+		if a.begins_with("--sets="):
+			sets = a.trim_prefix("--sets=").split(",")
 	Game.autosave = false
 	for h: String in Heroes.LIST:
 		var reached := []
@@ -22,7 +27,10 @@ func _ready() -> void:
 		var losses := {}
 		for r in runs:
 			Game.rng.seed = r * 7919 + 13
-			Game.new_run(h, "campagne" if difficulty != "" else "survie", difficulty if difficulty != "" else "moyen")
+			var pick: Array = Sets.LIST.keys() if sets.is_empty() else sets
+			while sets.is_empty() and pick.size() > 3:
+				pick.remove_at(Game.rng.randi() % pick.size())
+			Game.new_run(h, "campagne" if difficulty != "" else "survie", difficulty if difficulty != "" else "moyen", pick)
 			while not Game.over and Game.turn < CAP:
 				_play_turn()
 				var t := Game.turn
@@ -34,9 +42,14 @@ func _ready() -> void:
 					_choose()
 			reached.append(Game.turn)
 			wins += int(Game.won)
+			for s: String in pick:
+				var b: Array = by_set.get(s, [0, 0])
+				by_set[s] = [b[0] + 1, b[1] + int(Game.won)]
 		reached.sort()
 		print("%-10s victoires %3d%%  tour médian %d  (min %d, max %d)  défaites/tour %s" % [
 			h, wins * 100 / runs, reached[runs / 2], reached[0], reached[-1], _fmt(losses, runs)])
+	for s: String in by_set:
+		print("%-8s %3d%% de victoires sur %d parties" % [s, by_set[s][1] * 100 / by_set[s][0], by_set[s][0]])
 	get_tree().quit()
 
 
@@ -57,7 +70,7 @@ func _value(c: CardInst) -> float:
 	for o: CardInst in Game.minions_on_board() + Game.hand:
 		if o.id == c.id and o != c:
 			same += 1
-	return c.atk + c.max_hp + Cards.tier(c.id) * 2.5 + same * 5.0 + (4.0 if c.id in ["ours", "ours_alpha", "bonzai"] else 0.0)
+	return c.atk + c.max_hp + Cards.tier(c.id) * 2.5 + same * 5.0 + (3.0 if Sets.of(c.id) != "" and Game.count_set(Sets.of(c.id)) in [1, 2, 3, 5] else 0.0) + (4.0 if c.id in ["ours", "ours_alpha", "bonzai"] else 0.0)
 
 
 func _play_turn() -> void:
@@ -67,9 +80,11 @@ func _play_turn() -> void:
 	for guard in 40:
 		_deploy()
 		if Game.can_power() and not Game.minions_on_board().is_empty() and Game.hand.size() < 8:
-			if Game.hero != "vlady" or Game.gold >= 4:
-				Game.use_power()
-				continue
+			# Un joueur recrute d'abord : les pouvoirs chers attendent qu'il reste de l'or.
+			var price := int(Heroes.LIST[Game.hero]["cost"])
+			if price <= 1 or Game.gold >= price + 3 or not Game.board.has(null):
+				if Game.use_power():
+					continue
 		var best: CardInst = null
 		for c: CardInst in Game.shop:
 			if c and not c.is_spell() and c.cost <= Game.gold and (best == null or _value(c) > _value(best)):
