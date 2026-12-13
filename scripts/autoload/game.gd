@@ -6,6 +6,8 @@ signal changed
 signal toast(text: String, good: bool)
 ## Effet visuel sur une carte : "buff", "fusion", "play", "cast".
 signal fx(uid: int, kind: String)
+## Trois cartes fusionnent en une nouvelle.
+signal fused(uids: Array, into: int)
 ## Un choix est proposé au joueur ("bonus" ou "wish").
 signal choice_needed
 
@@ -344,6 +346,7 @@ func _fuse(trio: Array) -> void:
 	if c.id == "arbre":
 		c.buff(10, 10)
 	hand.append(c)
+	fused.emit(trio.map(func(t: CardInst) -> int: return t.uid), c.uid)
 	gold += 3
 	Sfx.play("fusion")
 	fx.emit(c.uid, "fusion")

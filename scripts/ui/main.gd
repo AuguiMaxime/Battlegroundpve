@@ -18,25 +18,28 @@ func _ready() -> void:
 	theme = UiKit.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg = TextureRect.new()
-	_bg.texture = load("res://assets/ui/board.webp")
+	_bg.texture = UiKit.tex("arena")
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_bg.modulate = Color(0.62, 0.5, 0.45)
+	_bg.modulate = Color(0.5, 0.42, 0.4)
 	_layer(_bg)
 	add_child(Fx.embers(get_viewport_rect().size))
 	_screens = Control.new()
 	_layer(_screens)
 	_overlays = Control.new()
 	_layer(_overlays)
+	_overlays.z_index = 50
 	_toasts = VBoxContainer.new()
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
+	_toasts.z_index = 40
 	_toasts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toasts.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toasts.offset_top = 74
+	_toasts.offset_top = 250
 	_fade = ColorRect.new()
 	_fade.color = UiKit.BG
 	_layer(_fade)
+	_fade.z_index = 70
 	Game.toast.connect(toast)
 	go("menu")
 
@@ -91,6 +94,9 @@ func open(content: Control, closable := true) -> Control:
 				close(dim))
 	dim.modulate.a = 0.0
 	dim.create_tween().tween_property(dim, "modulate:a", 1.0, 0.16)
+	center.pivot_offset = get_viewport_rect().size * 0.5
+	center.scale = Vector2.ONE * 0.8
+	center.create_tween().tween_property(center, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return dim
 
 
@@ -123,8 +129,8 @@ func toast(text: String, good := true) -> void:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	p.add_theme_stylebox_override("panel", UiKit.box(Color(0.07, 0.03, 0, 0.95), UiKit.GOLD if good else UiKit.BAD, 2, 12, 18))
-	p.add_child(UiKit.label(text, 20, UiKit.GOLD if good else UiKit.BAD, true))
+	p.add_theme_stylebox_override("panel", UiKit.skin("panel" if good else "panel_dark", 40, 26, Color.WHITE, 0.6))
+	p.add_child(UiKit.game_label(text, 22, UiKit.GOLD if good else UiKit.BAD))
 	_toasts.add_child(p)
 	if _toasts.get_child_count() > 3:
 		_toasts.get_child(0).queue_free()

@@ -1,20 +1,31 @@
 class_name GameScreen
 extends Control
-## La taverne : boutique en haut, plateau au milieu, main en bas. Toutes les cartes sont des
-## enfants de `_cards` et glissent vers leur place : un achat « vole » de la taverne à la main.
+## La taverne : étal en bois en haut, plateau de pierre au milieu, main en éventail en bas. Toutes
+## les cartes sont des enfants de `_cards` et glissent vers leur place : un achat « vole » de
+## l'étal à la main.
 
 const HOLD_TIME := 0.38
 const DRAG_DIST := 14.0
 const GAP := 8.0
+const AWNING := 62.0
+## Largeur réservée de chaque côté de l'étal pour ses boutons.
+const STALL_SIDE := 150.0
+## Largeur réservée de chaque côté du plateau.
+const BOARD_SIDE := 196.0
 
 var _views := {}
 var _table: Control
+var _veil: Control
 var _cards: Control
 var _fx: Fx
 
 var _hearts: HBoxContainer
 var _gold: Label
+var _gold_icon: UiKit.Icon
+var _gold_shown := -1
+var _sign: PanelContainer
 var _level: Label
+var _level_shown := 0
 var _turn: Label
 var _bonus: Label
 var _up: UiKit.NeonButton
@@ -22,7 +33,8 @@ var _refresh: UiKit.NeonButton
 var _freeze: UiKit.NeonButton
 var _fight: UiKit.NeonButton
 var _power: UiKit.NeonButton
-var _hero_art: TextureRect
+var _hero_card: Control
+var _wave_panel: PanelContainer
 var _wave: Label
 var _preview: Control
 var _hint: Label
@@ -38,6 +50,9 @@ var _hover: CardView
 var _targeting: CardInst
 var _first := true
 var _leaving := false
+var _time := 0.0
+## Cartes nées d'une fusion, en attente de leur entrée en scène.
+var _fusing := {}
 
 
 func _ready() -> void:
@@ -51,10 +66,16 @@ func _ready() -> void:
 	_build_side()
 	_cards = Control.new()
 	_full(_cards)
+	_veil = Control.new()
+	_veil.draw.connect(_draw_veil)
+	_full(_veil)
+	_veil.z_index = 2
 	_fx = Fx.new()
 	_full(_fx)
+	_fx.z_index = 20
 	Game.changed.connect(_refresh_all)
 	Game.fx.connect(_on_fx)
+	Game.fused.connect(_on_fused)
 	Game.choice_needed.connect(_on_choice)
 	resized.connect(_refresh_all)
 	_refresh_all.call_deferred()
@@ -62,6 +83,13 @@ func _ready() -> void:
 		Overlays.choice.call_deferred()
 	elif not Profile.seen_help:
 		Overlays.help.call_deferred()
+	else:
+		_announce.call_deferred()
+
+
+func _announce() -> void:
+	var boss := Waves.is_boss(Game.turn)
+	_fx.banner("Tour %d" % Game.turn, ("Boss : " if boss else "") + Waves.wave_name(Game.turn), UiKit.BAD if boss else UiKit.GOLD, 0.55)
 
 
 func _full(c: Control) -> void:
@@ -72,91 +100,102 @@ func _full(c: Control) -> void:
 
 # --- Construction ---------------------------------------------------------------------------
 
+func _row(parent: Control, sep := 6) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", sep)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(r)
+	return r
+
+
 func _build_top() -> void:
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 12)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.offset_left = 18 + _margin.x
-	bar.offset_right = -18 - _margin.y
-	bar.offset_top = 7
-	bar.offset_bottom = 57
-	_hearts = HBoxContainer.new()
-	_hearts.add_theme_constant_override("separation", 1)
+	var left := _row(self, 8)
+	left.position = Vector2(12 + _margin.x, 3)
+	var p := UiKit.plate()
+	left.add_child(p)
+	_hearts = _row(p, 1)
 	for i in Game.START_HP:
-		_hearts.add_child(UiKit.Icon.make("heart", 27, UiKit.HP))
-	bar.add_child(_hearts)
-	_turn = UiKit.label("", 22, UiKit.TEXT, true)
-	bar.add_child(_turn)
-	bar.add_child(_spacer())
-	_level = UiKit.label("", 22, UiKit.NEON_BRIGHT, true)
-	bar.add_child(_level)
-	_up = UiKit.NeonButton.make("Améliorer", "up", 19)
-	_up.pressed.connect(func() -> void: Game.upgrade())
-	bar.add_child(_up)
-	_refresh = UiKit.NeonButton.make("Relancer", "refresh", 19)
-	_refresh.price(1)
-	_refresh.pressed.connect(func() -> void: Game.refresh())
-	bar.add_child(_refresh)
-	_freeze = UiKit.NeonButton.make("Dégeler", "snow", 19)
-	_freeze.pressed.connect(func() -> void: Game.toggle_freeze())
-	bar.add_child(_freeze)
-	bar.add_child(_spacer())
-	bar.add_child(UiKit.Icon.make("coin", 36, UiKit.GOLD))
-	_gold = UiKit.label("", 30, UiKit.GOLD, true)
-	bar.add_child(_gold)
-	var gear := UiKit.NeonButton.make("", "gear", 19)
+		_hearts.add_child(UiKit.Icon.make("heart", 30, UiKit.HP))
+	p = UiKit.plate()
+	left.add_child(p)
+	_turn = UiKit.game_label("", 22)
+	p.add_child(_turn)
+
+	_sign = UiKit.plate("panel")
+	add_child(_sign)
+	_level = UiKit.game_label("", 27, UiKit.GOLD)
+	_sign.add_child(_level)
+
+	var right := _row(self, 8)
+	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_right = -12 - _margin.y
+	right.offset_left = right.offset_right
+	right.offset_top = 3
+	p = UiKit.plate("panel")
+	right.add_child(p)
+	var purse := _row(p, 7)
+	_gold_icon = UiKit.Icon.make("coin", 34, UiKit.GOLD)
+	purse.add_child(_gold_icon)
+	_gold = UiKit.game_label("", 28, UiKit.GOLD)
+	purse.add_child(_gold)
+	var gear := UiKit.NeonButton.make("", "gear", 20, Vector2(58, 52)).paint("gray")
 	gear.pressed.connect(Overlays.pause)
-	bar.add_child(gear)
+	right.add_child(gear)
 
-
-func _spacer() -> Control:
-	var s := Control.new()
-	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return s
+	_up = UiKit.NeonButton.make("Améliorer", "up", 19, Vector2(130, 100), true).paint("green")
+	_up.pressed.connect(func() -> void: Game.upgrade())
+	add_child(_up)
+	_refresh = UiKit.NeonButton.make("Relancer", "refresh", 18, Vector2(130, 70), true).paint("orange")
+	_refresh.price(1)
+	_refresh.pressed.connect(func() -> void:
+		if Game.refresh():
+			_fx.coins(_purse(), _refresh.position + _refresh.size * 0.5, 1))
+	add_child(_refresh)
+	_freeze = UiKit.NeonButton.make("Dégeler", "snow", 18, Vector2(130, 66), true).paint("blue")
+	_freeze.pressed.connect(_toggle_freeze)
+	add_child(_freeze)
 
 
 func _build_side() -> void:
-	_wave = UiKit.label("", 17, UiKit.MUTED, true)
-	_wave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(_wave)
-	_preview = Control.new()
-	_preview.gui_input.connect(func(e: InputEvent) -> void:
+	_wave_panel = PanelContainer.new()
+	_wave_panel.add_theme_stylebox_override("panel", UiKit.skin("panel_dark", 40, 16, Color.WHITE, 0.6))
+	_wave_panel.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed:
 			_show_wave())
-	add_child(_preview)
-	_fight = UiKit.NeonButton.make("Combat", "sword", 25, Vector2(168, 70))
-	_fight.add_theme_stylebox_override("normal", UiKit.box(Color("8a2a00"), UiKit.GOLD, 3, 14, 14))
-	_fight.add_theme_stylebox_override("hover", UiKit.box(Color("b03a05"), UiKit.GOLD, 3, 14, 14))
+	add_child(_wave_panel)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_panel.add_child(col)
+	_wave = UiKit.game_label("", 18)
+	_wave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wave.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_wave)
+	_preview = Control.new()
+	_preview.custom_minimum_size = Vector2(140, 68)
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_preview)
+	var see := UiKit.label("Toucher pour voir", 14, UiKit.MUTED)
+	see.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(see)
+	_fight = UiKit.NeonButton.make("Combat", "sword", 28, Vector2(176, 120), true).paint("red")
 	_fight.pressed.connect(_start_fight)
 	add_child(_fight)
-	_hero_art = TextureRect.new()
-	_hero_art.texture = Heroes.art(Game.hero)
-	_hero_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hero_art.stretch_mode = TextureRect.STRETCH_SCALE
-	_hero_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = CardView.SHADER
-	_hero_art.material = mat
-	add_child(_hero_art)
-	_power = UiKit.NeonButton.make("", "bolt", 18, Vector2(96, 60))
+	_power = UiKit.NeonButton.make("Pouvoir", "bolt", 18, Vector2(112, 104), true).paint("purple")
 	_power.price(Heroes.LIST[Game.hero]["cost"])
-	_power.pressed.connect(func() -> void: Game.use_power())
+	_power.pressed.connect(_use_power)
 	_power.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
 			_show_hero())
 	add_child(_power)
-	var info := UiKit.NeonButton.make("", "help", 16, Vector2(96, 44))
-	info.name = "HeroInfo"
-	info.pressed.connect(_show_hero)
-	add_child(info)
-	_bonus = UiKit.label("", 15, UiKit.SPELL, true)
+	_bonus = UiKit.game_label("", 15, Color("e0a8ff"))
+	_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_bonus)
-	_hint = UiKit.label("", 18, UiKit.MUTED)
+	_hint = UiKit.game_label("", 18, UiKit.TEXT)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.z_index = 3
 	add_child(_hint)
 
 
@@ -174,14 +213,11 @@ func _show_wave() -> void:
 	v.add_theme_constant_override("separation", 20)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiKit.title(Waves.wave_name(Game.turn), 44, UiKit.BAD if Waves.is_boss(Game.turn) else UiKit.NEON_BRIGHT))
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
+	var row := _row(v, 12)
 	for c in Game.enemy_team():
 		var col := VBoxContainer.new()
 		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(150, 230)
+		holder.custom_minimum_size = Vector2(150, 235)
 		holder.add_child(CardView.make(c, 150))
 		col.add_child(holder)
 		var d := UiKit.paragraph(Cards.describe(c.id), 150, 15, UiKit.MUTED)
@@ -194,32 +230,45 @@ func _show_wave() -> void:
 # --- Mise en page ---------------------------------------------------------------------------
 
 func _card_w() -> float:
-	# Le deuxième terme évite que la taverne déborde sur les écrans presque carrés (tablettes).
-	return minf((size.y - 64.0) * 0.28 / 1.5, (size.x - 36.0 - _margin.x - _margin.y - GAP * 7) / 8.0)
+	return minf(size.y * 0.165, (size.x - _margin.x - _margin.y - STALL_SIDE * 2) / 8.0 - GAP)
 
 
 func _board_w() -> float:
-	return minf((size.y - 64.0) * 0.295 / 1.5, (_play_right() - _play_left() - GAP * 6) / 7.0)
+	return minf(size.y * 0.165, (_play_right() - _play_left() - GAP * 6) / 7.0)
+
+
+func _hand_w() -> float:
+	return minf(size.y * 0.195, size.x * 0.125)
 
 
 func _shop_y() -> float:
-	return 74.0
+	return AWNING + 8.0
+
+
+## Bas de l'étal : sous cette ligne commence le plateau.
+func _stall_bottom() -> float:
+	return _shop_y() + _card_w() * 1.5 + 40.0
 
 
 func _board_y() -> float:
-	return _shop_y() + _card_w() * 1.5 + (size.y - 64.0) * 0.034
+	return (_stall_bottom() + _table_top()) * 0.5 - _board_w() * 0.75
+
+
+## Bord de la table en bois où le joueur tient sa main.
+func _table_top() -> float:
+	return size.y - _hand_w() * 1.5 - 8.0
 
 
 func _hand_y() -> float:
-	return size.y - _card_w() * 1.5 - 10.0
+	return size.y - _hand_w() * 1.5 - 16.0
 
 
 func _play_left() -> float:
-	return 18.0 + _margin.x
+	return BOARD_SIDE + _margin.x
 
 
 func _play_right() -> float:
-	return size.x - 196.0 - _margin.y
+	return size.x - BOARD_SIDE - _margin.y
 
 
 func _slot_pos(i: int) -> Vector2:
@@ -233,6 +282,10 @@ func _slot_at(p: Vector2) -> int:
 	return clampi(int((p.x - _slot_pos(0).x + GAP * 0.5) / (w + GAP)), 0, 6)
 
 
+func _purse() -> Vector2:
+	return _gold_icon.global_position - global_position + _gold_icon.size * 0.5
+
+
 func _refresh_all() -> void:
 	if not is_inside_tree() or _leaving:
 		return
@@ -240,42 +293,80 @@ func _refresh_all() -> void:
 		(_hearts.get_child(i) as UiKit.Icon).tint = UiKit.HP if i < Game.hp else Color("3a1a12")
 	_turn.text = "Tour %d%s" % [Game.turn, " / %d" % Waves.FINAL_TURN if Game.turn <= Waves.FINAL_TURN else ""]
 	_level.text = "Taverne %d" % Game.level
-	_gold.text = "%d" % Game.gold
+	_count_gold()
 	_up.visible = Game.level < Game.MAX_LEVEL
 	_up.price(Game.upgrade_cost)
 	_up.enable(Game.can_upgrade())
 	_refresh.enable(Game.can_refresh())
 	_freeze.caption("Dégeler" if Game.frozen else "Geler")
-	_freeze.icon_node.tint = UiKit.ICE if Game.frozen else UiKit.NEON_BRIGHT
 	_power.enable(Game.can_power())
 	_bonus.text = "Sorts +%d/+%d" % [Game.spell_atk, Game.spell_hp] if Game.spell_atk + Game.spell_hp > 0 else ""
 	_layout_side()
 	_layout_cards()
 	_update_hint()
+	if _level_shown > 0 and Game.level > _level_shown:
+		_level_up()
+	_level_shown = Game.level
 	_table.queue_redraw()
+	_veil.queue_redraw()
 	_first = false
 
 
+## Le compteur d'or défile et la pièce rebondit.
+func _count_gold() -> void:
+	if _gold_shown == Game.gold:
+		return
+	var from := _gold_shown
+	_gold_shown = Game.gold
+	if from < 0:
+		_gold.text = str(Game.gold)
+		return
+	create_tween().tween_method(func(v: float) -> void: _gold.text = str(roundi(v)), float(from), float(Game.gold), 0.35)
+	_gold_icon.pivot_offset = _gold_icon.size * 0.5
+	_gold_icon.scale = Vector2.ONE * 1.45
+	_gold_icon.create_tween().tween_property(_gold_icon, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _level_up() -> void:
+	var at := Vector2(size.x * 0.5, _sign.position.y + _sign.size.y * 0.5)
+	_sign.pivot_offset = _sign.size * 0.5
+	_sign.scale = Vector2.ONE * 1.6
+	_sign.create_tween().tween_property(_sign, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_fx.rays(at, UiKit.GOLD, 1.1)
+	_fx.sparks(at, UiKit.GOLD, 40, 620)
+	_fx.ring(at, UiKit.GOLD, 320, 0.6)
+	Sfx.vibrate(30)
+
+
 func _layout_side() -> void:
-	var x := size.x - 182.0 - _margin.y
-	var by := _board_y()
-	_wave.position = Vector2(x, by - 4)
-	_wave.size = Vector2(168, 46)
+	_sign.reset_size()
+	_sign.position = Vector2((size.x - _sign.size.x) * 0.5, 2)
+	var sh := _card_w() * 1.5 + 20
+	var sy := _shop_y()
+	var rx := size.x - 140.0 - _margin.y
+	var uh := minf(sh - 30, 160)
+	_up.size = Vector2(130, uh)
+	_up.position = Vector2(10.0 + _margin.x, sy + (sh - uh) * 0.5)
+	var bh := minf((sh - 8) * 0.5, 100)
+	_refresh.position = Vector2(rx, sy)
+	_refresh.size = Vector2(130, bh)
+	_freeze.position = Vector2(rx, sy + bh + 6)
+	_freeze.size = Vector2(130, bh)
+
+	var mid := _board_y() + _board_w() * 0.75
 	_wave.text = Waves.wave_name(Game.turn)
-	_wave.add_theme_color_override("font_color", UiKit.BAD if Waves.is_boss(Game.turn) else UiKit.MUTED)
-	_preview.position = Vector2(x, by + 44)
-	_preview.size = Vector2(168, 66)
+	_wave.add_theme_color_override("font_color", UiKit.BAD if Waves.is_boss(Game.turn) else UiKit.TEXT)
 	for c in _preview.get_children():
 		c.queue_free()
 	var team := Game.enemy_team()
 	var w := 42.0
-	var step := minf(w + 4, (168 - w) / maxf(1, team.size() - 1))
+	var step := minf(w + 4, (140 - w) / maxf(1, team.size() - 1))
 	for i in team.size():
 		var t := TextureRect.new()
 		t.texture = Cards.art(team[i].id)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.size = Vector2(w, w * 1.5)
-		t.position.x = (168 - w - step * (team.size() - 1)) * 0.5 + i * step
+		t.position.x = (140 - w - step * (team.size() - 1)) * 0.5 + i * step
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var mat := ShaderMaterial.new()
 		mat.shader = CardView.SHADER
@@ -284,33 +375,39 @@ func _layout_side() -> void:
 		mat.set_shader_parameter("fade_bottom", 0.0)
 		t.material = mat
 		_preview.add_child(t)
-	_fight.position = Vector2(x, by + 122)
-	_fight.size = Vector2(168, 70)
-	var hh := _card_w() * 1.5
-	var hy := _hand_y()
-	_hero_art.position = Vector2(_play_left(), hy)
-	_hero_art.size = Vector2(hh / 1.5, hh)
-	(_hero_art.material as ShaderMaterial).set_shader_parameter("card_size", _hero_art.size)
-	(_hero_art.material as ShaderMaterial).set_shader_parameter("fade_bottom", 0.4)
-	var px := _play_left() + hh / 1.5 + 8
-	_power.position = Vector2(px, hy + 6)
-	_power.size = Vector2(96, 60)
-	var info: Control = get_node("HeroInfo")
-	info.position = Vector2(px, hy + 74)
-	info.size = Vector2(96, 44)
-	_bonus.position = Vector2(px, hy + hh - 40)
-	_hint.position = Vector2(_play_left(), _board_y() + _board_w() * 1.5 + 4)
+	_wave_panel.size = Vector2(176, 170)
+	_wave_panel.position = Vector2(10 + _margin.x, mid - 85)
+	_fight.size = Vector2(176, 124)
+	_fight.position = Vector2(size.x - 186 - _margin.y, mid - 62)
+
+	var hw := (size.y - _table_top()) * 0.95 / 1.5
+	if _hero_card == null or absf(_hero_card.size.x - hw) > 1.0:
+		if _hero_card:
+			_hero_card.queue_free()
+		_hero_card = UiKit.portrait(Heroes.art(Game.hero), Heroes.LIST[Game.hero]["name"], hw)
+		_hero_card.mouse_filter = Control.MOUSE_FILTER_STOP
+		_hero_card.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed:
+				_show_hero())
+		add_child(_hero_card)
+		move_child(_hero_card, _power.get_index())
+	_hero_card.position = Vector2(14 + _margin.x, size.y - hw * 1.5 - 8)
+	_power.size = Vector2(112, 108)
+	_power.position = Vector2(_hero_card.position.x + hw + 8, size.y - 122)
+	_bonus.position = Vector2(_power.position.x, _power.position.y - 30)
+	_bonus.size = Vector2(112, 24)
 	_hint.size = Vector2(_play_right() - _play_left(), 26)
+	_hint.position = Vector2(_play_left(), _stall_bottom() - 13)
 
 
 func _update_hint() -> void:
 	if _targeting:
 		_hint.text = "%s : touchez un serviteur du plateau, ou ailleurs pour annuler" % _targeting.title()
-		_hint.add_theme_color_override("font_color", UiKit.SPELL)
+		_hint.add_theme_color_override("font_color", Color("e0a8ff"))
 		return
-	_hint.add_theme_color_override("font_color", UiKit.MUTED)
+	_hint.add_theme_color_override("font_color", UiKit.TEXT)
 	if Game.minions_on_board().is_empty():
-		_hint.text = "Posez un serviteur ici pour combattre" if not Game.hand.is_empty() else "Touchez une carte de la taverne pour l'acheter"
+		_hint.text = "Posez un serviteur sur le plateau pour combattre" if not Game.hand.is_empty() else "Touchez une carte de l'étal pour l'acheter"
 	else:
 		_hint.text = ""
 
@@ -322,11 +419,16 @@ func _layout_cards() -> void:
 	stock.append(Game.shop_spell)
 	var total := stock.size() * (cw + GAP) - GAP
 	var x0 := (size.x - total) * 0.5
+	var fresh := 0
 	for i in stock.size():
 		var c: CardInst = stock[i]
 		if c == null:
 			continue
-		var v := _view(c, Vector2(x0 + i * (cw + GAP), _shop_y()), cw, seen, Vector2(0, -cw * 1.6))
+		var is_new := not _views.has(c.uid)
+		var v := _view(c, Vector2(x0 + i * (cw + GAP), _shop_y()), cw, seen, 0.0, Vector2(0, -cw * 1.7), fresh * 0.045)
+		if is_new:
+			v.flip_in(fresh * 0.045 + (0.12 if _first else 0.0))
+			fresh += 1
 		v.show_cost = true
 		v.affordable = Game.gold >= c.cost
 		v.sync()
@@ -334,20 +436,32 @@ func _layout_cards() -> void:
 		var c: CardInst = Game.board[i]
 		if c:
 			_view(c, _slot_pos(i), _board_w(), seen)
-	var left := _play_left() + cw + 118
-	var right := size.x - 18.0 - _margin.y
-	var n := Game.hand.size()
-	var step := minf(cw + GAP, (right - left - cw) / maxf(1, n - 1))
-	var start := left + maxf(0.0, (right - left - cw - step * (n - 1)) * 0.5)
-	for i in n:
-		_view(Game.hand[i], Vector2(start + i * step, _hand_y()), cw, seen)
+	_layout_hand(seen)
 	for uid: int in _views.keys():
 		if not seen.has(uid):
 			_vanish(_views[uid])
 			_views.erase(uid)
 
 
-func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, from := Vector2.ZERO) -> CardView:
+## La main est tenue en éventail : les cartes se chevauchent et s'inclinent autour d'un point bas.
+func _layout_hand(seen: Dictionary) -> void:
+	var w := _hand_w()
+	var left := _power.position.x + _power.size.x + 30
+	var right := size.x - 24.0 - _margin.y
+	var n := Game.hand.size()
+	var step := minf(w * 1.02, (right - left - w) / maxf(1, n - 1))
+	var bend := minf(0.045, 0.3 / maxf(1, n - 1))
+	var mid := (left + right) * 0.5
+	# Les bords de l'éventail descendent : toute la main remonte d'autant pour rester lisible.
+	var sag := (1.0 - cos((n - 1) * 0.5 * bend)) * step / bend
+	for i in n:
+		var t := i - (n - 1) * 0.5
+		var rot := t * bend
+		var drop := (1.0 - cos(rot)) * step / bend
+		_view(Game.hand[i], Vector2(mid + t * step - w * 0.5, _hand_y() + drop - sag * 0.8), w, seen, rot)
+
+
+func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, rot := 0.0, from := Vector2.ZERO, delay := 0.0) -> CardView:
 	seen[c.uid] = true
 	var v: CardView = _views.get(c.uid)
 	if v == null:
@@ -356,9 +470,16 @@ func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, from := Vec
 		_views[c.uid] = v
 		v.position = at + from
 		v.modulate.a = 0.0
-		v.create_tween().tween_property(v, "modulate:a", 1.0, 0.18)
-		if from == Vector2.ZERO and not _first:
-			v.pop(1.25)
+		if _fusing.has(c.uid):
+			# La carte naît au centre, une fois les trois autres réunies.
+			_fusing.erase(c.uid)
+			v.position = size * 0.5 - v.size * 0.5
+			delay = 0.95
+			v.create_tween().tween_property(v, "modulate:a", 1.0, 0.1).set_delay(0.42)
+		else:
+			v.create_tween().tween_property(v, "modulate:a", 1.0, 0.18).set_delay(delay)
+			if from == Vector2.ZERO and not _first:
+				v.pop(1.25)
 	elif absf(v.size.x - width) > 0.5:
 		v.resize_to(width)
 	v.show_cost = false
@@ -370,8 +491,9 @@ func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, from := Vec
 	_cards.move_child(v, -1)
 	if v == _press_view and _dragging:
 		v.home = at
+		v.home_rot = rot
 	else:
-		v.glide(at, 0.0 if _first and from == Vector2.ZERO else 0.26)
+		v.glide(at, 0.0 if _first and from == Vector2.ZERO else 0.28, rot, delay)
 	return v
 
 
@@ -382,45 +504,107 @@ func _vanish(v: CardView) -> void:
 	if v == _hover:
 		_hover = null
 	v.stop_glide()
+	v.z_index = 0
 	var tw := v.create_tween().set_parallel()
-	tw.tween_property(v, "modulate:a", 0.0, 0.16)
-	tw.tween_property(v, "scale", Vector2.ONE * 0.8, 0.16)
+	if v.show_cost:
+		# Les invendus remontent sous l'auvent.
+		tw.tween_property(v, "position:y", v.position.y - v.size.y * 0.8, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(v, "modulate:a", 0.0, 0.2)
+	elif v.card.is_spell() and not v.has_meta("sold"):
+		# Le sort s'élève et se consume.
+		v.z_index = 8
+		_fx.rune(v.center(), Color("c98bff"), 340, 0.7)
+		_fx.sparks(v.center(), Color("d9a6ff"), 34, 520)
+		v.flash(Color.WHITE, 1.0, 0.4)
+		tw.tween_property(v, "position:y", v.position.y - 50, 0.3).set_ease(Tween.EASE_OUT)
+		tw.tween_property(v, "scale", Vector2.ONE * 1.25, 0.3)
+		tw.tween_property(v, "modulate:a", 0.0, 0.22).set_delay(0.1)
+	else:
+		tw.tween_property(v, "modulate:a", 0.0, 0.16)
+		tw.tween_property(v, "scale", Vector2.ONE * 0.7, 0.16)
 	tw.chain().tween_callback(v.queue_free)
+
+
+# --- Décor ----------------------------------------------------------------------------------
+
+## Dessine une bande de décor sans la déformer : on recadre la texture au centre.
+func _strip(on: Control, id: String, r: Rect2, tint := Color.WHITE) -> void:
+	var t := UiKit.tex(id)
+	var ts := t.get_size()
+	var w := minf(ts.x, r.size.x * ts.y / r.size.y)
+	on.draw_texture_rect_region(t, r, Rect2((ts.x - w) * 0.5, 0, w, ts.y), tint)
+
+
+## Ombre portée en dégradé sous un bord horizontal.
+func _shade(on: Control, y: float, h: float, alpha: float) -> void:
+	var dark := Color(0, 0, 0, alpha)
+	var clear := Color(0, 0, 0, 0)
+	on.draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(size.x, y), Vector2(size.x, y + h), Vector2(0, y + h)]),
+		PackedColorArray([dark, dark, clear, clear]))
 
 
 func _draw_table() -> void:
 	var t := _table
-	t.draw_rect(Rect2(0, 0, size.x, 64), Color(0.04, 0.016, 0, 0.88))
-	t.draw_rect(Rect2(0, 63, size.x, 2), UiKit.NEON)
-	var shop_h := _board_y() - 70
-	t.draw_rect(Rect2(0, 65, size.x, shop_h), Color(0.05, 0.02, 0, 0.6))
-	if Game.frozen:
-		t.draw_rect(Rect2(0, 65, size.x, shop_h), Color(UiKit.ICE, 0.17))
-	t.draw_rect(Rect2(0, 65 + shop_h, size.x, 2), Color(UiKit.NEON, 0.4))
-	t.draw_rect(Rect2(0, _hand_y() - 12, size.x, size.y), Color(0.04, 0.016, 0, 0.8))
-	t.draw_rect(Rect2(0, _hand_y() - 12, size.x, 2), UiKit.NEON)
+	var stall := _stall_bottom()
+	var desk := _table_top()
+	# Plateau de pierre
+	_strip(t, "board_stone", Rect2(0, stall - 4, size.x, desk - stall + 16), Color(0.8, 0.86, 0.95))
+	# Étal : mur de planches, auvent et étagère
+	_strip(t, "tavern_wall", Rect2(0, 0, size.x, stall - 20), Color(0.62, 0.8, 1.0) if Game.frozen else Color(0.78, 0.72, 0.68))
+	_shade(t, AWNING - 6, 46, 0.6)
+	_shade(t, stall, 34, 0.75)
+	_strip(t, "shelf", Rect2(0, stall - 36, size.x, 40))
+	_strip(t, "awning", Rect2(0, 0, size.x, AWNING))
+	# Table du joueur
+	_strip(t, "hand_table", Rect2(0, desk, size.x, size.y - desk))
 	var drag_card: CardInst = _press_view.card if _dragging and _press_view else null
 	var zone := _zone(_drag_pos) if drag_card else ""
 	var hot := _slot_at(_drag_pos) if zone == "board" and not drag_card.is_spell() else -1
 	for i in Game.BOARD:
 		var r := Rect2(_slot_pos(i), Vector2(_board_w(), _board_w() * 1.5))
-		var empty: bool = Game.board[i] == null
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.05, 0.02, 0, 0.55) if i != hot else Color(UiKit.NEON, 0.25)
-		sb.border_color = UiKit.GOLD if i == hot else Color(UiKit.NEON, 0.28)
-		sb.set_border_width_all(3 if i == hot else 2)
-		sb.set_corner_radius_all(11)
-		if empty or i == hot:
-			t.draw_style_box(sb, r)
-	if drag_card and not _in_shop(drag_card):
-		var on := zone == "shop"
-		t.draw_rect(Rect2(0, 65, size.x, shop_h), Color(UiKit.GOLD if on else UiKit.NEON, 0.22 if on else 0.1))
+		if i == hot:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(UiKit.GOLD, 0.35)
+			sb.set_corner_radius_all(14)
+			sb.shadow_color = Color(UiKit.GOLD, 0.45)
+			sb.shadow_size = 16
+			t.draw_style_box(sb, r.grow(3))
+		t.draw_texture_rect(UiKit.tex("slot"), r, false, Color(1.5, 1.35, 0.9) if i == hot else Color.WHITE)
+
+
+## Par-dessus les cartes de l'étal : givre, et zone de vente pendant un glisser.
+func _draw_veil() -> void:
+	var v := _veil
+	var stall := _stall_bottom()
+	if Game.frozen:
+		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING), Color(0.45, 0.8, 1.0, 0.2))
+		var x := 0.0
+		var i := 0
+		while x < size.x:
+			var w := 16.0 + fmod(i * 37.0, 23.0)
+			var h := 16.0 + fmod(i * 53.0, 38.0)
+			var y := AWNING - 12.0
+			v.draw_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + w, y), Vector2(x + w * 0.5, y + h)]),
+				PackedColorArray([Color(0.75, 0.93, 1, 0.95), Color(0.5, 0.8, 1, 0.9), Color(1, 1, 1, 0.75)]))
+			v.draw_line(Vector2(x + w * 0.3, y), Vector2(x + w * 0.48, y + h * 0.75), Color(1, 1, 1, 0.8), 2.0, true)
+			x += w * 0.92
+			i += 1
+	if _dragging and _press_view and not _in_shop(_press_view.card):
+		var on := _zone(_drag_pos) == "shop"
+		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING + 4), Color(0.08, 0.04, 0, 0.72 if on else 0.4))
+		var s := "Vendre  +%d or" % Game.sell_value()
+		var fs := 58 if on else 46
+		var font := UiKit.bold()
+		var tw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var at := Vector2((size.x - tw) * 0.5, (AWNING + stall) * 0.5 + fs * 0.3)
+		v.draw_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 16, Color(0.09, 0.035, 0.01))
+		v.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.GOLD if on else Color(UiKit.GOLD, 0.8))
 
 
 func _zone(p: Vector2) -> String:
-	if p.y < _board_y() - 12:
+	if p.y < _stall_bottom():
 		return "shop"
-	return "board" if p.y < _hand_y() - 12 else "hand"
+	return "board" if p.y < _table_top() else "hand"
 
 
 func _in_shop(c: CardInst) -> bool:
@@ -432,7 +616,7 @@ func _in_shop(c: CardInst) -> bool:
 func _pick(p: Vector2) -> CardView:
 	for i in range(_cards.get_child_count() - 1, -1, -1):
 		var v: CardView = _cards.get_child(i)
-		if _views.get(v.card.uid) == v and Rect2(v.home, v.size).has_point(p):
+		if _views.get(v.card.uid) == v and v.contains(p):
 			return v
 	return null
 
@@ -451,6 +635,7 @@ func _gui_input(e: InputEvent) -> void:
 				_press_pos = e.position
 				_press_time = 0.0
 				_dragging = false
+				_set_hover(_press_view)
 				if _press_view == null and _targeting:
 					_set_targeting(null)
 			else:
@@ -458,49 +643,75 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion:
 		if _press_view:
 			if not _dragging and e.position.distance_to(_press_pos) > DRAG_DIST:
-				_begin_drag()
+				_begin_drag(e.position)
 			if _dragging:
 				_drag_pos = e.position
 				_press_view.position = e.position - _drag_offset
-				_press_view.rotation = lerpf(_press_view.rotation, clampf(e.relative.x * 0.012, -0.2, 0.2), 0.35)
+				_press_view.rotation = lerpf(_press_view.rotation, clampf(e.relative.x * 0.02, -0.28, 0.28), 0.35)
 				_mark_spell_target()
 				_table.queue_redraw()
+				_veil.queue_redraw()
 		else:
 			_set_hover(_pick(e.position))
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	if not _leaving:
+		# Les cartes de l'étal se balancent doucement, le bouton de combat respire.
+		for c: Variant in Game.shop + [Game.shop_spell]:
+			var v: CardView = _views.get(c.uid) if c else null
+			if v and v != _press_view and v != _hover and not v.gliding():
+				v.rotation = sin(_time * 1.5 + v.home.x * 0.013) * 0.013
+		if not Game.minions_on_board().is_empty():
+			var glow := 1.1 + 0.14 * sin(_time * 4.0)
+			_fight.self_modulate = Color(glow, glow, glow)
 	if _press_view and not _dragging:
 		_press_time += delta
 		if _press_time >= HOLD_TIME:
 			var c := _press_view.card
 			_press_view = null
+			_set_hover(null)
 			Sfx.vibrate(15)
 			_details(c)
 
 
+## Carte sous le doigt ou la souris : elle se soulève. Celle de la main sort de l'éventail.
 func _set_hover(v: CardView) -> void:
 	if v == _hover:
 		return
 	if _hover and is_instance_valid(_hover):
 		_hover.z_index = 0
-		_hover.create_tween().tween_property(_hover, "scale", Vector2.ONE, 0.1)
+		_hover.zoom(1.0, 0.14)
+		_hover.raise(0.0)
+		_hover.glide(_hover.home, 0.16, _hover.home_rot)
 	_hover = v
-	if v and not OS.has_feature("mobile"):
-		v.z_index = 1
-		v.create_tween().tween_property(v, "scale", Vector2.ONE * 1.05, 0.1)
+	if v == null:
+		return
+	v.z_index = 4
+	v.raise(0.8)
+	if v.card in Game.hand:
+		v.zoom(1.28)
+		v.float_to(Vector2(v.home.x, size.y - v.size.y * 1.14 - 6))
+	else:
+		v.zoom(1.07)
 
 
-func _begin_drag() -> void:
+func _begin_drag(p: Vector2) -> void:
+	var v := _press_view
 	_dragging = true
 	_set_targeting(null)
-	_set_hover(null)
-	_press_view.stop_glide()
-	_press_view.z_index = 5
-	_press_view.scale = Vector2.ONE * 1.08
-	_drag_offset = _press_pos - _press_view.position
-	if not _in_shop(_press_view.card):
-		_hint.text = "Glissez vers la taverne pour vendre (+%d or)" % Game.sell_value()
+	if _hover == v:
+		_hover = null
+	v.stop_glide()
+	v.z_index = 5
+	v.zoom(1.1)
+	v.raise(1.0)
+	# La carte vient se placer sous le doigt, là où on l'a attrapée.
+	_drag_offset = (_press_pos - v.position).clamp(v.size * 0.15, v.size * 0.85)
+	_drag_pos = p
+	if not _in_shop(v.card):
+		_hint.text = "Glissez vers l'étal pour vendre (+%d or)" % Game.sell_value()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
 
@@ -513,17 +724,32 @@ func _release(p: Vector2) -> void:
 		return
 	if dragged:
 		v.z_index = 0
-		v.create_tween().tween_property(v, "scale", Vector2.ONE, 0.12)
+		v.zoom(1.0)
+		v.raise(0.0, 0.2)
 		_drop(v.card, p)
 		_refresh_all()
 	else:
+		_set_hover(null)
 		_tap(v.card)
+
+
+func _buy(c: CardInst) -> bool:
+	var v: CardView = _views.get(c.uid)
+	var at := v.center() if v else size * 0.5
+	var price := c.cost
+	if not Game.buy(c):
+		if v:
+			v.shake()
+		return false
+	_fx.coins(_purse(), at, price)
+	_fx.sparks(at, UiKit.GOLD, 18, 380)
+	return true
 
 
 func _drop(c: CardInst, p: Vector2) -> void:
 	var zone := _zone(p)
 	if _in_shop(c):
-		if zone != "shop" and Game.buy(c) and zone == "board" and c in Game.hand:
+		if zone != "shop" and _buy(c) and zone == "board" and c in Game.hand:
 			# Achat glissé directement sur le plateau.
 			if not c.is_spell():
 				Game.play_minion(c, _slot_at(p))
@@ -553,7 +779,7 @@ func _tap(c: CardInst) -> void:
 			Game.cast(spell, c)
 		return
 	if _in_shop(c):
-		Game.buy(c)
+		_buy(c)
 	elif c in Game.board:
 		Sfx.play("click")
 		_details(c)
@@ -571,15 +797,22 @@ func _tap(c: CardInst) -> void:
 
 func _sell(c: CardInst) -> void:
 	var v: CardView = _views.get(c.uid)
-	if v and Game.sell(c):
-		_fx.burst(v.center(), UiKit.GOLD, 22)
-		_fx.number(v.center(), "+%d" % Game.sell_value(), UiKit.GOLD, 44)
+	if v == null:
+		return
+	var at := v.center()
+	v.set_meta("sold", true)
+	if Game.sell(c):
+		_fx.coins(at, _purse(), Game.sell_value() + 2)
+		_fx.sparks(at, UiKit.GOLD, 26, 460)
+		_fx.number(at, "+%d" % Game.sell_value(), UiKit.GOLD, 48)
 
 
 func _set_targeting(c: CardInst) -> void:
 	_targeting = c
 	for v: CardView in _views.values():
 		v.highlight = UiKit.SPELL if c and v.card in Game.board else Color.TRANSPARENT
+		if c and v.card == c:
+			v.highlight = UiKit.GOLD
 		v.redraw()
 	_update_hint()
 
@@ -600,7 +833,7 @@ func _details(c: CardInst) -> void:
 	_set_targeting(null)
 	var actions := []
 	if _in_shop(c):
-		actions.append(["Acheter", "", c.cost, func() -> void: Game.buy(c)])
+		actions.append(["Acheter", "", c.cost, func() -> void: _buy(c)])
 	else:
 		if c in Game.hand:
 			actions.append(["Utiliser" if c.is_spell() else "Poser", "", -1, func() -> void: _tap(c)])
@@ -610,26 +843,97 @@ func _details(c: CardInst) -> void:
 
 # --- Effets et combat -----------------------------------------------------------------------
 
+func _toggle_freeze() -> void:
+	Game.toggle_freeze()
+	if not Game.frozen:
+		return
+	for c: Variant in Game.shop + [Game.shop_spell]:
+		var v: CardView = _views.get(c.uid) if c else null
+		if v:
+			v.flash(Color("bfe9ff"), 0.9, 0.5)
+			_fx.sparks(v.center(), Color("a8e0ff"), 12, 260)
+	_veil.modulate.a = 0.0
+	_veil.create_tween().tween_property(_veil, "modulate:a", 1.0, 0.35)
+
+
+func _use_power() -> void:
+	if not Game.use_power():
+		return
+	var at := _hero_card.position + _hero_card.size * 0.5
+	_fx.rune(at, Color("c98bff"), 380, 0.9)
+	_fx.sparks(at, Color("d9a6ff"), 40, 560)
+	_fx.ring(at, UiKit.SPELL, 240, 0.5)
+	_hero_card.scale = Vector2.ONE * 1.15
+	_hero_card.create_tween().tween_property(_hero_card, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Les trois cartes convergent vers le centre, puis la carte fusionnée éclate au milieu.
+func _on_fused(uids: Array, into: int) -> void:
+	var center := size * 0.5
+	var found := 0
+	for uid: int in uids:
+		var v: CardView = _views.get(uid)
+		if v == null:
+			continue
+		_views.erase(uid)
+		if v == _press_view:
+			_press_view = null
+			_dragging = false
+		if v == _hover:
+			_hover = null
+		v.z_index = 10
+		v.stop_glide()
+		v.flash(UiKit.GOLD, 0.7, 0.5)
+		var side := Vector2.from_angle(TAU * found / 3.0 - PI * 0.5) * 150.0
+		found += 1
+		var tw := v.create_tween()
+		tw.tween_property(v, "position", center + side - v.size * 0.5, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(v, "position", center - v.size * 0.5, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+		tw.parallel().tween_property(v, "rotation", TAU * 0.5, 0.2)
+		tw.parallel().tween_property(v, "scale", Vector2.ONE * 0.5, 0.2)
+		tw.tween_callback(v.queue_free)
+	if found > 0:
+		_fusing[into] = true
+
+
 func _on_fx(uid: int, kind: String) -> void:
+	var born := _fusing.has(uid)
 	# La vue n'existe parfois qu'après le signal `changed`.
 	await get_tree().process_frame
+	if born:
+		await get_tree().create_timer(0.42).timeout
 	var v: CardView = _views.get(uid)
-	if v == null or not is_instance_valid(v):
+	if v == null or not is_instance_valid(v) or _leaving:
 		return
 	match kind:
 		"buff":
 			v.flash(UiKit.GOOD, 0.45)
-			_fx.burst(v.center(), UiKit.GOOD, 12, 160)
+			_fx.pillar(v.home + v.size * 0.5, UiKit.GOOD, v.size.x)
+			_fx.sparks(v.home + v.size * 0.5, UiKit.GOOD, 12, 240)
 			Sfx.play("buff", -6.0)
 		"fusion":
-			v.flash(UiKit.GOLD, 0.95, 0.5)
-			v.pop(1.4)
-			_fx.ring(v.home + v.size * 0.5, UiKit.GOLD, 200)
-			_fx.burst(v.home + v.size * 0.5, UiKit.GOLD, 46, 420, 0.8)
+			var at := v.center()
+			v.z_index = 9
+			v.flash(Color.WHITE, 1.0, 0.6)
+			v.pop(1.9)
+			_fx.rays(at, UiKit.GOLD, 1.0)
+			_fx.rune(at, UiKit.GOLD, 480, 0.9)
+			_fx.ring(at, UiKit.GOLD, 360, 0.6)
+			_fx.sparks(at, UiKit.GOLD, 60, 760)
 			Sfx.vibrate(40)
+			await get_tree().create_timer(0.9).timeout
+			if is_instance_valid(v) and v != _press_view and v != _hover:
+				v.z_index = 0
 		"play":
-			v.flash(UiKit.NEON, 0.4)
-			_fx.burst(v.home + v.size * Vector2(0.5, 0.95), UiKit.NEON, 12, 170)
+			# La carte claque sur la pierre.
+			v.flash(Color("ffd9a0"), 0.35)
+			v.pop(1.22)
+			await get_tree().create_timer(0.16).timeout
+			if is_instance_valid(v):
+				var foot := v.home + v.size * Vector2(0.5, 0.95)
+				_fx.puff(foot + Vector2(-v.size.x * 0.35, 0), 4, 90)
+				_fx.puff(foot + Vector2(v.size.x * 0.35, 0), 4, 90)
+				_fx.ring(v.home + v.size * 0.5, Color("ffd9a0"), v.size.x, 0.35)
 
 
 func _start_fight() -> void:

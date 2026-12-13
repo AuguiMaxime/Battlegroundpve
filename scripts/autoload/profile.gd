@@ -2,7 +2,7 @@ extends Node
 ## Réglages, records et partie en cours, conservés sur l'appareil.
 ## Autoload accessible via `Profile`.
 
-const DEFAULT_SETTINGS := {"music": 0.6, "sfx": 0.9, "vibration": true, "speed": 1}
+const DEFAULT_SETTINGS := {"music": 0.6, "sfx": 0.9, "vibration": true, "speed": 0}
 
 var path := "user://profile.json"
 var settings := DEFAULT_SETTINGS.duplicate()

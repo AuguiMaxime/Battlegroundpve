@@ -9,6 +9,13 @@ uniform float gray = 0.0;
 uniform float shine = 0.0;
 uniform float fade_bottom = 1.0;
 
+// COLOR contient déjà la texture dans fragment() : on garde la teinte seule à part.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float shade = smoothstep(0.58, 0.86, UV.y) * fade_bottom;
@@ -21,5 +28,5 @@ void fragment() {
 	vec2 q = abs(UV * card_size - card_size * 0.5) - (card_size * 0.5 - radius);
 	float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 	c.a *= 1.0 - smoothstep(-0.7, 0.7, d);
-	COLOR = c * COLOR;
+	COLOR = c * tint;
 }

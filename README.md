@@ -14,10 +14,10 @@ Ouvrez le dossier dans Godot 4.7, puis appuyez sur F5.
 
 | Geste | Action |
 |---|---|
-| Toucher une carte de la taverne | L'acheter |
+| Toucher une carte de l'étal | L'acheter |
 | Toucher une carte en main | La poser, ou lancer le sort |
 | Glisser une carte | Acheter, poser, déplacer, cibler |
-| Glisser vers la taverne | Vendre |
+| Glisser vers l'étal | Vendre |
 | Appui long ou clic droit | Voir le détail de la carte |
 
 ## Organisation
@@ -28,7 +28,7 @@ Ouvrez le dossier dans Godot 4.7, puis appuyez sur F5.
 | `scripts/core/combat_sim.gd` | Le combat, calculé d'un bloc sans affichage |
 | `scripts/autoload/game.gd` | Les règles : taverne, fusions, pouvoirs, tours, sauvegarde |
 | `scripts/ui` | Les écrans. `combat_screen.gd` rejoue les événements du combat |
-| `tools` | Génération des sons et des icônes |
+| `tools` | Génération des sons, des icônes et des textures (décors, cadres, boutons, effets) |
 | `tests` | Tests des règles, équilibrage et captures d'écran |
 
 ### Ajouter une carte
@@ -52,3 +52,4 @@ Le test d'équilibrage fait jouer un robot simple avec chaque héros et affiche 
 - Polices : Fredoka et Rubik Wet Paint (SIL Open Font License), Material Icons (Apache 2.0).
 - Illustrations et musiques : reprises du jeu d'origine.
 - Effets sonores : générés par `tools/gen_audio.gd`.
+- Décors, cadres et effets visuels : générés par `tools/bake_textures.tscn`.

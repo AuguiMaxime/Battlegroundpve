@@ -1,7 +1,8 @@
 class_name CardView
 extends Control
-## Affichage d'une carte, à n'importe quelle taille. Les valeurs affichées sont séparées de la
-## carte elle-même : pendant un combat, elles suivent les événements rejoués.
+## Une carte à jouer en relief : ombre, tranche de papier, illustration, cadre de métal et gemmes.
+## Les valeurs affichées sont séparées de la carte elle-même : pendant un combat, elles suivent
+## les événements rejoués.
 
 const SHADER := preload("res://assets/ui/card.gdshader")
 const BASE_W := 130.0
@@ -16,14 +17,25 @@ var stunned := false
 var show_cost := false
 var affordable := true
 var highlight := Color.TRANSPARENT
-## Cible de mise en page, utilisée par les écrans pour animer les déplacements.
+## Place et inclinaison de repos, utilisées par les écrans pour animer les déplacements.
 var home := Vector2.ZERO
+var home_rot := 0.0
+## Hauteur au-dessus de la table (0 = posée) : éloigne et agrandit l'ombre.
+var lift := 0.0:
+	set(v):
+		lift = v
+		_place_shadow()
 
+var _shadow: TextureRect
+var _under: Control
 var _art: TextureRect
+var _frame: TextureRect
+var _back: TextureRect
 var _over: Control
-var _mat: ShaderMaterial
+var _mats: Array[ShaderMaterial] = []
 var _pulse := {"atk": 1.0, "hp": 1.0}
 var _move: Tween
+var _pop: Tween
 
 
 static func make(c: CardInst, width: float) -> CardView:
@@ -35,29 +47,59 @@ static func make(c: CardInst, width: float) -> CardView:
 	return v
 
 
+func _picture(texture: Texture2D, shaded: bool) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = texture
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if shaded:
+		var m := ShaderMaterial.new()
+		m.shader = SHADER
+		m.set_shader_parameter("fade_bottom", 0.0)
+		m.set_shader_parameter("radius", 0.5)
+		t.material = m
+		_mats.append(m)
+	add_child(t)
+	return t
+
+
+func _layer(draw_func: Callable) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(draw_func)
+	add_child(c)
+	return c
+
+
 func _build() -> void:
-	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
-	_art = TextureRect.new()
-	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_SCALE
-	_art.material = _mat
-	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_art)
-	_over = Control.new()
-	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_over.draw.connect(_draw_over)
-	add_child(_over)
+	_shadow = _picture(UiKit.tex("card_shadow"), false)
+	_under = _layer(_draw_under)
+	_art = _picture(null, true)
+	_frame = _picture(null, true)
+	_over = _layer(_draw_over)
+	_back = _picture(UiKit.tex("card_back"), false)
+	_back.visible = false
 
 
 func resize_to(width: float) -> void:
 	size = Vector2(width, width * 1.5)
 	pivot_offset = size * 0.5
-	_art.size = size
-	_over.size = size
-	_mat.set_shader_parameter("card_size", size)
-	_mat.set_shader_parameter("radius", width * 0.08)
-	_over.queue_redraw()
+	for c: Control in [_under, _frame, _over, _back]:
+		c.size = size
+	_art.position = size * Vector2(0.075, 0.05)
+	_art.size = size * Vector2(0.85, 0.9)
+	for m in _mats:
+		m.set_shader_parameter("card_size", size)
+	_place_shadow()
+	_redraw_layers()
+
+
+func _place_shadow() -> void:
+	var grow := 1.22 + lift * 0.12
+	_shadow.size = size * grow
+	_shadow.position = (size - _shadow.size) * 0.5 + Vector2(size.x * (0.02 + lift * 0.1), size.x * (0.07 + lift * 0.3))
+	_shadow.modulate.a = 1.0 - lift * 0.35
 
 
 func bind(c: CardInst) -> void:
@@ -77,46 +119,94 @@ func sync() -> void:
 	max_hp = card.max_hp
 	shield = card.shield
 	reborn = card.reborn
-	_mat.set_shader_parameter("shine", 1.0 if card.stars > 1 else 0.0)
+	var style := "minion"
+	if card.is_spell():
+		style = "spell"
+	elif card.stars > 1:
+		style = "gold"
+	elif Cards.TOKENS.has(card.id):
+		style = "enemy"
+	_frame.texture = UiKit.tex("frame_" + style)
+	for m in _mats:
+		m.set_shader_parameter("shine", 1.0 if card.stars > 1 else 0.0)
 	redraw()
 
 
 func redraw() -> void:
-	_mat.set_shader_parameter("gray", 0.75 if show_cost and not affordable else 0.0)
+	for m in _mats:
+		m.set_shader_parameter("gray", 0.6 if show_cost and not affordable else 0.0)
+	_redraw_layers()
+
+
+func _redraw_layers() -> void:
+	_under.queue_redraw()
 	_over.queue_redraw()
 
+
+# --- Animations -----------------------------------------------------------------------------
 
 func pulse(stat: String) -> void:
 	if not is_inside_tree():
 		return
-	var tw := create_tween()
-	tw.tween_method(func(v: float) -> void:
+	create_tween().tween_method(func(v: float) -> void:
 		_pulse[stat] = v
-		_over.queue_redraw(), 1.55, 1.0, 0.35).set_ease(Tween.EASE_OUT)
+		_over.queue_redraw(), 1.7, 1.0, 0.4).set_ease(Tween.EASE_OUT)
 
 
 func flash(color: Color, strength := 0.75, time := 0.28) -> void:
-	_mat.set_shader_parameter("flash_color", color)
-	var tw := create_tween()
-	tw.tween_method(func(v: float) -> void: _mat.set_shader_parameter("flash", v), strength, 0.0, time)
+	for m in _mats:
+		m.set_shader_parameter("flash_color", color)
+	create_tween().tween_method(func(v: float) -> void:
+		for m in _mats:
+			m.set_shader_parameter("flash", v), strength, 0.0, time)
 
 
 func pop(amount := 1.18) -> void:
+	if _pop:
+		_pop.kill()
 	scale = Vector2.ONE * amount
-	create_tween().tween_property(self, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pop = create_tween()
+	_pop.tween_property(self, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func glide(to: Vector2, time := 0.24) -> void:
+func zoom(to: float, time := 0.12) -> void:
+	if _pop:
+		_pop.kill()
+	_pop = create_tween()
+	_pop.tween_property(self, "scale", Vector2.ONE * to, time).set_ease(Tween.EASE_OUT)
+
+
+func raise(to: float, time := 0.14) -> void:
+	create_tween().tween_property(self, "lift", to, time)
+
+
+## La carte arrive de dos puis se retourne.
+func flip_in(delay := 0.0) -> void:
+	_back.visible = true
+	_over.visible = false
+	if _pop:
+		_pop.kill()
+	_pop = create_tween()
+	_pop.tween_interval(delay + 0.12)
+	_pop.tween_property(self, "scale", Vector2(0.02, 1.08), 0.11).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	_pop.tween_callback(func() -> void:
+		_back.visible = false
+		_over.visible = true
+		Sfx.play("place", -12.0, 1.5))
+	_pop.tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func glide(to: Vector2, time := 0.24, rot := 0.0, delay := 0.0) -> void:
 	home = to
-	if _move:
-		_move.kill()
-	if time <= 0.0 or position.distance_to(to) < 0.5:
+	home_rot = rot
+	stop_glide()
+	if time <= 0.0 or (position.distance_to(to) < 0.5 and absf(rotation - rot) < 0.005):
 		position = to
-		rotation = 0.0
+		rotation = rot
 		return
 	_move = create_tween().set_parallel()
-	_move.tween_property(self, "position", to, time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_move.tween_property(self, "rotation", 0.0, time)
+	_move.tween_property(self, "position", to, time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(delay)
+	_move.tween_property(self, "rotation", rot, time).set_delay(delay)
 
 
 func stop_glide() -> void:
@@ -124,19 +214,86 @@ func stop_glide() -> void:
 		_move.kill()
 
 
+func gliding() -> bool:
+	return _move != null and _move.is_running()
+
+
+## Déplacement provisoire : la place de repos ne change pas.
+func float_to(to: Vector2, time := 0.14) -> void:
+	stop_glide()
+	_move = create_tween().set_parallel()
+	_move.tween_property(self, "position", to, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_move.tween_property(self, "rotation", 0.0, time)
+
+
+## « Non » de la tête : action impossible.
+func shake() -> void:
+	stop_glide()
+	_move = create_tween()
+	for dx: float in [-9.0, 9.0, -6.0, 6.0, 0.0]:
+		_move.tween_property(self, "position", home + Vector2(dx, 0), 0.045)
+
+
+## Recul élastique quand la carte prend un coup.
+func recoil(push: Vector2) -> void:
+	stop_glide()
+	position = home + push
+	rotation = signf(push.x + 0.01) * randf_range(0.06, 0.15)
+	_move = create_tween().set_parallel()
+	_move.tween_property(self, "position", home, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_move.tween_property(self, "rotation", home_rot, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
 func center() -> Vector2:
 	return position + size * 0.5
 
 
-func _text(s: String, center_at: Vector2, fs: int, color: Color, font: Font, width := 0.0) -> void:
+func contains(p: Vector2) -> bool:
+	var local := (p - home - size * 0.5).rotated(-home_rot)
+	return absf(local.x) <= size.x * 0.5 and absf(local.y) <= size.y * 0.5
+
+
+# --- Dessin ---------------------------------------------------------------------------------
+
+func _text(s: String, center_at: Vector2, fs: int, color: Color, width := 0.0) -> void:
+	var font := UiKit.bold()
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	if width > 0.0 and w > width:
 		fs = int(fs * width / w)
 		w = font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var y := center_at.y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
-	var at := Vector2(center_at.x - w * 0.5, y)
-	_over.draw_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(fs * 0.3)), Color(0.05, 0.02, 0, 0.95))
+	var at := Vector2(center_at.x - w * 0.5, center_at.y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5)
+	_over.draw_string_outline(font, at + Vector2(0, fs * 0.07), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, int(fs * 0.36)), Color(0.06, 0.02, 0, 0.95))
 	_over.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+
+
+func _gem(id: String, at: Vector2, r: float) -> void:
+	_over.draw_texture_rect(UiKit.tex("gem_" + id), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false)
+
+
+func _glow(color: Color, width: float, grow: float) -> void:
+	var g := StyleBoxFlat.new()
+	g.bg_color = Color(color, 0.9)
+	g.set_corner_radius_all(int(size.x * 0.1))
+	g.shadow_color = Color(color, 0.5)
+	g.shadow_size = int(width)
+	_under.draw_style_box(g, Rect2(Vector2.ZERO, size).grow(grow))
+
+
+func _draw_under() -> void:
+	if card == null:
+		return
+	var k := size.x / BASE_W
+	if shield:
+		_glow(Color("8fd8ff"), 13 * k, 3.5 * k)
+	if highlight.a > 0.0:
+		_glow(highlight, 15 * k, 4 * k)
+	# Épaisseur du carton, visible sous la carte
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Color("8d7a5c")
+	edge.set_corner_radius_all(int(size.x * 0.085))
+	_under.draw_style_box(edge, Rect2(Vector2(0, 3.5 * k), size))
+	edge.bg_color = Color("c9b591")
+	_under.draw_style_box(edge, Rect2(Vector2(0, 1.8 * k), size))
 
 
 func _draw_over() -> void:
@@ -146,83 +303,71 @@ func _draw_over() -> void:
 	var w := size.x
 	var h := size.y
 	var spell := card.is_spell()
-	var border := UiKit.NEON
-	if spell:
-		border = UiKit.SPELL
-	elif card.stars > 1:
-		border = UiKit.GOLD
-	elif Cards.TOKENS.has(card.id):
-		border = Color("a33a2a")
-	if highlight.a > 0.0:
-		border = highlight
-	var frame := StyleBoxFlat.new()
-	frame.draw_center = false
-	frame.border_color = border
-	frame.set_border_width_all(maxi(2, int((4.5 if highlight.a > 0.0 else 3.0) * k)))
-	frame.set_corner_radius_all(int(w * 0.08))
-	frame.shadow_color = Color(border, 0.3 if card.stars < 2 else 0.5)
-	frame.shadow_size = int(5 * k)
-	_over.draw_style_box(frame, Rect2(Vector2.ZERO, size))
 	if shield:
 		var s := StyleBoxFlat.new()
-		s.draw_center = false
-		s.border_color = Color("9fdcff")
-		s.set_border_width_all(maxi(2, int(3.5 * k)))
-		s.set_corner_radius_all(int(w * 0.14))
-		s.shadow_color = Color(UiKit.ICE, 0.55)
-		s.shadow_size = int(8 * k)
-		_over.draw_style_box(s, Rect2(-4 * k, -4 * k, w + 8 * k, h + 8 * k))
-
-	_text(card.title(), Vector2(w * 0.5, h - 53 * k), int(15 * k), UiKit.TEXT, UiKit.bold(), w - 12 * k)
-
-	# Niveau de taverne, en haut à gauche
+		s.bg_color = Color(UiKit.ICE, 0.16)
+		s.border_color = Color("c9efff", 0.9)
+		s.set_border_width_all(maxi(2, int(2.5 * k)))
+		s.set_corner_radius_all(int(w * 0.11))
+		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
+	_text(card.title(), Vector2(w * 0.5, h * 0.7335), int(15.5 * k), UiKit.TEXT, w * 0.8)
 	if not Cards.TOKENS.has(card.id):
-		_over.draw_circle(Vector2(17, 17) * k, 13 * k, Color(0.06, 0.03, 0, 0.88), true, -1, true)
-		_over.draw_arc(Vector2(17, 17) * k, 13 * k, 0, TAU, 28, border, 1.8 * k, true)
-		_text(str(Cards.tier(card.id)), Vector2(17, 17) * k, int(16 * k), UiKit.GOLD, UiKit.bold())
-	# Étoiles de fusion
+		_gem("tier", Vector2(15, 15) * k, 17 * k)
+		_text(str(Cards.tier(card.id)), Vector2(15, 15) * k, int(17 * k), Color.WHITE)
 	if card.stars > 1:
 		for i in card.stars:
-			var x := w * 0.5 + (i - (card.stars - 1) * 0.5) * 17 * k
-			UiKit.draw_icon(_over, "star", Vector2(x, h - 71 * k), 9 * k, Color("4a2c00"))
-			UiKit.draw_icon(_over, "star", Vector2(x, h - 71 * k), 7.5 * k, UiKit.GOLD)
+			var x := w * 0.5 + (i - (card.stars - 1) * 0.5) * 21 * k
+			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 12 * k, Color("3a1c00"))
+			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 9.5 * k, UiKit.GOLD)
 	if show_cost:
-		UiKit.draw_icon(_over, "coin", Vector2(w - 18 * k, 18 * k), 16 * k, UiKit.GOLD)
-		_text(str(card.cost), Vector2(w - 18 * k, 18 * k), int(20 * k), Color.WHITE if affordable else UiKit.BAD, UiKit.bold())
-
-	var foot := h - 22 * k
+		_price_tag(k)
+	var foot := h - 19 * k
 	if spell:
-		UiKit.draw_icon(_over, "target" if Cards.needs_target(card.id) else "bolt", Vector2(w * 0.5, foot), 11 * k, UiKit.SPELL)
+		_gem("tier", Vector2(w * 0.5, foot), 19 * k)
+		UiKit.draw_icon(_over, "target" if Cards.needs_target(card.id) else "bolt", Vector2(w * 0.5, foot), 11 * k, Color.WHITE)
 		return
-	_stat(Vector2(22 * k, foot), atk, "atk", k)
-	_stat(Vector2(w - 22 * k, foot), hp, "hp", k)
-	# Mots-clés entre les deux valeurs
+	_stat(Vector2(19 * k, foot), atk, "atk", k)
+	_stat(Vector2(w - 19 * k, foot), hp, "hp", k)
 	var icons := []
 	for t: String in Cards.tags(card.id):
 		match t:
 			"cri": icons.append(["bolt", UiKit.GOLD])
-			"rale": icons.append(["skull", Color("d8cfc4")])
+			"rale": icons.append(["skull", Color("efe6da")])
 			"tour": icons.append(["hourglass", UiKit.NEON_BRIGHT])
 	if reborn:
 		icons.append(["cycle", UiKit.GOOD])
 	for i in icons.size():
-		var x := w * 0.5 + (i - (icons.size() - 1) * 0.5) * 18 * k
-		UiKit.draw_icon(_over, icons[i][0], Vector2(x, foot + 4 * k), 8 * k, icons[i][1])
+		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * k, h * 0.862)
+		_over.draw_circle(at, 10 * k, Color(0.06, 0.02, 0, 0.82), true, -1, true)
+		UiKit.draw_icon(_over, icons[i][0], at, 7.5 * k, icons[i][1])
 	if stunned:
-		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(26 * k), UiKit.ICE, UiKit.bold())
+		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
+
+
+## Étiquette de prix accrochée sous la carte, posée sur l'étagère.
+func _price_tag(k: float) -> void:
+	var at := Vector2(size.x * 0.5, size.y + 12 * k)
+	var tag := StyleBoxFlat.new()
+	tag.bg_color = Color("f3dfb3") if affordable else Color("a08c74")
+	tag.border_color = Color("6b3d16")
+	tag.set_border_width_all(maxi(1, int(2 * k)))
+	tag.set_corner_radius_all(int(6 * k))
+	tag.shadow_color = Color(0, 0, 0, 0.5)
+	tag.shadow_size = int(4 * k)
+	tag.shadow_offset = Vector2(0, 2 * k)
+	_over.draw_style_box(tag, Rect2(at - Vector2(29, 14) * k, Vector2(58, 28) * k))
+	UiKit.draw_icon(_over, "coin", at + Vector2(13, 0) * k, 10.5 * k, UiKit.GOLD)
+	_text(str(card.cost), at + Vector2(-11, 0) * k, int(22 * k), Color.WHITE if affordable else Color("ff8a78"))
 
 
 func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
 	var p: float = _pulse[stat]
-	var r := 19.0 * k * (1.0 + (p - 1.0) * 0.5)
-	var tint := UiKit.ATK if stat == "atk" else UiKit.HP
-	_over.draw_circle(at, r, Color(0.05, 0.02, 0, 0.9), true, -1, true)
-	_over.draw_circle(at, r * 0.9, Color(tint.darkened(0.55), 0.95), true, -1, true)
-	_over.draw_arc(at, r * 0.94, 0, TAU, 32, tint, 2.2 * k, true)
-	UiKit.draw_icon(_over, "sword" if stat == "atk" else "heart", at + Vector2(0, -r * 0.95), 7.5 * k, tint)
+	var r := 23.0 * k * (1.0 + (p - 1.0) * 0.5)
+	_gem(stat, at, r)
+	UiKit.draw_icon(_over, "sword" if stat == "atk" else "heart", at + Vector2(0, -r * 0.93), 8.0 * k, Color("fff0d0") if stat == "atk" else Color("ff8d80"))
 	var color := Color.WHITE
 	if stat == "hp" and value < max_hp:
-		color = Color("ff9a8a")
-	elif card.stars == 1 and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]) and not Cards.TOKENS.has(card.id):
-		color = UiKit.GOOD
-	_text(str(maxi(0, value)), at + Vector2(0, 2 * k), int(21 * k * p), color, UiKit.bold(), r * 1.75)
+		color = Color("ffb0a0")
+	elif card.stars == 1 and not Cards.TOKENS.has(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
+		color = Color("8dff9f")
+	_text(str(maxi(0, value)), at + Vector2(0, k), int(25 * k * p), color, r * 1.6)

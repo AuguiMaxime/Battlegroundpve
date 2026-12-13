@@ -14,8 +14,8 @@ func _ready() -> void:
 	add_child(box)
 	box.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	box.offset_left = 70 + UiKit.safe_margins(self).x
-	box.offset_right = box.offset_left + 440
-	var name_l := UiKit.title("Mini\nBattleground", 58)
+	box.offset_right = box.offset_left + 470
+	var name_l := UiKit.title("Mini\nBattleground", 60)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	box.add_child(name_l)
 	var best := Profile.best_turn()
@@ -27,18 +27,18 @@ func _ready() -> void:
 		var r := Profile.run
 		_button(box, "Continuer · tour %d, %s" % [int(r["turn"]), Heroes.LIST[r["hero"]]["name"]], "play", func() -> void:
 			if Game.resume():
-				Main.I.go("game"))
-	_button(box, "Nouvelle partie", "sword", _new_game)
+				Main.I.go("game"), "green")
+	_button(box, "Nouvelle partie", "sword", _new_game, "red")
 	_button(box, "Collection", "book", func() -> void: Main.I.go("collection"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
-	_button(row, "Réglages", "gear", Overlays.settings)
-	_button(row, "Aide", "help", Overlays.help)
+	_button(row, "Réglages", "gear", Overlays.settings, "gray")
+	_button(row, "Aide", "help", Overlays.help, "gray")
 
 
-func _button(parent: Control, text: String, icon: String, action: Callable) -> void:
-	var b := UiKit.NeonButton.make(text, icon, 22, Vector2(0, 58))
+func _button(parent: Control, text: String, icon: String, action: Callable, color := "orange") -> void:
+	var b := UiKit.NeonButton.make(text, icon, 22, Vector2(0, 64)).paint(color)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	parent.add_child(b)
@@ -53,12 +53,13 @@ func _new_game() -> void:
 
 func _fan() -> void:
 	var view := get_viewport_rect().size
-	var pivot := Vector2(view.x * 0.7, view.y * 1.5)
+	var r := minf(view.y, 760.0) * 0.94
+	var pivot := Vector2(view.x * 0.71, view.y * 0.48 + r)
 	for i in SHOWCASE.size():
-		var a := (i - 2) * 0.17
-		var v := CardView.make(CardInst.make(SHOWCASE[i]), 225)
+		var a := (i - 2) * 0.18
+		var v := CardView.make(CardInst.make(SHOWCASE[i]), 200)
 		add_child(v)
-		var at := pivot + Vector2.UP.rotated(a) * view.y * 1.0 - v.size * 0.5
+		var at := pivot + Vector2.UP.rotated(a) * r - v.size * 0.5
 		v.position = Vector2(view.x * 0.7 - 120, view.y + 40)
 		v.modulate.a = 0.0
 		var tw := v.create_tween().set_parallel()

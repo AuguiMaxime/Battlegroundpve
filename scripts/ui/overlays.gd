@@ -77,14 +77,14 @@ static func choice() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(250, 290)
 		for st: String in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(st, UiKit.box(Color(tint.darkened(0.82 if st == "normal" else 0.7), 0.97), tint, 3, 16, 14))
+			b.add_theme_stylebox_override(st, UiKit.skin("panel", 40, 14, Color.WHITE.lerp(tint, 0.25) * (1.25 if st == "normal" else 1.7)))
 		var inner := VBoxContainer.new()
 		inner.alignment = BoxContainer.ALIGNMENT_CENTER
 		inner.add_theme_constant_override("separation", 14)
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(inner)
 		inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-		var icon := UiKit.Icon.make(info[2], 76, tint)
+		var icon := UiKit.Icon.make(info[2], 84, tint)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inner.add_child(icon)
 		for line: Array in [[info[0], 23, tint.lightened(0.35)], [info[1], 18, UiKit.TEXT]]:
@@ -97,6 +97,11 @@ static func choice() -> void:
 			Main.I.close(dim)
 			Game.choose(id))
 		row.add_child(b)
+		b.pivot_offset = b.custom_minimum_size * 0.5
+		b.scale = Vector2(0.02, 1.0)
+		var tw := b.create_tween()
+		tw.tween_interval(0.15 + 0.09 * row.get_child_count())
+		tw.tween_property(b, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 static func _slider(parent: Control, text: String, key: String) -> void:
@@ -123,7 +128,7 @@ static func _slider(parent: Control, text: String, key: String) -> void:
 static func _settings_rows(v: VBoxContainer) -> void:
 	_slider(v, "Musique", "music")
 	_slider(v, "Effets", "sfx")
-	var vib := UiKit.NeonButton.make("", "", 18)
+	var vib := UiKit.NeonButton.make("", "", 18, Vector2(0, 54))
 	var label := func() -> void: vib.caption("Vibrations : %s" % ("oui" if Profile.settings["vibration"] else "non"))
 	label.call()
 	vib.pressed.connect(func() -> void:
@@ -145,10 +150,10 @@ static func pause() -> void:
 	var pv := _panel()
 	pv[1].add_child(UiKit.title("Pause", 38))
 	_settings_rows(pv[1])
-	var help_b := UiKit.NeonButton.make("Comment jouer", "help")
+	var help_b := UiKit.NeonButton.make("Comment jouer", "help", 20, Vector2(0, 54)).paint("blue")
 	help_b.pressed.connect(help)
 	pv[1].add_child(help_b)
-	var quit := UiKit.NeonButton.make("Menu principal (partie sauvegardée)", "home")
+	var quit := UiKit.NeonButton.make("Menu principal (partie sauvegardée)", "home", 20, Vector2(0, 54)).paint("gray")
 	quit.pressed.connect(func() -> void:
 		Game.save()
 		Main.I.go("menu"))
@@ -158,7 +163,7 @@ static func pause() -> void:
 
 
 static func _close_button(v: VBoxContainer, text := "Fermer") -> void:
-	var b := UiKit.NeonButton.make(text, "")
+	var b := UiKit.NeonButton.make(text, "", 20, Vector2(0, 54)).paint("green")
 	b.pressed.connect(func() -> void: Main.I.close())
 	v.add_child(b)
 
@@ -168,11 +173,11 @@ static func help() -> void:
 	var v: VBoxContainer = pv[1]
 	v.add_child(UiKit.title("Comment jouer", 38))
 	for line: Array in [
-		["coin", "Achetez des cartes à la taverne : touchez-les, ou glissez-les vers le bas."],
+		["coin", "Achetez des cartes à l'étal : touchez-les, ou glissez-les vers le bas."],
 		["up", "Posez vos serviteurs sur le plateau. Améliorez la taverne pour de meilleures cartes."],
 		["star", "Trois serviteurs identiques fusionnent : puissance additionnée, effets renforcés et +3 or."],
 		["bolt", "Les sorts s'utilisent depuis la main. Glissez-les sur un serviteur s'ils ont besoin d'une cible."],
-		["sell", "Glissez un serviteur vers la taverne pour le vendre."],
+		["sell", "Glissez un serviteur vers l'étal pour le vendre."],
 		["eye", "Appui long (ou clic droit) sur une carte : tous ses détails."],
 		["sword", "Le combat est automatique. Cinq défaites et c'est fini. Battez Satan au tour 15 !"],
 	]:
@@ -193,10 +198,10 @@ static func confirm(text: String, yes: String, action: Callable) -> void:
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 14)
-	var no := UiKit.NeonButton.make("Annuler")
+	var no := UiKit.NeonButton.make("Annuler", "", 20, Vector2(0, 56)).paint("gray")
 	no.pressed.connect(func() -> void: Main.I.close())
 	h.add_child(no)
-	var ok := UiKit.NeonButton.make(yes)
+	var ok := UiKit.NeonButton.make(yes, "", 20, Vector2(0, 56)).paint("red")
 	ok.pressed.connect(func() -> void:
 		Main.I.close()
 		action.call())
@@ -232,10 +237,14 @@ static func finish(victory: bool) -> void:
 	h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
 	var dim := Main.I.open(pv[0], false)
-	var menu := UiKit.NeonButton.make("Menu", "home")
+	var fx := Fx.new()
+	dim.add_child(fx)
+	dim.move_child(fx, 0)
+	fx.rays(Main.I.size * 0.5, UiKit.GOLD if victory else UiKit.BAD, 60.0)
+	var menu := UiKit.NeonButton.make("Menu", "home", 22, Vector2(170, 60)).paint("gray")
 	menu.pressed.connect(func() -> void: Main.I.go("menu"))
 	h.add_child(menu)
-	var next := UiKit.NeonButton.make("Continuer dans l'Abîme" if victory else "Rejouer", "play" if victory else "replay")
+	var next := UiKit.NeonButton.make("Continuer dans l'Abîme" if victory else "Rejouer", "play" if victory else "replay", 22, Vector2(200, 60)).paint("green")
 	next.pressed.connect(func() -> void:
 		if victory:
 			Main.I.close(dim)

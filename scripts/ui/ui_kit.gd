@@ -22,6 +22,8 @@ static var _bold: FontVariation
 static var _title: Font
 static var _icons: Font
 static var _theme: Theme
+static var _small := {}
+static var _tex := {}
 
 
 static func body() -> Font:
@@ -68,6 +70,47 @@ static func box(bg: Color, border: Color, width := 2, radius := 10, pad := 10) -
 	return s
 
 
+## Texture d'interface fabriquée par tools/bake_textures.gd. Gardée en mémoire : un dessin fait dans
+## `_draw` ne retient pas sa texture.
+static func tex(id: String) -> Texture2D:
+	if not _tex.has(id):
+		_tex[id] = load("res://assets/ui/tex/%s.webp" % id)
+	return _tex[id]
+
+
+## Version réduite d'une texture, pour que les bords restent fins sur les petits éléments.
+static func small_tex(id: String, k: float) -> Texture2D:
+	var key := "%s/%.2f" % [id, k]
+	if not _small.has(key):
+		var img := tex(id).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.resize(int(img.get_width() * k), int(img.get_height() * k), Image.INTERPOLATE_LANCZOS)
+		_small[key] = ImageTexture.create_from_image(img)
+	return _small[key]
+
+
+## Style étirable à partir d'une texture. `edge` : part qui ne se déforme pas, `k` : échelle du bord.
+static func skin(id: String, edge := 32.0, pad := 16.0, tint := Color.WHITE, k := 1.0) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = tex(id) if k == 1.0 else small_tex(id, k)
+	s.set_texture_margin_all(edge * k)
+	s.set_content_margin_all(pad)
+	s.modulate_color = tint
+	return s
+
+
+## Texte de jeu vidéo : gras, cerné de sombre, avec une ombre.
+static func game_label(text: String, font_size := 22, color := TEXT) -> Label:
+	var l := label(text, font_size, color, true)
+	l.add_theme_constant_override("outline_size", maxi(5, int(font_size * 0.32)))
+	l.add_theme_color_override("font_outline_color", Color(0.09, 0.035, 0.01))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 3)
+	return l
+
+
 static func theme() -> Theme:
 	if _theme:
 		return _theme
@@ -75,17 +118,17 @@ static func theme() -> Theme:
 	t.default_font = body()
 	t.default_font_size = 18
 	t.set_color("font_color", "Label", TEXT)
-	t.set_stylebox("normal", "Button", box(Color("2c1204"), NEON, 2, 10, 14))
-	t.set_stylebox("hover", "Button", box(Color("43200a"), NEON_BRIGHT, 2, 10, 14))
-	t.set_stylebox("pressed", "Button", box(Color("5c2a0a"), GOLD, 2, 10, 14))
-	t.set_stylebox("disabled", "Button", box(Color("140a04"), Color("4a2c1a"), 2, 10, 14))
+	t.set_stylebox("normal", "Button", skin("btn_orange", 32, 16, Color.WHITE, 0.66))
+	t.set_stylebox("hover", "Button", skin("btn_orange", 32, 16, Color(1.14, 1.12, 1.08), 0.66))
+	t.set_stylebox("pressed", "Button", skin("btn_orange", 32, 16, Color(0.82, 0.8, 0.8), 0.66))
+	t.set_stylebox("disabled", "Button", skin("btn_gray", 32, 16, Color.WHITE, 0.66))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_hover_color", "Button", TEXT)
 	t.set_color("font_pressed_color", "Button", GOLD)
 	t.set_color("font_disabled_color", "Button", Color("7a5a48"))
 	t.set_font("font", "Button", bold())
-	t.set_stylebox("panel", "PanelContainer", box(Color(PANEL, 0.97), NEON, 2, 16, 22))
+	t.set_stylebox("panel", "PanelContainer", skin("panel", 40, 34))
 	var track := box(Color("3a1c0c"), Color("3a1c0c"), 0, 6, 0)
 	track.content_margin_top = 6
 	track.content_margin_bottom = 6
@@ -117,6 +160,46 @@ static func title(text: String, font_size := 48, color := NEON_BRIGHT) -> Label:
 	l.add_theme_constant_override("shadow_offset_y", 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
+
+
+## Petite plaque pour les compteurs du HUD.
+static func plate(id := "panel_dark") -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := skin(id, 40, 0, Color.WHITE, 0.45)
+	s.content_margin_left = 20
+	s.content_margin_right = 20
+	s.content_margin_top = 6
+	s.content_margin_bottom = 10
+	p.add_theme_stylebox_override("panel", s)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+## Portrait présenté comme une carte dorée.
+static func portrait(art: Texture2D, caption: String, width: float, frame := "frame_gold") -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(width, width * 1.5)
+	c.size = c.custom_minimum_size
+	c.pivot_offset = c.size * 0.5
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for part: Array in [
+		[tex("card_shadow"), Vector2(-0.09, -0.05), Vector2(1.2, 1.2)],
+		[art, Vector2(0.075, 0.05), Vector2(0.85, 0.9)], [tex(frame), Vector2.ZERO, Vector2.ONE],
+	]:
+		var t := TextureRect.new()
+		t.texture = part[0]
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.position = c.size * part[1]
+		t.size = c.size * part[2]
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(t)
+	var l := game_label(caption, int(width * 0.125))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.position = c.size * Vector2(0.08, 0.68)
+	l.size = c.size * Vector2(0.84, 0.1)
+	c.add_child(l)
+	return c
 
 
 ## Paragraphe à largeur fixe, avec retour à la ligne.
@@ -212,29 +295,38 @@ class NeonButton extends Button:
 	var text_node: Label
 	var price_node: Label
 	var coin: Icon
-	var _row: HBoxContainer
+	var _row: BoxContainer
 
-	static func make(caption: String, icon_kind := "", font_size := 20, min_size := Vector2(0, 48)) -> NeonButton:
+	static func make(caption: String, icon_kind := "", font_size := 20, min_size := Vector2(0, 48), stacked := false) -> NeonButton:
 		var b := NeonButton.new()
 		b.custom_minimum_size = min_size
-		b._row = HBoxContainer.new()
+		b._row = BoxContainer.new()
+		b._row.vertical = stacked
 		b._row.alignment = BoxContainer.ALIGNMENT_CENTER
-		b._row.add_theme_constant_override("separation", 7)
+		b._row.add_theme_constant_override("separation", -3 if stacked else 7)
 		b._row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(b._row)
 		b._row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		b._row.offset_bottom = -5
 		if icon_kind != "":
-			b.icon_node = Icon.make(icon_kind, font_size * 1.25, UiKit.NEON_BRIGHT)
+			b.icon_node = Icon.make(icon_kind, font_size * (1.5 if stacked else 1.25), UiKit.TEXT)
+			b.icon_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			b._row.add_child(b.icon_node)
-		b.text_node = UiKit.label(caption, font_size, UiKit.TEXT, true)
+		b.text_node = UiKit.game_label(caption, font_size)
 		b.text_node.visible = caption != ""
+		b.text_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b._row.add_child(b.text_node)
-		b.price_node = UiKit.label("", font_size, UiKit.GOLD, true)
+		var cost := HBoxContainer.new()
+		cost.alignment = BoxContainer.ALIGNMENT_CENTER
+		cost.add_theme_constant_override("separation", 4)
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b._row.add_child(cost)
+		b.price_node = UiKit.game_label("", font_size, UiKit.GOLD)
 		b.price_node.visible = false
-		b._row.add_child(b.price_node)
+		cost.add_child(b.price_node)
 		b.coin = Icon.make("coin", font_size, UiKit.GOLD)
 		b.coin.visible = false
-		b._row.add_child(b.coin)
+		cost.add_child(b.coin)
 		b._row.minimum_size_changed.connect(b._fit)
 		b._fit()
 		b.button_down.connect(b._anim.bind(0.94, 0.05))
@@ -244,8 +336,14 @@ class NeonButton extends Button:
 			Sfx.vibrate(8))
 		return b
 
+	## Couleur : "orange", "red", "green", "blue", "purple" ou "gray".
+	func paint(color: String) -> NeonButton:
+		for st: Array in [["normal", Color.WHITE], ["hover", Color(1.14, 1.12, 1.08)], ["pressed", Color(0.82, 0.8, 0.8)]]:
+			add_theme_stylebox_override(st[0], UiKit.skin("btn_" + color, 32, 16, st[1], 0.66))
+		return self
+
 	func _fit() -> void:
-		custom_minimum_size.x = maxf(custom_minimum_size.x, _row.get_combined_minimum_size().x + 28)
+		custom_minimum_size.x = maxf(custom_minimum_size.x, _row.get_combined_minimum_size().x + (18 if _row.vertical else 38))
 
 	func caption(t: String) -> void:
 		text_node.text = t
@@ -257,8 +355,8 @@ class NeonButton extends Button:
 		coin.visible = n >= 0
 
 	func enable(on: bool) -> void:
-		_row.modulate.a = 1.0 if on else 0.42
-		self_modulate.a = 1.0 if on else 0.6
+		_row.modulate = Color.WHITE if on else Color(0.62, 0.58, 0.55)
+		self_modulate = Color.WHITE if on else Color(0.5, 0.47, 0.46)
 
 	func _anim(s: float, t: float) -> void:
 		pivot_offset = size * 0.5

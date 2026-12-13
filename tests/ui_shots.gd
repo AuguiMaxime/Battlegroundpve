@@ -114,6 +114,14 @@ func _ready() -> void:
 	await _snap("14_aide")
 	_main.close_all()
 
+	gs._toggle_freeze()
+	await _pause(0.5)
+	await _snap("15_gel")
+	Game.refresh()
+	await _pause(0.22)
+	await _snap("16_relance")
+	await _pause(0.8)
+
 	# Sauvegarde et reprise
 	Game.save()
 	Profile.save_file()
@@ -124,17 +132,38 @@ func _ready() -> void:
 	gs = _main.screen
 	var turn_before := Game.turn
 	gs._start_fight()
-	for i in 9:
-		await _pause(0.95)
-		await _snap("2%d_combat" % i)
+	for i in 24:
+		await _pause(0.33)
+		await _snap("2%02d_combat" % i)
 
-	for i in 60:
-		if not _main.screen is CombatScreen:
+	for i in 400:
+		if not _main.screen is CombatScreen or _main.screen._skip_b.disabled:
 			break
-		await _pause(0.5)
+		await _pause(0.1)
+	await _pause(0.6)
+	await _snap("25_victoire")
+	await _pause(2.6)
 	_expect(_main.screen is GameScreen and Game.turn == turn_before + 1, "le combat revient à la taverne au tour suivant")
 	await _pause(0.6)
 	await _snap("30_apres_combat")
+	# Défaite : une équipe faible face à Satan, en vitesse maximale, pour voir la fin complète.
+	Game.turn = 15
+	for i in Game.BOARD:
+		if i > 2:
+			Game.board[i] = null
+	Profile.settings["speed"] = 2
+	var hp := Game.hp
+	_main.go("combat")
+	await _pause(0.75)
+	await _snap("40_boss")
+	for i in 120:
+		await _pause(0.25)
+		if _main.screen is CombatScreen and _main.screen._skip_b.disabled:
+			break
+	await _pause(0.75)
+	await _snap("41_defaite")
+	await _pause(2.6)
+	_expect(_main.screen is GameScreen and Game.hp == hp - 1, "perdre contre Satan coûte un cœur")
 	_main.go("menu")
 	await _pause(1.4)
 	await _snap("31_menu_continuer")
