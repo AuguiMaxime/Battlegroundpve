@@ -32,7 +32,10 @@ var _art: TextureRect
 var _frame: TextureRect
 var _back: TextureRect
 var _over: Control
-var _mats: Array[ShaderMaterial] = []
+## Un seul shader par carte, posé seulement quand un effet l'exige : sans lui, les cartes se
+## dessinent groupées, ce qui compte sur téléphone.
+var _mat: ShaderMaterial
+var _flash := 0.0
 var _pulse := {"atk": 1.0, "hp": 1.0}
 var _move: Tween
 var _pop: Tween
@@ -47,19 +50,12 @@ static func make(c: CardInst, width: float) -> CardView:
 	return v
 
 
-func _picture(texture: Texture2D, shaded: bool) -> TextureRect:
+func _picture(texture: Texture2D) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = texture
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_SCALE
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if shaded:
-		var m := ShaderMaterial.new()
-		m.shader = SHADER
-		m.set_shader_parameter("fade_bottom", 0.0)
-		m.set_shader_parameter("radius", 0.5)
-		t.material = m
-		_mats.append(m)
 	add_child(t)
 	return t
 
@@ -73,12 +69,12 @@ func _layer(draw_func: Callable) -> Control:
 
 
 func _build() -> void:
-	_shadow = _picture(UiKit.tex("card_shadow"), false)
+	_shadow = _picture(UiKit.tex("card_shadow"))
 	_under = _layer(_draw_under)
-	_art = _picture(null, true)
-	_frame = _picture(null, true)
+	_art = _picture(null)
+	_frame = _picture(null)
 	_over = _layer(_draw_over)
-	_back = _picture(UiKit.tex("card_back"), false)
+	_back = _picture(UiKit.tex("card_back"))
 	_back.visible = false
 
 
@@ -89,8 +85,8 @@ func resize_to(width: float) -> void:
 		c.size = size
 	_art.position = size * Vector2(0.075, 0.05)
 	_art.size = size * Vector2(0.85, 0.9)
-	for m in _mats:
-		m.set_shader_parameter("card_size", size)
+	if _mat:
+		_mat.set_shader_parameter("card_size", size)
 	_place_shadow()
 	_redraw_layers()
 
@@ -127,15 +123,32 @@ func sync() -> void:
 	elif Cards.TOKENS.has(card.id):
 		style = "enemy"
 	_frame.texture = UiKit.tex("frame_" + style)
-	for m in _mats:
-		m.set_shader_parameter("shine", 1.0 if card.stars > 1 else 0.0)
 	redraw()
 
 
 func redraw() -> void:
-	for m in _mats:
-		m.set_shader_parameter("gray", 0.6 if show_cost and not affordable else 0.0)
+	_update_material()
 	_redraw_layers()
+
+
+func _update_material() -> void:
+	var gray := 0.6 if show_cost and not affordable else 0.0
+	var shine := 1.0 if card and card.stars > 1 else 0.0
+	if _flash <= 0.0 and gray == 0.0 and shine == 0.0:
+		_art.material = null
+		_frame.material = null
+		return
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+		_mat.set_shader_parameter("fade_bottom", 0.0)
+		_mat.set_shader_parameter("radius", 0.5)
+		_mat.set_shader_parameter("card_size", size)
+	_mat.set_shader_parameter("gray", gray)
+	_mat.set_shader_parameter("shine", shine)
+	_mat.set_shader_parameter("flash", _flash)
+	_art.material = _mat
+	_frame.material = _mat
 
 
 func _redraw_layers() -> void:
@@ -154,11 +167,12 @@ func pulse(stat: String) -> void:
 
 
 func flash(color: Color, strength := 0.75, time := 0.28) -> void:
-	for m in _mats:
-		m.set_shader_parameter("flash_color", color)
+	_flash = strength
+	_update_material()
+	_mat.set_shader_parameter("flash_color", color)
 	create_tween().tween_method(func(v: float) -> void:
-		for m in _mats:
-			m.set_shader_parameter("flash", v), strength, 0.0, time)
+		_flash = v
+		_update_material(), strength, 0.0, time)
 
 
 func pop(amount := 1.18) -> void:
@@ -357,7 +371,7 @@ func _price_tag(k: float) -> void:
 	tag.shadow_offset = Vector2(0, 2 * k)
 	_over.draw_style_box(tag, Rect2(at - Vector2(29, 14) * k, Vector2(58, 28) * k))
 	UiKit.draw_icon(_over, "coin", at + Vector2(13, 0) * k, 10.5 * k, UiKit.GOLD)
-	_text(str(card.cost), at + Vector2(-11, 0) * k, int(22 * k), Color.WHITE if affordable else Color("ff8a78"))
+	_text(UiKit.short(card.cost), at + Vector2(-11, 0) * k, int(22 * k), Color.WHITE if affordable else Color("ff8a78"))
 
 
 func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
@@ -370,4 +384,4 @@ func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
 		color = Color("ffb0a0")
 	elif card.stars == 1 and not Cards.TOKENS.has(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
 		color = Color("8dff9f")
-	_text(str(maxi(0, value)), at + Vector2(0, k), int(25 * k * p), color, r * 1.6)
+	_text(UiKit.short(maxi(0, value)), at + Vector2(0, k), int(25 * k * p), color, r * 1.45)

@@ -81,15 +81,15 @@ func _ready() -> void:
 	_refresh_all.call_deferred()
 	if not Game.choices.is_empty():
 		Overlays.choice.call_deferred()
-	elif not Profile.seen_help:
-		Overlays.help.call_deferred()
 	else:
 		_announce.call_deferred()
+	if Game.mode == "tuto":
+		add_child(Guide.new(self))
 
 
 func _announce() -> void:
-	var boss := Waves.is_boss(Game.turn)
-	_fx.banner("Tour %d" % Game.turn, ("Boss : " if boss else "") + Waves.wave_name(Game.turn), UiKit.BAD if boss else UiKit.GOLD, 0.55)
+	var boss := Game.is_boss()
+	_fx.banner("%s %d" % ["Manche" if Game.mode == "campagne" else "Tour", Game.turn], ("Boss : " if boss else "") + Game.wave_name(), UiKit.BAD if boss else UiKit.GOLD, 0.55)
 
 
 func _full(c: Control) -> void:
@@ -115,7 +115,7 @@ func _build_top() -> void:
 	var p := UiKit.plate()
 	left.add_child(p)
 	_hearts = _row(p, 1)
-	for i in Game.START_HP:
+	for i in Game.max_hearts:
 		_hearts.add_child(UiKit.Icon.make("heart", 30, UiKit.HP))
 	p = UiKit.plate()
 	left.add_child(p)
@@ -212,7 +212,7 @@ func _show_wave() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 20)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(UiKit.title(Waves.wave_name(Game.turn), 44, UiKit.BAD if Waves.is_boss(Game.turn) else UiKit.NEON_BRIGHT))
+	v.add_child(UiKit.title(Game.wave_name(), 44, UiKit.BAD if Game.is_boss() else UiKit.NEON_BRIGHT))
 	var row := _row(v, 12)
 	for c in Game.enemy_team():
 		var col := VBoxContainer.new()
@@ -291,7 +291,7 @@ func _refresh_all() -> void:
 		return
 	for i in _hearts.get_child_count():
 		(_hearts.get_child(i) as UiKit.Icon).tint = UiKit.HP if i < Game.hp else Color("3a1a12")
-	_turn.text = "Tour %d%s" % [Game.turn, " / %d" % Waves.FINAL_TURN if Game.turn <= Waves.FINAL_TURN else ""]
+	_turn.text = Game.turn_text()
 	_level.text = "Taverne %d" % Game.level
 	_count_gold()
 	_up.visible = Game.level < Game.MAX_LEVEL
@@ -300,7 +300,8 @@ func _refresh_all() -> void:
 	_refresh.enable(Game.can_refresh())
 	_freeze.caption("Dégeler" if Game.frozen else "Geler")
 	_power.enable(Game.can_power())
-	_bonus.text = "Sorts +%d/+%d" % [Game.spell_atk, Game.spell_hp] if Game.spell_atk + Game.spell_hp > 0 else ""
+	_bonus.text = "Sorts +%s/+%s" % [UiKit.short(Game.spell_atk), UiKit.short(Game.spell_hp)] if Game.spell_atk + Game.spell_hp > 0 else ""
+	UiKit.fit(_bonus, 108, 15)
 	_layout_side()
 	_layout_cards()
 	_update_hint()
@@ -319,9 +320,9 @@ func _count_gold() -> void:
 	var from := _gold_shown
 	_gold_shown = Game.gold
 	if from < 0:
-		_gold.text = str(Game.gold)
+		_gold.text = UiKit.short(Game.gold)
 		return
-	create_tween().tween_method(func(v: float) -> void: _gold.text = str(roundi(v)), float(from), float(Game.gold), 0.35)
+	create_tween().tween_method(func(v: float) -> void: _gold.text = UiKit.short(roundi(v)), float(from), float(Game.gold), 0.35)
 	_gold_icon.pivot_offset = _gold_icon.size * 0.5
 	_gold_icon.scale = Vector2.ONE * 1.45
 	_gold_icon.create_tween().tween_property(_gold_icon, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -354,8 +355,8 @@ func _layout_side() -> void:
 	_freeze.size = Vector2(130, bh)
 
 	var mid := _board_y() + _board_w() * 0.75
-	_wave.text = Waves.wave_name(Game.turn)
-	_wave.add_theme_color_override("font_color", UiKit.BAD if Waves.is_boss(Game.turn) else UiKit.TEXT)
+	_wave.text = Game.wave_name()
+	_wave.add_theme_color_override("font_color", UiKit.BAD if Game.is_boss() else UiKit.TEXT)
 	for c in _preview.get_children():
 		c.queue_free()
 	var team := Game.enemy_team()
@@ -667,7 +668,8 @@ func _process(delta: float) -> void:
 			var glow := 1.1 + 0.14 * sin(_time * 4.0)
 			_fight.self_modulate = Color(glow, glow, glow)
 	if _press_view and not _dragging:
-		_press_time += delta
+		# Une image en retard ne doit pas transformer un glisser en appui long.
+		_press_time += minf(delta, 0.05)
 		if _press_time >= HOLD_TIME:
 			var c := _press_view.card
 			_press_view = null
@@ -837,7 +839,8 @@ func _details(c: CardInst) -> void:
 	else:
 		if c in Game.hand:
 			actions.append(["Utiliser" if c.is_spell() else "Poser", "", -1, func() -> void: _tap(c)])
-		actions.append(["Vendre +%d" % Game.sell_value(), "coin", -1, func() -> void: _sell(c)])
+		if Game.mode != "tuto":
+			actions.append(["Vendre +%d" % Game.sell_value(), "coin", -1, func() -> void: _sell(c)])
 	Overlays.card_info(c, actions)
 
 
@@ -949,6 +952,18 @@ func _go_fight() -> void:
 	_leaving = true
 	Game.save()
 	Main.I.go("combat")
+
+
+## Doigt perdu en route (appel, retour à l'accueil) : la carte reprend sa place.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _press_view:
+		_press_view.z_index = 0
+		_press_view.zoom(1.0)
+		_press_view.raise(0.0)
+		_press_view = null
+		_dragging = false
+		_set_hover(null)
+		_refresh_all()
 
 
 func _on_choice() -> void:

@@ -11,11 +11,18 @@ var _overlays: Control
 var _toasts: VBoxContainer
 var _fade: ColorRect
 var _switching := false
+## Mode choisi dans les menus, lu par l'écran des héros.
+var next_mode := "survie"
+var next_difficulty := "moyen"
+var _warm: Array[Texture2D] = []
 
 
 func _ready() -> void:
 	I = self
 	theme = UiKit.theme()
+	if OS.has_feature("mobile"):
+		# Inutile de vider la batterie pour un écran à 120 Hz.
+		Engine.max_fps = 60
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg = TextureRect.new()
 	_bg.texture = UiKit.tex("arena")
@@ -42,6 +49,27 @@ func _ready() -> void:
 	_fade.z_index = 70
 	Game.toast.connect(toast)
 	go("menu")
+	_preload.call_deferred()
+
+
+## Charge les effets et les cartes en tâche de fond, pour que rien ne saccade à leur première
+## apparition en plein combat.
+func _preload() -> void:
+	for id in ["fx_slash", "fx_claws", "fx_impact", "fx_smoke", "fx_rune", "arena", "slot", "tavern_wall", "board_stone", "hand_table",
+		"awning", "shelf", "frame_minion", "frame_gold", "frame_spell", "frame_enemy", "card_back", "card_shadow", "parchment"]:
+		UiKit.tex(id)
+		await get_tree().process_frame
+	var paths := []
+	for source: Dictionary in [Cards.MINIONS, Cards.TOKENS, Cards.SPELLS]:
+		for id: String in source:
+			paths.append("res://assets/cards/%s.webp" % id)
+	for p: String in paths:
+		if not ResourceLoader.exists(p):
+			continue
+		ResourceLoader.load_threaded_request(p)
+		while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		_warm.append(ResourceLoader.load_threaded_get(p))
 
 
 func _layer(c: Control) -> void:
@@ -67,6 +95,9 @@ func go(screen_name: String) -> void:
 		"game": screen = GameScreen.new()
 		"combat": screen = CombatScreen.new()
 		"collection": screen = CollectionScreen.new()
+		"campaign": screen = CampaignScreen.new()
+		"map": screen = MapScreen.new()
+		"options": screen = OptionsScreen.new()
 	_screens.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -160,5 +191,7 @@ func _back() -> void:
 		get_tree().quit()
 	elif screen is GameScreen:
 		Overlays.pause()
-	elif screen is HeroScreen or screen is CollectionScreen:
+	elif screen is HeroScreen and next_mode == "campagne":
+		go("campaign")
+	elif not screen is CombatScreen:
 		go("menu")

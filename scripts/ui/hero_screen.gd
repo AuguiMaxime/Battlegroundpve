@@ -10,7 +10,6 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 12)
 	add_child(v)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.add_child(UiKit.title("Choisissez votre héros", 50))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 22)
@@ -19,10 +18,8 @@ func _ready() -> void:
 	for id: String in Heroes.LIST:
 		row.add_child(_card(id, i))
 		i += 1
-	var back := UiKit.NeonButton.make("Retour", "home")
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(func() -> void: Main.I.go("menu"))
-	v.add_child(back)
+	v.offset_top = 56
+	UiKit.header(self, "Choisissez votre héros", func() -> void: Main.I.go("campaign" if Main.I.next_mode == "campagne" else "menu"))
 
 
 func _card(id: String, index: int) -> Control:
@@ -68,8 +65,8 @@ func _card(id: String, index: int) -> Control:
 		b.add_child(rec)
 	b.pressed.connect(func() -> void:
 		Sfx.play("power")
-		Game.new_run(id)
-		Main.I.go("game"))
+		Game.new_run(id, Main.I.next_mode, Main.I.next_difficulty)
+		Main.I.go("map" if Main.I.next_mode == "campagne" else "game"))
 	b.modulate.a = 0.0
 	b.pivot_offset = b.custom_minimum_size * 0.5
 	b.create_tween().tween_property(b, "modulate:a", 1.0, 0.2).set_delay(0.08 * index)

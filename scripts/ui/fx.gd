@@ -67,7 +67,7 @@ func burst(at: Vector2, color: Color, amount := 18, speed := 220.0, life := 0.5)
 	p.position = at
 	p.one_shot = true
 	p.explosiveness = 0.95
-	p.amount = amount
+	p.amount = _count(amount)
 	p.lifetime = life
 	p.direction = Vector2.UP
 	p.spread = 180
@@ -143,7 +143,7 @@ class Ring extends Node2D:
 static func embers(area: Vector2) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.texture = dot()
-	p.amount = 26
+	p.amount = _count(26)
 	p.lifetime = 7.0
 	p.preprocess = 7.0
 	p.position = Vector2(area.x * 0.5, area.y + 10)
@@ -165,6 +165,11 @@ static func embers(area: Vector2) -> CPUParticles2D:
 
 
 # --- Effets de combat et de taverne ---------------------------------------------------------
+
+## Particules : moitié moins si les effets sont allégés dans les options.
+static func _count(n: int) -> int:
+	return n if Profile.settings["effects"] else maxi(3, floori(n * 0.4))
+
 
 static func glow_material() -> CanvasItemMaterial:
 	if _add == null:
@@ -218,7 +223,7 @@ func sparks(at: Vector2, color: Color, amount := 20, speed := 480.0) -> void:
 	p.position = at
 	p.one_shot = true
 	p.explosiveness = 1.0
-	p.amount = amount
+	p.amount = _count(amount)
 	p.lifetime = 0.5
 	p.spread = 180
 	p.initial_velocity_min = speed * 0.25
@@ -238,7 +243,7 @@ func sparks(at: Vector2, color: Color, amount := 20, speed := 480.0) -> void:
 
 
 func puff(at: Vector2, amount := 6, width := 100.0, color := Color(0.62, 0.52, 0.45, 0.55)) -> void:
-	for i in amount:
+	for i in _count(amount):
 		var s := Sprite2D.new()
 		s.texture = UiKit.tex("fx_smoke")
 		s.position = at

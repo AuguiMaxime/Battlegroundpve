@@ -1,6 +1,7 @@
 extends Node
 ## Fabrique les textures de décor et d'interface avec bake.gdshader.
 ##   godot --path . res://tools/bake_textures.tscn
+##   ajouter -- --only=nom pour n'en refaire qu'une
 
 const GOLD := Vector3(0.98, 0.72, 0.28)
 
@@ -35,11 +36,18 @@ const LIST := {
 	"fx_impact": [12, Vector2i(256, 256), GOLD, GOLD],
 	"fx_smoke": [13, Vector2i(128, 128), GOLD, GOLD],
 	"fx_rune": [14, Vector2i(512, 512), GOLD, GOLD],
+	"parchment": [18, Vector2i(2048, 900), GOLD, GOLD],
 }
 
 
 func _ready() -> void:
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
 	for n: String in LIST:
+		if only != "" and n != only:
+			continue
 		var d: Array = LIST[n]
 		var vp := SubViewport.new()
 		vp.size = d[1]

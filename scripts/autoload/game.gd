@@ -18,6 +18,12 @@ const MAX_LEVEL := 7
 const TAVERN_COSTS := {1: 5, 2: 7, 3: 9, 4: 10, 5: 11, 6: 12}
 const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm...", "Vous avez fait une erreur."]
 
+## "survie" (15 tours puis l'Abîme), "campagne" (20 manches) ou "tuto" (deux tours guidés).
+var mode := "survie"
+var difficulty := "moyen"
+## Résultat de chaque manche jouée : "win", "lose" ou "draw".
+var results: Array = []
+var max_hearts := START_HP
 var hero := ""
 var turn := 1
 var hp := START_HP
@@ -60,11 +66,15 @@ func _clear() -> void:
 	choices = []
 
 
-func new_run(hero_id: String) -> void:
+func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen") -> void:
 	_clear()
+	mode = run_mode
+	difficulty = run_difficulty
+	results = []
 	hero = hero_id
 	turn = 1
-	hp = START_HP
+	max_hearts = Campaign.DIFFICULTIES[difficulty]["hearts"] if mode == "campagne" else START_HP
+	hp = max_hearts
 	gold_bonus = 0
 	level = 1
 	upgrade_cost = TAVERN_COSTS[1]
@@ -80,18 +90,38 @@ func new_run(hero_id: String) -> void:
 	run_seed = rng.randi() % 1000000
 	gold = max_gold()
 	_roll_shop()
-	if autosave:
+	if mode == "tuto":
+		_tuto_shop()
+	if autosave and mode != "tuto":
 		Profile.runs += 1
 	save()
 	changed.emit()
 
 
 func max_gold() -> int:
-	return mini(10, 2 + turn) + gold_bonus
+	return mini(10, 2 + turn) + gold_bonus + (int(Campaign.DIFFICULTIES[difficulty]["gold"]) if mode == "campagne" else 0)
 
 
 func enemy_team() -> Array[CardInst]:
-	return Waves.team(turn, run_seed)
+	return Campaign.team(turn, difficulty) if mode == "campagne" else Waves.team(turn, run_seed)
+
+
+func is_boss() -> bool:
+	return Campaign.is_boss(turn) if mode == "campagne" else Waves.is_boss(turn)
+
+
+func wave_name() -> String:
+	return Campaign.round_name(turn) if mode == "campagne" else Waves.wave_name(turn)
+
+
+func final_turn() -> int:
+	return Campaign.ROUNDS if mode == "campagne" else Waves.FINAL_TURN
+
+
+## « Manche 4 / 20 » ou « Tour 4 / 15 ». Dans l'Abîme, il n'y a plus de dernier tour.
+func turn_text() -> String:
+	var word := "Manche" if mode == "campagne" else "Tour"
+	return "%s %d%s" % [word, turn, " / %d" % final_turn() if turn <= final_turn() and mode != "tuto" else ""]
 
 
 # --- Taverne --------------------------------------------------------------------------------
@@ -516,6 +546,9 @@ func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
 ## Applique le résultat. Renvoie "next", "victory" (Satan vaincu) ou "over".
 func end_combat() -> String:
 	var outcome := last_outcome
+	results.append(outcome)
+	if mode == "tuto":
+		return _end_tuto_turn()
 	if outcome == "lose":
 		hp -= 1
 	if hp <= 0:
@@ -523,15 +556,19 @@ func end_combat() -> String:
 		_finish(false)
 		return "over"
 	var victory := false
-	if turn == Waves.FINAL_TURN and not won:
+	if turn == final_turn() and not won:
 		# Satan doit tomber : un échec coûte un cœur, et on retente le tour.
 		if outcome != "win":
 			_next_turn(false)
 			return "next"
 		won = true
 		victory = true
-		if autosave:
-			Profile.record(hero, turn, true)
+		if mode == "campagne":
+			# La campagne s'arrête là : pas d'Abîme après la vingtième manche.
+			over = true
+			_finish(true)
+			return "victory"
+		_record(true)
 	_next_turn(true)
 	return "victory" if victory else "next"
 
@@ -561,8 +598,7 @@ func _next_turn(advance: bool) -> void:
 			pool.erase(o)
 			opts.append(o)
 		_offer("bonus", opts)
-	if autosave:
-		Profile.record(hero, turn, false)
+	_record(false)
 	save()
 	changed.emit()
 
@@ -588,8 +624,40 @@ func _start_of_turn() -> void:
 func _finish(victory: bool) -> void:
 	if not autosave:
 		return
-	Profile.run = {}
-	Profile.record(hero, turn, victory)
+	Profile.set_run(mode, {})
+	_record(victory)
+
+
+func _record(victory: bool) -> void:
+	if not autosave or mode == "tuto":
+		return
+	if mode == "campagne":
+		Profile.record_campaign(difficulty, Campaign.ROUNDS if victory else turn - 1, victory, hp)
+	else:
+		Profile.record(hero, turn, victory)
+
+
+# --- Tutoriel -------------------------------------------------------------------------------
+
+## Étal arrangé : au deuxième tour, deux Champis complètent celui du premier et fusionnent.
+func _tuto_shop() -> void:
+	var ids := ["champi", "chat", "tombe"] if turn == 1 else ["champi", "champi", "robot"]
+	shop = ids.map(func(id: String) -> CardInst: return CardInst.make(id))
+	shop_spell = CardInst.make("s_canard")
+
+
+func _end_tuto_turn() -> String:
+	if turn >= 2:
+		over = true
+		return "victory"
+	turn = 2
+	gold = 10
+	upgrade_cost = 4
+	power_used = false
+	frozen = false
+	_tuto_shop()
+	changed.emit()
+	return "next"
 
 
 func abandon() -> void:
@@ -600,32 +668,38 @@ func abandon() -> void:
 # --- Sauvegarde -----------------------------------------------------------------------------
 
 func save() -> void:
-	if not autosave or over or hero == "":
+	if not autosave or over or hero == "" or mode == "tuto":
 		return
 	var pack := func(arr: Array) -> Array:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
-	Profile.run = {
+	Profile.set_run(mode, {
+		"mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
 		"hero": hero, "turn": turn, "hp": hp, "gold": gold, "gold_bonus": gold_bonus,
 		"level": level, "upgrade_cost": upgrade_cost, "frozen": frozen, "power_used": power_used,
 		"spell_atk": spell_atk, "spell_hp": spell_hp, "tree_bonus": tree_bonus,
 		"sell_bonus": sell_bonus, "won": won, "run_seed": run_seed, "choices": choices,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
 		"shop_spell": null if shop_spell == null else shop_spell.to_dict(),
-	}
+	})
 	Profile.save_file()
 
 
-func has_save() -> bool:
-	return Heroes.LIST.has(Profile.run.get("hero", "")) and Profile.run.get("board", []).size() == BOARD
+func has_save(which := "survie") -> bool:
+	var d := Profile.get_run(which)
+	return Heroes.LIST.has(d.get("hero", "")) and d.get("board", []).size() == BOARD
 
 
-func resume() -> bool:
-	if not has_save():
+func resume(which := "survie") -> bool:
+	if not has_save(which):
 		return false
-	var d: Dictionary = Profile.run
+	var d := Profile.get_run(which)
 	_clear()
 	over = false
 	hero = d["hero"]
+	mode = which
+	difficulty = d.get("difficulty", "moyen")
+	results = d.get("results", [])
+	max_hearts = int(d.get("max_hearts", START_HP))
 	for k in ["turn", "hp", "gold", "gold_bonus", "level", "upgrade_cost", "spell_atk", "spell_hp", "tree_bonus", "sell_bonus", "run_seed"]:
 		set(k, int(d[k]))
 	for k in ["frozen", "power_used", "won"]:

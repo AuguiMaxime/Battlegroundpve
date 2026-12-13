@@ -1,75 +1,106 @@
 class_name MenuScreen
 extends Control
-## Accueil : reprise, nouvelle partie, collection et réglages.
-
-const SHOWCASE := ["gorille", "phenix", "ours_alpha", "satan", "zeus"]
+## Accueil : les modes de jeu en grandes tuiles, puis tutoriel, options et records.
 
 
 func _ready() -> void:
 	Sfx.music("menu")
-	_fan()
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 16)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	box.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	box.offset_left = 70 + UiKit.safe_margins(self).x
-	box.offset_right = box.offset_left + 470
-	var name_l := UiKit.title("Mini\nBattleground", 60)
-	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var name_l := UiKit.title("Mini Battleground", 66)
+	name_l.add_theme_constant_override("outline_size", 18)
+	name_l.add_theme_color_override("font_outline_color", UiKit.BG)
 	box.add_child(name_l)
-	var best := Profile.best_turn()
-	box.add_child(UiKit.label("Recrutez, fusionnez, survivez." if best == 0 else "Record : tour %d" % best, 20, UiKit.MUTED))
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 10
-	box.add_child(gap)
-	if Game.has_save():
-		var r := Profile.run
-		_button(box, "Continuer · tour %d, %s" % [int(r["turn"]), Heroes.LIST[r["hero"]]["name"]], "play", func() -> void:
-			if Game.resume():
-				Main.I.go("game"), "green")
-	_button(box, "Nouvelle partie", "sword", _new_game, "red")
-	_button(box, "Collection", "book", func() -> void: Main.I.go("collection"))
+
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 30)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(row)
-	_button(row, "Réglages", "gear", Overlays.settings, "gray")
-	_button(row, "Aide", "help", Overlays.help, "gray")
+	var camp := "20 manches, 4 boss, 3 difficultés"
+	if Game.has_save("campagne"):
+		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
+	var surv := "Tenez le plus longtemps possible"
+	if Game.has_save():
+		surv = "En cours : tour %d" % int(Profile.run["turn"])
+	elif Profile.best_turn() > 0:
+		surv = "Record : tour %d" % Profile.best_turn()
+	_tile(row, "satan", "Campagne", camp, "flag", _campaign)
+	_tile(row, "phenix", "Survie", surv, "infinite", _survival)
+	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size()), "book",
+		func() -> void: Main.I.go("collection"))
+
+	var bar := HBoxContainer.new()
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 14)
+	box.add_child(bar)
+	_button(bar, "Tutoriel", "school", Guide.start, "blue")
+	_button(bar, "Options", "gear", func() -> void: Main.I.go("options"), "orange")
+	_button(bar, "Records", "trophy", Overlays.records, "purple")
+	_button(bar, "Quitter", "exit", func() -> void: get_tree().quit(), "gray")
 
 
-func _button(parent: Control, text: String, icon: String, action: Callable, color := "orange") -> void:
-	var b := UiKit.NeonButton.make(text, icon, 22, Vector2(0, 64)).paint(color)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _tile(row: Control, art: String, title: String, sub: String, icon: String, action: Callable) -> void:
+	var b := UiKit.tile(Cards.art(art), Vector2(300, 448), Vector2(266, 412))
+	b.pressed.connect(func() -> void:
+		Sfx.play("click")
+		Sfx.vibrate(10)
+		action.call())
+	var i := UiKit.Icon.make(icon, 58, UiKit.GOLD)
+	i.position = Vector2(121, 296)
+	i.size = Vector2(58, 58)
+	b.add_child(i)
+	var t := UiKit.title(title, 42, UiKit.GOLD)
+	t.add_theme_constant_override("outline_size", 14)
+	t.add_theme_color_override("font_outline_color", UiKit.BG)
+	t.position = Vector2(10, 348)
+	t.size = Vector2(280, 50)
+	b.add_child(t)
+	var s := UiKit.game_label(sub)
+	UiKit.fit(s, 250, 18)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s.position = Vector2(10, 398)
+	s.size = Vector2(280, 26)
+	b.add_child(s)
+	row.add_child(b)
+	UiKit.enter(b, row.get_child_count() * 0.09)
+
+
+func _button(parent: Control, text: String, icon: String, action: Callable, color: String) -> void:
+	var b := UiKit.NeonButton.make(text, icon, 21, Vector2(212, 64)).paint(color)
 	b.pressed.connect(action)
 	parent.add_child(b)
 
 
-func _new_game() -> void:
-	if Game.has_save():
-		Overlays.confirm("Une partie est en cours. La remplacer par une nouvelle ?", "Nouvelle partie", func() -> void: Main.I.go("heroes"))
-	else:
-		Main.I.go("heroes")
+## Première partie : le tutoriel est proposé avant tout.
+func _offer_tuto(then: Callable) -> void:
+	if Profile.seen_help:
+		then.call()
+		return
+	Overlays.first_time(then)
 
 
-func _fan() -> void:
-	var view := get_viewport_rect().size
-	var r := minf(view.y, 760.0) * 0.94
-	var pivot := Vector2(view.x * 0.71, view.y * 0.48 + r)
-	for i in SHOWCASE.size():
-		var a := (i - 2) * 0.18
-		var v := CardView.make(CardInst.make(SHOWCASE[i]), 200)
-		add_child(v)
-		var at := pivot + Vector2.UP.rotated(a) * r - v.size * 0.5
-		v.position = Vector2(view.x * 0.7 - 120, view.y + 40)
-		v.modulate.a = 0.0
-		var tw := v.create_tween().set_parallel()
-		tw.tween_property(v, "position", at, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.1 + i * 0.07)
-		tw.tween_property(v, "rotation", a, 0.6).set_delay(0.1 + i * 0.07)
-		tw.tween_property(v, "modulate:a", 1.0, 0.2).set_delay(0.1 + i * 0.07)
-		tw.chain().tween_callback(_float.bind(v, at.y, i))
+func _campaign() -> void:
+	_offer_tuto(func() -> void: Main.I.go("campaign"))
 
 
-func _float(v: CardView, y: float, i: int) -> void:
-	var tw := v.create_tween().set_loops()
-	tw.tween_property(v, "position:y", y - 10, 1.6 + i * 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(v, "position:y", y, 1.6 + i * 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+func _survival() -> void:
+	_offer_tuto(func() -> void:
+		if not Game.has_save():
+			_new_survival()
+			return
+		var r := Profile.run
+		Overlays.resume_or_new("Partie en cours : tour %d avec %s." % [int(r["turn"]), Heroes.LIST[r["hero"]]["name"]],
+			func() -> void:
+				if Game.resume():
+					Main.I.go("game"),
+			_new_survival))
+
+
+func _new_survival() -> void:
+	Main.I.next_mode = "survie"
+	Main.I.go("heroes")

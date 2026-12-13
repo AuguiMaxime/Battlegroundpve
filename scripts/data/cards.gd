@@ -155,8 +155,13 @@ static func tags(id: String) -> Array:
 	return [] if is_spell(id) else row(id)[5]
 
 
+static var _art := {}
+
+
 static func art(id: String) -> Texture2D:
-	return load("res://assets/cards/%s.webp" % id)
+	if not _art.has(id):
+		_art[id] = load("res://assets/cards/%s.webp" % id)
+	return _art[id]
 
 
 static func minions(min_tier: int, max_tier: int) -> Array[String]:

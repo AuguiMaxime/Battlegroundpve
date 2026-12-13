@@ -59,6 +59,90 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 	view.create_tween().tween_property(view, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Petite fiche affichée tant que le doigt reste posé sur une carte.
+static func tip(card: CardInst, atk: int, hp: int) -> Control:
+	var pv := _panel(6)
+	pv[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pv[1].add_child(UiKit.label(card.title(), 25, UiKit.GOLD, true))
+	pv[1].add_child(UiKit.label("%d d'attaque · %d points de vie" % [atk, hp], 16, UiKit.MUTED))
+	pv[1].add_child(UiKit.paragraph(Cards.describe(card.id, card.stars, Game.spell_atk, Game.spell_hp), 320, 19))
+	for t: String in Cards.tags(card.id):
+		pv[1].add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 320, 15, UiKit.MUTED))
+	return pv[0]
+
+
+## Question à deux boutons, le premier étant la réponse conseillée.
+static func _ask(title: String, text: String, yes: Array, no: Array) -> void:
+	var pv := _panel(18)
+	pv[1].add_child(UiKit.title(title, 36, UiKit.GOLD))
+	var l := UiKit.paragraph(text, 520, 21)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv[1].add_child(l)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 14)
+	pv[1].add_child(h)
+	for a: Array in [no + ["gray"], yes + ["green"]]:
+		var b := UiKit.NeonButton.make(a[0], a[1], 20, Vector2(240, 60)).paint(a[3])
+		b.pressed.connect(func() -> void:
+			Main.I.close()
+			a[2].call())
+		h.add_child(b)
+	Main.I.open(pv[0])
+
+
+static func resume_or_new(text: String, resume: Callable, fresh: Callable) -> void:
+	_ask("Reprendre ?", text, ["Reprendre", "play", resume], ["Nouvelle partie", "replay", fresh])
+
+
+static func first_time(then: Callable) -> void:
+	_ask("Première partie ?", "Le tutoriel vous apprend à jouer en deux tours, environ deux minutes.", ["Faire le tuto", "school", Guide.start],
+		["Non merci", "close", func() -> void:
+			Profile.seen_help = true
+			Profile.save_file()
+			then.call()])
+
+
+static func tuto_done() -> void:
+	_ask("Vous êtes prêt !", "Vous connaissez l'essentiel. Le reste s'apprend en jouant : testez des fusions, des sorts et des combinaisons.",
+		["Campagne", "flag", func() -> void: Main.I.go("campaign")], ["Menu", "home", func() -> void: Main.I.go("menu")])
+
+
+static func records() -> void:
+	var pv := _panel(14)
+	var v: VBoxContainer = pv[1]
+	v.add_child(UiKit.title("Records", 40, UiKit.GOLD))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 50)
+	v.add_child(cols)
+	var lists := [["Survie", []], ["Campagne", []]]
+	for id: String in Heroes.LIST:
+		var r: Dictionary = Profile.records.get(id, {})
+		lists[0][1].append([Heroes.LIST[id]["name"], "Tour %d" % int(r["best"]) if int(r.get("best", 0)) > 0 else "-", int(r.get("wins", 0))])
+	for id: String in Campaign.DIFFICULTIES:
+		var r: Dictionary = Profile.campaign.get(id, {})
+		lists[1][1].append([Campaign.DIFFICULTIES[id]["name"], "%d / %d" % [int(r.get("best", 0)), Campaign.ROUNDS], int(r.get("wins", 0))])
+	for list: Array in lists:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 10)
+		cols.add_child(col)
+		col.add_child(UiKit.label(list[0], 24, UiKit.NEON_BRIGHT, true))
+		for line: Array in list[1]:
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 10)
+			col.add_child(h)
+			var n := UiKit.label(line[0], 20)
+			n.custom_minimum_size.x = 130
+			h.add_child(n)
+			var best := UiKit.label(line[1], 20, UiKit.GOLD, true)
+			best.custom_minimum_size.x = 90
+			h.add_child(best)
+			h.add_child(UiKit.Icon.make("trophy", 26, UiKit.GOLD if line[2] > 0 else Color("4a2c1a")))
+			h.add_child(UiKit.label(str(line[2]), 20))
+	_close_button(v)
+	Main.I.open(pv[0])
+
+
 static func choice() -> void:
 	if Game.choices.is_empty():
 		return
@@ -106,9 +190,10 @@ static func choice() -> void:
 
 static func _slider(parent: Control, text: String, key: String) -> void:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	var l := UiKit.label(text, 20)
-	l.custom_minimum_size.x = 130
+	h.add_theme_constant_override("separation", 14)
+	h.add_child(UiKit.Icon.make(key if key == "music" else "sound", 34, UiKit.NEON_BRIGHT))
+	var l := UiKit.label(text, 21, UiKit.TEXT, true)
+	l.custom_minimum_size.x = 100
 	h.add_child(l)
 	var s := HSlider.new()
 	s.custom_minimum_size = Vector2(300, 44)
@@ -121,6 +206,7 @@ static func _slider(parent: Control, text: String, key: String) -> void:
 	s.drag_ended.connect(func(_c: bool) -> void:
 		Sfx.play("buy")
 		Profile.save_file())
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(s)
 	parent.add_child(h)
 
@@ -211,13 +297,14 @@ static func confirm(text: String, yes: String, action: Callable) -> void:
 
 
 static func finish(victory: bool) -> void:
+	var campaign := Game.mode == "campagne"
 	var pv := _panel(16)
 	var v: VBoxContainer = pv[1]
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(UiKit.title("Satan est vaincu !" if victory else "Fin de partie", 56, UiKit.GOLD if victory else UiKit.BAD))
-	var text := "Vous avez triomphé des 15 vagues avec %s." % Heroes.LIST[Game.hero]["name"]
+	var text := "Vous avez triomphé des %d manches avec %s." % [Game.final_turn(), Heroes.LIST[Game.hero]["name"]]
 	if not victory:
-		text = "%s tombe au tour %d, face à « %s »." % [Heroes.LIST[Game.hero]["name"], Game.turn, Waves.wave_name(Game.turn)]
+		text = "%s tombe %s %d, face à « %s »." % [Heroes.LIST[Game.hero]["name"], "à la manche" if campaign else "au tour", Game.turn, Game.wave_name()]
 		if Game.won:
 			text += "\nSatan avait déjà mordu la poussière. Bravo !"
 	var l := UiKit.paragraph(text, 560, 22)
@@ -231,7 +318,10 @@ static func finish(victory: bool) -> void:
 		holder.add_child(CardView.make(c, 92))
 		team.add_child(holder)
 	v.add_child(team)
-	v.add_child(_centered("Meilleur tour atteint : %d" % Profile.best_turn()))
+	if campaign:
+		v.add_child(_centered("Campagne %s : %d / %d manches" % [Campaign.DIFFICULTIES[Game.difficulty]["name"].to_lower(), int(Profile.campaign.get(Game.difficulty, {}).get("best", 0)), Campaign.ROUNDS]))
+	else:
+		v.add_child(_centered("Meilleur tour atteint : %d" % Profile.best_turn()))
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 14)
@@ -244,10 +334,14 @@ static func finish(victory: bool) -> void:
 	var menu := UiKit.NeonButton.make("Menu", "home", 22, Vector2(170, 60)).paint("gray")
 	menu.pressed.connect(func() -> void: Main.I.go("menu"))
 	h.add_child(menu)
-	var next := UiKit.NeonButton.make("Continuer dans l'Abîme" if victory else "Rejouer", "play" if victory else "replay", 22, Vector2(200, 60)).paint("green")
+	var next := UiKit.NeonButton.make("Campagne" if campaign else "Continuer dans l'Abîme" if victory else "Rejouer", "play" if victory else "replay", 22, Vector2(200, 60)).paint("green")
 	next.pressed.connect(func() -> void:
+		if campaign:
+			Main.I.go("campaign")
+			return
 		if victory:
 			Main.I.close(dim)
+		Main.I.next_mode = "survie"
 		Main.I.go("game" if victory else "heroes"))
 	h.add_child(next)
 

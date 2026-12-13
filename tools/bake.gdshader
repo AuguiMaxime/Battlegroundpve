@@ -390,6 +390,19 @@ void fragment() {
 		if (length(q) < px.x * 0.34) {
 			c = over(c, vec4(0.55, 0.7, 0.85, r.a * 0.2));
 		}
+	} else if (mode == 18) {
+		// Parchemin aux bords déchirés et brûlés
+		vec2 q = p - px * 0.5;
+		float tear = (fbm(p / 26.0) - 0.5) * 34.0 + (fbm(p / 7.0) - 0.5) * 9.0;
+		float d = rbox(q, px * 0.5 - 34.0, 22.0) + tear;
+		float shadow = rbox(q - vec2(0.0, 10.0), px * 0.5 - 34.0, 22.0) + tear;
+		c = vec4(0.0, 0.0, 0.0, 0.6 * smoothstep(22.0, -8.0, shadow));
+		float n = fbm(p / 180.0) * 0.6 + fbm(p / 34.0) * 0.4;
+		vec3 paper = mix(vec3(0.66, 0.49, 0.28), vec3(0.93, 0.8, 0.56), smoothstep(0.25, 0.72, n));
+		paper *= 0.93 + 0.14 * noise(p * vec2(0.5, 0.08));
+		paper = mix(paper, vec3(0.5, 0.31, 0.13), smoothstep(0.62, 0.75, fbm(p / 95.0 + 20.0)) * 0.35);
+		paper = mix(paper, vec3(0.2, 0.09, 0.03), smoothstep(-70.0, 0.0, d) * 0.85);
+		c = over(c, vec4(paper, aa(d)));
 	}
 	COLOR = c;
 }

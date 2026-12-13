@@ -49,10 +49,13 @@ var _margin := Vector2.ZERO
 var _attacker: CardView
 var _hit_from := Vector2.ZERO
 var _camera: Tween
+var _tip: Control
+var _hold_at := Vector2.INF
+var _hold_time := 0.0
 
 
 func _ready() -> void:
-	var boss := Waves.is_boss(Game.turn)
+	var boss := Game.is_boss()
 	Sfx.music("boss" if boss else "combat")
 	_margin = UiKit.safe_margins(self)
 	_arena = Control.new()
@@ -129,6 +132,9 @@ func _draw_ground() -> void:
 
 
 func _process(delta: float) -> void:
+	_hold(delta)
+	if _shake > 0.0 and not Profile.settings["shake"]:
+		_shake = 0.0
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 46.0)
 		_arena.position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
@@ -161,6 +167,42 @@ func _rate() -> float:
 func _wait(t: float) -> void:
 	if not _skip and is_inside_tree():
 		await get_tree().create_timer(t / _rate()).timeout
+	# Le combat attend pendant qu'on lit une carte.
+	while _tip and not _skip and is_inside_tree():
+		await get_tree().process_frame
+
+
+# --- Lire une carte : appui long ------------------------------------------------------------
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		_hold_at = e.position if e.pressed else Vector2.INF
+		_hold_time = 0.0
+		if not e.pressed and _tip:
+			_tip.queue_free()
+			_tip = null
+
+
+func _hold(delta: float) -> void:
+	if _hold_at == Vector2.INF or _tip:
+		return
+	_hold_time += minf(delta, 0.05)
+	if _hold_time < 0.3:
+		return
+	for v: CardView in _views.values():
+		if Rect2(v.position, v.size).has_point(_hold_at):
+			_tip = Overlays.tip(v.card, v.atk, v.hp)
+			_hud.add_child(_tip)
+			_tip.reset_size()
+			var x := v.position.x + v.size.x + 14
+			if x + _tip.size.x > size.x - 10:
+				x = v.position.x - _tip.size.x - 14
+			_tip.position = Vector2(x, clampf(v.center().y - _tip.size.y * 0.5, 10, size.y - _tip.size.y - 10))
+			UiKit.enter(_tip, 0.0)
+			Sfx.vibrate(12)
+			break
+	if _tip == null:
+		_hold_at = Vector2.INF
 
 
 # --- Caméra ---------------------------------------------------------------------------------
@@ -243,7 +285,7 @@ func _build_bars(player: Array, enemies: Array, lead: CardInst) -> void:
 	for side in 2:
 		var b := TeamBar.new()
 		b.setup(Heroes.art(Game.hero) if side == 0 else Cards.art(lead.id),
-			Heroes.LIST[Game.hero]["name"] if side == 0 else Waves.wave_name(Game.turn),
+			Heroes.LIST[Game.hero]["name"] if side == 0 else Game.wave_name(),
 			own if side == 0 else foe, side == 1)
 		_hud.add_child(b)
 		b.size = Vector2(minf(520.0, size.x * 0.42), 50)
@@ -419,7 +461,7 @@ func _event(e: Dictionary) -> void:
 				v.hp = e["hp"]
 				v.pulse("hp")
 				_fx.pillar(v.center(), UiKit.GOOD, v.size.x)
-				_fx.number(v.center(), "+%d" % e["n"], UiKit.GOOD, 40)
+				_fx.number(v.center(), "+%s" % UiKit.short(e["n"]), UiKit.GOOD, 40)
 				Sfx.play("heal", -4.0)
 			await _wait(0.22)
 		"buff":
@@ -548,7 +590,7 @@ func _hurt(v: CardView, n: int, left: int) -> void:
 	v.pulse("hp")
 	v.flash(Color.WHITE if left > 0 else UiKit.HP, 0.9, 0.24)
 	var big := n >= maxi(8, int(v.max_hp * 0.4))
-	_fx.number(v.center() + Vector2(0, -v.size.y * 0.1), "-%d" % n, Color("ff6a52") if not big else UiKit.GOLD, 72 if big else 50)
+	_fx.number(v.center() + Vector2(0, -v.size.y * 0.1), "-%s" % UiKit.short(n), Color("ff6a52") if not big else UiKit.GOLD, 72 if big else 50)
 	Sfx.play("hit_big" if big else "hit", 0.0, randf_range(0.92, 1.08))
 	_shake = maxf(_shake, 11.0 if big else 5.0)
 	if v != _attacker:
@@ -622,10 +664,15 @@ func _finish() -> void:
 	await get_tree().create_timer(hold + 0.55).timeout
 	if not is_inside_tree():
 		return
+	if Game.mode == "tuto" and next == "victory":
+		Overlays.tuto_done()
+		return
 	match next:
 		"over": Overlays.finish(false)
 		"victory": Overlays.finish(true)
-		_: Main.I.go("game")
+		_:
+			MapScreen.from_combat = true
+			Main.I.go("map" if Game.mode == "campagne" else "game")
 
 
 ## Les survivants sautent de joie, chacun son tour.
@@ -649,11 +696,11 @@ func _break_heart(fx: Fx, before: int) -> void:
 	row.position = Vector2(size.x * 0.5, size.y * 0.5 + 125)
 	_hud.add_child(row)
 	var lost: UiKit.Icon
-	for i in Game.START_HP:
+	for i in Game.max_hearts:
 		var h := UiKit.Icon.make("heart", 60, UiKit.HP if i < before else Color("3a1a12"))
 		h.size = Vector2(60, 60)
 		h.pivot_offset = h.size * 0.5
-		h.position = Vector2((i - (Game.START_HP - 1) * 0.5) * 66 - 30, -30)
+		h.position = Vector2((i - (Game.max_hearts - 1) * 0.5) * 66 - 30, -30)
 		row.add_child(h)
 		if i == before - 1:
 			lost = h
@@ -736,20 +783,9 @@ class TeamBar extends Control:
 			s.set_corner_radius_all(6)
 			draw_style_box(s, Rect2(inner.position, Vector2(inner.size.x * part[0], inner.size.y)))
 			draw_rect(Rect2(inner.position + Vector2(4, 2), Vector2(maxf(0, inner.size.x * part[0] - 8), inner.size.y * 0.3)), Color(1, 1, 1, 0.22))
-		# Portrait rond
-		var c := Vector2(h * 0.5, h * 0.5)
-		var r := h * 0.54
-		draw_circle(c, r + 5, Color(0, 0, 0, 0.6), true, -1, true)
-		draw_circle(c, r + 3, back.border_color, true, -1, true)
-		var pts := PackedVector2Array()
-		var uvs := PackedVector2Array()
-		for i in 32:
-			var d := Vector2.from_angle(TAU * i / 32.0)
-			pts.append(c + d * r)
-			uvs.append(Vector2(0.5, 0.32) + d * Vector2(0.36, 0.24))
-		draw_colored_polygon(pts, Color.WHITE, uvs, _art)
+		UiKit.draw_face(self, _art, Vector2(h * 0.5, h * 0.5), h * 0.54, back.border_color)
 		_label(_name, Vector2(bar.position.x + 16, bar.position.y - 1), 20, UiKit.GOLD if not _enemy else Color("ffb09a"))
-		var t := str(_hp)
+		var t := UiKit.short(_hp)
 		var w := UiKit.bold().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		_label(t, Vector2(bar.get_center().x - w * 0.5, bar.get_center().y + 7), 20, Color.WHITE)
 

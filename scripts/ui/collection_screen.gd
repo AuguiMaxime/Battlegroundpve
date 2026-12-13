@@ -22,7 +22,7 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	v.add_child(top)
-	var back := UiKit.NeonButton.make("", "home")
+	var back := UiKit.NeonButton.make("", "back", 22, Vector2(64, 56)).paint("gray")
 	back.pressed.connect(func() -> void: Main.I.go("menu"))
 	top.add_child(back)
 	var title := UiKit.title("Collection", 38)

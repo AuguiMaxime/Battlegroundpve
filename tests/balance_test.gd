@@ -2,14 +2,19 @@ extends Node
 ## Fait jouer des centaines de parties à un robot simple pour mesurer la difficulté.
 ##   godot --headless --path . res://tests/balance_test.tscn -- --runs=200
 
+##   ajouter --campagne=facile, moyen ou difficile pour mesurer la campagne
+
 const CAP := 30
 
 
 func _ready() -> void:
 	var runs := 100
+	var difficulty := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--runs="):
 			runs = int(a.trim_prefix("--runs="))
+		if a.begins_with("--campagne="):
+			difficulty = a.trim_prefix("--campagne=")
 	Game.autosave = false
 	for h: String in Heroes.LIST:
 		var reached := []
@@ -17,7 +22,7 @@ func _ready() -> void:
 		var losses := {}
 		for r in runs:
 			Game.rng.seed = r * 7919 + 13
-			Game.new_run(h)
+			Game.new_run(h, "campagne" if difficulty != "" else "survie", difficulty if difficulty != "" else "moyen")
 			while not Game.over and Game.turn < CAP:
 				_play_turn()
 				var t := Game.turn

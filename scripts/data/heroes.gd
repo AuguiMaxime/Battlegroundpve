@@ -22,5 +22,11 @@ const LIST := {
 }
 
 
+## Gardées en mémoire : une image seulement dessinée serait libérée aussitôt.
+static var _art := {}
+
+
 static func art(id: String) -> Texture2D:
-	return load("res://assets/heroes/%s.webp" % id)
+	if not _art.has(id):
+		_art[id] = load("res://assets/heroes/%s.webp" % id)
+	return _art[id]

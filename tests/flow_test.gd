@@ -1,0 +1,335 @@
+extends Node
+## Menus, tutoriel, campagne et gestes au doigt (de vrais évènements tactiles, pas la souris).
+##   godot --path . --resolution 1280x720 res://tests/flow_test.tscn -- --out=DOSSIER
+
+var _out := "user://flow"
+var _main: Main
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
+	DirAccess.make_dir_recursive_absolute(_out)
+	Profile.path = "user://flow_profile.json"
+	Profile.reset_progress()
+	Profile.settings = Profile.DEFAULT_SETTINGS.duplicate()
+	Profile.settings["music"] = 0.0
+	Profile.settings["sfx"] = 0.0
+	Profile.settings["speed"] = 2
+	Game.rng.seed = 42
+	_main = load("res://scenes/main.tscn").instantiate()
+	add_child(_main)
+	await _pause(1.6)
+	await _snap("01_menu")
+	_main.screen._campaign()
+	await _pause(0.6)
+	await _snap("02_premiere_partie")
+	_main.close_all()
+	_main.go("options")
+	await _pause(0.9)
+	await _snap("03_options")
+	await _tutorial()
+	await _campaign()
+	await _touch()
+	await _numbers()
+	_main.go("menu")
+	await _pause(1.2)
+	await _snap("60_menu_en_cours")
+	Overlays.records()
+	await _pause(0.5)
+	await _snap("61_records")
+	DirAccess.remove_absolute(Profile.path)
+	get_tree().quit()
+
+
+func _tutorial() -> void:
+	Guide.start()
+	await _pause(2.2)
+	var gs: GameScreen = _main.screen
+	var g: Guide = _guide(gs)
+	_expect(g != null, "le tutoriel s'ouvre")
+	await _snap("10_tuto_bienvenue")
+	await _tap(g._next.global_position + g._next.size * 0.5)
+	await _pause(0.4)
+	await _snap("11_tuto_acheter")
+	# Toucher hors de la zone éclairée ne doit rien faire.
+	await _tap(gs._views[Game.shop[1].uid].center())
+	await _pause(0.2)
+	_expect(Game.hand.is_empty(), "le tutoriel bloque les touches hors de la zone")
+	await _tap(gs._views[Game.shop[0].uid].center())
+	await _pause(0.7)
+	_expect(Game.hand.size() == 1, "tuto : acheter au doigt")
+	await _snap("12_tuto_poser")
+	await _swipe(gs._views[Game.hand[0].uid].center(), gs._slot_pos(3) + Vector2(50, 80))
+	await _pause(0.6)
+	_expect(Game.board[3] != null, "tuto : glisser au doigt")
+	await _snap("13_tuto_appui_long")
+	var at: Vector2 = gs._views[Game.board[3].uid].center()
+	_finger(at, true)
+	await _pause(0.7)
+	_finger(at, false)
+	await _pause(0.3)
+	_expect(_main._top() != null, "tuto : l'appui long ouvre la description")
+	await _snap("14_tuto_fiche")
+	_main.close_all()
+	await _pause(0.5)
+	await _snap("15_tuto_ennemi")
+	await _tap(g._next.global_position + g._next.size * 0.5)
+	await _pause(0.4)
+	await _snap("16_tuto_combat")
+	await _tap(gs._fight.global_position + gs._fight.size * 0.5)
+	await _until(func() -> bool: return _main.screen is GameScreen and Game.turn == 2, 40)
+	_expect(Game.turn == 2 and _main.screen is GameScreen, "tuto : deuxième tour")
+	await _pause(2.2)
+	gs = _main.screen
+	g = _guide(gs)
+	await _tap(g._next.global_position + g._next.size * 0.5)
+	await _pause(0.4)
+	await _snap("17_tuto_fusion")
+	for i in 2:
+		for c: CardInst in Game.shop:
+			if c and c.id == "champi":
+				await _tap(gs._views[c.uid].center())
+				break
+		await _pause(0.9)
+	await _pause(1.5)
+	_expect(g._golden() != null, "tuto : la fusion se fait")
+	await _snap("18_tuto_doree")
+	if g._golden() in Game.hand:
+		await _swipe(gs._views[g._golden().uid].center(), gs._slot_pos(3) + Vector2(50, 80))
+	await _pause(0.7)
+	await _snap("19_tuto_ameliorer")
+	await _tap(gs._up.global_position + gs._up.size * 0.5)
+	await _pause(0.6)
+	_expect(Game.level == 2, "tuto : améliorer la taverne")
+	for i in 2:
+		await _snap("2%d_tuto" % i)
+		await _tap(g._next.global_position + g._next.size * 0.5)
+		await _pause(0.4)
+	await _tap(gs._fight.global_position + gs._fight.size * 0.5)
+	await _until(func() -> bool: return _main._top() != null, 40)
+	await _pause(0.5)
+	_expect(_main._top() != null and Game.over, "tuto : l'écran de fin s'affiche")
+	await _snap("22_tuto_fin")
+	_expect(Profile.runs == 0 and Profile.records.is_empty() and Profile.run.is_empty(), "le tuto ne compte pas dans les records")
+	_main.close_all()
+
+
+func _campaign() -> void:
+	_main.go("campaign")
+	await _pause(1.0)
+	await _snap("30_difficulte")
+	_main.screen._new("difficile")
+	await _pause(1.0)
+	await _snap("31_heros")
+	Game.new_run("vlady", "campagne", "difficile")
+	_expect(Game.hp == 3, "la campagne difficile commence avec trois cœurs")
+	_main.go("map")
+	await _pause(1.0)
+	await _snap("32_carte_debut")
+	await _tap(_main.screen._node(20))
+	await _pause(0.5)
+	_expect(_main.screen._picked == 20 and _main.screen._go.disabled, "toucher une étape montre son équipe")
+	await _snap("33_carte_satan")
+	# Milieu de campagne, puis un vrai combat qui revient à la carte.
+	Game.turn = 7
+	Game.results = ["win", "win", "lose", "win", "win", "win"]
+	Game.hp = 2
+	for id in ["golem", "zeus", "mecagodzilla", "thor"]:
+		var c := CardInst.make(id)
+		c.buff(20, 60)
+		Game.board[Game.board.find(null)] = c
+	_main.go("game")
+	await _pause(1.6)
+	await _snap("34_taverne_campagne")
+	_main.screen._start_fight()
+	await _until(func() -> bool: return _main.screen is MapScreen, 60)
+	_expect(_main.screen is MapScreen and Game.turn == 8, "après le combat, la carte avance")
+	await _pause(1.1)
+	await _snap("35_carte_avance")
+	await _until(func() -> bool: return _main.screen is GameScreen, 8)
+	_expect(_main.screen is GameScreen, "la manche suivante s'ouvre seule")
+	Game.save()
+	var r := Game.results.duplicate()
+	Profile.save_file()
+	Profile.load_file()
+	_expect(Game.resume("campagne") and Game.turn == 8 and Game.results == r and Game.difficulty == "difficile", "la campagne se recharge")
+	_expect(not Game.has_save("survie"), "la campagne n'écrase pas la partie de survie")
+	# Appui long en plein combat
+	Game.turn = 20
+	Profile.settings["speed"] = 0
+	_main.go("combat")
+	await _until(func() -> bool: return _main.screen is CombatScreen and _main.screen._views.size() > 4, 10)
+	await _pause(2.6)
+	var cs: CombatScreen = _main.screen
+	var v: CardView = cs._views.values()[0]
+	var at := v.center()
+	_finger(at, true)
+	await _pause(0.7)
+	_expect(cs._tip != null, "appui long en combat : la description s'affiche")
+	await _snap("36_appui_combat")
+	_finger(at, false)
+	await _pause(0.2)
+	_expect(cs._tip == null, "relâcher referme la description")
+	Profile.settings["speed"] = 2
+	_main.go("menu")
+	await _pause(0.6)
+	# Fin de campagne
+	Game.turn = 20
+	Game.last_outcome = "win"
+	Game.over = false
+	_expect(Game.end_combat() == "victory" and Game.over, "gagner la manche 20 termine la campagne")
+	_expect(int(Profile.campaign["difficile"]["wins"]) == 1 and Profile.campaign_run.is_empty(), "la victoire est enregistrée")
+	Overlays.finish(true)
+	await _pause(0.6)
+	await _snap("37_fin_campagne")
+	_main.close_all()
+	_main.go("campaign")
+	await _pause(0.9)
+	await _snap("38_difficulte_gagnee")
+
+
+## Gestes tactiles difficiles : second doigt, lâcher hors zone, retour à l'accueil.
+func _touch() -> void:
+	Game.new_run("raph")
+	_main.go("game")
+	await _pause(1.6)
+	var gs: GameScreen = _main.screen
+	var c: CardInst = Game.shop[0]
+	await _swipe(gs._views[c.uid].center(), gs._slot_pos(2) + Vector2(50, 80))
+	await _pause(0.6)
+	_expect(c in Game.hand or c in Game.board, "glisser depuis l'étal achète la carte")
+	if c in Game.hand:
+		await _swipe(gs._views[c.uid].center(), gs._slot_pos(2) + Vector2(50, 80))
+		await _pause(0.5)
+	_expect(c in Game.board, "la carte arrive sur le plateau")
+	var slot := Game.board.find(c)
+	# Lâcher dans le vide
+	await _swipe(gs._views[c.uid].center(), Vector2(gs._play_left() + 4, gs.size.y - 6))
+	await _pause(0.5)
+	_expect(Game.board[slot] == c and gs._views[c.uid].position.distance_to(gs._slot_pos(slot)) < 12, "lâcher hors zone ramène la carte")
+	# Second doigt pendant le glisser
+	var from: Vector2 = gs._views[c.uid].center()
+	_finger(from, true)
+	await get_tree().process_frame
+	for i in range(1, 6):
+		_move(from, from.lerp(gs._slot_pos(5) + Vector2(50, 80), i / 10.0))
+		await get_tree().process_frame
+	var second: CardInst = Game.shop[1]
+	_finger(gs._views[second.uid].center(), true, 1)
+	await get_tree().process_frame
+	_finger(gs._views[second.uid].center(), false, 1)
+	await get_tree().process_frame
+	for i in range(6, 11):
+		_move(from, from.lerp(gs._slot_pos(5) + Vector2(50, 80), i / 10.0))
+		await get_tree().process_frame
+	_finger(gs._slot_pos(5) + Vector2(50, 80), false)
+	await _pause(0.5)
+	_expect(Game.board[5] == c and not second in Game.hand, "un second doigt ne perturbe pas le glisser")
+	slot = Game.board.find(c)
+	# L'appli passe en arrière-plan pendant le glisser
+	from = gs._views[c.uid].center()
+	_finger(from, true)
+	await get_tree().process_frame
+	for i in range(1, 6):
+		_move(from, from + Vector2(-40 * i, -10 * i))
+		await get_tree().process_frame
+	gs.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_finger(from, false)
+	await _pause(0.6)
+	_expect(Game.board[slot] == c and gs._views[c.uid].position.distance_to(gs._slot_pos(slot)) < 12 and not gs._dragging, "un glisser interrompu ramène la carte")
+
+
+func _numbers() -> void:
+	var wait := {999: "999", 1000: "1k", 1250: "1,2k", 15400: "15k", 999999: "999k", 1000000: "1M", -1500: "-1,5k"}
+	_expect(wait.keys().all(func(n: int) -> bool: return UiKit.short(n) == wait[n]), "1000 devient 1k, 1250 devient 1,2k")
+	var big := [999, 1000, 1250, 15400, 128000, 3400000, 98765]
+	var ids := ["mecagodzilla", "ours_alpha", "golem", "necromancien", "zeus", "kamikaz", "swat"]
+	for i in 7:
+		Game.board[i] = null
+	for i in 7:
+		var c := CardInst.make(ids[i] if Cards.exists(ids[i]) else "golem")
+		c.atk = big[i]
+		c.hp = big[6 - i]
+		Game.board[i] = c
+	Game.gold = 1234
+	Game.spell_atk = 1500
+	Game.spell_hp = 1500
+	Game.changed.emit()
+	await _pause(0.8)
+	await _snap("50_grands_nombres")
+	Profile.settings["speed"] = 0
+	_main.go("combat")
+	await _pause(5.0)
+	await _snap("51_grands_combat")
+	Profile.settings["speed"] = 2
+
+
+func _guide(n: Node) -> Guide:
+	for c in n.get_children():
+		if c is Guide:
+			return c
+	return null
+
+
+func _until(done: Callable, limit: float) -> void:
+	var t := 0.0
+	while t < limit and not done.call():
+		await _pause(0.1)
+		t += 0.1
+
+
+func _expect(ok: bool, what: String) -> void:
+	print("OK    " if ok else "ÉCHEC ", what)
+
+
+func _pause(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+
+func _snap(shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_out.path_join(shot + ".png"))
+
+
+## Les évènements passent par Input : Godot les convertit en souris, comme sur un téléphone.
+func _screen(p: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * p
+
+
+func _finger(p: Vector2, pressed: bool, index := 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.pressed = pressed
+	e.position = _screen(p)
+	Input.parse_input_event(e)
+
+
+var _last := Vector2.ZERO
+
+
+func _move(_from: Vector2, p: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.position = _screen(p)
+	e.relative = e.position - _last
+	_last = e.position
+	Input.parse_input_event(e)
+
+
+func _tap(p: Vector2) -> void:
+	_finger(p, true)
+	await _pause(0.06)
+	_finger(p, false)
+	await _pause(0.06)
+
+
+func _swipe(from: Vector2, to: Vector2) -> void:
+	_finger(from, true)
+	_last = _screen(from)
+	await get_tree().process_frame
+	for i in range(1, 13):
+		_move(from, from.lerp(to, i / 12.0))
+		await get_tree().process_frame
+	_finger(to, false)
+	await get_tree().process_frame

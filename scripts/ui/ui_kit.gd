@@ -129,6 +129,8 @@ static func theme() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color("7a5a48"))
 	t.set_font("font", "Button", bold())
 	t.set_stylebox("panel", "PanelContainer", skin("panel", 40, 34))
+	t.set_icon("grabber", "HSlider", small_tex("gem_atk", 0.32))
+	t.set_icon("grabber_highlight", "HSlider", small_tex("gem_atk", 0.36))
 	var track := box(Color("3a1c0c"), Color("3a1c0c"), 0, 6, 0)
 	track.content_margin_top = 6
 	track.content_margin_bottom = 6
@@ -162,6 +164,28 @@ static func title(text: String, font_size := 48, color := NEON_BRIGHT) -> Label:
 	return l
 
 
+## Nombre court : 999, 1k, 1,2k, 15k, 3,4M. Toujours arrondi vers le bas.
+static func short(n: int) -> String:
+	var a := absi(n)
+	var sign := "-" if n < 0 else ""
+	for unit: Array in [[1000000000, "Md"], [1000000, "M"], [1000, "k"]]:
+		if a >= unit[0]:
+			var tenths := floori(a * 10.0 / unit[0])
+			if tenths < 100 and tenths % 10 != 0:
+				return "%s%d,%d%s" % [sign, floori(tenths / 10.0), tenths % 10, unit[1]]
+			return "%s%d%s" % [sign, floori(tenths / 10.0), unit[1]]
+	return str(n)
+
+
+## Réduit la police pour que le texte tienne sur une ligne dans `width`.
+static func fit(l: Label, width: float, font_size: int) -> void:
+	font_size = maxi(9, font_size)
+	var font := l.get_theme_font("font")
+	var w := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var fs := font_size if w <= width else maxi(9, int(font_size * width / w))
+	l.add_theme_font_size_override("font_size", fs)
+
+
 ## Petite plaque pour les compteurs du HUD.
 static func plate(id := "panel_dark") -> PanelContainer:
 	var p := PanelContainer.new()
@@ -193,13 +217,89 @@ static func portrait(art: Texture2D, caption: String, width: float, frame := "fr
 		t.size = c.size * part[2]
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(t)
-	var l := game_label(caption, int(width * 0.125))
+	var l := game_label(caption)
+	fit(l, width * 0.74, int(width * 0.125))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.position = c.size * Vector2(0.08, 0.68)
 	l.size = c.size * Vector2(0.84, 0.1)
 	c.add_child(l)
 	return c
+
+
+## Visage découpé en rond, pour les barres de vie, la carte et les bulles.
+static func draw_face(ci: CanvasItem, art: Texture2D, c: Vector2, r: float, ring: Color, tint := Color.WHITE) -> void:
+	ci.draw_circle(c, r + 5, Color(0, 0, 0, 0.6), true, -1, true)
+	ci.draw_circle(c, r + 3, ring, true, -1, true)
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 32:
+		var d := Vector2.from_angle(TAU * i / 32.0)
+		pts.append(c + d * r)
+		uvs.append(Vector2(0.5, 0.32) + d * Vector2(0.36, 0.24))
+	ci.draw_colored_polygon(pts, tint, uvs, art)
+
+
+## Titre d'écran avec bouton retour, en haut à gauche.
+static func header(screen: Control, text: String, back: Callable) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(h)
+	h.position = Vector2(16 + safe_margins(screen).x, 6)
+	var b := NeonButton.make("", "back", 22, Vector2(64, 56)).paint("gray")
+	b.pressed.connect(back)
+	h.add_child(b)
+	var t := title(text, 38)
+	t.add_theme_constant_override("outline_size", 12)
+	t.add_theme_color_override("font_outline_color", BG)
+	h.add_child(t)
+
+
+## Grande tuile illustrée. L'image se fond dans le noir en bas, là où vient le texte.
+static func tile(art: Texture2D, tile_size: Vector2, art_size: Vector2) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = tile_size
+	b.pivot_offset = tile_size * 0.5
+	b.add_theme_stylebox_override("normal", skin("panel", 40, 0))
+	b.add_theme_stylebox_override("hover", skin("panel", 40, 0, Color(1.3, 1.25, 1.15)))
+	b.add_theme_stylebox_override("pressed", skin("panel", 40, 0, Color(0.8, 0.8, 0.8)))
+	var t := TextureRect.new()
+	var crop := AtlasTexture.new()
+	crop.atlas = art
+	var ts := art.get_size()
+	crop.region = Rect2(0, 0, ts.x, minf(ts.y, ts.x * art_size.y / art_size.x))
+	t.texture = crop
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = Vector2((tile_size.x - art_size.x) * 0.5, 17)
+	t.size = art_size
+	b.add_child(t)
+	var fade := Control.new()
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.position = t.position
+	fade.draw.connect(func() -> void:
+		var none := Color(0.07, 0.03, 0.01, 0.0)
+		var full := Color(0.07, 0.03, 0.01, 1.0)
+		var y := art_size.y * 0.5
+		var mid := art_size.y * 0.84
+		for part: Array in [[y, mid, none, Color(full, 0.85)], [mid, art_size.y, Color(full, 0.85), full]]:
+			fade.draw_polygon(PackedVector2Array([Vector2(0, part[0]), Vector2(art_size.x, part[0]), Vector2(art_size.x, part[1]), Vector2(0, part[1])]),
+				PackedColorArray([part[2], part[2], part[3], part[3]])))
+	b.add_child(fade)
+	b.mouse_entered.connect(func() -> void: b.create_tween().tween_property(b, "scale", Vector2.ONE * 1.03, 0.12))
+	b.mouse_exited.connect(func() -> void: b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.12))
+	b.button_down.connect(func() -> void: b.create_tween().tween_property(b, "scale", Vector2.ONE * 0.96, 0.06))
+	b.button_up.connect(func() -> void: b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.15))
+	return b
+
+
+## Entrée en scène : l'élément grandit et apparaît.
+static func enter(c: Control, delay: float) -> void:
+	c.modulate.a = 0.0
+	var tw := c.create_tween().set_parallel()
+	tw.tween_property(c, "modulate:a", 1.0, 0.22).set_delay(delay)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.35).from(Vector2.ONE * 0.85).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Paragraphe à largeur fixe, avec retour à la ligne.
@@ -229,7 +329,9 @@ const GLYPHS := {
 	"gear": 0xe8b8, "close": 0xe5cd, "shield": 0xe9e0, "star": 0xe838, "book": 0xe865,
 	"help": 0xe887, "hourglass": 0xe88b, "play": 0xe037, "fast": 0xe01f, "skip": 0xe044,
 	"home": 0xe88a, "replay": 0xe042, "cycle": 0xe863, "target": 0xe1b3, "sell": 0xe54e,
-	"eye": 0xe8f4,
+	"eye": 0xe8f4, "flag": 0xe153, "lock": 0xe897, "map": 0xe55b, "school": 0xe80c, "trophy": 0xea23,
+	"exit": 0xe879, "check": 0xe5ca, "music": 0xe405, "sound": 0xe050, "vibrate": 0xe62d, "delete": 0xe872,
+	"back": 0xe5c4, "spark": 0xe65f, "touch": 0xe913, "infinite": 0xeb3d,
 }
 
 
@@ -350,7 +452,7 @@ class NeonButton extends Button:
 		text_node.visible = t != ""
 
 	func price(n: int) -> void:
-		price_node.text = str(n)
+		price_node.text = UiKit.short(n)
 		price_node.visible = n >= 0
 		coin.visible = n >= 0
 
