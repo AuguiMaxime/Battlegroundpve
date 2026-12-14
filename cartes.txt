@@ -11,7 +11,10 @@ LES RÈGLES GÉNÉRALES PROPOSÉES
 - Niveau de fusion : 3 cartes identiques donnent une carte de niveau 2, comme aujourd'hui. Ensuite, chaque nouvelle copie ajoute 1 niveau. Il faut donc 6 copies pour le niveau 5 et 11 pour le niveau 10, moins avec le Maître des Étoiles ou le sort Fusion. (Aujourd'hui, il faudrait 81 copies pour le niveau 5.)
 - Les 3 or de récompense ne sont donnés que pour la première fusion d'une carte.
 - Un nombre entre crochets, comme [2], est multiplié par le niveau de fusion : 2, puis 4, puis 6...
-- « Pour ce combat » : le bonus disparaît après. « Gardé après le combat » : il reste pour toute la partie.
+- Toutes les cartes ont un effet qui grandit avec leur niveau de fusion. Les Humains en profitent plus que les autres.
+- Tous les bonus d'ATQ et de PV gagnés en combat sont gardés pour toute la partie.
+- Les synergies en pourcentage (Morts-vivants, Mécas) sont recalculées à chaque combat, sinon elles se multiplieraient entre elles à chaque manche.
+- Les ennemis seront renforcés pour suivre, dans tous les modes.
 - Les sorts d'un set n'apparaissent que si ce set est dans la partie.
 - Niveau : de 1 à 7, le niveau de taverne où la carte apparaît. Le 8 se débloque avec le sort Temple.
 
@@ -20,7 +23,7 @@ LES TYPES
 - Râle d'agonie : se déclenche quand le serviteur meurt au combat.
 - Début du tour : se déclenche à chaque retour à la taverne.
 - Début du combat : se déclenche avant la première attaque.
-- Provocation (NOUVEAU) : les ennemis doivent attaquer ce serviteur en premier.
+- Provocation (NOUVEAU) : les ennemis doivent attaquer ce serviteur en premier. Elle se donne avec des cartes neutres, donc tous les jeux y ont accès.
 - Bouclier : annule les dégâts du premier coup reçu.
 - Renaissance : revient une fois par combat avec 1 PV.
 - Distance : attaque sans subir de riposte.
@@ -49,7 +52,7 @@ Image :
 ============================================================
 SET : HUMAINS (14 cartes, 6 sorts)
 ============================================================
-Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Cinq unités évoluent aux niveaux 5 et 10, avec +50 % d'ATQ et de PV à chaque évolution.
+Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Cinq unités évoluent aux niveaux 5 et 10, avec +50 % d'ATQ et de PV à chaque évolution. En plus, chaque niveau de fusion donne +10 % d'ATQ et de PV à un Humain : personne ne profite autant de la fusion.
 
 Synergie « Discipline » : Tous les bonus d'ATQ et de PV reçus par vos Humains sont amplifiés. Plus vos Humains posés ont de niveaux de fusion, plus l'amplification est forte.
 - 2 Humains posés : +3 % par niveau de fusion de vos Humains
@@ -64,7 +67,7 @@ Coût : 3
 Attaque : 4
 Vie : 3
 Type : Distance
-Effet : Attaque sans riposte.
+Effet : Attaque sans riposte et inflige [2] dégâts de plus.
 Évolution au niveau 5 : Tireur d'Élite : vise l'ennemi qui a le moins de PV.
 Évolution au niveau 10 : Fantôme : attaque deux fois.
 
@@ -95,8 +98,8 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 5
-Type : Bouclier, Provocation
-Effet : Bouclier et Provocation.
+Type : Bouclier
+Effet : Bouclier. Quand il le perd, gagne +[2]/+[2].
 Évolution au niveau 5 : Commandant Swat : son Bouclier revient une fois par combat.
 Évolution au niveau 10 : Forteresse : donne aussi un Bouclier à ses voisins au début du combat.
 
@@ -108,7 +111,7 @@ Coût : 3
 Attaque : 6
 Vie : 3
 Type : aucun
-Effet : Attaque sans riposte l'ennemi qui a le plus d'ATQ.
+Effet : Attaque sans riposte l'ennemi qui a le plus d'ATQ. S'il le tue, gagne +[2] ATQ.
 Évolution au niveau 5 : Ombre : ses coups ont une chance sur deux d'être doublés.
 Évolution au niveau 10 : Maître des Ombres : ses coups sont toujours doublés.
 
@@ -120,7 +123,7 @@ Coût : 3
 Attaque : 4
 Vie : 3
 Type : Râle d'agonie
-Effet : Râle : +[1]/+[1] à vos autres Humains, gardé après le combat.
+Effet : Râle : +[1]/+[1] à vos autres Humains.
 
 Nom : Kamikaz
 Code : kamikaz
@@ -130,7 +133,7 @@ Coût : 3
 Attaque : 7
 Vie : 3
 Type : Râle d'agonie
-Effet : Râle : inflige son ATQ à l'ennemi le plus fort.
+Effet : Râle : inflige [1] fois son ATQ à l'ennemi le plus fort.
 
 Nom : Jason
 Code : jason
@@ -152,7 +155,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : Début du tour
-Effet : Début du tour : ajoute un sort Technologie à votre main.
+Effet : Début du tour : ajoute [1] sort Technologie à votre main.
 Image : une savante avec des lunettes de protection, dans son laboratoire
 
 Nom : Clone
@@ -163,7 +166,7 @@ Coût : 4
 Attaque : 5
 Vie : 5
 Type : Cri de guerre
-Effet : Cri de guerre : devient une copie neuve d'un autre Humain posé de votre choix.
+Effet : Cri de guerre : devient une copie d'un autre Humain posé de votre choix. Il garde ses bonus et gagne +[2]/+[2].
 
 Nom : Moine
 Code : moine
@@ -195,7 +198,7 @@ Coût : 5
 Attaque : 10
 Vie : 14
 Type : Bouclier, Aura
-Effet : Aura : vos sorts Technologie ont leur effet deux fois.
+Effet : Aura : vos sorts Technologie ont leur effet [1] fois de plus (3 au maximum).
 
 Nom : Baron
 Code : baron
@@ -261,12 +264,12 @@ Effet : +3/+3 à tous vos Humains, et +1/+1 de plus tous les 5 sorts Technologie
 ============================================================
 SET : BÊTES (15 cartes, 3 sorts)
 ============================================================
-Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte.
+Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
 Synergie « Loi de la meute » : En combat, chaque Bête qui meurt renforce toutes vos autres Bêtes.
-- 2 Bêtes posées : +1/+1 par Bête morte, pour ce combat
-- 4 Bêtes posées : +2/+2 par Bête morte, pour ce combat
-- 6 Bêtes posées : +3/+3 par Bête morte, dont +1/+1 gardé après le combat
+- 2 Bêtes posées : +1/+1 par Bête morte
+- 4 Bêtes posées : +2/+2 par Bête morte
+- 6 Bêtes posées : +4/+4 par Bête morte
 
 Nom : Chat
 Code : chat
@@ -276,7 +279,7 @@ Coût : 3
 Attaque : 1
 Vie : 1
 Type : Renaissance, Râle d'agonie
-Effet : Râle : +[1] ATQ à vos autres Bêtes pour ce combat.
+Effet : Râle : +[1] ATQ à vos autres Bêtes.
 
 Nom : Croco
 Code : croco
@@ -286,7 +289,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : aucun
-Effet : Gagne +[1]/+[1] chaque fois qu'une autre de vos Bêtes meurt, pour ce combat.
+Effet : Gagne +[1]/+[1] chaque fois qu'une autre de vos Bêtes meurt.
 
 Nom : Porkipic
 Code : porkipic
@@ -295,8 +298,8 @@ Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 6
-Type : Provocation
-Effet : Chaque fois qu'il est frappé, ses voisins gagnent +[1] ATQ pour ce combat.
+Type : aucun
+Effet : Chaque fois qu'il est frappé, ses voisins gagnent +[1] ATQ.
 
 Nom : Louve
 Code : nouvelle
@@ -317,7 +320,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Début du combat
-Effet : Début du combat : ses voisins Bêtes gagnent +[2]/+[2] et sa voisine de droite gagne Provocation.
+Effet : Début du combat : ses voisins Bêtes gagnent +[2]/+[2].
 
 Nom : Caméléon
 Code : cameleon
@@ -327,7 +330,7 @@ Coût : 3
 Attaque : 1
 Vie : 5
 Type : Début du combat
-Effet : Début du combat : copie l'ATQ de la Bête placée à sa gauche.
+Effet : Début du combat : prend l'ATQ de la Bête placée à sa gauche si elle est plus forte, puis gagne +[1]/+[1].
 
 Nom : Ours
 Code : ours
@@ -346,8 +349,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 9
-Type : Provocation, Râle d'agonie
-Effet : Râle : +[3] ATQ à toutes vos Bêtes pour ce combat.
+Type : Râle d'agonie
+Effet : Râle : +[3] ATQ à toutes vos Bêtes.
 
 Nom : Rhyno
 Code : rhyno
@@ -357,7 +360,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : Début du combat
-Effet : Début du combat : charge l'ennemi d'en face et lui inflige son ATQ. S'il le tue, gagne +[2]/+[2], gardé après le combat.
+Effet : Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. S'il le tue, gagne +[2]/+[2].
 
 Nom : T-Rex
 Code : trex
@@ -367,7 +370,7 @@ Coût : 4
 Attaque : 5
 Vie : 5
 Type : aucun
-Effet : Vise l'ennemi qui a le moins de PV. Chaque ennemi tué lui donne +[2]/+[2], gardé après le combat.
+Effet : Vise l'ennemi qui a le moins de PV. Chaque ennemi tué lui donne +[2]/+[2].
 
 Nom : Loup-Garou
 Code : loup_garou
@@ -377,7 +380,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : aucun
-Effet : Chaque fois qu'une de vos Bêtes meurt, toutes vos Bêtes gagnent +[1] ATQ pour ce combat, et lui +[1]/+[1] gardé après le combat.
+Effet : Chaque fois qu'une de vos Bêtes meurt, toutes vos Bêtes gagnent +[1] ATQ, et lui +[1]/+[1] de plus.
 
 Nom : Ours Alpha
 Code : ours_alpha
@@ -387,7 +390,7 @@ Coût : 5
 Attaque : 4
 Vie : 8
 Type : Aura
-Effet : Aura : les bonus que vos Bêtes gagnent quand une Bête meurt sont doublés.
+Effet : Aura : chaque Bête qui meurt donne +[1]/+[1] de plus à toutes vos Bêtes.
 
 Nom : Phénix
 Code : phenix
@@ -397,7 +400,7 @@ Coût : 5
 Attaque : 5
 Vie : 5
 Type : Renaissance
-Effet : Quand il renaît, réanime aussi la dernière Bête morte avec la moitié de ses PV.
+Effet : Quand il renaît, réanime aussi vos [1] dernières Bêtes mortes avec la moitié de leurs PV.
 
 Nom : Léviathan
 Code : leviathan
@@ -407,7 +410,7 @@ Coût : 6
 Attaque : 7
 Vie : 9
 Type : aucun
-Effet : Attaque une nouvelle fois chaque fois qu'il tue sa cible.
+Effet : Chaque fois qu'il tue sa cible, gagne +[3]/+[3] et attaque une nouvelle fois.
 
 Nom : Dragon
 Code : dragon
@@ -417,7 +420,7 @@ Coût : 6
 Attaque : 8
 Vie : 10
 Type : aucun
-Effet : Son souffle inflige 50 % de son ATQ aux autres ennemis. Gagne +[2]/+[2] par Bête morte, gardé après le combat.
+Effet : Son souffle inflige 50 % de son ATQ aux autres ennemis. Gagne +[2]/+[2] par Bête morte.
 
 --- sorts des Bêtes ---
 
@@ -435,7 +438,7 @@ Set : Bêtes
 Niveau : 3
 Coût : 2
 Cible : une Bête
-Effet : Donne Provocation et +4 PV à une Bête.
+Effet : +2/+2 à une Bête, et +1/+1 de plus par autre Bête posée.
 
 Nom : Cri du Chef
 Code : nouvelle
@@ -464,7 +467,7 @@ Coût : 3
 Attaque : 1
 Vie : 1
 Type : aucun
-Effet : Profite de tous les bonus de Forêt de la partie.
+Effet : Profite de tous les bonus de Forêt de la partie, multipliés par [1].
 
 Nom : Champi
 Code : champi
@@ -504,7 +507,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Râle d'agonie
-Effet : Râle : invoque un Arbre.
+Effet : Râle : invoque un Arbre avec +[2]/+[2].
 
 Nom : Chamane
 Code : chamane
@@ -523,7 +526,7 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 7
-Type : Provocation, Début du tour
+Type : Début du tour
 Effet : Début du tour : gagne +[1]/+[1] pour chaque Arbre posé.
 
 Nom : Sylvain
@@ -534,7 +537,7 @@ Coût : 4
 Attaque : 3
 Vie : 5
 Type : Râle d'agonie
-Effet : Râle : invoque 2 Arbres.
+Effet : Râle : invoque 2 Arbres avec +[3]/+[3].
 
 Nom : Raz-de-marée
 Code : vague
@@ -563,7 +566,7 @@ Niveau : 5
 Coût : 4
 Attaque : 3
 Vie : 14
-Type : Provocation
+Type : aucun
 Effet : Une fois par tour, quand vous gelez l'étal : Forêt +[2]/+[2].
 
 Nom : Mère Forêt
@@ -585,7 +588,7 @@ Coût : 6
 Attaque : 6
 Vie : 10
 Type : Aura, Râle d'agonie
-Effet : Aura : les bonus de Forêt sont doublés. Râle : invoque 3 Arbres.
+Effet : Aura : les bonus de Forêt sont donnés [1] fois de plus (3 au maximum). Râle : invoque 3 Arbres.
 
 Nom : Yggdrasil
 Code : nouvelle
@@ -595,7 +598,7 @@ Coût : 6
 Attaque : 5
 Vie : 15
 Type : Début du combat
-Effet : Début du combat : gagne l'ATQ et les PV de tous vos Arbres posés.
+Effet : Début du combat : gagne [30] % de l'ATQ et des PV de tous vos Arbres posés.
 Image : un arbre géant dont les racines portent un monde
 
 --- sorts de la Nature ---
@@ -651,7 +654,7 @@ Coût : 3
 Attaque : 0
 Vie : 3
 Type : Râle d'agonie
-Effet : Râle : invoque [1] Squelette 1/1.
+Effet : Râle : invoque un Squelette [1]/[1].
 
 Nom : Main Maudite
 Code : main
@@ -681,7 +684,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Renaissance, Râle d'agonie
-Effet : Râle : invoque un Petit Zombie 1/1.
+Effet : Râle : invoque un Petit Zombie [1]/[1].
 
 Nom : Clown
 Code : clown
@@ -701,7 +704,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : aucun
-Effet : Gagne +[1] ATQ chaque fois qu'un autre de vos Morts-vivants meurt, gardé après le combat.
+Effet : Gagne +[1] ATQ chaque fois qu'un autre de vos Morts-vivants meurt.
 
 Nom : Liche
 Code : liche
@@ -721,7 +724,7 @@ Coût : 4
 Attaque : 5
 Vie : 3
 Type : Râle d'agonie
-Effet : Râle : inflige son ATQ à un ennemi au hasard.
+Effet : Râle : inflige [1] fois son ATQ à un ennemi au hasard.
 
 Nom : Démon
 Code : demon
@@ -771,7 +774,7 @@ Coût : 6
 Attaque : 10
 Vie : 2
 Type : Râle d'agonie
-Effet : Râle : réanime tous vos autres Morts-vivants tombés, avec 1 PV, une fois par combat.
+Effet : Râle : Fléau +[2], et réanime tous vos autres Morts-vivants tombés avec 1 PV, une fois par combat.
 Image : on peut reprendre celle du boss La Mort
 
 --- sorts des Morts-vivants ---
@@ -819,7 +822,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Bouclier
-Effet : Bouclier.
+Effet : Bouclier. Quand il le perd, gagne +[1]/+[1].
 
 Nom : Aigle Méca
 Code : aigle
@@ -829,7 +832,7 @@ Coût : 3
 Attaque : 3
 Vie : 2
 Type : Distance
-Effet : Attaque sans riposte.
+Effet : Attaque sans riposte et inflige [2] dégâts de plus.
 
 Nom : Bombe
 Code : bombe
@@ -859,7 +862,7 @@ Coût : 3
 Attaque : 4
 Vie : 5
 Type : Début du combat
-Effet : Début du combat : donne un Bouclier à ses voisins.
+Effet : Début du combat : donne un Bouclier et +[1]/+[1] à ses voisins.
 
 Nom : Drone Réparateur
 Code : nouvelle
@@ -869,7 +872,7 @@ Coût : 3
 Attaque : 2
 Vie : 5
 Type : Râle d'agonie
-Effet : Râle : +[2]/+[2] à un autre Méca au hasard, gardé après le combat.
+Effet : Râle : +[2]/+[2] à un autre Méca au hasard.
 Image : un petit drone volant avec des pinces et une clé
 
 Nom : Dino Méca
@@ -880,7 +883,7 @@ Coût : 4
 Attaque : 5
 Vie : 7
 Type : aucun
-Effet : Son souffle inflige 50 % de son ATQ aux voisins de sa cible.
+Effet : Son souffle inflige [30] % de son ATQ aux voisins de sa cible.
 
 Nom : Usine
 Code : nouvelle
@@ -901,7 +904,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : aucun
-Effet : Chaque fois qu'un de vos Mécas perd son Bouclier, un Méca au hasard gagne +[2]/+[2], gardé après le combat.
+Effet : Chaque fois qu'un de vos Mécas perd son Bouclier, un Méca au hasard gagne +[2]/+[2].
 
 Nom : Mécagodzilla
 Code : mecagodzilla
@@ -911,7 +914,7 @@ Coût : 4
 Attaque : 6
 Vie : 9
 Type : aucun
-Effet : Inflige 50 % de son ATQ à tous les autres ennemis à chaque attaque.
+Effet : Inflige [30] % de son ATQ à tous les autres ennemis à chaque attaque.
 
 Nom : Méca Brasier
 Code : mecafeu
@@ -921,7 +924,7 @@ Coût : 5
 Attaque : 8
 Vie : 10
 Type : aucun
-Effet : Gagne +[3]/+[3] chaque fois qu'un de vos Mécas perd son Bouclier, pour ce combat.
+Effet : Gagne +[3]/+[3] chaque fois qu'un de vos Mécas perd son Bouclier.
 
 Nom : MécaAnge
 Code : mecaange
@@ -931,7 +934,7 @@ Coût : 6
 Attaque : 7
 Vie : 12
 Type : Bouclier, Renaissance
-Effet : Après son attaque, donne un Bouclier à votre Méca le plus blessé.
+Effet : Après son attaque, donne un Bouclier et +[2]/+[2] à votre Méca le plus blessé.
 
 Nom : Titan Oméga
 Code : nouvelle
@@ -941,7 +944,7 @@ Coût : 6
 Attaque : 10
 Vie : 14
 Type : Début du combat
-Effet : Début du combat : gagne 25 % de l'ATQ et des PV de tous vos autres Mécas.
+Effet : Début du combat : gagne [10] % de l'ATQ et des PV de tous vos autres Mécas.
 Image : un robot géant fait de pièces des autres Mécas
 
 --- sorts des Mécas ---
@@ -1041,7 +1044,7 @@ Coût : 3
 Attaque : 4
 Vie : 3
 Type : Vente
-Effet : Vente : donne toute son ATQ et tous ses PV à un Sorcier de votre choix.
+Effet : Vente : donne toute son ATQ et tous ses PV, plus +[2]/+[2], à un Sorcier de votre choix.
 
 Nom : Génie
 Code : genie
@@ -1051,7 +1054,7 @@ Coût : 5
 Attaque : 2
 Vie : 5
 Type : Cri de guerre
-Effet : Cri de guerre : choisissez un souhait (or, or maximum, stats ou carte).
+Effet : Cri de guerre : choisissez [1] souhait (or, or maximum, stats ou carte).
 
 Nom : Sorcière
 Code : nouvelle
@@ -1102,7 +1105,7 @@ Coût : 6
 Attaque : 8
 Vie : 12
 Type : Aura
-Effet : Aura : vos sorts ont leur effet deux fois.
+Effet : Aura : vos sorts ont leur effet [1] fois de plus (3 au maximum).
 Image : on peut reprendre celle du héros Mortis
 
 --- sorts des Sorciers ---
@@ -1149,9 +1152,9 @@ Effet : +5/+5 à tous vos Sorciers.
 
 
 ============================================================
-CARTES NEUTRES (13 cartes, 16 sorts)
+CARTES NEUTRES (15 cartes, 18 sorts)
 ============================================================
-Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion.
+Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, et contrôler les cibles avec Provocation.
 
 Nom : Marchande
 Code : marchande
@@ -1192,7 +1195,18 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Vente
-Effet : Vente : ajoute un serviteur de niveau 1 à votre main. Ne fusionne pas.
+Effet : Vente : ajoute [1] serviteur de niveau 1 à votre main.
+
+Nom : Porte-Étendard
+Code : nouvelle
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Cri de guerre
+Effet : Cri de guerre : donne Provocation et +[2] PV à un serviteur de votre choix.
+Image : un soldat qui agite un grand drapeau rouge
 
 Nom : Gobelin
 Code : gobelin
@@ -1212,7 +1226,18 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Vente
-Effet : Vente : ajoute un serviteur de niveau 3 à votre main. Ne fusionne pas.
+Effet : Vente : ajoute [1] serviteur de niveau 3 à votre main.
+
+Nom : Éclaireur
+Code : nouvelle
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : Cri de guerre
+Effet : Cri de guerre : un serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV.
+Image : une exploratrice avec une longue-vue
 
 Nom : Photocopieuse
 Code : photocopieuse
@@ -1222,7 +1247,7 @@ Coût : 5
 Attaque : 1
 Vie : 4
 Type : Cri de guerre
-Effet : Cri de guerre : ajoute à votre main une copie neuve d'un serviteur de votre choix.
+Effet : Cri de guerre : ajoute à votre main [1] copie neuve d'un autre serviteur de votre choix, sauf une Photocopieuse.
 
 Nom : Brann
 Code : brann
@@ -1232,7 +1257,7 @@ Coût : 4
 Attaque : 2
 Vie : 4
 Type : Aura
-Effet : Aura : vos cris de guerre se déclenchent deux fois.
+Effet : Aura : vos cris de guerre se déclenchent [1] fois de plus (3 au maximum).
 
 Nom : Reroll V
 Code : reroll5
@@ -1242,7 +1267,7 @@ Coût : 3
 Attaque : 5
 Vie : 5
 Type : Vente
-Effet : Vente : ajoute un serviteur de niveau 5 à votre main. Ne fusionne pas.
+Effet : Vente : ajoute [1] serviteur de niveau 5 à votre main.
 
 Nom : Maître des Étoiles
 Code : nouvelle
@@ -1263,7 +1288,7 @@ Coût : 5
 Attaque : 5
 Vie : 7
 Type : Aura
-Effet : Aura : vos râles d'agonie se déclenchent deux fois.
+Effet : Aura : vos râles d'agonie se déclenchent [1] fois de plus (3 au maximum).
 
 Nom : Trésorier Royal
 Code : nouvelle
@@ -1273,7 +1298,7 @@ Coût : 5
 Attaque : 4
 Vie : 10
 Type : Début du tour
-Effet : Début du tour : +1 or pour 2 serviteurs différents posés.
+Effet : Début du tour : +[1] or pour 3 serviteurs différents posés.
 Image : un intendant couvert de clés et de pièces
 
 Nom : L
@@ -1335,6 +1360,22 @@ Niveau : 2
 Coût : 2
 Cible : aucune
 Effet : Vos sorts de bonus donnent +1 ATQ de plus, pour toute la partie.
+
+Nom : Provocation
+Code : nouvelle
+Set : Neutre
+Niveau : 2
+Coût : 1
+Cible : un serviteur
+Effet : Donne Provocation et +2 PV à un serviteur.
+
+Nom : Ordre de Tir
+Code : nouvelle
+Set : Neutre
+Niveau : 3
+Coût : 1
+Cible : un serviteur
+Effet : Un serviteur vise désormais l'ennemi qui a le plus d'ATQ.
 
 Nom : Frappe Divine
 Code : s_frappe
