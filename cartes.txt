@@ -1,0 +1,1085 @@
+﻿LISTE DES CARTES DE MINI BATTLEGROUND
+
+COMMENT S'EN SERVIR
+- Modifier une carte : changez ce que vous voulez après les deux-points.
+- Ajouter une carte : copiez le modèle vide ci-dessous dans le bon set et remplissez-le.
+- Supprimer une carte : effacez son bloc, ou écrivez SUPPRIMER à côté de son nom.
+- Ne touchez pas à la ligne « Code » : elle sert à retrouver la carte, même si vous changez son nom.
+- Enregistrez (Ctrl+S), puis dites à Claude que c'est prêt. Le jeu ne change pas tout seul.
+
+À SAVOIR
+- Un nombre entre crochets, comme [2], est multiplié par les étoiles de la carte : 2, puis 4, puis 6...
+- Niveau : de 1 à 7, le niveau de taverne où la carte apparaît. Le 8 se débloque avec le sort Temple.
+- Set : Humains, Bêtes, Nature, Morts-vivants, Mécas, Mythes ou Neutre. Une carte neutre est disponible dans toutes les parties.
+- Pour un effet qui n'existe pas encore, décrivez-le avec vos mots dans « Effet ».
+
+LES TYPES (une carte peut en avoir plusieurs, ou aucun)
+- Cri de guerre : Se déclenche quand vous posez la carte.
+- Râle d'agonie : Se déclenche quand le serviteur meurt au combat.
+- Début du tour : Se déclenche à chaque retour à la taverne.
+- Début du combat : Se déclenche avant la première attaque.
+- Bouclier : Annule les dégâts du premier coup reçu.
+- Renaissance : Revient à la vie une fois par combat.
+- Distance : Attaque sans subir de riposte.
+- Vente : Se déclenche quand vous vendez la carte.
+- Aura : Actif tant que la carte est sur le plateau.
+
+MODÈLE VIDE À COPIER
+
+Nom : 
+Code : nouvelle
+Set : 
+Niveau : 
+Coût : 3
+Attaque : 
+Vie : 
+Type : 
+Effet : 
+Image : (le nom de votre fichier, ou une idée d'illustration)
+
+
+============================================================
+SET : HUMAINS (13 cartes)
+============================================================
+Synergie « Discipline »
+- 2 cartes posées : Début du combat : vos Humains gagnent +15 % ATQ et PV.
+- 4 cartes posées : Début du combat : vos Humains gagnent +30 % ATQ et PV.
+- 6 cartes posées : Début du combat : vos Humains gagnent +50 % ATQ et PV.
+
+Nom : Sniper
+Code : sniper
+Set : Humains
+Niveau : 1
+Coût : 3
+Attaque : 4
+Vie : 2
+Type : Distance
+Effet : Tire sur un ennemi au hasard : 50 % de son ATQ, sans riposte.
+
+Nom : La Chope
+Code : chope
+Set : Humains
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 4
+Type : Début du tour
+Effet : Début du tour : +[1] PV à vos autres Humains.
+
+Nom : Forgeron
+Code : forgeron
+Set : Humains
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 3
+Type : Cri de guerre
+Effet : Cri de guerre : +[3] ATQ à un allié au hasard.
+
+Nom : Assassin
+Code : assassin
+Set : Humains
+Niveau : 3
+Coût : 3
+Attaque : 4
+Vie : 2
+Type : aucun
+Effet : Frappe sans riposte. Une chance sur deux d'infliger 150 % de dégâts.
+
+Nom : Swat
+Code : swat
+Set : Humains
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 4
+Type : Bouclier
+Effet : Bouclier : ignore le premier coup.
+
+Nom : Martyr
+Code : martyr
+Set : Humains
+Niveau : 3
+Coût : 3
+Attaque : 4
+Vie : 1
+Type : Râle d'agonie
+Effet : Râle : +[3]/+[3] à tous vos alliés.
+
+Nom : Kamikaz
+Code : kamikaz
+Set : Humains
+Niveau : 4
+Coût : 3
+Attaque : 6
+Vie : 1
+Type : Râle d'agonie
+Effet : Râle : inflige son ATQ à un ennemi au hasard.
+
+Nom : Jason
+Code : jason
+Set : Humains
+Niveau : 4
+Coût : 3
+Attaque : 5
+Vie : 4
+Type : aucun
+Effet : Sans riposte. Alterne Patate de Forain (dégâts x2) et Patate de Boxeur (+3 dégâts).
+
+Nom : Clone
+Code : clone
+Set : Humains
+Niveau : 5
+Coût : 4
+Attaque : 3
+Vie : 3
+Type : Début du combat
+Effet : Début du combat : copie l'ATQ et les PV de votre serviteur le plus fort.
+
+Nom : Moine
+Code : moine
+Set : Humains
+Niveau : 6
+Coût : 4
+Attaque : 4
+Vie : 12
+Type : aucun
+Effet : Stocke les dégâts reçus. Au 3e coup, renvoie tout à tous les ennemis.
+
+Nom : MégaStattam
+Code : megastattam
+Set : Humains
+Niveau : 6
+Coût : 5
+Attaque : 12
+Vie : 7
+Type : aucun
+Effet : Sans riposte. Alterne Gifle Cosmique (x2), Bourre-Pif Sidéral (zone) et Mandale Dimensionnelle (divise l'ATQ).
+
+Nom : Paladin
+Code : paladin
+Set : Humains
+Niveau : 7
+Coût : 5
+Attaque : 7
+Vie : 11
+Type : Bouclier, Râle d'agonie
+Effet : Râle : donne un Bouclier à tous vos Humains.
+
+Nom : Baron
+Code : baron
+Set : Humains
+Niveau : 8
+Coût : 5
+Attaque : 12
+Vie : 9
+Type : Distance
+Effet : Tire 2 balles sur des ennemis au hasard (50 % de son ATQ chacune).
+
+
+============================================================
+SET : BÊTES (12 cartes)
+============================================================
+Synergie « Frénésie »
+- 2 cartes posées : Une Bête gagne +15 % ATQ après chacune de ses attaques.
+- 4 cartes posées : Une Bête gagne +30 % ATQ après chacune de ses attaques.
+- 6 cartes posées : Une Bête gagne +50 % ATQ après chacune de ses attaques.
+
+Nom : Chat
+Code : chat
+Set : Bêtes
+Niveau : 1
+Coût : 3
+Attaque : 2
+Vie : 1
+Type : Renaissance
+Effet : Renaissance : revient une fois à la vie avec 1 PV.
+
+Nom : Croco
+Code : croco
+Set : Bêtes
+Niveau : 2
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : aucun
+Effet : Gagne +[1] ATQ après chaque attaque.
+
+Nom : Ours
+Code : ours
+Set : Bêtes
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 2
+Type : Début du tour
+Effet : Début du tour : gagne +[2]/+[2].
+
+Nom : Lion
+Code : lion
+Set : Bêtes
+Niveau : 3
+Coût : 3
+Attaque : 4
+Vie : 4
+Type : Cri de guerre
+Effet : Cri de guerre : +[2]/+[2] aux voisins.
+
+Nom : Caméléon
+Code : cameleon
+Set : Bêtes
+Niveau : 3
+Coût : 3
+Attaque : 1
+Vie : 6
+Type : Début du combat
+Effet : Début du combat : copie l'ATQ de l'ennemi le plus fort.
+
+Nom : Porkipic
+Code : porkipic
+Set : Bêtes
+Niveau : 4
+Coût : 3
+Attaque : 3
+Vie : 9
+Type : aucun
+Effet : Quand il est frappé, renvoie 30 % de ses PV max à un ennemi au hasard.
+
+Nom : Ours Alpha
+Code : ours_alpha
+Set : Bêtes
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 4
+Type : Début du tour
+Effet : Début du tour : +[1]/+[1] à tous vos alliés, et +[3]/+[3] pour lui.
+
+Nom : Rhyno
+Code : rhyno
+Set : Bêtes
+Niveau : 5
+Coût : 4
+Attaque : 6
+Vie : 7
+Type : Début du combat
+Effet : Début du combat : charge un ennemi et lui inflige son ATQ.
+
+Nom : T-Rex
+Code : trex
+Set : Bêtes
+Niveau : 6
+Coût : 5
+Attaque : 9
+Vie : 7
+Type : aucun
+Effet : Gagne +[4]/+[4] chaque fois qu'il tue un ennemi.
+
+Nom : Léviathan
+Code : leviathan
+Set : Bêtes
+Niveau : 6
+Coût : 5
+Attaque : 8
+Vie : 10
+Type : aucun
+Effet : Attaque une seconde fois quand il tue sa cible.
+
+Nom : Gorille
+Code : gorille
+Set : Bêtes
+Niveau : 7
+Coût : 6
+Attaque : 8
+Vie : 10
+Type : aucun
+Effet : Frappe aussi un voisin de sa cible à 70 %. +[5] ATQ par ennemi tué.
+
+Nom : Loup-Garou
+Code : loup_garou
+Set : Bêtes
+Niveau : 8
+Coût : 5
+Attaque : 9
+Vie : 9
+Type : aucun
+Effet : Vole l'ATQ et les PV max des serviteurs qu'il tue.
+
+
+============================================================
+SET : NATURE (12 cartes)
+============================================================
+Synergie « Croissance »
+- 2 cartes posées : Début du tour : votre Nature gagne +1/+1, pour toute la partie.
+- 4 cartes posées : Début du tour : votre Nature gagne +2/+2, pour toute la partie.
+- 6 cartes posées : Début du tour : votre Nature gagne +4/+4, pour toute la partie.
+
+Nom : Champi
+Code : champi
+Set : Nature
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 3
+Type : Râle d'agonie
+Effet : Râle : donne +[1]/+[1] à un allié au hasard.
+
+Nom : Nuage
+Code : nuage
+Set : Nature
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 3
+Type : Vente
+Effet : Vente : +[1]/+[1] à toute votre Nature.
+
+Nom : Bonzaï
+Code : bonzai
+Set : Nature
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 3
+Type : Début du tour
+Effet : Début du tour : gagne +[1]/+[1].
+
+Nom : Sapin
+Code : sapin
+Set : Nature
+Niveau : 3
+Coût : 3
+Attaque : 2
+Vie : 5
+Type : Début du tour
+Effet : Début du tour : +[2]/+[2] à une autre créature de la Nature au hasard.
+
+Nom : Arbre
+Code : arbre
+Set : Nature
+Niveau : 4
+Coût : 3
+Attaque : 1
+Vie : 1
+Type : aucun
+Effet : Chaque Arbre joué donne +4/+4 à tous les suivants. Fusion : +10/+10.
+
+Nom : Golem
+Code : golem
+Set : Nature
+Niveau : 4
+Coût : 3
+Attaque : 2
+Vie : 7
+Type : aucun
+Effet : Gagne +N/+N à chaque attaque. N augmente de [1] à chaque fois.
+
+Nom : Chamane
+Code : chamane
+Set : Nature
+Niveau : 4
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Cri de guerre
+Effet : Cri de guerre : +[3] PV à tous vos alliés.
+
+Nom : Raz-de-marée
+Code : vague
+Set : Nature
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 8
+Type : Début du combat
+Effet : Début du combat : tous les ennemis perdent 15 % de leur ATQ.
+
+Nom : Sylvain
+Code : sylvain
+Set : Nature
+Niveau : 5
+Coût : 4
+Attaque : 5
+Vie : 7
+Type : aucun
+Effet : Gagne +[2]/+[2] chaque fois qu'il est blessé.
+
+Nom : Vieux Chêne
+Code : chene
+Set : Nature
+Niveau : 6
+Coût : 5
+Attaque : 4
+Vie : 14
+Type : Début du tour
+Effet : Début du tour : gagne +[1]/+[1] pour chaque créature de la Nature.
+
+Nom : Dieu Nature
+Code : dieu_nature
+Set : Nature
+Niveau : 7
+Coût : 6
+Attaque : 7
+Vie : 10
+Type : Début du combat, Râle d'agonie
+Effet : Début du combat : +[3]/+[3] à vos alliés. Râle : invoque 4 Arbres.
+
+Nom : Géant de Glace
+Code : geant_glace
+Set : Nature
+Niveau : 8
+Coût : 6
+Attaque : 4
+Vie : 40
+Type : aucun
+Effet : Gagne +[2] ATQ chaque fois qu'il subit des dégâts.
+
+
+============================================================
+SET : MORTS-VIVANTS (11 cartes)
+============================================================
+Synergie « Sans repos »
+- 2 cartes posées : En combat, vos 1 premiers Morts-vivants tombés se relèvent avec 30 % de leurs PV.
+- 4 cartes posées : En combat, vos 2 premiers Morts-vivants tombés se relèvent avec 30 % de leurs PV.
+- 6 cartes posées : En combat, vos 4 premiers Morts-vivants tombés se relèvent avec 30 % de leurs PV.
+
+Nom : Tombe
+Code : tombe
+Set : Morts-vivants
+Niveau : 1
+Coût : 3
+Attaque : 0
+Vie : 6
+Type : aucun
+Effet : Invoque un Squelette à chaque coup reçu, de plus en plus fort.
+
+Nom : Main Maudite
+Code : main
+Set : Morts-vivants
+Niveau : 1
+Coût : 3
+Attaque : 2
+Vie : 2
+Type : Râle d'agonie
+Effet : Râle : [3] dégâts à un ennemi au hasard.
+
+Nom : Boîte à Clown
+Code : box
+Set : Morts-vivants
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 3
+Type : Râle d'agonie
+Effet : Râle : libère un Clown [3]/[3].
+
+Nom : Clown
+Code : clown
+Set : Morts-vivants
+Niveau : 3
+Coût : 3
+Attaque : 4
+Vie : 4
+Type : Râle d'agonie
+Effet : Râle : [2] dégâts à tous les ennemis.
+
+Nom : Le Boucher
+Code : boucher
+Set : Morts-vivants
+Niveau : 4
+Coût : 4
+Attaque : 4
+Vie : 8
+Type : aucun
+Effet : Gagne +[2]/+[2] chaque fois qu'il tue.
+
+Nom : Croque-mitaine
+Code : croque
+Set : Morts-vivants
+Niveau : 4
+Coût : 3
+Attaque : 5
+Vie : 4
+Type : aucun
+Effet : Gagne +[2]/+[2] chaque fois qu'un de vos serviteurs meurt.
+
+Nom : Liche
+Code : liche
+Set : Morts-vivants
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 6
+Type : Râle d'agonie
+Effet : Râle : invoque 2 Spectres [3]/[3].
+
+Nom : Vampire
+Code : vampire
+Set : Morts-vivants
+Niveau : 6
+Coût : 5
+Attaque : 7
+Vie : 10
+Type : aucun
+Effet : Se soigne de son ATQ à chaque attaque.
+
+Nom : Nécromancien
+Code : necromancien
+Set : Morts-vivants
+Niveau : 7
+Coût : 5
+Attaque : 5
+Vie : 10
+Type : aucun
+Effet : Gagne +[2]/+[2] à chaque mort pendant le combat.
+
+Nom : Zombie
+Code : zombie
+Set : Morts-vivants
+Niveau : 8
+Coût : 5
+Attaque : 8
+Vie : 8
+Type : Râle d'agonie
+Effet : Râle : invoque 3 petits Zombies, qui laissent chacun un Rampant.
+
+Nom : Vlad
+Code : vlad
+Set : Morts-vivants
+Niveau : 8
+Coût : 6
+Attaque : 11
+Vie : 11
+Type : Renaissance
+Effet : Se soigne de son ATQ à chaque attaque. Résiste une fois à la mort.
+
+
+============================================================
+SET : MÉCAS (11 cartes)
+============================================================
+Synergie « Blindage »
+- 2 cartes posées : Début du combat : 1 de vos Mécas reçoivent un Bouclier.
+- 4 cartes posées : Début du combat : 3 de vos Mécas reçoivent un Bouclier.
+- 6 cartes posées : Début du combat : 7 de vos Mécas reçoivent un Bouclier.
+
+Nom : Robot
+Code : robot
+Set : Mécas
+Niveau : 1
+Coût : 3
+Attaque : 2
+Vie : 1
+Type : Bouclier
+Effet : Bouclier : ignore le premier coup.
+
+Nom : Aigle Méca
+Code : aigle
+Set : Mécas
+Niveau : 1
+Coût : 3
+Attaque : 2
+Vie : 2
+Type : Distance
+Effet : Attaque en piqué : jamais de riposte.
+
+Nom : Bombe
+Code : bombe
+Set : Mécas
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 1
+Type : Râle d'agonie
+Effet : Râle : [3] dégâts à tous les ennemis.
+
+Nom : Dogméca
+Code : dogmeca
+Set : Mécas
+Niveau : 2
+Coût : 3
+Attaque : 3
+Vie : 2
+Type : Râle d'agonie
+Effet : Râle : invoque un Robot avec Bouclier.
+
+Nom : Démolisseur
+Code : demolisseur
+Set : Mécas
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 5
+Type : Début du combat
+Effet : Début du combat : donne un Bouclier à ses voisins.
+
+Nom : Dino Méca
+Code : dino
+Set : Mécas
+Niveau : 4
+Coût : 4
+Attaque : 4
+Vie : 7
+Type : aucun
+Effet : Son souffle inflige 50 % de son ATQ aux voisins de sa cible.
+
+Nom : Photocopieuse
+Code : photocopieuse
+Set : Mécas
+Niveau : 4
+Coût : 5
+Attaque : 1
+Vie : 4
+Type : Début du tour
+Effet : Début du tour : ajoute [1] sort à votre main.
+
+Nom : Mécagodzilla
+Code : mecagodzilla
+Set : Mécas
+Niveau : 5
+Coût : 4
+Attaque : 5
+Vie : 8
+Type : aucun
+Effet : Inflige 50 % de son ATQ à tous les autres ennemis à chaque attaque.
+
+Nom : Méca Brasier
+Code : mecafeu
+Set : Mécas
+Niveau : 6
+Coût : 5
+Attaque : 7
+Vie : 9
+Type : aucun
+Effet : Gagne +[3]/+[3] chaque fois qu'un allié perd son Bouclier.
+
+Nom : MécaAnge
+Code : mecaange
+Set : Mécas
+Niveau : 7
+Coût : 5
+Attaque : 6
+Vie : 10
+Type : Bouclier
+Effet : Après son attaque, soigne de son ATQ l'allié le plus blessé.
+
+Nom : Alien
+Code : alien
+Set : Mécas
+Niveau : 8
+Coût : 6
+Attaque : 7
+Vie : 12
+Type : Distance
+Effet : Frappe tous les ennemis à chaque attaque, sans riposte.
+
+
+============================================================
+SET : MYTHES (11 cartes)
+============================================================
+Synergie « Foudre divine »
+- 2 cartes posées : Début du combat : la foudre inflige 10 % de l'ATQ de vos Mythes à chaque ennemi.
+- 4 cartes posées : Début du combat : la foudre inflige 20 % de l'ATQ de vos Mythes à chaque ennemi.
+- 6 cartes posées : Début du combat : la foudre inflige 35 % de l'ATQ de vos Mythes à chaque ennemi.
+
+Nom : Feu Follet
+Code : feu_follet
+Set : Mythes
+Niveau : 1
+Coût : 3
+Attaque : 3
+Vie : 1
+Type : Cri de guerre
+Effet : Cri de guerre : +[1]/+[1] à vos autres Mythes.
+
+Nom : Grimoire Vivant
+Code : grimoire
+Set : Mythes
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 3
+Type : Cri de guerre
+Effet : Cri de guerre : ajoute [1] sort à votre main.
+
+Nom : Naga
+Code : naga
+Set : Mythes
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 4
+Type : aucun
+Effet : Gagne +[1]/+[1] chaque fois que vous lancez un sort.
+
+Nom : Démon
+Code : demon
+Set : Mythes
+Niveau : 4
+Coût : 3
+Attaque : 5
+Vie : 5
+Type : aucun
+Effet : Gagne +[1]/+[1] chaque fois qu'un ennemi meurt.
+
+Nom : Ifrit
+Code : ifrit
+Set : Mythes
+Niveau : 5
+Coût : 4
+Attaque : 6
+Vie : 5
+Type : Début du combat
+Effet : Début du combat : inflige la moitié de son ATQ à tous les ennemis.
+
+Nom : Génie
+Code : genie
+Set : Mythes
+Niveau : 5
+Coût : 5
+Attaque : 1
+Vie : 4
+Type : Cri de guerre
+Effet : Cri de guerre : choisissez un souhait.
+
+Nom : Zeus
+Code : zeus
+Set : Mythes
+Niveau : 6
+Coût : 4
+Attaque : 10
+Vie : 8
+Type : Distance
+Effet : Répartit ses dégâts entre tous les ennemis, sans riposte (au moins 4 chacun).
+
+Nom : Poséidon
+Code : poseidon
+Set : Mythes
+Niveau : 6
+Coût : 5
+Attaque : 6
+Vie : 10
+Type : aucun
+Effet : Chaque sort lancé donne +[1]/+[1] à tous vos Mythes.
+
+Nom : Dragon
+Code : dragon
+Set : Mythes
+Niveau : 7
+Coût : 6
+Attaque : 9
+Vie : 14
+Type : aucun
+Effet : Son souffle inflige 50 % de son ATQ à tous les autres ennemis.
+
+Nom : Thor
+Code : thor
+Set : Mythes
+Niveau : 8
+Coût : 6
+Attaque : 11
+Vie : 12
+Type : aucun
+Effet : Assomme sa cible : elle saute sa prochaine attaque.
+
+Nom : Phénix
+Code : phenix
+Set : Mythes
+Niveau : 8
+Coût : 5
+Attaque : 10
+Vie : 10
+Type : Renaissance
+Effet : Renaît une fois avec tous ses PV.
+
+
+============================================================
+CARTES NEUTRES (9 cartes)
+============================================================
+
+Nom : Marchande
+Code : marchande
+Set : Neutre
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 2
+Type : Cri de guerre
+Effet : Cri de guerre : +[2] or.
+
+Nom : Héraut
+Code : heraut
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 3
+Type : Cri de guerre
+Effet : Cri de guerre : +[1]/+[1] à tous vos alliés.
+
+Nom : Reroll I
+Code : reroll1
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 2
+Type : Vente
+Effet : Vente : ajoute un serviteur de niveau 1 à votre main.
+
+Nom : Gobelin
+Code : gobelin
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Début du tour
+Effet : Début du tour : +[1] or.
+
+Nom : Reroll III
+Code : reroll3
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : Vente
+Effet : Vente : ajoute un serviteur de niveau 3 à votre main.
+
+Nom : Brann
+Code : brann
+Set : Neutre
+Niveau : 5
+Coût : 4
+Attaque : 2
+Vie : 4
+Type : Aura
+Effet : Vos cris de guerre se déclenchent deux fois.
+
+Nom : Reroll V
+Code : reroll5
+Set : Neutre
+Niveau : 5
+Coût : 3
+Attaque : 5
+Vie : 5
+Type : Vente
+Effet : Vente : ajoute un serviteur de niveau 5 à votre main.
+
+Nom : Titus
+Code : titus
+Set : Neutre
+Niveau : 6
+Coût : 5
+Attaque : 5
+Vie : 7
+Type : Aura
+Effet : Vos râles d'agonie se déclenchent deux fois.
+
+Nom : L
+Code : l
+Set : Neutre
+Niveau : 8
+Coût : 3
+Attaque : 3
+Vie : 8
+Type : Début du tour
+Effet : Début du tour : +[2] or, et un commentaire désobligeant.
+
+
+============================================================
+SORTS (18 cartes)
+============================================================
+Les sérums et certains bonus augmentent les +ATQ/+PV de Bénédiction, Fortification et Frappe Divine.
+
+Nom : Canard
+Code : s_canard
+Niveau : 1
+Coût : 1
+Cible : aucune
+Effet : +2 or.
+
+Nom : Bénédiction
+Code : s_benediction
+Niveau : 1
+Coût : 1
+Cible : un serviteur
+Effet : +1/+1 à un serviteur.
+
+Nom : Fortification
+Code : s_fortification
+Niveau : 2
+Coût : 2
+Cible : un serviteur
+Effet : +3/+3 à un serviteur.
+
+Nom : Nain
+Code : s_nain
+Niveau : 2
+Coût : 3
+Cible : aucune
+Effet : +1 or maximum, pour toute la partie.
+
+Nom : Sérum de Vie
+Code : s_buff_vie
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Vos sorts de bonus donnent +1 PV de plus, pour toute la partie.
+
+Nom : Sérum de Rage
+Code : s_buff_degats
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Vos sorts de bonus donnent +1 ATQ de plus, pour toute la partie.
+
+Nom : Frappe Divine
+Code : s_frappe
+Niveau : 3
+Coût : 3
+Cible : un serviteur
+Effet : +5/+5 à un serviteur.
+
+Nom : Pluie d'Or
+Code : s_pluie_or
+Niveau : 3
+Coût : 1
+Cible : aucune
+Effet : +3 or.
+
+Nom : Gemme de Mana
+Code : s_bouclier
+Niveau : 3
+Coût : 2
+Cible : un serviteur
+Effet : Donne Bouclier à un serviteur.
+
+Nom : Botanique
+Code : s_botanique
+Niveau : 4
+Coût : 2
+Cible : aucune
+Effet : Ajoute un Arbre à votre main.
+
+Nom : Grimoire
+Code : s_grimoire
+Niveau : 4
+Coût : 3
+Cible : aucune
+Effet : Ajoute 3 sorts de niveau 1 à 3 à votre main.
+
+Nom : Sérum Double
+Code : s_buff_double
+Niveau : 4
+Coût : 3
+Cible : aucune
+Effet : Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.
+
+Nom : Métamorphose
+Code : s_metamorphose
+Niveau : 4
+Coût : 2
+Cible : un serviteur
+Effet : Change un serviteur en un autre d'un niveau supérieur. Il garde ses bonus.
+
+Nom : Résurrection
+Code : s_resurrection
+Niveau : 5
+Coût : 4
+Cible : un serviteur
+Effet : Donne Renaissance à un serviteur : il revient une fois par combat avec 1 PV.
+
+Nom : Imprimante
+Code : s_imprimante
+Niveau : 5
+Coût : 4
+Cible : un serviteur
+Effet : Ajoute à votre main une copie neuve d'un serviteur.
+
+Nom : Fusion
+Code : s_fusion
+Niveau : 6
+Coût : 7
+Cible : un serviteur
+Effet : Donne une étoile à un serviteur et double son ATQ et ses PV. Au Marathon, le gain baisse à chaque étoile.
+
+Nom : Sabbat
+Code : s_sabbat
+Niveau : 7
+Coût : 4
+Cible : aucune
+Effet : La taverne se remplit de sorts à 1 or.
+
+Nom : Temple
+Code : s_temple
+Niveau : 7
+Coût : 8
+Cible : aucune
+Effet : Débloque la taverne de niveau 8 et ses créatures légendaires.
+
+
+============================================================
+INVOCATIONS ET ENNEMIS (6 cartes)
+============================================================
+Jamais vendues à la taverne. Contre vous, leur force dépend surtout du tour.
+
+Nom : Squelette
+Code : squelette
+Set : Morts-vivants
+Niveau : 1
+Coût : 0
+Attaque : 1
+Vie : 1
+Type : aucun
+Effet : Sorti de sa Tombe.
+
+Nom : Spectre
+Code : spectre
+Set : Morts-vivants
+Niveau : 1
+Coût : 0
+Attaque : 3
+Vie : 3
+Type : aucun
+Effet : Serviteur de la Liche.
+
+Nom : Petit Zombie
+Code : zombie2
+Set : Morts-vivants
+Niveau : 1
+Coût : 0
+Attaque : 1
+Vie : 1
+Type : Râle d'agonie
+Effet : Râle : laisse un Rampant 1/1.
+
+Nom : Rampant
+Code : zombie3
+Set : Morts-vivants
+Niveau : 1
+Coût : 0
+Attaque : 1
+Vie : 1
+Type : aucun
+Effet : Il rampe. C'est tout.
+
+Nom : Satan
+Code : satan
+Set : Mythes
+Niveau : 8
+Coût : 0
+Attaque : 20
+Vie : 120
+Type : Râle d'agonie
+Effet : Ses coups brûlent toute l'équipe à 30 %. Râle : invoque 2 Démons.
+
+Nom : La Mort
+Code : mort
+Set : Morts-vivants
+Niveau : 8
+Coût : 0
+Attaque : 30
+Vie : 150
+Type : aucun
+Effet : Exécute un serviteur blessé à chaque attaque.
