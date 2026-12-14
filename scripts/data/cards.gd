@@ -122,7 +122,7 @@ const SPELLS := {
 	"s_metamorphose": ["Métamorphose", 4, 2, true, "Change un serviteur en un autre d'un niveau supérieur. Il garde ses bonus."],
 	"s_resurrection": ["Résurrection", 5, 4, true, "Donne Renaissance à un serviteur : il revient une fois par combat avec 1 PV."],
 	"s_imprimante": ["Imprimante", 5, 4, true, "Ajoute à votre main une copie neuve d'un serviteur."],
-	"s_fusion": ["Fusion", 6, 7, true, "Donne une étoile à un serviteur et double son ATQ et ses PV."],
+	"s_fusion": ["Fusion", 6, 7, true, "Donne une étoile à un serviteur et double son ATQ et ses PV. Au Marathon, le gain baisse à chaque étoile."],
 	"s_sabbat": ["Sabbat", 7, 4, false, "La taverne se remplit de sorts à 1 or."],
 	"s_temple": ["Temple", 7, 8, false, "Débloque la taverne de niveau 8 et ses créatures légendaires."],
 }

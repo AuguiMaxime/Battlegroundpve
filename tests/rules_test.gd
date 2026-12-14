@@ -10,6 +10,7 @@ func _ready() -> void:
 	_tavern()
 	_combat()
 	_sets()
+	_marathon()
 	_every_card()
 	_synergy_fuzz()
 	print("Tout est bon" if _fails == 0 else "%d échec(s)" % _fails)
@@ -149,6 +150,39 @@ func _sets() -> void:
 			Game._offer(e, [o])
 			Game.choose(o)
 			_expect(Game.choices.is_empty() and Game.board[2].max_hp > 0, "rencontre : %s" % Events.OPTIONS[o][0])
+
+
+func _marathon() -> void:
+	for step in range(1, 401):
+		var t := Marathon.team(step, 42)
+		if t.size() < 2 or t.size() > 7 or t.any(func(c: CardInst) -> bool: return c.atk < 1 or c.max_hp < 1):
+			_expect(false, "équipe de l'étape %d" % step)
+	_expect(Marathon.scale(60) > Marathon.scale(50) * 2.0, "les ennemis deviennent toujours plus forts")
+	_expect(Marathon.mutations(9, 7).is_empty() and Marathon.mutations(50, 7).values().reduce(func(a: int, b: int) -> int: return a + b) == 5, "une mutation toutes les dix étapes")
+	Game.new_run("raph", "marathon", "moyen", ["humain", "bete"])
+	_put("sniper", 0)
+	Game.turn = 5
+	Game.hp = 3
+	Game.last_outcome = "win"
+	_expect(Game.boss_rule()[0] == "crochet" and Game.end_combat() == "next", "le Marathon continue après un boss")
+	_expect(Game.hp == 4 and Game.score == 150 and Game.turn == 6, "un boss rend un cœur et compte triple")
+	_expect(Game.choices.size() == 1 and Game.choices[0]["kind"] == "bonus", "un bonus suit chaque boss")
+	Game.choices.clear()
+	Game.turn = 26
+	Game.last_outcome = "lose"
+	Game.end_combat()
+	_expect(Game.hp == 2 and Game.score == 150, "après l'étape 25, une défaite coûte deux cœurs")
+	Game.turn = 80
+	Game.last_outcome = "lose"
+	_expect(Game.end_combat() == "over" and Game.hp == 0, "le Marathon finit à zéro cœur")
+	Game.new_run("raph", "marathon")
+	var c := _put("sniper", 0)
+	c.stars = 2
+	c.atk = 100
+	var s := CardInst.make("s_fusion")
+	Game.hand.append(s)
+	Game.cast(s, c)
+	_expect(c.atk == 150 and c.stars == 3, "au Marathon, la Fusion ajoute une étoile de puissance")
 
 
 func _with(syn: Dictionary, mine: Array, foes: Array, rule := "") -> CombatSim:

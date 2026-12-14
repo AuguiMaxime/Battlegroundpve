@@ -18,7 +18,7 @@ const MAX_LEVEL := 7
 const TAVERN_COSTS := {1: 5, 2: 7, 3: 9, 4: 10, 5: 11, 6: 12}
 const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm...", "Vous avez fait une erreur."]
 
-## "survie" (15 tours puis l'Abîme), "campagne" (20 manches) ou "tuto" (deux tours guidés).
+## "survie" (15 tours puis l'Abîme), "campagne" (20 manches), "marathon" (sans fin) ou "tuto" (deux tours guidés).
 var mode := "survie"
 var difficulty := "moyen"
 ## Résultat de chaque manche jouée : "win", "lose" ou "draw".
@@ -31,6 +31,9 @@ var run_xp := 0
 var start_level := 1
 ## Dernier chapitre dont l'histoire a été racontée.
 var told := 0
+## Points du Marathon, et meilleur score au départ de la partie.
+var score := 0
+var score_to_beat := 0
 var hero := ""
 var turn := 1
 var hp := START_HP
@@ -81,6 +84,8 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	sets = run_sets.duplicate()
 	run_xp = 0
 	told = 0
+	score = 0
+	score_to_beat = int(Profile.marathon[0]["score"]) if not Profile.marathon.is_empty() else 0
 	start_level = Profile.level()
 	hero = hero_id
 	turn = 1
@@ -112,29 +117,48 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 
 
 func max_gold() -> int:
-	return mini(10, 2 + turn) + gold_bonus + (int(Campaign.DIFFICULTIES[difficulty]["gold"]) if mode == "campagne" else 0)
+	return mini(10, 2 + turn) + gold_bonus + (int(Campaign.DIFFICULTIES[difficulty]["gold"]) if mode == "campagne" else floori(turn / 10.0) if mode == "marathon" else 0)
 
 
 func enemy_team() -> Array[CardInst]:
+	if mode == "marathon":
+		return Marathon.team(turn, run_seed)
 	return Campaign.team(turn, difficulty) if mode == "campagne" else Waves.team(turn, run_seed)
 
 
 func is_boss() -> bool:
+	if mode == "marathon":
+		return Marathon.is_boss(turn)
 	return Campaign.is_boss(turn) if mode == "campagne" else Waves.is_boss(turn)
 
 
 func wave_name() -> String:
+	if mode == "marathon":
+		return Marathon.step_name(turn)
 	return Campaign.round_name(turn) if mode == "campagne" else Waves.wave_name(turn)
 
 
+## Règle du boss de ce tour : [id, nom, description], ou vide.
+func boss_rule() -> Array:
+	if mode == "marathon":
+		return Marathon.boss_rule(turn)
+	return Campaign.BOSS_RULES.get(turn, []) if mode == "campagne" else []
+
+
+## Dernier tour du mode, ou 0 s'il n'y en a pas.
 func final_turn() -> int:
+	if mode == "marathon":
+		return 0
 	return Campaign.ROUNDS if mode == "campagne" else Waves.FINAL_TURN
 
 
 ## « Manche 4 / 20 » ou « Tour 4 / 15 ». Dans l'Abîme, il n'y a plus de dernier tour.
+func turn_word() -> String:
+	return {"campagne": "Manche", "marathon": "Étape"}.get(mode, "Tour")
+
+
 func turn_text() -> String:
-	var word := "Manche" if mode == "campagne" else "Tour"
-	return "%s %d%s" % [word, turn, " / %d" % final_turn() if turn <= final_turn() and mode != "tuto" else ""]
+	return "%s %d%s" % [turn_word(), turn, " / %d" % final_turn() if turn <= final_turn() and mode != "tuto" else ""]
 
 
 # --- Taverne --------------------------------------------------------------------------------
@@ -490,8 +514,10 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 		"s_metamorphose": _morph(target)
 		"s_imprimante": _add(target.id)
 		"s_fusion":
+			# Au Marathon, une fusion vaut une étoile de plus, sinon une seule carte doublerait sans fin.
+			var part := target.stars if mode == "marathon" else 1
 			target.stars += 1
-			_buff(target, target.atk, target.max_hp)
+			_buff(target, ceili(target.atk / float(part)), ceili(target.max_hp / float(part)))
 			_check_fusion()
 		"s_sabbat":
 			shop = []
@@ -692,8 +718,8 @@ func event_bonus() -> int:
 	return 3 + floori(turn / 2.0)
 
 
-## Rencontre de campagne, tirée sans répétition. Les choix impossibles ne sont pas proposés.
-func _encounter() -> void:
+## Rencontre de campagne ou de Marathon, tirée sans répétition. Les choix impossibles ne sont pas proposés.
+func _encounter(index: int) -> void:
 	var order := RandomNumberGenerator.new()
 	order.seed = run_seed
 	var ids := Events.LIST.keys()
@@ -702,7 +728,7 @@ func _encounter() -> void:
 		var t: String = ids[i]
 		ids[i] = ids[j]
 		ids[j] = t
-	var id: String = ids[Events.AFTER.find(turn - 1) % ids.size()]
+	var id: String = ids[index % ids.size()]
 	var options: Array = Events.LIST[id]["options"].filter(_possible)
 	if options.is_empty():
 		options = ["ev_safe"]
@@ -725,8 +751,9 @@ func _possible(option: String) -> bool:
 func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
 	var sim := CombatSim.new()
 	sim.synergies = synergies()
-	if mode == "campagne" and Campaign.BOSS_RULES.has(turn):
-		sim.boss_rule = Campaign.BOSS_RULES[turn][0]
+	var rule := boss_rule()
+	if not rule.is_empty():
+		sim.boss_rule = rule[0]
 	last_outcome = sim.run(board, enemies, rng.randi() % 1000000000)
 	return sim
 
@@ -739,11 +766,13 @@ func end_combat() -> String:
 		return _end_tuto_turn()
 	_earn((Progress.WIN_XP + (Progress.BOSS_XP if is_boss() else 0)) if outcome == "win" else Progress.LOSE_XP)
 	if outcome == "lose":
-		hp -= 1
+		hp = maxi(0, hp - defeat_cost())
 	if hp <= 0:
 		over = true
 		_finish(false)
 		return "over"
+	if mode == "marathon" and outcome == "win":
+		_marathon_win()
 	var victory := false
 	if turn == final_turn() and not won:
 		# Satan doit tomber : un échec coûte un cœur, et on retente le tour.
@@ -779,7 +808,7 @@ func _next_turn(advance: bool) -> void:
 		shop_spell = CardInst.make(_random_spell(level))
 	frozen = false
 	_start_of_turn()
-	if advance and turn in Bonuses.ROUNDS:
+	if advance and (turn % 5 == 1 if mode == "marathon" else turn in Bonuses.ROUNDS):
 		var pool := Bonuses.LIST.keys()
 		if level >= MAX_LEVEL:
 			pool.erase("tavern_up")
@@ -790,10 +819,27 @@ func _next_turn(advance: bool) -> void:
 			opts.append(o)
 		_offer("bonus", opts)
 	if advance and mode == "campagne" and turn - 1 in Events.AFTER:
-		_encounter()
+		_encounter(Events.AFTER.find(turn - 1))
+	elif advance and mode == "marathon" and turn % 5 == 4:
+		_encounter(floori(turn / 5.0))
 	_record(false)
 	save()
 	changed.emit()
+
+
+## Cœurs perdus par défaite. Au Marathon, les défaites coûtent plus cher en avançant.
+func defeat_cost() -> int:
+	return Marathon.defeat_cost(turn) if mode == "marathon" else 1
+
+
+func _marathon_win() -> void:
+	var before := score
+	score += Marathon.points(turn)
+	if is_boss() and hp < max_hearts:
+		hp += 1
+		toast.emit("Boss vaincu : +1 cœur", true)
+	if score_to_beat > 0 and before <= score_to_beat and score > score_to_beat:
+		toast.emit("Nouveau record !", true)
 
 
 func _earn(n: int) -> void:
@@ -848,6 +894,9 @@ func _record(victory: bool) -> void:
 		return
 	if mode == "campagne":
 		Profile.record_campaign(difficulty, Campaign.ROUNDS if victory else turn - 1, victory, hp)
+	elif mode == "marathon":
+		if score > 0:
+			Profile.record_marathon(run_seed, score, turn, hero, sets)
 	else:
 		Profile.record(hero, turn, victory)
 
@@ -894,6 +943,7 @@ func save() -> void:
 	Profile.set_run(mode, {
 		"mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
 		"sets": sets, "run_xp": run_xp, "start_level": start_level, "told": told,
+		"score": score, "score_to_beat": score_to_beat,
 		"hero": hero, "turn": turn, "hp": hp, "gold": gold, "gold_bonus": gold_bonus,
 		"level": level, "upgrade_cost": upgrade_cost, "frozen": frozen, "power_used": power_used,
 		"spell_atk": spell_atk, "spell_hp": spell_hp, "tree_bonus": tree_bonus,
@@ -924,6 +974,8 @@ func resume(which := "survie") -> bool:
 	run_xp = int(d.get("run_xp", 0))
 	start_level = int(d.get("start_level", Profile.level()))
 	told = int(d.get("told", 9))
+	score = int(d.get("score", 0))
+	score_to_beat = int(d.get("score_to_beat", 0))
 	for k in ["turn", "hp", "gold", "gold_bonus", "level", "upgrade_cost", "spell_atk", "spell_hp", "tree_bonus", "sell_bonus", "run_seed"]:
 		set(k, int(d[k]))
 	for k in ["frozen", "power_used", "won"]:

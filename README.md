@@ -10,6 +10,7 @@ Recrutez des créatures à la taverne, fusionnez-les par trois, puis regardez-le
 - **14 héros**, chacun avec son pouvoir.
 - **Campagne** : 20 manches en quatre chapitres, un boss avec sa propre mécanique toutes les cinq manches, des rencontres entre les manches, trois difficultés.
 - **Survie** : 15 vagues, puis l'Abîme qui continue sans fin.
+- **Marathon** : des étapes sans fin, un boss toutes les cinq, une mutation des ennemis toutes les dix, et un classement des cinq meilleures courses.
 - **Tutoriel** : deux tours guidés, proposés à la première partie.
 
 ## Lancer le jeu
@@ -30,7 +31,7 @@ Ouvrez le dossier dans Godot 4.7, puis appuyez sur F5.
 
 | Dossier | Contenu |
 |---|---|
-| `scripts/data` | Cartes, sets (`sets.gd`), héros, niveaux (`progress.gd`), rencontres (`events.gd`), bonus, vagues et campagne (`campaign.gd`) : **tout l'équilibrage est là** |
+| `scripts/data` | Cartes, sets (`sets.gd`), héros, niveaux (`progress.gd`), rencontres (`events.gd`), bonus, vagues, campagne (`campaign.gd`) et marathon (`marathon.gd`) : **tout l'équilibrage est là** |
 | `scripts/core/combat_sim.gd` | Le combat, calculé d'un bloc sans affichage |
 | `scripts/autoload/game.gd` | Les règles : taverne, fusions, pouvoirs, tours, sauvegarde |
 | `scripts/ui` | Les écrans. `combat_screen.gd` rejoue les événements du combat |
@@ -51,6 +52,7 @@ godot --headless --path . res://tests/rules_test.tscn
 godot --headless --path . res://tests/balance_test.tscn -- --runs=200
 godot --headless --path . res://tests/balance_test.tscn -- --runs=100 --campagne=moyen
 godot --headless --path . res://tests/balance_test.tscn -- --runs=100 --campagne=moyen --sets=humain,meca
+godot --headless --path . res://tests/balance_test.tscn -- --runs=50 --marathon
 godot --path . --resolution 1280x720 res://tests/ui_shots.tscn -- --out=captures
 godot --path . --resolution 1280x720 res://tests/flow_test.tscn -- --out=captures
 godot --path . --resolution 1280x720 --disable-vsync res://tests/perf_test.tscn

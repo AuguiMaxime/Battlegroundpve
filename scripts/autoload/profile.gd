@@ -12,6 +12,9 @@ var runs := 0
 ## Partie de survie en cours, et campagne en cours : chaque mode garde la sienne.
 var run := {}
 var campaign_run := {}
+var marathon_run := {}
+## Les cinq meilleures courses du Marathon : [{id, score, step, hero, sets}]
+var marathon: Array = []
 ## difficulté -> {"best": manches franchies, "wins": victoires, "hearts": cœurs restants}
 var campaign := {}
 var seen_help := false
@@ -42,6 +45,8 @@ func load_file() -> void:
 	run = d.get("run", {})
 	campaign_run = d.get("campaign_run", {})
 	campaign = d.get("campaign", {})
+	marathon_run = d.get("marathon_run", {})
+	marathon = d.get("marathon", [])
 	xp = int(d.get("xp", 0))
 	board = d.get("board", "pierre")
 	last_sets = d.get("last_sets", [])
@@ -58,7 +63,7 @@ func save_file() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"settings": settings, "records": records, "runs": runs, "run": run, "seen_help": seen_help,
-		"campaign_run": campaign_run, "campaign": campaign,
+		"campaign_run": campaign_run, "campaign": campaign, "marathon_run": marathon_run, "marathon": marathon,
 		"xp": xp, "last_sets": last_sets, "last_hero": last_hero, "board": board, "tuto_done": tuto_done, "unlock_all": unlock_all,
 	}))
 
@@ -85,14 +90,26 @@ func random_sets() -> Array:
 
 
 func get_run(mode: String) -> Dictionary:
-	return campaign_run if mode == "campagne" else run
+	return campaign_run if mode == "campagne" else marathon_run if mode == "marathon" else run
 
 
 func set_run(mode: String, d: Dictionary) -> void:
 	if mode == "campagne":
 		campaign_run = d
+	elif mode == "marathon":
+		marathon_run = d
 	else:
 		run = d
+
+
+## Une course garde une seule ligne, mise à jour à chaque étape.
+func record_marathon(id: int, score: int, step: int, hero: String, sets: Array) -> void:
+	marathon = marathon.filter(func(r: Dictionary) -> bool: return int(r["id"]) != id)
+	marathon.append({"id": id, "score": score, "step": step, "hero": hero, "sets": sets.duplicate()})
+	marathon.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["score"]) > int(b["score"]) if int(a["score"]) != int(b["score"]) else int(a["step"]) > int(b["step"]))
+	marathon = marathon.slice(0, 5)
+	save_file()
 
 
 func record_campaign(difficulty: String, rounds: int, victory: bool, hearts: int) -> void:
@@ -111,6 +128,8 @@ func reset_progress() -> void:
 	campaign = {}
 	run = {}
 	campaign_run = {}
+	marathon = []
+	marathon_run = {}
 	runs = 0
 	xp = 0
 	board = "pierre"

@@ -97,6 +97,7 @@ func go(screen_name: String) -> void:
 		"combat": screen = CombatScreen.new()
 		"collection": screen = CollectionScreen.new()
 		"campaign": screen = CampaignScreen.new()
+		"marathon": screen = MarathonScreen.new()
 		"map": screen = MapScreen.new()
 		"sets": screen = SetsScreen.new()
 		"progress": screen = ProgressScreen.new()
@@ -194,9 +195,9 @@ func _back() -> void:
 		get_tree().quit()
 	elif screen is GameScreen:
 		Overlays.pause()
-	elif screen is HeroScreen and next_mode == "campagne":
+	elif screen is HeroScreen and next_mode in ["campagne", "marathon"]:
 		go("sets")
 	elif screen is SetsScreen:
-		go("campaign")
+		go("marathon" if next_mode == "marathon" else "campaign")
 	elif not screen is CombatScreen:
 		go("menu")

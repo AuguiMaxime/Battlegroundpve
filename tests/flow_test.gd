@@ -33,6 +33,7 @@ func _ready() -> void:
 	await _campaign()
 	await _touch()
 	await _numbers()
+	await _marathon()
 	_main.go("menu")
 	await _pause(1.2)
 	await _snap("60_menu_en_cours")
@@ -41,6 +42,52 @@ func _ready() -> void:
 	await _snap("61_records")
 	DirAccess.remove_absolute(Profile.path)
 	get_tree().quit()
+
+
+func _marathon() -> void:
+	_main.go("marathon")
+	await _pause(0.9)
+	_expect(_main.screen is MarathonScreen, "l'écran du Marathon s'ouvre")
+	await _snap("70_marathon_vide")
+	_main.screen._play()
+	await _pause(0.9)
+	_expect(_main.screen is SetsScreen, "le Marathon demande les sets")
+	_main._back()
+	await _pause(0.9)
+	_expect(_main.screen is MarathonScreen, "retour au Marathon")
+	Game.new_run("gingerina", "marathon", "moyen", ["nature", "bete", "humain"])
+	for i in 4:
+		Profile.record_marathon(-1 - i, 900 * (i + 1), 12 + i * 5, ["raph", "leo", "vlady", "sultan"][i], ["nature", "bete"])
+	Game.score_to_beat = 3600
+	Game.turn = 45
+	Game.score = 3500
+	for id: String in ["thor", "ours", "lion", "golem", "swat", "chat", "bonzai"]:
+		var c := CardInst.make(id)
+		c.buff(900, 1500)
+		Game.board[Game.minions_on_board().size()] = c
+	_main.go("game")
+	await _pause(2.2)
+	await _snap("71_marathon_taverne")
+	_main.screen._show_wave()
+	await _pause(0.6)
+	await _snap("72_marathon_vague")
+	_main.close_all()
+	Game.save()
+	var team := Game.enemy_team().map(func(c: CardInst) -> Array: return [c.id, c.atk, c.max_hp])
+	_expect(Game.resume("marathon") and Game.turn == 45 and Game.score == 3500 and team == Game.enemy_team().map(func(c: CardInst) -> Array: return [c.id, c.atk, c.max_hp]), "le Marathon se recharge")
+	Game.last_outcome = "win"
+	Game.end_combat()
+	_expect(int(Profile.marathon[0]["score"]) == 4850 and Profile.marathon.size() == 5, "le record est enregistré")
+	Game.choices.clear()
+	_main.go("marathon")
+	await _pause(0.9)
+	await _snap("73_marathon_records")
+	Game.hp = 1
+	Game.last_outcome = "lose"
+	_expect(Game.end_combat() == "over" and not Game.has_save("marathon"), "fin de course")
+	Overlays.finish(false)
+	await _pause(0.8)
+	await _snap("74_marathon_fin")
 
 
 func _tutorial() -> void:

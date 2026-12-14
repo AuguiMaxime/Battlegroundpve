@@ -164,11 +164,11 @@ static func title(text: String, font_size := 48, color := NEON_BRIGHT) -> Label:
 	return l
 
 
-## Nombre court : 999, 1k, 1,2k, 15k, 3,4M. Toujours arrondi vers le bas.
+## Nombre court : 999, 1k, 1,2k, 15k, 3,4M, 5Md, puis B et Bd. Toujours arrondi vers le bas.
 static func short(n: int) -> String:
 	var a := absi(n)
 	var sign := "-" if n < 0 else ""
-	for unit: Array in [[1000000000, "Md"], [1000000, "M"], [1000, "k"]]:
+	for unit: Array in [[1000000000000000, "Bd"], [1000000000000, "B"], [1000000000, "Md"], [1000000, "M"], [1000, "k"]]:
 		if a >= unit[0]:
 			var tenths := floori(a * 10.0 / unit[0])
 			if tenths < 100 and tenths % 10 != 0:

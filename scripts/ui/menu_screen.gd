@@ -2,6 +2,8 @@ class_name MenuScreen
 extends Control
 ## Accueil : les modes de jeu en grandes tuiles, puis tutoriel, options et records.
 
+const TILE := 280.0
+
 
 func _ready() -> void:
 	Sfx.music("menu")
@@ -21,19 +23,25 @@ func _ready() -> void:
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 30)
+	row.add_theme_constant_override("separation", 18)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(row)
 	var camp := "20 manches, 4 boss, 3 difficultés"
 	if Game.has_save("campagne"):
 		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
-	var surv := "Tenez le plus longtemps possible"
+	var surv := "15 tours, puis l'Abîme"
 	if Game.has_save():
 		surv = "En cours : tour %d" % int(Profile.run["turn"])
 	elif Profile.best_turn() > 0:
 		surv = "Record : tour %d" % Profile.best_turn()
 	_tile(row, "satan", "Campagne", camp, "flag", _campaign)
 	_tile(row, "phenix", "Survie", surv, "infinite", _survival)
+	var mara := "Sans fin, toujours plus dur"
+	if Game.has_save("marathon"):
+		mara = "En cours : étape %d" % int(Profile.marathon_run["turn"])
+	elif not Profile.marathon.is_empty():
+		mara = "Record : %s points" % UiKit.short(int(Profile.marathon[0]["score"]))
+	_tile(row, "mort", "Marathon", mara, "skull", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
 	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size()), "book",
 		func() -> void: Main.I.go("collection"))
 
@@ -49,26 +57,26 @@ func _ready() -> void:
 
 
 func _tile(row: Control, art: String, title: String, sub: String, icon: String, action: Callable) -> void:
-	var b := UiKit.tile(Cards.art(art), Vector2(300, 448), Vector2(266, 412))
+	var b := UiKit.tile(Cards.art(art), Vector2(TILE, 448), Vector2(TILE - 34, 412))
 	b.pressed.connect(func() -> void:
 		Sfx.play("click")
 		Sfx.vibrate(10)
 		action.call())
 	var i := UiKit.Icon.make(icon, 58, UiKit.GOLD)
-	i.position = Vector2(121, 296)
+	i.position = Vector2(TILE * 0.5 - 29, 296)
 	i.size = Vector2(58, 58)
 	b.add_child(i)
-	var t := UiKit.title(title, 42, UiKit.GOLD)
+	var t := UiKit.title(title, 38, UiKit.GOLD)
 	t.add_theme_constant_override("outline_size", 14)
 	t.add_theme_color_override("font_outline_color", UiKit.BG)
 	t.position = Vector2(10, 348)
-	t.size = Vector2(280, 50)
+	t.size = Vector2(TILE - 20, 50)
 	b.add_child(t)
 	var s := UiKit.game_label(sub)
-	UiKit.fit(s, 250, 18)
+	UiKit.fit(s, TILE - 50, 18)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s.position = Vector2(10, 398)
-	s.size = Vector2(280, 26)
+	s.size = Vector2(TILE - 20, 26)
 	b.add_child(s)
 	row.add_child(b)
 	UiKit.enter(b, row.get_child_count() * 0.09)

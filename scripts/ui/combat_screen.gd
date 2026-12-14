@@ -713,7 +713,7 @@ func _break_heart(fx: Fx, before: int) -> void:
 	_hud.add_child(row)
 	var lost: UiKit.Icon
 	for i in Game.max_hearts:
-		var h := UiKit.Icon.make("heart", 60, UiKit.HP if i < before else Color("3a1a12"))
+		var h := UiKit.Icon.make("heart", 60, UiKit.HP if i < Game.hp or i == before - 1 else Color("3a1a12"))
 		h.size = Vector2(60, 60)
 		h.pivot_offset = h.size * 0.5
 		h.position = Vector2((i - (Game.max_hearts - 1) * 0.5) * 66 - 30, -30)

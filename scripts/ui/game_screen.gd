@@ -92,7 +92,7 @@ func _ready() -> void:
 
 func _announce() -> void:
 	var boss := Game.is_boss()
-	_fx.banner("%s %d" % ["Manche" if Game.mode == "campagne" else "Tour", Game.turn], ("Boss : " if boss else "") + Game.wave_name(), UiKit.BAD if boss else UiKit.GOLD, 0.55)
+	_fx.banner("%s %d" % [Game.turn_word(), Game.turn], ("Boss : " if boss else "") + Game.wave_name(), UiKit.BAD if boss else UiKit.GOLD, 0.55)
 
 
 func _full(c: Control) -> void:
@@ -274,11 +274,24 @@ func _show_wave() -> void:
 	v.add_theme_constant_override("separation", 20)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiKit.title(Game.wave_name(), 44, UiKit.BAD if Game.is_boss() else UiKit.NEON_BRIGHT))
-	if Game.mode == "campagne" and Campaign.BOSS_RULES.has(Game.turn):
-		var r: Array = Campaign.BOSS_RULES[Game.turn]
+	var r := Game.boss_rule()
+	if not r.is_empty():
 		var rl := UiKit.paragraph("%s : %s" % [r[1], r[2]], 900, 21, UiKit.GOLD)
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(rl)
+	if Game.mode == "marathon":
+		var mut := Marathon.mutations(Game.turn, Game.run_seed)
+		var box := HFlowContainer.new()
+		box.alignment = FlowContainer.ALIGNMENT_CENTER
+		box.add_theme_constant_override("h_separation", 22)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for id: String in mut:
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 8)
+			h.add_child(UiKit.Icon.make(Marathon.MUTATIONS[id][1], 26, UiKit.BAD))
+			h.add_child(UiKit.label("%s %d · %s" % [Marathon.MUTATIONS[id][0], mut[id], Marathon.mutation_text(id, mut[id])], 17))
+			box.add_child(h)
+		v.add_child(box)
 	var row := _row(v, 12)
 	for c in Game.enemy_team():
 		var col := VBoxContainer.new()
@@ -357,7 +370,7 @@ func _refresh_all() -> void:
 		return
 	for i in _hearts.get_child_count():
 		(_hearts.get_child(i) as UiKit.Icon).tint = UiKit.HP if i < Game.hp else Color("3a1a12")
-	_turn.text = Game.turn_text()
+	_turn.text = Game.turn_text() + (" · %s pts" % UiKit.short(Game.score) if Game.mode == "marathon" else "")
 	_level.text = "Taverne %d" % Game.level
 	_count_gold()
 	_up.visible = Game.level < Game.MAX_LEVEL

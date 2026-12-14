@@ -1,6 +1,6 @@
 class_name SetsScreen
 extends Control
-## Choix des 2 ou 3 sets de la campagne. Les sets verrouillés montrent leur niveau de déblocage.
+## Choix des 2 ou 3 sets de la campagne ou du Marathon. Les sets verrouillés montrent leur niveau de déblocage.
 
 const MIN := 2
 const MAX := 3
@@ -49,7 +49,7 @@ func _ready() -> void:
 		Profile.save_file()
 		Main.I.go("heroes"))
 	bar.add_child(_go)
-	UiKit.header(self, "Choisissez 2 ou 3 sets", func() -> void: Main.I.go("campaign"))
+	UiKit.header(self, "Choisissez 2 ou 3 sets", func() -> void: Main.I.go("marathon" if Main.I.next_mode == "marathon" else "campaign"))
 	for s: Variant in Profile.last_sets:
 		if Sets.LIST.has(s) and Profile.unlocked("set", s) and _picked.size() < MAX:
 			_picked.append(s)

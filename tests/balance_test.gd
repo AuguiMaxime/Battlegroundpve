@@ -3,9 +3,10 @@ extends Node
 ##   godot --headless --path . res://tests/balance_test.tscn -- --runs=200
 
 ##   ajouter --sets=humain,bete pour choisir les sets (sinon trois au hasard)
+##   ajouter --marathon pour voir jusqu'où va le Marathon
 ##   ajouter --campagne=facile, moyen ou difficile pour mesurer la campagne
 
-const CAP := 30
+var CAP := 30
 
 
 func _ready() -> void:
@@ -13,11 +14,15 @@ func _ready() -> void:
 	var difficulty := ""
 	var sets: Array = []
 	var by_set := {}
+	var marathon := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--runs="):
 			runs = int(a.trim_prefix("--runs="))
 		if a.begins_with("--campagne="):
 			difficulty = a.trim_prefix("--campagne=")
+		if a == "--marathon":
+			marathon = true
+			CAP = 200
 		if a.begins_with("--sets="):
 			sets = a.trim_prefix("--sets=").split(",")
 	Game.autosave = false
@@ -30,7 +35,7 @@ func _ready() -> void:
 			var pick: Array = Sets.LIST.keys() if sets.is_empty() else sets
 			while sets.is_empty() and pick.size() > 3:
 				pick.remove_at(Game.rng.randi() % pick.size())
-			Game.new_run(h, "campagne" if difficulty != "" else "survie", difficulty if difficulty != "" else "moyen", pick)
+			Game.new_run(h, "marathon" if marathon else "campagne" if difficulty != "" else "survie", difficulty if difficulty != "" else "moyen", pick)
 			while not Game.over and Game.turn < CAP:
 				_play_turn()
 				var t := Game.turn
