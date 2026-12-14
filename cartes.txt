@@ -11,6 +11,10 @@ LES RÈGLES GÉNÉRALES PROPOSÉES
 - Niveau de fusion : 3 cartes identiques donnent une carte de niveau 2, comme aujourd'hui. Ensuite, chaque nouvelle copie ajoute 1 niveau. Il faut donc 6 copies pour le niveau 5 et 11 pour le niveau 10, moins avec le Maître des Étoiles ou le sort Fusion. (Aujourd'hui, il faudrait 81 copies pour le niveau 5.)
 - Les 3 or de récompense ne sont donnés que pour la première fusion d'une carte.
 - Un nombre entre crochets, comme [2], est multiplié par le niveau de fusion : 2, puis 4, puis 6...
+- PUISSANCE (NOUVEAU) : un compteur affiché en permanence pendant la partie, par exemple « Puissance +2/+3 ». Il s'ajoute à chaque bonus de stats donné ou gagné grâce à une carte ou à un sort. Avec une Puissance de +0/+3, un sort qui donne +1 ATQ donne donc +1/+3.
+- La Puissance compte aussi pour la Forêt, les synergies des Bêtes et les bonus gagnés en combat. Elle ne compte pas pour le Fléau des Morts-vivants, les pourcentages, les copies et les échanges de stats.
+- Les textes des cartes en jeu montreront le vrai nombre, Puissance comprise.
+- Les cartes de vos sets apparaîtront plus souvent que les neutres, pour que les 26 neutres ne noient pas vos sets.
 - Toutes les cartes ont un effet qui grandit avec leur niveau de fusion. Les Humains en profitent plus que les autres.
 - Tous les bonus d'ATQ et de PV gagnés en combat sont gardés pour toute la partie.
 - Les synergies en pourcentage (Morts-vivants, Mécas) sont recalculées à chaque combat, sinon elles se multiplieraient entre elles à chaque manche.
@@ -25,12 +29,13 @@ LES TYPES
 - Début du combat : se déclenche avant la première attaque.
 - Provocation (NOUVEAU) : les ennemis doivent attaquer ce serviteur en premier. Elle se donne avec des cartes neutres, donc tous les jeux y ont accès.
 - Bouclier : annule les dégâts du premier coup reçu.
-- Renaissance : revient une fois par combat avec 1 PV.
+- Renaissance : revient une fois par combat avec 1 PV. Donnée par une carte ou un sort, elle reste pour toute la partie.
 - Distance : attaque sans subir de riposte.
 - Vente : se déclenche quand vous vendez la carte.
 - Aura : actif tant que la carte est sur le plateau.
 
 LES MOTS DES SETS
+- Puissance +1/+1 : tous les bonus de stats de la partie donnent +1/+1 de plus.
 - Technologie : les sorts des Humains.
 - Forêt +1/+1 : tous vos Arbres gagnent +1/+1, pour toute la partie, même ceux à venir.
 - Fléau +1 : tous vos Morts-vivants gagnent +1 ATQ, pour toute la partie, même ceux à venir.
@@ -50,7 +55,7 @@ Image :
 
 
 ============================================================
-SET : HUMAINS (14 cartes, 6 sorts)
+SET : HUMAINS (14 cartes, 8 sorts)
 ============================================================
 Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Cinq unités évoluent aux niveaux 5 et 10, avec +50 % d'ATQ et de PV à chaque évolution. En plus, chaque niveau de fusion donne +10 % d'ATQ et de PV à un Humain : personne ne profite autant de la fusion.
 
@@ -228,6 +233,14 @@ Coût : 1
 Cible : un Humain
 Effet : +3 PV à un Humain.
 
+Nom : Recrutement
+Code : nouvelle
+Set : Humains
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Ajoute à votre main un Humain au hasard, du niveau de votre taverne ou moins.
+
 Nom : Exosquelette
 Code : nouvelle
 Set : Humains
@@ -243,6 +256,14 @@ Niveau : 4
 Coût : 3
 Cible : aucune
 Effet : +2/+2 à tous vos Humains.
+
+Nom : Clonage
+Code : nouvelle
+Set : Humains
+Niveau : 5
+Coût : 4
+Cible : un Humain
+Effet : Ajoute à votre main une copie neuve d'un Humain posé.
 
 Nom : Super-Soldat
 Code : nouvelle
@@ -262,7 +283,7 @@ Effet : +3/+3 à tous vos Humains, et +1/+1 de plus tous les 5 sorts Technologie
 
 
 ============================================================
-SET : BÊTES (15 cartes, 3 sorts)
+SET : BÊTES (15 cartes, 8 sorts)
 ============================================================
 Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
@@ -432,6 +453,22 @@ Coût : 1
 Cible : une Bête
 Effet : +2/+2 à une Bête.
 
+Nom : Traque
+Code : nouvelle
+Set : Bêtes
+Niveau : 2
+Coût : 1
+Cible : une Bête
+Effet : +2 ATQ à une Bête, qui vise désormais l'ennemi qui a le moins de PV.
+
+Nom : Œuf Mystérieux
+Code : nouvelle
+Set : Bêtes
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Ajoute à votre main une Bête au hasard, du niveau de votre taverne ou moins.
+
 Nom : Instinct de Meute
 Code : nouvelle
 Set : Bêtes
@@ -439,6 +476,22 @@ Niveau : 3
 Coût : 2
 Cible : une Bête
 Effet : +2/+2 à une Bête, et +1/+1 de plus par autre Bête posée.
+
+Nom : Rage Sauvage
+Code : nouvelle
+Set : Bêtes
+Niveau : 4
+Coût : 3
+Cible : aucune
+Effet : +2/+2 à toutes vos Bêtes.
+
+Nom : Lien du Sang
+Code : nouvelle
+Set : Bêtes
+Niveau : 4
+Coût : 3
+Cible : une Bête
+Effet : +1/+1 à une Bête pour chaque Bête morte au dernier combat.
 
 Nom : Cri du Chef
 Code : nouvelle
@@ -448,9 +501,17 @@ Coût : 4
 Cible : aucune
 Effet : Au prochain combat, la première Bête qui meurt compte comme trois.
 
+Nom : Appel de la Jungle
+Code : nouvelle
+Set : Bêtes
+Niveau : 6
+Coût : 5
+Cible : aucune
+Effet : Au prochain combat, les bonus de « Loi de la meute » sont doublés.
+
 
 ============================================================
-SET : NATURE (14 cartes, 4 sorts)
+SET : NATURE (14 cartes, 8 sorts)
 ============================================================
 Principe : Tout tourne autour de l'Arbre. « Forêt +1/+1 » veut dire : tous vos Arbres gagnent +1/+1 pour toute la partie, ceux qui sont posés, en main, à venir ou invoqués en combat. Faible au début, énorme avec une bonne économie.
 
@@ -611,6 +672,22 @@ Coût : 1
 Cible : aucune
 Effet : Forêt +1/+1.
 
+Nom : Graine
+Code : nouvelle
+Set : Nature
+Niveau : 1
+Coût : 1
+Cible : aucune
+Effet : Ajoute 2 Arbres à votre main dans 2 tours.
+
+Nom : Rosée
+Code : nouvelle
+Set : Nature
+Niveau : 2
+Coût : 1
+Cible : aucune
+Effet : Forêt +2 PV.
+
 Nom : Botanique
 Code : s_botanique
 Set : Nature
@@ -619,6 +696,14 @@ Coût : 2
 Cible : aucune
 Effet : Ajoute un Arbre à votre main.
 
+Nom : Sève Ancienne
+Code : nouvelle
+Set : Nature
+Niveau : 3
+Coût : 2
+Cible : un Arbre
+Effet : Un Arbre gagne 1 niveau de fusion.
+
 Nom : Pousse Sauvage
 Code : nouvelle
 Set : Nature
@@ -626,6 +711,14 @@ Niveau : 4
 Coût : 3
 Cible : aucune
 Effet : Forêt +3/+3.
+
+Nom : Saison des Pluies
+Code : nouvelle
+Set : Nature
+Niveau : 5
+Coût : 4
+Cible : aucune
+Effet : Forêt +1/+1 pour chaque carte Nature posée.
 
 Nom : Reboisement
 Code : nouvelle
@@ -637,7 +730,7 @@ Effet : Remplit vos cases vides avec des Arbres.
 
 
 ============================================================
-SET : MORTS-VIVANTS (13 cartes, 3 sorts)
+SET : MORTS-VIVANTS (13 cartes, 8 sorts)
 ============================================================
 Principe : Peu de PV, beaucoup de râles et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
 
@@ -779,6 +872,14 @@ Image : on peut reprendre celle du boss La Mort
 
 --- sorts des Morts-vivants ---
 
+Nom : Offrande
+Code : nouvelle
+Set : Morts-vivants
+Niveau : 1
+Coût : 1
+Cible : un Mort-vivant
+Effet : Détruit un Mort-vivant : Fléau +1 et +2 or.
+
 Nom : Profanation
 Code : nouvelle
 Set : Morts-vivants
@@ -787,13 +888,29 @@ Coût : 2
 Cible : aucune
 Effet : Fléau +1.
 
-Nom : Résurrection
-Code : s_resurrection
+Nom : Fosse Commune
+Code : nouvelle
+Set : Morts-vivants
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Ajoute 2 Squelettes à votre main.
+
+Nom : Dernier Souffle
+Code : nouvelle
+Set : Morts-vivants
+Niveau : 3
+Coût : 2
+Cible : un Mort-vivant
+Effet : Au prochain combat, un Mort-vivant déclenche son râle une fois de plus.
+
+Nom : Linceul
+Code : nouvelle
 Set : Morts-vivants
 Niveau : 4
 Coût : 3
-Cible : un serviteur
-Effet : Donne Renaissance à un serviteur.
+Cible : aucune
+Effet : Donne Renaissance à 2 de vos Morts-vivants au hasard, pour toute la partie.
 
 Nom : Rituel Noir
 Code : nouvelle
@@ -803,9 +920,25 @@ Coût : 4
 Cible : aucune
 Effet : Fléau +3.
 
+Nom : Festin des Vers
+Code : nouvelle
+Set : Morts-vivants
+Niveau : 5
+Coût : 4
+Cible : aucune
+Effet : Fléau +1 pour 2 Morts-vivants posés.
+
+Nom : Nuit Éternelle
+Code : nouvelle
+Set : Morts-vivants
+Niveau : 6
+Coût : 5
+Cible : aucune
+Effet : Fléau +5.
+
 
 ============================================================
-SET : MÉCAS (13 cartes, 3 sorts)
+SET : MÉCAS (13 cartes, 8 sorts)
 ============================================================
 Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques râles, quelques invocations, des Boucliers.
 
@@ -957,6 +1090,22 @@ Coût : 1
 Cible : un Méca
 Effet : +2/+2 à un Méca.
 
+Nom : Pièce Détachée
+Code : nouvelle
+Set : Mécas
+Niveau : 1
+Coût : 1
+Cible : aucune
+Effet : +1/+1 à 2 de vos Mécas au hasard.
+
+Nom : Plan de Montage
+Code : nouvelle
+Set : Mécas
+Niveau : 2
+Coût : 2
+Cible : aucune
+Effet : Ajoute à votre main un Méca au hasard, du niveau de votre taverne ou moins.
+
 Nom : Blindage
 Code : nouvelle
 Set : Mécas
@@ -964,6 +1113,22 @@ Niveau : 3
 Coût : 2
 Cible : un Méca
 Effet : +3 PV et Bouclier à un Méca.
+
+Nom : Court-Circuit
+Code : nouvelle
+Set : Mécas
+Niveau : 4
+Coût : 3
+Cible : un Méca
+Effet : Au prochain combat, un Méca déclenche son râle 2 fois de plus.
+
+Nom : Chaîne de Production
+Code : nouvelle
+Set : Mécas
+Niveau : 5
+Coût : 4
+Cible : un Méca
+Effet : Ajoute à votre main 2 copies neuves d'un Méca de niveau 1 à 3.
 
 Nom : Surcharge
 Code : nouvelle
@@ -973,9 +1138,17 @@ Coût : 4
 Cible : aucune
 Effet : +3/+3 à tous vos Mécas.
 
+Nom : Réacteur
+Code : nouvelle
+Set : Mécas
+Niveau : 6
+Coût : 5
+Cible : aucune
+Effet : +3/+3 et Bouclier à tous vos Mécas.
+
 
 ============================================================
-SET : SORCIERS (12 cartes, 5 sorts)
+SET : SORCIERS (12 cartes, 8 sorts)
 ============================================================
 Principe : Remplacent les Mythes. Aucun effet en combat et pas de carte forte au départ : tout sert à monter les stats, avec de l'or et des sorts.
 
@@ -1110,6 +1283,14 @@ Image : on peut reprendre celle du héros Mortis
 
 --- sorts des Sorciers ---
 
+Nom : Étincelle
+Code : nouvelle
+Set : Sorciers
+Niveau : 1
+Coût : 1
+Cible : un Sorcier
+Effet : +2/+2 à un Sorcier.
+
 Nom : Inversion
 Code : nouvelle
 Set : Sorciers
@@ -1126,6 +1307,14 @@ Coût : 2
 Cible : un Sorcier
 Effet : +4/+4 à un Sorcier.
 
+Nom : Écho
+Code : nouvelle
+Set : Sorciers
+Niveau : 3
+Coût : 2
+Cible : aucune
+Effet : Le prochain sort que vous lancez a son effet une fois de plus.
+
 Nom : Pluie d'Étoiles
 Code : nouvelle
 Set : Sorciers
@@ -1133,6 +1322,14 @@ Niveau : 4
 Coût : 3
 Cible : aucune
 Effet : +2/+2 à tous vos Sorciers.
+
+Nom : Transmutation
+Code : nouvelle
+Set : Sorciers
+Niveau : 4
+Coût : 2
+Cible : aucune
+Effet : +1 or par Sorcier posé.
 
 Nom : Sacrifice
 Code : nouvelle
@@ -1152,9 +1349,94 @@ Effet : +5/+5 à tous vos Sorciers.
 
 
 ============================================================
-CARTES NEUTRES (15 cartes, 18 sorts)
+CARTES NEUTRES (26 cartes, 19 sorts)
 ============================================================
-Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, et contrôler les cibles avec Provocation.
+Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Provocation, donner Renaissance, et augmenter la Puissance de tous vos bonus.
+
+Nom : Reroll I
+Code : reroll1
+Set : Neutre
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 1
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 1 à votre main.
+
+Nom : Reroll II
+Code : nouvelle
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 2
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 2 à votre main.
+Image : même dessin que les autres Reroll, d'une autre couleur
+
+Nom : Reroll III
+Code : reroll3
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 3 à votre main.
+
+Nom : Reroll IV
+Code : nouvelle
+Set : Neutre
+Niveau : 4
+Coût : 3
+Attaque : 4
+Vie : 4
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 4 à votre main.
+Image : même dessin que les autres Reroll, d'une autre couleur
+
+Nom : Reroll V
+Code : reroll5
+Set : Neutre
+Niveau : 5
+Coût : 3
+Attaque : 5
+Vie : 5
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 5 à votre main.
+
+Nom : Reroll VI
+Code : nouvelle
+Set : Neutre
+Niveau : 6
+Coût : 3
+Attaque : 6
+Vie : 6
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 6 à votre main.
+Image : même dessin que les autres Reroll, d'une autre couleur
+
+Nom : Reroll VII
+Code : nouvelle
+Set : Neutre
+Niveau : 7
+Coût : 3
+Attaque : 7
+Vie : 7
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 7 à votre main.
+Image : même dessin que les autres Reroll, d'une autre couleur
+
+Nom : Reroll VIII
+Code : nouvelle
+Set : Neutre
+Niveau : 8
+Coût : 3
+Attaque : 8
+Vie : 8
+Type : Vente
+Effet : Vente : ajoute [1] serviteur de niveau 8 à votre main.
+Image : même dessin que les autres Reroll, d'une autre couleur
 
 Nom : Marchande
 Code : marchande
@@ -1184,18 +1466,8 @@ Coût : 3
 Attaque : 1
 Vie : 4
 Type : Vente
-Effet : Vente : +[3] or au prochain tour.
+Effet : Vente : +[5] or au prochain tour.
 Image : un gobelin en costume avec un coffre
-
-Nom : Reroll I
-Code : reroll1
-Set : Neutre
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 2
-Type : Vente
-Effet : Vente : ajoute [1] serviteur de niveau 1 à votre main.
 
 Nom : Porte-Étendard
 Code : nouvelle
@@ -1208,6 +1480,28 @@ Type : Cri de guerre
 Effet : Cri de guerre : donne Provocation et +[2] PV à un serviteur de votre choix.
 Image : un soldat qui agite un grand drapeau rouge
 
+Nom : Maître d'Armes
+Code : nouvelle
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 3
+Vie : 2
+Type : Cri de guerre
+Effet : Cri de guerre : Puissance +[1] ATQ.
+Image : un vieux guerrier devant un mur d'épées
+
+Nom : Herboriste
+Code : nouvelle
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 5
+Type : Cri de guerre
+Effet : Cri de guerre : Puissance +[1] PV.
+Image : une femme qui prépare des potions vertes
+
 Nom : Gobelin
 Code : gobelin
 Set : Neutre
@@ -1217,16 +1511,6 @@ Attaque : 2
 Vie : 4
 Type : Début du tour
 Effet : Début du tour : +[1] or.
-
-Nom : Reroll III
-Code : reroll3
-Set : Neutre
-Niveau : 3
-Coût : 3
-Attaque : 3
-Vie : 3
-Type : Vente
-Effet : Vente : ajoute [1] serviteur de niveau 3 à votre main.
 
 Nom : Éclaireur
 Code : nouvelle
@@ -1238,6 +1522,28 @@ Vie : 3
 Type : Cri de guerre
 Effet : Cri de guerre : un serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV.
 Image : une exploratrice avec une longue-vue
+
+Nom : Prêtresse
+Code : nouvelle
+Set : Neutre
+Niveau : 4
+Coût : 4
+Attaque : 2
+Vie : 6
+Type : Cri de guerre
+Effet : Cri de guerre : donne Renaissance pour toute la partie, et +[2] PV, à un serviteur de votre choix.
+Image : une prêtresse en robe blanche entourée de lumière
+
+Nom : Grand Maître
+Code : nouvelle
+Set : Neutre
+Niveau : 4
+Coût : 4
+Attaque : 4
+Vie : 4
+Type : Cri de guerre
+Effet : Cri de guerre : Puissance +[1]/+[1].
+Image : un maître d'arts martiaux à longue barbe
 
 Nom : Photocopieuse
 Code : photocopieuse
@@ -1259,16 +1565,6 @@ Vie : 4
 Type : Aura
 Effet : Aura : vos cris de guerre se déclenchent [1] fois de plus (3 au maximum).
 
-Nom : Reroll V
-Code : reroll5
-Set : Neutre
-Niveau : 5
-Coût : 3
-Attaque : 5
-Vie : 5
-Type : Vente
-Effet : Vente : ajoute [1] serviteur de niveau 5 à votre main.
-
 Nom : Maître des Étoiles
 Code : nouvelle
 Set : Neutre
@@ -1279,6 +1575,28 @@ Vie : 5
 Type : Cri de guerre
 Effet : Cri de guerre : un serviteur de votre choix gagne 1 niveau de fusion et +[3]/+[3].
 Image : un astronome qui tient une étoile dans sa main
+
+Nom : Ange Gardien
+Code : nouvelle
+Set : Neutre
+Niveau : 6
+Coût : 5
+Attaque : 5
+Vie : 8
+Type : Vente
+Effet : Vente : donne Renaissance pour toute la partie, et +[4]/+[4], à vos 2 serviteurs les plus à gauche.
+Image : un ange aux grandes ailes dorées
+
+Nom : Oracle
+Code : nouvelle
+Set : Neutre
+Niveau : 6
+Coût : 5
+Attaque : 3
+Vie : 9
+Type : Début du tour
+Effet : Début du tour : Puissance +[1]/+[1].
+Image : une voyante devant une boule de cristal
 
 Nom : Titus
 Code : titus
@@ -1351,7 +1669,7 @@ Set : Neutre
 Niveau : 2
 Coût : 2
 Cible : aucune
-Effet : Vos sorts de bonus donnent +1 PV de plus, pour toute la partie.
+Effet : Puissance +1 PV.
 
 Nom : Sérum de Rage
 Code : s_buff_degats
@@ -1359,7 +1677,7 @@ Set : Neutre
 Niveau : 2
 Coût : 2
 Cible : aucune
-Effet : Vos sorts de bonus donnent +1 ATQ de plus, pour toute la partie.
+Effet : Puissance +1 ATQ.
 
 Nom : Provocation
 Code : nouvelle
@@ -1415,7 +1733,7 @@ Set : Neutre
 Niveau : 4
 Coût : 3
 Cible : aucune
-Effet : Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.
+Effet : Puissance +1/+1.
 
 Nom : Métamorphose
 Code : s_metamorphose
@@ -1432,6 +1750,14 @@ Niveau : 5
 Coût : 4
 Cible : un serviteur
 Effet : Ajoute à votre main une copie neuve d'un serviteur.
+
+Nom : Résurrection
+Code : s_resurrection
+Set : Neutre
+Niveau : 5
+Coût : 4
+Cible : un serviteur
+Effet : Donne Renaissance à un serviteur, pour toute la partie.
 
 Nom : Fusion
 Code : s_fusion
@@ -1459,9 +1785,9 @@ Effet : Débloque la taverne de niveau 8 et ses créatures légendaires.
 
 
 ============================================================
-INVOCATIONS ET BOSS (7 cartes)
+INVOCATIONS (5 cartes)
 ============================================================
-Jamais vendues à la taverne. La force des boss dépend surtout du tour.
+Jamais vendues à la taverne.
 
 Nom : Louveteau
 Code : nouvelle
@@ -1498,16 +1824,138 @@ Attaque : 1
 Vie : 1
 Effet : Il rampe. C'est tout.
 
-Nom : Satan
-Code : satan
-Set : boss
-Attaque : 20
-Vie : 120
-Effet : Ses coups brûlent toute l'équipe à 30 %. Râle : invoque 2 Démons.
+
+============================================================
+BOSS (21)
+============================================================
+Les boss sont tirés au hasard à chaque partie, et le même ne revient pas deux fois avant d'avoir vu les autres.
+- Campagne : manches 5, 10 et 15 au hasard, Satan à la manche 20.
+- Survie : tours 5, 10 et 13 au hasard, Satan au tour 15.
+- Marathon : un boss au hasard toutes les 5 étapes, Satan compris.
+Leur force dépend de la manche. Leur pouvoir est affiché avant le combat pour que vous puissiez vous préparer.
+
+Nom : Le Grand Boucher
+Code : boss_boucher
+Moment : Début de partie
+Pouvoir : Au début du combat, attrape votre serviteur qui a le moins de PV et le frappe sans riposte.
+Image : celle de « Le Boucher » en attendant
+
+Nom : Vieux Croc
+Code : boss_croco
+Moment : Début de partie
+Pouvoir : Chaque serviteur qu'il tue lui rend tous ses PV.
+Image : celle de « Croco » en attendant
+
+Nom : Monsieur Rire
+Code : boss_clown
+Moment : Début de partie
+Pouvoir : Chaque fois qu'il perd un quart de ses PV, invoque un Clown qui explose en mourant.
+Image : celle de « Clown » en attendant
+
+Nom : Colosse de Pierre
+Code : boss_golem
+Moment : Début de partie
+Pouvoir : Gagne de l'ATQ à chaque attaque, de plus en plus. Il faut le tuer vite.
+Image : celle de « Golem » en attendant
+
+Nom : La Moisissure
+Code : boss_champi
+Moment : Début de partie
+Pouvoir : Au début du combat, empoisonne toute votre équipe, qui perd un peu de PV à chaque attaque.
+Image : celle de « Champi » en attendant
+
+Nom : L'Ombre Rouge
+Code : boss_assassin
+Moment : Début de partie
+Pouvoir : Attaque toujours votre serviteur qui a le plus d'ATQ, sans riposte. Ignore Provocation.
+Image : celle de « Assassin » en attendant
+
+Nom : Le Géant des Glaces
+Code : boss_geant_glace
+Moment : Milieu de partie
+Pouvoir : Au début du combat, gèle vos 2 serviteurs qui ont le plus d'ATQ : ils sautent leur première attaque.
+Image : celle de « Géant de Glace » en attendant
+
+Nom : Phénix Éternel
+Code : boss_phenix
+Moment : Milieu de partie
+Pouvoir : Quand il meurt, renaît avec toutes ses stats de base, 2 fois.
+Image : celle de « Phénix » en attendant
+
+Nom : Alien Suprême
+Code : boss_alien
+Moment : Milieu de partie
+Pouvoir : Chacune de ses attaques frappe toute votre équipe, sans riposte.
+Image : celle de « Alien » en attendant
+
+Nom : Le Dévoreur
+Code : boss_loup_garou
+Moment : Milieu de partie
+Pouvoir : Quand il tue un serviteur, il gagne toute son ATQ et tous ses PV.
+Image : celle de « Loup-Garou » en attendant
+
+Nom : Le Roi Nécromancien
+Code : boss_necromancien
+Moment : Milieu de partie
+Pouvoir : Invoque un mort-vivant toutes les 2 attaques. Chacun est plus fort que le précédent.
+Image : celle de « Nécromancien » en attendant
+
+Nom : Dragon Ancestral
+Code : boss_dragon
+Moment : Milieu de partie
+Pouvoir : Commence avec un Bouclier et le retrouve toutes les 2 attaques.
+Image : celle de « Dragon » en attendant
+
+Nom : Comte Sanglant
+Code : boss_vampire
+Moment : Milieu de partie
+Pouvoir : Se soigne de tous les dégâts que lui et ses alliés infligent.
+Image : celle de « Vampire » en attendant
+
+Nom : Le Reflet
+Code : boss_photocopieuse
+Moment : Milieu de partie
+Pouvoir : Au début du combat, copie l'ATQ, les PV et les types de votre serviteur le plus fort.
+Image : celle de « Photocopieuse » en attendant
+
+Nom : Méca-Titan
+Code : boss_mecagodzilla
+Moment : Fin de partie
+Pouvoir : Donne un Bouclier à tous ses alliés, et un nouveau à chaque allié qui meurt.
+Image : celle de « Mécagodzilla » en attendant
+
+Nom : Le Dieu du Tonnerre
+Code : boss_thor
+Moment : Fin de partie
+Pouvoir : Assomme sa cible et ses voisins à chaque attaque : ils sautent leur prochaine attaque.
+Image : celle de « Thor » en attendant
+
+Nom : La Bête des Abysses
+Code : boss_leviathan
+Moment : Fin de partie
+Pouvoir : Attaque une nouvelle fois chaque fois qu'elle tue, jusqu'à 3 fois de suite.
+Image : celle de « Léviathan » en attendant
+
+Nom : L'Arbre Maudit
+Code : boss_arbre
+Moment : Fin de partie
+Pouvoir : Se soigne à chaque tour de combat et invoque des racines qui ont Provocation.
+Image : celle de « Arbre » en attendant
+
+Nom : La Reine Liche
+Code : boss_liche
+Moment : Fin de partie
+Pouvoir : Les serviteurs que vous perdez reviennent dans son camp avec la moitié de leurs stats.
+Image : celle de « Liche » en attendant
 
 Nom : La Mort
-Code : mort
-Set : boss
-Attaque : 30
-Vie : 150
-Effet : Exécute un serviteur blessé à chaque attaque.
+Code : boss_mort
+Moment : Fin de partie
+Pouvoir : Exécute un serviteur blessé à chaque attaque.
+Image : celle de « La Mort » en attendant
+
+Nom : Satan
+Code : boss_satan
+Moment : Dernier boss, toujours lui
+Pouvoir : Ses coups brûlent toute votre équipe à 30 %. Sous la moitié de ses PV, gagne 50 % d'ATQ et invoque 2 Démons.
+Image : celle de « Satan » en attendant
