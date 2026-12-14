@@ -29,19 +29,19 @@ func _ready() -> void:
 	var camp := "20 manches, 4 boss, 3 difficultés"
 	if Game.has_save("campagne"):
 		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
-	var surv := "15 tours, puis l'Abîme"
+	var surv := "15 tours, Satan au bout"
 	if Game.has_save():
 		surv = "En cours : tour %d" % int(Profile.run["turn"])
 	elif Profile.best_turn() > 0:
 		surv = "Record : tour %d" % Profile.best_turn()
 	_tile(row, "satan", "Campagne", camp, "flag", _campaign)
-	_tile(row, "phenix", "Survie", surv, "infinite", _survival)
+	_tile(row, "phenix", "Survie", surv, "shield", _survival)
 	var mara := "Sans fin, toujours plus dur"
 	if Game.has_save("marathon"):
 		mara = "En cours : étape %d" % int(Profile.marathon_run["turn"])
 	elif not Profile.marathon.is_empty():
 		mara = "Record : %s points" % UiKit.short(int(Profile.marathon[0]["score"]))
-	_tile(row, "mort", "Marathon", mara, "skull", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
+	_tile(row, "mort", "Marathon", mara, "infinite", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
 	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size()), "book",
 		func() -> void: Main.I.go("collection"))
 

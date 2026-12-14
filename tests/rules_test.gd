@@ -97,7 +97,7 @@ func _tavern() -> void:
 	Game.end_combat()
 	_expect(Game.turn == Waves.FINAL_TURN and Game.hp == 4, "perdre contre Satan : un cœur en moins et on retente")
 	Game.last_outcome = "win"
-	_expect(Game.end_combat() == "victory" and Game.turn == 16, "battre Satan donne la victoire puis l'Abîme")
+	_expect(Game.end_combat() == "victory" and Game.over and Game.won and Game.turn == 15, "battre Satan termine la Survie")
 
 
 func _sets() -> void:

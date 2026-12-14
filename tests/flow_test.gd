@@ -33,6 +33,7 @@ func _ready() -> void:
 	await _campaign()
 	await _touch()
 	await _numbers()
+	await _survival_end()
 	await _marathon()
 	_main.go("menu")
 	await _pause(1.2)
@@ -42,6 +43,33 @@ func _ready() -> void:
 	await _snap("61_records")
 	DirAccess.remove_absolute(Profile.path)
 	get_tree().quit()
+
+
+func _survival_end() -> void:
+	# Une partie d'avant, déjà au-delà de Satan, revient l'affronter sans double récompense.
+	Game.new_run("leo", "survie", "moyen", ["nature", "bete", "humain"])
+	Game.turn = 22
+	Game.won = true
+	Game.save()
+	_expect(Game.resume() and Game.turn == 15 and Game.enemy_team().any(func(c: CardInst) -> bool: return c.id == "satan"), "une ancienne partie revient à Satan")
+	var xp := Profile.xp
+	Game.last_outcome = "win"
+	_expect(Game.end_combat() == "victory" and Profile.xp == xp + Progress.WIN_XP + Progress.BOSS_XP, "pas de double récompense")
+	# Vraie fin : le combat contre Satan mène à l'écran de victoire.
+	Game.new_run("leo", "survie", "moyen", ["nature", "bete", "humain"])
+	Game.turn = 15
+	for i in 7:
+		var c := CardInst.make(["thor", "ours", "lion", "golem", "swat", "chat", "bonzai"][i])
+		c.buff(900, 1500)
+		Game.board[i] = c
+	Profile.settings["speed"] = 2
+	_main.go("combat")
+	await _until(func() -> bool: return Game.over and _main._top() != null, 40)
+	await _pause(0.8)
+	_expect(Game.over and not Game.has_save() and int(Profile.records["leo"]["wins"]) == 1, "battre Satan termine la Survie")
+	await _snap("69_fin_survie")
+	_main.go("menu")
+	await _pause(0.8)
 
 
 func _marathon() -> void:

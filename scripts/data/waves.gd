@@ -1,6 +1,6 @@
 class_name Waves
 extends RefCounted
-## Les vagues ennemies : 15 tours écrits à la main, puis un mode infini.
+## Les vagues de la Survie : 15 tours écrits à la main, Satan au dernier.
 
 const FINAL_TURN := 15
 
@@ -24,38 +24,20 @@ const LIST := {
 }
 
 const BOSS_TURNS := [5, 10, 13, 15]
-const ABYSS := ["demon", "vlad", "alien", "thor", "vampire", "phenix", "baron", "necromancien", "loup_garou", "zombie", "liche", "dragon"]
 
 
 static func is_boss(turn: int) -> bool:
-	return turn in BOSS_TURNS or (turn > FINAL_TURN and turn % 5 == 0)
+	return turn in BOSS_TURNS
 
 
 static func wave_name(turn: int) -> String:
-	if LIST.has(turn):
-		return LIST[turn][0]
-	return "La Mort" if is_boss(turn) else "Abîme %d" % (turn - FINAL_TURN)
+	return LIST[clampi(turn, 1, FINAL_TURN)][0]
 
 
-## Même équipe pour un même tour et une même graine : l'aperçu montre le vrai combat.
-static func team(turn: int, seed_value: int) -> Array[CardInst]:
+static func team(turn: int) -> Array[CardInst]:
 	var out: Array[CardInst] = []
-	if LIST.has(turn):
-		for e: Array in LIST[turn][1]:
-			out.append(_enemy(e[0], e[1], e[2]))
-		return out
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([turn, seed_value])
-	var depth := turn - FINAL_TURN
-	var scale := pow(1.17, depth)
-	for i in 6:
-		var id: String = ABYSS[rng.randi() % ABYSS.size()]
-		var atk := int(26 * scale * rng.randf_range(0.85, 1.15))
-		if id == "alien":
-			atk = int(atk * 0.5)
-		out.append(_enemy(id, atk, int(56 * scale * rng.randf_range(0.85, 1.2))))
-	if is_boss(turn):
-		out[3] = _enemy("mort", int(36 * scale), int(200 * scale))
+	for e: Array in LIST[clampi(turn, 1, FINAL_TURN)][1]:
+		out.append(_enemy(e[0], e[1], e[2]))
 	return out
 
 

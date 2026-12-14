@@ -18,7 +18,7 @@ const MAX_LEVEL := 7
 const TAVERN_COSTS := {1: 5, 2: 7, 3: 9, 4: 10, 5: 11, 6: 12}
 const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm...", "Vous avez fait une erreur."]
 
-## "survie" (15 tours puis l'Abîme), "campagne" (20 manches), "marathon" (sans fin) ou "tuto" (deux tours guidés).
+## "survie" (15 tours), "campagne" (20 manches), "marathon" (sans fin) ou "tuto" (deux tours guidés).
 var mode := "survie"
 var difficulty := "moyen"
 ## Résultat de chaque manche jouée : "win", "lose" ou "draw".
@@ -123,7 +123,7 @@ func max_gold() -> int:
 func enemy_team() -> Array[CardInst]:
 	if mode == "marathon":
 		return Marathon.team(turn, run_seed)
-	return Campaign.team(turn, difficulty) if mode == "campagne" else Waves.team(turn, run_seed)
+	return Campaign.team(turn, difficulty) if mode == "campagne" else Waves.team(turn)
 
 
 func is_boss() -> bool:
@@ -152,7 +152,7 @@ func final_turn() -> int:
 	return Campaign.ROUNDS if mode == "campagne" else Waves.FINAL_TURN
 
 
-## « Manche 4 / 20 » ou « Tour 4 / 15 ». Dans l'Abîme, il n'y a plus de dernier tour.
+## « Manche 4 / 20 » ou « Tour 4 / 15 ». Le Marathon n'a pas de dernier tour.
 func turn_word() -> String:
 	return {"campagne": "Manche", "marathon": "Étape"}.get(mode, "Tour")
 
@@ -773,24 +773,21 @@ func end_combat() -> String:
 		return "over"
 	if mode == "marathon" and outcome == "win":
 		_marathon_win()
-	var victory := false
-	if turn == final_turn() and not won:
+	if turn == final_turn():
 		# Satan doit tomber : un échec coûte un cœur, et on retente le tour.
 		if outcome != "win":
 			_next_turn(false)
 			return "next"
+		# Une ancienne partie de survie peut avoir déjà touché sa récompense.
+		var first := not won
 		won = true
-		victory = true
-		if mode == "campagne":
-			# La campagne s'arrête là : pas d'Abîme après la vingtième manche.
-			over = true
-			_earn(Progress.VICTORY_XP[difficulty])
-			_finish(true)
-			return "victory"
-		_earn(Progress.SURVIVAL_VICTORY_XP)
-		_record(true)
+		over = true
+		if first:
+			_earn(Progress.VICTORY_XP[difficulty] if mode == "campagne" else Progress.SURVIVAL_VICTORY_XP)
+		_finish(first)
+		return "victory"
 	_next_turn(true)
-	return "victory" if victory else "next"
+	return "next"
 
 
 func _next_turn(advance: bool) -> void:
@@ -980,6 +977,9 @@ func resume(which := "survie") -> bool:
 		set(k, int(d[k]))
 	for k in ["frozen", "power_used", "won"]:
 		set(k, bool(d[k]))
+	# La Survie continuait autrefois après Satan : ces parties reviennent l'affronter.
+	if mode == "survie":
+		turn = mini(turn, Waves.FINAL_TURN)
 	shop = d["shop"].map(CardInst.from_dict)
 	board = d["board"].map(CardInst.from_dict)
 	for c: Variant in d["hand"]:

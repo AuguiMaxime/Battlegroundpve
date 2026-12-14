@@ -346,11 +346,9 @@ static func finish(victory: bool) -> void:
 	var v: VBoxContainer = pv[1]
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(UiKit.title("Satan est vaincu !" if victory else "Nouveau record !" if record else "Fin de partie", 56, UiKit.GOLD if victory or record else UiKit.BAD))
-	var text := "Vous avez triomphé des %d manches avec %s." % [Game.final_turn(), Heroes.LIST[Game.hero]["name"]]
+	var text := "Vous avez triomphé des %d %s avec %s." % [Game.final_turn(), "manches" if campaign else "tours", Heroes.LIST[Game.hero]["name"]]
 	if not victory:
 		text = "%s tombe %s %d, face à « %s »." % [Heroes.LIST[Game.hero]["name"], "à la manche" if campaign else "à l'étape" if marathon else "au tour", Game.turn, Game.wave_name()]
-		if Game.won:
-			text += "\nSatan avait déjà mordu la poussière. Bravo !"
 	if campaign and victory:
 		text += "\n" + Campaign.ENDING
 	var l := UiKit.paragraph(text, 640, 21)
@@ -391,16 +389,14 @@ static func finish(victory: bool) -> void:
 	var menu := UiKit.NeonButton.make("Menu", "home", 22, Vector2(170, 60)).paint("gray")
 	menu.pressed.connect(func() -> void: Main.I.go("menu"))
 	h.add_child(menu)
-	var next := UiKit.NeonButton.make("Campagne" if campaign else "Continuer dans l'Abîme" if victory else "Rejouer", "play" if victory else "replay", 22, Vector2(200, 60)).paint("green")
+	var next := UiKit.NeonButton.make("Campagne" if campaign else "Rejouer", "play" if campaign and victory else "replay", 22, Vector2(200, 60)).paint("green")
 	next.pressed.connect(func() -> void:
 		if campaign or marathon:
 			Main.I.go("campaign" if campaign else "marathon")
 			return
-		if victory:
-			Main.I.close(dim)
 		Main.I.next_mode = "survie"
 		Main.I.next_sets = Profile.random_sets()
-		Main.I.go("game" if victory else "heroes"))
+		Main.I.go("heroes"))
 	h.add_child(next)
 
 
