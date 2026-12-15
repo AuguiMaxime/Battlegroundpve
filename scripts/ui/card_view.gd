@@ -302,6 +302,37 @@ func _text(s: String, center_at: Vector2, fs: int, color: Color, width := 0.0) -
 	_over.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
+## Texte qui suit la courbe du bandeau du nom : plus bas au milieu, relevé aux deux bouts.
+## sag : de combien le milieu descend par rapport aux bords.
+func _arc_text(s: String, center_at: Vector2, fs: int, color: Color, width: float, sag: float) -> void:
+	var font := UiKit.bold()
+	var total := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if total > width:
+		fs = int(fs * width / total)
+		total = font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var half := size.x * 0.43
+	var x := center_at.x - total * 0.5
+	var outline := maxi(3, int(fs * 0.36))
+	var shade := Color(0.06, 0.02, 0, 0.95)
+	# Deux passes : tous les contours d'abord, pour qu'ils ne mordent pas sur la lettre voisine.
+	for step in 2:
+		var cx := x
+		for i in s.length():
+			var ch := s[i]
+			var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var dx := (cx + cw * 0.5 - center_at.x) / half
+			var y := center_at.y - sag * dx * dx
+			var angle := atan(-2.0 * sag * dx / half)
+			_over.draw_set_transform(Vector2(cx + cw * 0.5, y), angle)
+			var at := Vector2(-cw * 0.5, fs * 0.33)
+			if step == 0:
+				_over.draw_string_outline(font, at + Vector2(0, fs * 0.07), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, shade)
+			else:
+				_over.draw_string(font, at, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+			cx += cw
+	_over.draw_set_transform(Vector2.ZERO)
+
+
 func _gem(id: String, at: Vector2, r: float) -> void:
 	_over.draw_texture_rect(UiKit.tex("gem_" + id), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false)
 
@@ -348,7 +379,7 @@ func _draw_over() -> void:
 		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
 	if frozen:
 		_frost(k)
-	_text(card.title(), Vector2(w * 0.5, h * 0.7335), int(15.5 * k), UiKit.TEXT, w * 0.8)
+	_arc_text(card.title(), Vector2(w * 0.5, h * 0.7275), int(15.5 * k), UiKit.TEXT, w * 0.78, h * 0.015)
 	var genre := Sets.of(card.id)
 	if not card.foe and not Cards.is_token(card.id):
 		_gem("tier", Vector2(15, 15) * k, 17 * k)
@@ -369,7 +400,7 @@ func _draw_over() -> void:
 			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 9.5 * k, UiKit.GOLD)
 	if show_cost:
 		_price_tag(k)
-	var foot := h - 19 * k
+	var foot := h - 25 * k
 	if spell:
 		_gem("tier", Vector2(w * 0.5, foot), 19 * k)
 		UiKit.draw_icon(_over, "target" if Cards.needs_target(card.id) else "bolt", Vector2(w * 0.5, foot), 11 * k, Color.WHITE)
@@ -445,7 +476,6 @@ func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
 	var p: float = _pulse[stat]
 	var r := 23.0 * k * (1.0 + (p - 1.0) * 0.5)
 	_gem(stat, at, r)
-	UiKit.draw_icon(_over, "sword" if stat == "atk" else "heart", at + Vector2(0, -r * 0.93), 8.0 * k, Color("fff0d0") if stat == "atk" else Color("ff8d80"))
 	var color := Color.WHITE
 	if stat == "hp" and value < max_hp:
 		color = Color("ffb0a0")

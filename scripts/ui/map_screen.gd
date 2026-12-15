@@ -225,7 +225,7 @@ func _show(turn: int) -> void:
 	_go.disabled = turn != Game.turn
 	for c in _team.get_children():
 		c.queue_free()
-	var team := Campaign.team(turn, Game.difficulty, Game.run_seed)
+	var team := Campaign.team(turn, Game.difficulty, Game.run_seed, Game.minions_on_board() if turn == Game.turn else [])
 	var w := 75.0
 	var x0 := (_team.size.x - team.size() * (w + 8) + 8) * 0.5
 	for i in team.size():

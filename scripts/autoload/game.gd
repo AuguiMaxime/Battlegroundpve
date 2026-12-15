@@ -190,7 +190,7 @@ func max_gold() -> int:
 func enemy_team() -> Array[CardInst]:
 	if mode == "marathon":
 		return Marathon.team(turn, run_seed)
-	return Campaign.team(turn, difficulty, run_seed) if mode == "campagne" else Waves.team(turn, run_seed)
+	return Campaign.team(turn, difficulty, run_seed, minions_on_board()) if mode == "campagne" else Waves.team(turn, run_seed)
 
 
 ## Boss de ce tour, ou "".

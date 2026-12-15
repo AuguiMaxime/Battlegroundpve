@@ -349,11 +349,9 @@ static func draw_icon(ci: CanvasItem, kind: String, c: Vector2, r: float, color:
 		"sword":
 			_sword(ci, c, r, color, 1.0)
 		"swords":
-			# Deux épées croisées, avec un contour sombre pour bien ressortir.
+			# Deux épées croisées en couleurs : lame d'acier, garde et pommeau dorés, poignée de cuir.
 			for side: float in [1.0, -1.0]:
-				_sword(ci, c + Vector2(0, 1.5), r * 1.08, Color(0.15, 0.02, 0, 0.8), side)
-			for side: float in [1.0, -1.0]:
-				_sword(ci, c, r, color, side)
+				_fine_sword(ci, c, r * 1.2, side)
 		"skull":
 			ci.draw_circle(c + Vector2(0, -0.18) * r, r * 0.78, color, true, -1, true)
 			ci.draw_rect(Rect2(c + Vector2(-0.42, 0.3) * r, Vector2(0.84, 0.62) * r), color)
@@ -367,6 +365,32 @@ static func draw_icon(ci: CanvasItem, kind: String, c: Vector2, r: float, color:
 			ci.draw_circle(c, r * 0.88, GOLD, true, -1, true)
 			ci.draw_circle(c, r * 0.62, Color("e09a10"), true, -1, true)
 			ci.draw_circle(c + Vector2(-0.12, -0.12) * r, r * 0.4, Color("ffe07a"), true, -1, true)
+
+
+static func _fine_sword(ci: CanvasItem, c: Vector2, r: float, side: float) -> void:
+	var d := Vector2(side, -1.0).normalized()
+	var n := Vector2(-d.y, d.x)
+	var tip := c + d * r * 1.05
+	var guard := c - d * r * 0.38
+	var pommel := c - d * r * 0.95
+	var dark := Color(0.12, 0.04, 0.0)
+	var blade := PackedVector2Array([guard + n * r * 0.16, tip - d * r * 0.22 + n * r * 0.16, tip, tip - d * r * 0.22 - n * r * 0.16, guard - n * r * 0.16])
+	var rim := PackedVector2Array()
+	for p in blade:
+		rim.append(c + (p - c) * 1.0)
+	rim.append(blade[0])
+	ci.draw_polyline(rim, dark, r * 0.16, true)
+	ci.draw_colored_polygon(blade, Color("dfe7ef"))
+	# Arête claire et côté ombré
+	ci.draw_colored_polygon(PackedVector2Array([guard, tip - d * r * 0.22, tip, tip - d * r * 0.22 - n * r * 0.16, guard - n * r * 0.16]), Color("9aa8b8"))
+	ci.draw_line(guard + n * r * 0.03, tip - d * r * 0.1, Color(1, 1, 1, 0.9), r * 0.05, true)
+	# Poignée, garde et pommeau
+	ci.draw_line(guard, pommel, dark, r * 0.26, true)
+	ci.draw_line(guard, pommel, Color("7a3e16"), r * 0.15, true)
+	ci.draw_line(guard + n * r * 0.42, guard - n * r * 0.42, dark, r * 0.26, true)
+	ci.draw_line(guard + n * r * 0.38, guard - n * r * 0.38, Color("f2b632"), r * 0.15, true)
+	ci.draw_circle(pommel, r * 0.17, dark, true, -1, true)
+	ci.draw_circle(pommel, r * 0.11, Color("f2b632"), true, -1, true)
 
 
 static func _sword(ci: CanvasItem, c: Vector2, r: float, color: Color, side: float) -> void:
@@ -409,6 +433,7 @@ class NeonButton extends Button:
 	var text_node: Label
 	var price_node: Label
 	var coin: Icon
+	var _cost: HBoxContainer
 	var _row: BoxContainer
 
 	static func make(caption: String, icon_kind := "", font_size := 20, min_size := Vector2(0, 48), stacked := false) -> NeonButton:
@@ -421,7 +446,8 @@ class NeonButton extends Button:
 		b._row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(b._row)
 		b._row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		b._row.offset_bottom = -5
+		# Le liseré doré du bas est un peu plus épais : le contenu remonte d'un poil.
+		b._row.offset_bottom = -2
 		if icon_kind != "":
 			b.icon_node = Icon.make(icon_kind, font_size * (1.5 if stacked else 1.25), UiKit.TEXT)
 			b.icon_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -436,6 +462,9 @@ class NeonButton extends Button:
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		cost.add_theme_constant_override("separation", 4)
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Caché tant qu'il n'y a pas de prix : sinon il décale l'icône vers la gauche.
+		cost.visible = false
+		b._cost = cost
 		b._row.add_child(cost)
 		b.price_node = UiKit.game_label("", font_size, UiKit.GOLD)
 		b.price_node.visible = false
@@ -481,6 +510,7 @@ class NeonButton extends Button:
 		price_node.text = UiKit.short(n)
 		price_node.visible = n >= 0
 		coin.visible = n >= 0
+		_cost.visible = n >= 0
 
 	func enable(on: bool) -> void:
 		_row.modulate = Color.WHITE if on else Color(0.62, 0.58, 0.55)
