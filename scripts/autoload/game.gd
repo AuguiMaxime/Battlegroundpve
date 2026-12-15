@@ -190,7 +190,7 @@ func max_gold() -> int:
 func enemy_team() -> Array[CardInst]:
 	if mode == "marathon":
 		return Marathon.team(turn, run_seed)
-	return Campaign.team(turn, difficulty, run_seed, minions_on_board()) if mode == "campagne" else Waves.team(turn, run_seed)
+	return Campaign.team(turn, difficulty, run_seed) if mode == "campagne" else Waves.team(turn, run_seed)
 
 
 ## Boss de ce tour, ou "".
@@ -251,7 +251,7 @@ func _new_card(id: String) -> CardInst:
 
 func _dress(c: CardInst) -> void:
 	if Cards.is_tree(c.id):
-		c.buff(forest_atk * Cards.mult(c.stars), forest_hp * Cards.mult(c.stars))
+		c.buff(forest_atk * Cards.tree_mult(c.stars), forest_hp * Cards.tree_mult(c.stars))
 	elif c.genre() == "mort" and not c.is_spell():
 		c.atk += plague
 
@@ -662,7 +662,7 @@ func _strongest() -> CardInst:
 	return _best(minions_on_board())
 
 
-## Forêt : tous vos Arbres, partout, gagnent le bonus (multiplié par leur fusion).
+## Forêt : tous vos Arbres, partout, gagnent le bonus (selon leur fusion, voir Cards.tree_mult).
 func _forest_add(src: CardInst, a: int, h: int) -> void:
 	var v := bonus(src.id, src.stars, a, h)
 	add_forest(v.x, v.y)
@@ -678,7 +678,7 @@ func add_forest(a: int, h: int) -> void:
 	forest_hp += h
 	for c: CardInst in minions_on_board() + hand + shop:
 		if c != null and Cards.is_tree(c.id):
-			_buff(c, a * Cards.mult(c.stars), h * Cards.mult(c.stars))
+			_buff(c, a * Cards.tree_mult(c.stars), h * Cards.tree_mult(c.stars))
 
 
 ## Fléau : tous vos Morts-vivants, partout, gagnent cette ATQ pour toute la partie.
@@ -883,7 +883,7 @@ func _level_up(c: CardInst, n: int) -> void:
 			if Cards.EVOLUTIONS.has(c.id) and (c.stars == 5 or c.stars == 10):
 				toast.emit("Évolution : %s !" % c.title(), true)
 		if Cards.is_tree(c.id):
-			var step := Cards.mult(c.stars) - Cards.mult(c.stars - 1)
+			var step := Cards.tree_mult(c.stars) - Cards.tree_mult(c.stars - 1)
 			c.buff(forest_atk * step, forest_hp * step)
 	fx.emit(c.uid, "fusion")
 	for s in minions_on_board():
@@ -924,7 +924,8 @@ func _take(c: CardInst) -> void:
 
 func _absorb(host: CardInst, copy: CardInst) -> void:
 	_take(copy)
-	host.buff(copy.atk, copy.max_hp)
+	var f := _forest_part(copy)
+	host.buff(copy.atk - f.x, copy.max_hp - f.y)
 	host.shield = host.shield or copy.shield
 	host.reborn = host.reborn or copy.reborn
 	_level_up(host, 1)
@@ -935,17 +936,29 @@ func _absorb(host: CardInst, copy: CardInst) -> void:
 		_battlecry(host, _repeat("brann") if host.id != "brann" else 1)
 
 
+## Part de Forêt d'un Arbre : elle ne s'additionne pas quand deux Arbres fusionnent,
+## sinon chaque copie apporterait toute la Forêt.
+func _forest_part(c: CardInst) -> Vector2i:
+	if not Cards.is_tree(c.id):
+		return Vector2i.ZERO
+	var k := Cards.tree_mult(c.stars)
+	return Vector2i(mini(forest_atk * k, maxi(0, c.atk - 1)), mini(forest_hp * k, maxi(0, c.max_hp - 1)))
+
+
 func _fuse(trio: Array) -> void:
 	var c := CardInst.make(trio[0].id)
 	c.atk = 0
 	c.hp = 0
 	c.max_hp = 0
 	for t: CardInst in trio:
-		c.buff(t.atk, t.max_hp)
+		var f := _forest_part(t)
+		c.buff(t.atk - f.x, t.max_hp - f.y)
 		c.shield = c.shield or t.shield
 		c.reborn = c.reborn or t.reborn
 		c.taunt = c.taunt or t.taunt
 		_take(t)
+	if Cards.is_tree(c.id):
+		c.buff(forest_atk * Cards.tree_mult(1), forest_hp * Cards.tree_mult(1))
 	hand.append(c)
 	_level_up(c, 1)
 	fused.emit(trio.map(func(t: CardInst) -> int: return t.uid), c.uid)

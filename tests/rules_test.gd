@@ -152,21 +152,7 @@ func _turns() -> void:
 
 func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 4, 9, 30], "la fusion multiplie les effets par 1, 2, 4, 9... 30")
-	# Une seule unité géante ne doit pas écraser la fin de la campagne en Difficile.
-	for d: String in ["moyen", "difficile"]:
-		var giant := CardInst.make("ours")
-		giant.atk = 1500
-		giant.hp = 1500
-		giant.max_hp = 1500
-		var foes := Campaign.team(20, d, 7, [giant])
-		var foe_atk := 0
-		for e: CardInst in foes:
-			foe_atk += e.atk
-		_expect(foe_atk >= 1500 * (0.85 if d == "moyen" else 1.2) - 5, "en %s, les ennemis suivent une unité géante" % d)
-		var sim := CombatSim.new()
-		var outcome := sim.run([giant, null, null, null, null, null, null], foes, 3)
-		if d == "difficile":
-			_expect(outcome != "win", "en Difficile, une unité géante seule ne bat pas Satan")
+	_expect(Cards.mult(25) == 30 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
 	# Boutique : les pièces viennent de l'expérience et des niveaux, un achat se fait une fois.
 	var real_path := Profile.path
 	Profile.path = "user://rules_profile.json"

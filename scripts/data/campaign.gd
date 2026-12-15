@@ -5,14 +5,13 @@ extends RefCounted
 
 const ROUNDS := 20
 
-## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin.
-## chase : part de la force de votre plateau que les ennemis rattrapent en fin de campagne. gold : or bonus à chaque manche.
+## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin. gold : or bonus à chaque manche.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.9, "power": 1.6, "chase": 0.55, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 1.4, "gold": 1,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 2.6, "chase": 0.85, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.85, "power": 2.0, "gold": 0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.2, "power": 4.5, "chase": 1.2, "gold": 0,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.0, "power": 3.4, "gold": 0,
 		"desc": "Trois cœurs, des ennemis enragés. Aucune erreur permise."},
 }
 
@@ -86,8 +85,7 @@ static func lead(turn: int, seed_value := 0) -> String:
 	return LIST[clampi(turn, 1, ROUNDS) - 1][1][0]
 
 
-## mine : votre plateau. Les ennemis se mesurent à lui, pour qu'une équipe énorme reste menacée.
-static func team(turn: int, difficulty: String, seed_value := 0, mine: Array = []) -> Array[CardInst]:
+static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
@@ -102,34 +100,4 @@ static func team(turn: int, difficulty: String, seed_value := 0, mine: Array = [
 		var atk: float = ATK[t] * power * late * (1.8 if big else 1.0)
 		var hp: float = HP[t] * power * late * (4.5 if big else 1.0)
 		out.append(Waves._enemy(id, maxi(1, roundi(atk)), maxi(1, roundi(hp))))
-	_chase(out, mine, t, d)
 	return out
-
-
-## Si votre plateau dépasse ce que prévoit la manche, les ennemis grandissent pour suivre :
-## leur total d'ATQ et de PV vaut une part (chase) du vôtre, qui monte au fil de la campagne.
-## Le boss frappe aussi assez fort pour entamer votre plus gros serviteur.
-static func _chase(team: Array[CardInst], mine: Array, t: int, d: Dictionary) -> void:
-	if mine.is_empty() or t < 2:
-		return
-	var k: float = float(d["chase"]) * clampf((t - 1) / float(ROUNDS - 2), 0.0, 1.0)
-	var my_atk := 0.0
-	var my_hp := 0.0
-	var top_hp := 0.0
-	for c: CardInst in mine:
-		my_atk += c.atk
-		my_hp += c.hp
-		top_hp = maxf(top_hp, c.hp)
-	var their_atk := 0.0
-	var their_hp := 0.0
-	for e: CardInst in team:
-		their_atk += e.atk
-		their_hp += e.hp
-	var fa := maxf(1.0, my_atk * k / maxf(1.0, their_atk))
-	var fh := maxf(1.0, my_hp * k / maxf(1.0, their_hp))
-	for e: CardInst in team:
-		e.atk = roundi(e.atk * fa)
-		e.hp = roundi(e.hp * fh)
-		e.max_hp = e.hp
-		if Bosses.LIST.has(e.id):
-			e.atk = maxi(e.atk, roundi(top_hp * 0.5 * k))

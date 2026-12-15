@@ -64,15 +64,15 @@ const MINIONS := {
 	"nuage": ["Nuage", 1, 3, 1, 3, ["vente"], "Vente : Forêt {1/1}.", "nature"],
 	"n_graine": ["Graine Volante", 1, 1, 1, 3, ["rale"], "Mort : Forêt {1/0}.", "nature"],
 	"bonzai": ["Bonzaï", 1, 4, 2, 3, ["tour"], "Début du tour : Forêt {1/1}.", "nature"],
-	"sapin": ["Sapin", 2, 3, 2, 3, ["rale"], "Mort : invoque [1] Arbre.", "nature"],
+	"sapin": ["Sapin", 2, 3, 2, 3, ["rale"], "Mort : invoque [1] Arbre (4 au maximum).", "nature"],
 	"n_fee": ["Fée des Bois", 2, 2, 2, 3, ["cri"], "Pose : ajoute [1] carte Nature avec Pose au hasard à votre main.", "nature"],
 	"chamane": ["Chamane", 2, 4, 3, 3, ["cri"], "Pose : ajoute [1] Arbre à votre main.", "nature"],
 	"golem": ["Golem", 2, 7, 3, 3, ["tour"], "Début du tour : donne Renaissance à [1] allié au hasard.", "nature"],
-	"n_ecureuil": ["Écureuil", 3, 2, 3, 3, ["rale"], "Mort : ajoute [1] Arbre à votre main.", "nature"],
+	"n_ecureuil": ["Écureuil", 3, 2, 3, 3, ["rale"], "Mort : ajoute [1] Arbre à votre main (3 au maximum).", "nature"],
 	"n_jardinier": ["Jardinier", 2, 5, 3, 3, ["fin"], "Fin du tour : Forêt {1/1} pour chaque Arbre posé (3 au maximum).", "nature"],
 	"n_goutte": ["Goutte de Rosée", 1, 3, 1, 3, ["fin"], "Fin du tour : Forêt {1/0}.", "nature"],
 	"n_druide_lune": ["Druide de Lune", 4, 6, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte Nature au hasard à votre main.", "nature"],
-	"sylvain": ["Sylvain", 3, 5, 4, 4, ["rale"], "Mort : invoque [2] Arbres.", "nature"],
+	"sylvain": ["Sylvain", 3, 5, 4, 4, ["rale"], "Mort : invoque [2] Arbres (6 au maximum).", "nature"],
 	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Chaque fois qu'il tue un ennemi : Forêt {1/1}.", "nature"],
 	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Pose : Forêt {2/2}.", "nature"],
 	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Après chacune de ses attaques, soigne 2 alliés de [1] fois son ATQ.", "nature"],
@@ -433,8 +433,16 @@ static func stat_text(a: int, h: int) -> String:
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
 ## Multiplicateur d'un niveau de fusion : 1, 2, 4, 6, 9, 12, 16, 20, 25, 30...
 ## Monter une carte haut en étoiles rapporte toujours un peu plus que la copie d'avant.
+## Plafonné au niveau 10 (×30) : au-delà, une copie ajoute seulement ses stats.
 static func mult(stars: int) -> int:
-	return floori((stars + 1) * (stars + 1) / 4.0)
+	var s := mini(stars, 10)
+	return floori((s + 1) * (s + 1) / 4.0)
+
+
+## Part de la Forêt que reçoit un Arbre selon sa fusion : 1 jusqu'au niveau 4, 2 jusqu'au 8, 3 ensuite.
+## Plus douce que mult() : la Forêt grandit déjà toute la partie.
+static func tree_mult(stars: int) -> int:
+	return ceili(mini(stars, 10) / 4.0)
 
 
 ## L'Arbre et le Géant de Glace profitent de la Forêt.

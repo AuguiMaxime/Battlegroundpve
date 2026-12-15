@@ -108,7 +108,7 @@ func _dress(u: CardInst) -> void:
 	if u.genre() == "mort":
 		u.atk += _plague_now[u.side]
 	if Cards.is_tree(u.id) and u.side == 0:
-		u.buff(forest.x * Cards.mult(u.stars), forest.y * Cards.mult(u.stars))
+		u.buff(forest.x * Cards.tree_mult(u.stars), forest.y * Cards.tree_mult(u.stars))
 		u.hp = u.max_hp
 
 
@@ -272,7 +272,7 @@ func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = 
 		forest_gain += Vector2i.ONE
 		for t in _alive(0):
 			if Cards.is_tree(t.id):
-				_buff(t, Cards.mult(t.stars), Cards.mult(t.stars), false)
+				_buff(t, Cards.tree_mult(t.stars), Cards.tree_mult(t.stars), false)
 	return c
 
 
@@ -294,7 +294,7 @@ func _add_forest(src: CardInst, a: int, h: int) -> void:
 	forest_gain += v
 	for u in _alive(0):
 		if Cards.is_tree(u.id):
-			_buff(u, v.x * Cards.mult(u.stars), v.y * Cards.mult(u.stars), false)
+			_buff(u, v.x * Cards.tree_mult(u.stars), v.y * Cards.tree_mult(u.stars), false)
 
 
 func _loot(src: CardInst, what: String, n: int) -> void:
@@ -904,12 +904,12 @@ func _on_death(u: CardInst) -> void:
 		"n_graine":
 			_add_forest(u, 1, 0)
 		"sapin":
-			for i in m:
+			for i in mini(m, 4):
 				_summon("arbre", side, at, 1, 1, u)
 		"n_ecureuil":
-			_loot(u, "arbre", m)
+			_loot(u, "arbre", mini(m, 3))
 		"sylvain":
-			for i in 2 * m:
+			for i in mini(2 * m, 6):
 				_summon("arbre", side, at, 1, 1, u)
 		"n_marais":
 			_loot(u, "nature|", m)

@@ -10,7 +10,7 @@ COMMENT S'EN SERVIR
 LES RÈGLES GÉNÉRALES
 - Niveau de fusion : 3 cartes identiques donnent une carte de niveau 2, qui arrive dans la main avec 3 or. Ensuite, chaque nouvelle copie ajoute 1 niveau. Il faut donc 6 copies pour le niveau 5 et 11 pour le niveau 10, moins avec le Maître des Étoiles ou le sort Fusion.
 - Les 3 or de récompense ne sont donnés que pour la première fusion d'une carte.
-- Un nombre entre crochets, comme [2], grandit avec le niveau de fusion, de plus en plus vite : ×1, ×2, ×4, ×6, ×9, ×12, ×16, ×20, ×25, puis ×30 au niveau 10. Un +[2] devient donc +4, +8, +12...
+- Un nombre entre crochets, comme [2], grandit avec le niveau de fusion, de plus en plus vite : ×1, ×2, ×4, ×6, ×9, ×12, ×16, ×20, ×25, puis ×30 au niveau 10, qui est le maximum. Un +[2] devient donc +4, +8, +12...
 - Main pleine : les cartes gagnées attendent une place et entrent dans la main dès qu'une case se libère.
 - PUISSANCE (NOUVEAU) : un compteur affiché en permanence pendant la partie, par exemple « Puissance +2/+3 ». Il s'ajoute à chaque bonus de stats donné ou gagné grâce à une carte ou à un sort. Avec une Puissance de +0/+3, un sort qui donne +1 ATQ donne donc +1/+3.
 - La Puissance compte aussi pour la Forêt, les synergies des Bêtes et les bonus gagnés en combat. Elle ne compte pas pour le Fléau des Morts-vivants, les pourcentages, les copies et les échanges de stats.
@@ -41,7 +41,7 @@ LES TYPES
 LES MOTS DES SETS
 - Puissance +1/+1 : tous les bonus de stats de la partie donnent +1/+1 de plus.
 - Technologie : les sorts des Humains.
-- Forêt +1/+1 : tous vos Arbres gagnent +1/+1, pour toute la partie, même ceux à venir.
+- Forêt +1/+1 : tous vos Arbres gagnent +1/+1, pour toute la partie, même ceux à venir. Un Arbre fusionné reçoit la Forêt ×2 à partir du niveau 5 et ×3 à partir du niveau 9. Deux Arbres qui fusionnent ne cumulent pas leur Forêt.
 - Fléau +1 : tous vos Morts-vivants gagnent +1 ATQ, pour toute la partie, même ceux à venir.
 
 MODÈLE VIDE À COPIER
@@ -764,7 +764,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Mort
-Effet : Mort : invoque [1] Arbre.
+Effet : Mort : invoque [1] Arbre (4 au maximum).
 
 Nom : Fée des Bois
 Code : n_fee
@@ -804,7 +804,7 @@ Coût : 3
 Attaque : 3
 Vie : 2
 Type : Mort
-Effet : Mort : ajoute [1] Arbre à votre main.
+Effet : Mort : ajoute [1] Arbre à votre main (3 au maximum).
 
 Nom : Jardinier
 Code : n_jardinier
@@ -824,7 +824,7 @@ Coût : 4
 Attaque : 3
 Vie : 5
 Type : Mort
-Effet : Mort : invoque [2] Arbres.
+Effet : Mort : invoque [2] Arbres (6 au maximum).
 
 Nom : Raz-de-marée
 Code : vague
