@@ -43,8 +43,10 @@ static func wave_name(turn: int) -> String:
 static func team(turn: int, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, FINAL_TURN)
+	# Les fusions font grandir vos cartes de plus en plus vite : les ennemis suivent en fin de partie.
+	var k := 1.0 + maxi(0, t - 6) * 0.06
 	for e: Array in LIST[t][1]:
-		out.append(_enemy(boss(t, seed_value) if e[0] == "!" else e[0], e[1], e[2]))
+		out.append(_enemy(boss(t, seed_value) if e[0] == "!" else e[0], ceili(e[1] * k), ceili(e[2] * k)))
 	return out
 
 

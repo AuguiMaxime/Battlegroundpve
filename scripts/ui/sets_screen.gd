@@ -100,7 +100,10 @@ func _tile(id: String) -> Control:
 	_para(col, s["desc"], 15, UiKit.MUTED)
 	_para(col, s["power"], 17, UiKit.NEON_BRIGHT)
 	var values: Array = s["values"]
-	_para(col, (s["synergy"] as String).replace("{v}", "%d/%d/%d" % values).replace("+%d/%d/%d/+%d/%d/%d" % (values + values), "+%d/%d/%d" % values), 15, UiKit.TEXT)
+	if s.has("texts"):
+		_para(col, s["synergy"], 15, UiKit.TEXT)
+	else:
+		_para(col, (s["synergy"] as String).replace("{v}", "%d/%d/%d" % values).replace("+%d/%d/%d/+%d/%d/%d" % (values + values), "+%d/%d/%d" % values), 15, UiKit.TEXT)
 	var see := UiKit.NeonButton.make("%d cartes" % (Sets.cards(id).size() + Sets.spells(id).size()), "eye", 15, Vector2(162, 46)).paint("gray")
 	see.pressed.connect(show_cards.bind(id))
 	see.position = Vector2(19, 466)

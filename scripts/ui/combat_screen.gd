@@ -536,6 +536,12 @@ func _event(e: Dictionary) -> void:
 				_fx.pillar(v.center(), tint, v.size.x * 0.9)
 				Sfx.play("buff", -8.0)
 			await _wait(0.13)
+		"morph":
+			if v:
+				v.card.id = e["id"]
+				v.bind(v.card)
+				v.flash(UiKit.GOLD, 0.6)
+			await _wait(0.2)
 		"say":
 			if v:
 				v.pop(1.12)

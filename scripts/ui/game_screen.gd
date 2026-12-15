@@ -403,6 +403,8 @@ func _counters() -> String:
 		lines.append("Fléau +%s ATQ" % UiKit.short(Game.plague))
 	if Game.free_rerolls > 0:
 		lines.append("Relances gratuites : %d" % Game.free_rerolls)
+	if not Game.waiting.is_empty():
+		lines.append("En attente : %d carte%s" % [Game.waiting.size(), "s" if Game.waiting.size() > 1 else ""])
 	return "\n".join(lines)
 
 

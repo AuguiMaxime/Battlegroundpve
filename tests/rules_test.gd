@@ -87,11 +87,11 @@ func _cries() -> void:
 	Game.play_minion(_hand("brann"))
 	var gold := Game.gold
 	Game.play_minion(_hand("marchande"))
-	_expect(Game.gold == gold + 4, "Brann double les cris de guerre")
+	_expect(Game.gold == gold + 6, "Brann double les cris de guerre")
 	Game.board[0].stars = 2
 	gold = Game.gold
 	Game.play_minion(_hand("marchande"))
-	_expect(Game.gold == gold + 6, "Brann fusionné les triple")
+	_expect(Game.gold == gold + 9, "Brann fusionné les triple")
 	# Cri de guerre ciblé
 	_fresh(["humain"])
 	var a := _put("sniper", 0)
@@ -151,6 +151,18 @@ func _turns() -> void:
 
 
 func _economy() -> void:
+	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 4, 9, 30], "la fusion multiplie les effets par 1, 2, 4, 9... 30")
+	_fresh()
+	for i in Game.HAND:
+		Game.hand.append(Game._new_card("x_eclaireur"))
+	Game._add("chat")
+	_expect(Game.waiting == ["chat"], "main pleine : la carte attend")
+	Game.sell(Game.hand[0])
+	_expect(Game.waiting.is_empty() and Game.hand.any(func(c: CardInst) -> bool: return c.id == "chat"), "une place libre : la carte arrive")
+	_fresh(["nature"])
+	_put("n_mere", 0)
+	Game._roll_shop()
+	_expect(Game.shop.all(func(c: CardInst) -> bool: return c.genre() != "nature" or c.cost == Cards.cost(c.id) - 1), "Mère Forêt : Nature à 1 or de moins")
 	_fresh()
 	Game.sell(_hand("x_banquier"))
 	_expect(Game.gold_next == 5, "le Banquier vendu prépare 5 or")

@@ -31,7 +31,7 @@ func _init() -> void:
 		t += _title(title) + _principle("SET : %s " % (info["name"] as String).to_upper())
 		t += "Synergie « %s » : %s\n" % [info["power"], info["desc"]]
 		for i in 3:
-			t += "- %d %s posés : %s\n" % [Sets.STEPS[i], info["name"], Sets.text(s, i + 1)]
+			t += "- %d %s sur le plateau : %s\n" % [Sets.STEPS[i], info["name"], Sets.text(s, i + 1)]
 		t += _minions(ids) + "\n--- %s ---\n" % SPELL_TITLES[s] + _spells(spells)
 	var neutral := Cards.MINIONS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")
 	var nspells := Cards.SPELLS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")
@@ -95,15 +95,15 @@ func _sort(ids: Array) -> Array:
 ## Le texte brut, avec les bonus écrits comme « +[2]/+[1] » : multipliés par le niveau de fusion.
 func _effect(id: String) -> String:
 	var s: String = Cards.row(id)[4] if Cards.is_spell(id) else Cards.row(id)[6]
+	if Cards.EVOLUTIONS.has(id):
+		for i in 2:
+			var e: Array = Cards.EVOLUTIONS[id][i]
+			s += "\nÉvolution au niveau %d : %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
 		var a := int(m.get_string(1))
 		var h := int(m.get_string(2))
 		var txt := "+[%d]/+[%d]" % [a, h] if a > 0 and h > 0 else "+[%d] ATQ" % a if a > 0 else "+[%d] PV" % h
 		s = s.replace(m.get_string(), txt)
-	if Cards.EVOLUTIONS.has(id):
-		for i in 2:
-			var e: Array = Cards.EVOLUTIONS[id][i]
-			s += " Niveau %d, %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
 	return s
 
 

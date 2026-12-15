@@ -10,78 +10,78 @@ extends RefCounted
 ## id: [nom, ATQ, PV, niveau, coût, mots-clés, description, genre]
 const MINIONS := {
 	# --- Humains : de bonnes unités, les sorts Technologie et le niveau de fusion ---
-	"sniper": ["Sniper", 4, 3, 1, 3, ["distance"], "Attaque sans riposte et inflige [2] dégâts de plus.", "humain"],
-	"chope": ["La Chope", 2, 4, 1, 3, ["tour"], "Début du tour : {0/1} à vos autres Humains.", "humain"],
+	"sniper": ["Sniper", 4, 3, 1, 3, ["distance"], "Attaque sans riposte.", "humain"],
+	"chope": ["La Chope", 2, 4, 1, 3, ["fin"], "Fin du tour : {0/1} à vos autres Humains.", "humain"],
 	"h_medecin": ["Médecin", 2, 3, 1, 3, ["cri"], "Cri de guerre : {1/1} à un autre Humain de votre choix.", "humain"],
 	"forgeron": ["Forgeron", 3, 4, 2, 3, ["cri"], "Cri de guerre : {3/0} à un autre Humain de votre choix.", "humain"],
-	"swat": ["Swat", 3, 5, 2, 3, ["bouclier"], "Bouclier. Quand il le perd, gagne {2/2}.", "humain"],
+	"swat": ["Swat", 3, 5, 2, 3, ["bouclier"], "Bouclier, qu'il regagne après chaque combat. Quand il le perd, gagne {2/2}.", "humain"],
 	"h_recruteur": ["Recruteur", 2, 3, 2, 3, ["cri"], "Cri de guerre : ajoute [1] Humain avec Cri de guerre au hasard à votre main.", "humain"],
-	"assassin": ["Assassin", 6, 3, 3, 3, [], "Attaque sans riposte l'ennemi qui a le plus d'ATQ. S'il le tue, gagne {2/0}.", "humain"],
+	"assassin": ["Assassin", 6, 3, 3, 3, [], "Attaque sans riposte l'ennemi qui a le moins de PV. S'il le tue, gagne {2/2}.", "humain"],
 	"martyr": ["Martyr", 4, 3, 3, 3, ["rale"], "Râle : {1/1} à vos autres Humains.", "humain"],
 	"h_veteran": ["Vétéran", 4, 4, 3, 3, ["rale"], "Râle : ajoute [1] sort Technologie à votre main.", "humain"],
 	"h_sentinelle": ["Sentinelle", 3, 5, 3, 3, ["fin"], "Fin du tour : {1/1} à vos 2 Humains les plus à gauche.", "humain"],
 	"h_garde_nuit": ["Garde de Nuit", 2, 3, 2, 3, ["fin"], "Fin du tour : {1/1} à votre Humain qui a le plus haut niveau de fusion.", "humain"],
 	"h_capitaine": ["Capitaine", 5, 6, 5, 4, ["fin"], "Fin du tour : {2/2} à vos Humains de niveau de fusion 2 ou plus.", "humain"],
-	"kamikaz": ["Kamikaz", 7, 3, 4, 3, ["rale"], "Râle : inflige [1] fois son ATQ à l'ennemi le plus fort.", "humain"],
+	"kamikaz": ["Kamikaz", 7, 3, 4, 3, ["rale"], "Râle : inflige [1] fois son ATQ à un ennemi au hasard.", "humain"],
 	"jason": ["Jason", 6, 7, 4, 4, [], "Gagne {2/2} chaque fois que vous lancez un sort Technologie.", "humain"],
 	"h_scientifique": ["Scientifique", 3, 6, 4, 4, ["tour"], "Début du tour : ajoute [1] sort Technologie à votre main.", "humain"],
 	"h_general": ["Général", 5, 6, 5, 4, ["cri"], "Cri de guerre : {2/2} à tous vos autres Humains.", "humain"],
-	"clone": ["Clone", 5, 5, 5, 4, ["cri"], "Cri de guerre : devient une copie d'un autre Humain posé de votre choix, avec ses bonus, et gagne {2/2}.", "humain"],
-	"moine": ["Moine", 5, 11, 5, 4, ["tour"], "Début du tour : {2/2} à votre Humain qui a le plus haut niveau de fusion.", "humain"],
+	"clone": ["Clone", 5, 5, 5, 4, ["cri"], "Cri de guerre : devient une copie d'un autre Humain posé de votre choix, en gardant les stats du Clone.", "humain"],
+	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : {2/2} à tous vos Humains.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fusion que vous faites donne {3/3} à tous vos Humains.", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 8, 6, 5, ["fin"], "Fin du tour : {1/1} à vos Humains pour chaque sort Technologie lancé ce tour.", "humain"],
-	"paladin": ["Paladin", 10, 14, 7, 5, ["bouclier", "aura"], "Aura : vos sorts Technologie ont leur effet [1] fois de plus (3 au maximum).", "humain"],
-	"baron": ["Baron", 13, 11, 8, 5, ["distance"], "Tire [2] balles sur des ennemis au hasard, sans riposte (50 % de son ATQ chacune).", "humain"],
+	"paladin": ["Paladin", 10, 14, 7, 5, ["bouclier", "aura"], "Aura : vos sorts Technologie ont leur effet une fois de plus.", "humain"],
+	"baron": ["Baron", 13, 11, 8, 5, ["distance"], "Tire 2 balles sur des ennemis au hasard, sans riposte ([50] % de son ATQ chacune).", "humain"],
 
 	# --- Bêtes : faibles seules, elles grandissent quand les autres meurent ---
 	"chat": ["Chat", 1, 1, 1, 3, ["renaissance", "rale"], "Râle : {1/0} à vos autres Bêtes.", "bete"],
 	"croco": ["Croco", 2, 2, 1, 3, [], "Gagne {1/1} chaque fois qu'une autre de vos Bêtes meurt.", "bete"],
 	"b_corbeau": ["Corbeau", 2, 1, 1, 3, ["cri"], "Cri de guerre : {1/1} à une autre Bête de votre choix.", "bete"],
-	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé, ses voisins gagnent {1/0}.", "bete"],
+	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : {1/1} à vos Bêtes.", "bete"],
 	"b_louve": ["Louve", 2, 2, 2, 3, ["rale"], "Râle : invoque 2 Louveteaux [1]/[1].", "bete"],
 	"b_hyene": ["Hyène", 3, 2, 2, 3, ["rale"], "Râle : ajoute [1] Bête avec Râle d'agonie au hasard à votre main.", "bete"],
 	"lion": ["Lion", 3, 3, 3, 3, ["combat"], "Début du combat : ses voisins Bêtes gagnent {2/2}.", "bete"],
-	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : prend l'ATQ de la Bête à sa gauche si elle est plus forte, puis gagne {1/1}.", "bete"],
-	"ours": ["Ours", 2, 4, 3, 3, ["combat"], "Début du combat : gagne {1/1} pour chaque Bête posée.", "bete"],
+	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : devient une copie de votre serviteur le plus à gauche, en gardant les stats du Caméléon.", "bete"],
+	"ours": ["Ours", 2, 4, 3, 3, ["rale"], "Râle : invoque 2 Chats avec {1/1}.", "bete"],
 	"b_chef": ["Chef de Meute", 3, 4, 3, 3, ["fin"], "Fin du tour : {1/1} à vos Bêtes qui ont un Râle d'agonie.", "bete"],
 	"b_berger": ["Berger", 2, 4, 2, 3, ["fin"], "Fin du tour : {1/1} à vos 2 Bêtes les plus à droite.", "bete"],
 	"b_hurleur": ["Hurleur", 5, 5, 5, 4, ["fin"], "Fin du tour : {1/1} à vos Bêtes pour chaque Bête morte au dernier combat (5 au maximum).", "bete"],
 	"gorille": ["Gorille", 3, 9, 4, 4, ["rale"], "Râle : {3/0} à toutes vos Bêtes.", "bete"],
-	"rhyno": ["Rhyno", 4, 5, 4, 4, ["combat"], "Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. S'il le tue, gagne {2/2}.", "bete"],
+	"rhyno": ["Rhyno", 4, 5, 4, 4, ["combat"], "Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Chaque ennemi qu'il tue lui donne {2/2}, puis 1 de plus à chaque fois.", "bete"],
 	"b_sanglier": ["Sanglier", 4, 4, 4, 4, ["cri"], "Cri de guerre : {2/2} à toutes vos autres Bêtes.", "bete"],
-	"trex": ["T-Rex", 5, 5, 5, 4, [], "Vise l'ennemi qui a le moins de PV. Chaque ennemi tué lui donne {2/2}.", "bete"],
+	"trex": ["T-Rex", 5, 5, 5, 4, [], "Vise l'ennemi qui a le moins de PV. Chaque ennemi tué lui donne {2/2}, puis 1 de plus à chaque fois.", "bete"],
 	"loup_garou": ["Loup-Garou", 4, 5, 5, 4, [], "Chaque fois qu'une de vos Bêtes meurt, toutes vos Bêtes gagnent {1/0}, et lui {1/1} de plus.", "bete"],
 	"b_serpent": ["Serpent à Deux Têtes", 4, 6, 5, 4, ["rale"], "Râle : invoque 2 Serpents [3]/[3].", "bete"],
-	"ours_alpha": ["Ours Alpha", 4, 8, 6, 5, ["aura"], "Aura : chaque Bête qui meurt donne {1/1} de plus à toutes vos Bêtes.", "bete"],
+	"ours_alpha": ["Ours Alpha", 4, 8, 6, 5, ["cri", "rale"], "Cri de guerre et Râle : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"phenix": ["Phénix", 5, 5, 6, 5, ["renaissance"], "Quand il renaît, réanime aussi vos [1] dernières Bêtes mortes avec la moitié de leurs PV.", "bete"],
 	"b_mammouth": ["Mammouth", 6, 9, 6, 5, ["rale"], "Râle : {3/3} à toutes vos Bêtes.", "bete"],
 	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue sa cible, gagne {3/3} et attaque une nouvelle fois.", "bete"],
-	"dragon": ["Dragon", 8, 10, 8, 6, [], "Son souffle inflige 50 % de son ATQ aux autres ennemis. Gagne {2/2} par Bête morte.", "bete"],
+	"dragon": ["Dragon", 8, 10, 8, 6, [], "Son souffle inflige [50] % de son ATQ aux ennemis à côté de sa cible. Gagne {2/2} par Bête morte.", "bete"],
 
 	# --- Nature : tout fait grandir la Forêt, c'est-à-dire tous vos Arbres ---
-	"arbre": ["Arbre", 1, 1, 1, 3, [], "Profite de tous les bonus de Forêt de la partie, multipliés par [1].", "nature"],
+	"arbre": ["Arbre", 1, 1, 1, 3, [], "Profite de tous les bonus de Forêt (multipliés par [1]). Chaque Arbre posé ou invoqué en combat donne Forêt +1/+1.", "nature"],
 	"champi": ["Champi", 1, 2, 1, 3, ["cri"], "Cri de guerre : Forêt {1/1}.", "nature"],
 	"nuage": ["Nuage", 1, 3, 1, 3, ["vente"], "Vente : Forêt {1/1}.", "nature"],
 	"n_graine": ["Graine Volante", 1, 1, 1, 3, ["rale"], "Râle : Forêt {1/0}.", "nature"],
 	"bonzai": ["Bonzaï", 1, 4, 2, 3, ["tour"], "Début du tour : Forêt {1/1}.", "nature"],
-	"sapin": ["Sapin", 2, 3, 2, 3, ["rale"], "Râle : invoque un Arbre avec {2/2}.", "nature"],
+	"sapin": ["Sapin", 2, 3, 2, 3, ["rale"], "Râle : invoque [1] Arbre.", "nature"],
 	"n_fee": ["Fée des Bois", 2, 2, 2, 3, ["cri"], "Cri de guerre : ajoute [1] carte Nature avec Cri de guerre au hasard à votre main.", "nature"],
 	"chamane": ["Chamane", 2, 4, 3, 3, ["cri"], "Cri de guerre : ajoute [1] Arbre à votre main.", "nature"],
-	"golem": ["Golem", 2, 7, 3, 3, ["tour"], "Début du tour : gagne {1/1} pour chaque Arbre posé.", "nature"],
+	"golem": ["Golem", 2, 7, 3, 3, ["tour"], "Début du tour : donne Renaissance à [1] allié au hasard.", "nature"],
 	"n_ecureuil": ["Écureuil", 3, 2, 3, 3, ["rale"], "Râle : ajoute [1] Arbre à votre main.", "nature"],
 	"n_jardinier": ["Jardinier", 2, 5, 3, 3, ["fin"], "Fin du tour : Forêt {1/1} pour chaque Arbre posé (3 au maximum).", "nature"],
-	"n_rosee": ["Goutte de Rosée", 1, 3, 1, 3, ["fin"], "Fin du tour : Forêt {1/0}.", "nature"],
+	"n_goutte": ["Goutte de Rosée", 1, 3, 1, 3, ["fin"], "Fin du tour : Forêt {1/0}.", "nature"],
 	"n_druide_lune": ["Druide de Lune", 4, 6, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte Nature au hasard à votre main.", "nature"],
-	"sylvain": ["Sylvain", 3, 5, 4, 4, ["rale"], "Râle : invoque 2 Arbres avec {3/3}.", "nature"],
-	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Chaque fois que vous relancez l'étal : Forêt {0/1}.", "nature"],
+	"sylvain": ["Sylvain", 3, 5, 4, 4, ["rale"], "Râle : invoque [2] Arbres.", "nature"],
+	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Chaque fois qu'il tue un ennemi : Forêt {1/1}.", "nature"],
 	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Cri de guerre : Forêt {2/2}.", "nature"],
-	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Chaque carte Nature que vous jouez : Forêt {1/1}.", "nature"],
-	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Une fois par tour, quand vous gelez l'étal : Forêt {2/2}.", "nature"],
+	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Après chacune de ses attaques, soigne 2 alliés de [1] fois son ATQ.", "nature"],
+	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Profite des bonus de Forêt comme un Arbre. Gèle l'ennemi qu'il frappe, qui saute sa prochaine attaque (sauf un boss).", "nature"],
 	"n_marais": ["Esprit du Marais", 4, 6, 5, 4, ["rale"], "Râle : ajoute [1] carte Nature au hasard à votre main.", "nature"],
-	"n_mere": ["Mère Forêt", 5, 9, 6, 5, ["tour"], "Début du tour : ajoute un Arbre à votre main et Forêt {2/2}.", "nature"],
+	"n_mere": ["Mère Forêt", 5, 9, 6, 5, ["aura"], "Aura : les cartes Nature coûtent [1] or de moins à la taverne.", "nature"],
 	"n_cerf": ["Cerf Ancien", 6, 8, 6, 5, ["rale"], "Râle : Forêt {3/3}.", "nature"],
 	"dieu_nature": ["Dieu Nature", 6, 10, 7, 6, ["aura", "rale"], "Aura : les bonus de Forêt sont donnés [1] fois de plus (3 au maximum). Râle : invoque 3 Arbres.", "nature"],
-	"n_yggdrasil": ["Yggdrasil", 5, 15, 8, 6, ["combat"], "Début du combat : gagne [30] % de l'ATQ et des PV de vos Arbres posés.", "nature"],
+	"n_yggdrasil": ["Yggdrasil", 5, 15, 8, 6, ["combat"], "Début du combat : gagne [4] fois les stats d'un Arbre, Forêt comprise.", "nature"],
 
 	# --- Morts-vivants : peu de PV, beaucoup de râles, et le Fléau ---
 	"tombe": ["Tombe", 0, 3, 1, 3, ["rale"], "Râle : invoque un Squelette [1]/[1].", "mort"],
@@ -114,23 +114,23 @@ const MINIONS := {
 	"dogmeca": ["Dogméca", 3, 3, 2, 3, ["rale"], "Râle : invoque un Robot [2]/[2] avec Bouclier.", "meca"],
 	"k_assembleur": ["Assembleur", 2, 3, 2, 3, ["cri"], "Cri de guerre : ajoute [1] Méca avec Râle d'agonie au hasard à votre main.", "meca"],
 	"demolisseur": ["Démolisseur", 4, 5, 3, 3, ["combat"], "Début du combat : donne un Bouclier et {1/1} à ses voisins.", "meca"],
-	"k_drone": ["Drone Réparateur", 2, 5, 3, 3, ["rale"], "Râle : {2/2} à un autre Méca au hasard.", "meca"],
+	"k_drone": ["Drone Réparateur", 2, 5, 3, 3, ["rale"], "Râle : {2/2} à un autre Méca au hasard, qu'il soigne de [1] fois son ATQ.", "meca"],
 	"k_mine": ["Mine", 1, 4, 3, 3, ["rale"], "Râle : inflige [6] dégâts à l'ennemi le plus fort.", "meca"],
 	"dino": ["Dino Méca", 5, 7, 4, 4, [], "Son souffle inflige [30] % de son ATQ aux voisins de sa cible.", "meca"],
-	"k_usine": ["Usine", 2, 7, 4, 4, ["tour"], "Début du tour : {1/1} à tous vos Mécas.", "meca"],
+	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : {1/1} à tous vos serviteurs.", "meca"],
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : {1/1} à vos Mécas qui ont un Bouclier.", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] Méca au hasard qui n'en a pas.", "meca"],
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : {1/1} à vos Mécas pour chaque Méca posé (5 au maximum).", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'un de vos Mécas perd son Bouclier, un Méca au hasard gagne {2/2}.", "meca"],
-	"mecagodzilla": ["Mécagodzilla", 6, 9, 5, 4, [], "Inflige [30] % de son ATQ à tous les autres ennemis à chaque attaque.", "meca"],
+	"mecagodzilla": ["Mécagodzilla", 6, 9, 5, 4, [], "Inflige [10] % de son ATQ à tous les autres ennemis à chaque attaque.", "meca"],
 	"k_tank": ["Tank", 5, 8, 5, 4, ["rale"], "Râle : invoque 2 Robots [3]/[3] avec Bouclier.", "meca"],
-	"mecafeu": ["Méca Brasier", 8, 10, 6, 5, [], "Gagne {3/3} chaque fois qu'un de vos Mécas perd son Bouclier.", "meca"],
+	"mecafeu": ["Méca Brasier", 8, 10, 6, 5, ["bouclier"], "Bouclier. Gagne {3/3} chaque fois qu'un de vos Mécas perd son Bouclier.", "meca"],
 	"k_reacteur": ["Réacteur Vivant", 5, 9, 6, 5, ["cri"], "Cri de guerre : Bouclier et {2/2} à tous vos autres Mécas.", "meca"],
 	"mecaange": ["MécaAnge", 7, 12, 7, 6, ["bouclier", "renaissance"], "Après son attaque, donne un Bouclier et {2/2} à votre Méca le plus blessé.", "meca"],
 	"k_titan": ["Titan Oméga", 10, 14, 8, 6, ["combat"], "Début du combat : gagne [10] % de l'ATQ et des PV de vos autres Mécas.", "meca"],
 
 	# --- Sorciers : rien en combat, tout pour les stats, les sorts et l'or ---
-	"feu_follet": ["Feu Follet", 1, 2, 1, 3, ["cri"], "Cri de guerre : {1/1} à vos autres Sorciers.", "sorcier"],
+	"feu_follet": ["Feu Follet", 1, 2, 1, 3, ["cri"], "Cri de guerre : {1/1} à vos autres serviteurs.", "sorcier"],
 	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} chaque fois que vous lancez un sort.", "sorcier"],
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "Râle : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Cri de guerre : ajoute [1] sort à votre main.", "sorcier"],
@@ -152,7 +152,7 @@ const MINIONS := {
 
 	# --- Neutres : économie, stats, cartes en plus, Puissance et soutien ---
 	"reroll1": ["Reroll I", 1, 1, 1, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 1 à votre main.", ""],
-	"marchande": ["Marchande", 1, 2, 1, 3, ["cri"], "Cri de guerre : +[2] or.", ""],
+	"marchande": ["Marchande", 1, 2, 1, 3, ["cri"], "Cri de guerre : +[3] or.", ""],
 	"x_mineur": ["Mineur", 2, 2, 1, 3, ["rale"], "Râle : +[1] or au prochain tour.", ""],
 	"reroll2": ["Reroll II", 2, 2, 2, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 2 à votre main.", ""],
 	"heraut": ["Héraut", 2, 3, 2, 3, ["cri"], "Cri de guerre : {1/1} à tous vos autres alliés.", ""],
@@ -177,7 +177,7 @@ const MINIONS := {
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Cri de guerre : Puissance +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 6, 4, 4, ["rale"], "Râle : ajoute [1] carte avec Râle d'agonie au hasard à votre main.", ""],
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, ["cri"], "Cri de guerre : +[1] or maximum, pour toute la partie.", ""],
-	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Cri de guerre : ajoute à votre main [1] copie neuve d'un autre serviteur posé de votre choix, sauf une Photocopieuse.", ""],
+	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Cri de guerre : ajoute [1] carte avec Cri de guerre au hasard à votre main.", ""],
 	"reroll5": ["Reroll V", 5, 5, 5, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 5 à votre main.", ""],
 	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos cris de guerre se déclenchent [1] fois de plus (2 au maximum).", ""],
 	"x_maitre_etoiles": ["Maître des Étoiles", 3, 5, 5, 5, ["cri"], "Cri de guerre : un autre serviteur de votre choix gagne 1 niveau de fusion et {3/3}.", ""],
@@ -185,11 +185,11 @@ const MINIONS := {
 	"x_menestrel": ["Ménestrel", 4, 4, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte avec Cri de guerre au hasard à votre main.", ""],
 	"reroll6": ["Reroll VI", 6, 6, 6, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 6 à votre main.", ""],
 	"titus": ["Titus", 5, 7, 6, 5, ["aura"], "Aura : vos râles d'agonie se déclenchent [1] fois de plus (2 au maximum).", ""],
-	"x_ange": ["Ange Gardien", 5, 8, 6, 5, ["vente"], "Vente : donne Renaissance pour toute la partie, et {4/4}, à vos 2 serviteurs les plus à gauche.", ""],
+	"x_ange": ["Ange Gardien", 5, 8, 6, 5, ["vente"], "Vente : donne Renaissance pour toute la partie, et {4/4}, à votre serviteur le plus à gauche.", ""],
 	"x_oracle": ["Oracle", 3, 9, 6, 5, ["tour"], "Début du tour : Puissance +[1]/+[1].", ""],
 	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos ventes rapportent +[1] or.", ""],
 	"reroll7": ["Reroll VII", 7, 7, 7, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 7 à votre main.", ""],
-	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["tour"], "Début du tour : +[1] or pour 3 serviteurs différents posés.", ""],
+	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["fin"], "Fin du tour : +[1] or maximum.", ""],
 	"x_mecene": ["Mécène", 5, 9, 7, 5, ["fin"], "Fin du tour : Puissance +[1]/+[1] si vous avez dépensé tout votre or.", ""],
 	"reroll8": ["Reroll VIII", 8, 8, 8, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 8 à votre main.", ""],
 	"l": ["L", 3, 8, 8, 3, ["tour"], "Début du tour : +[2] or, et un commentaire désobligeant.", ""],
@@ -199,10 +199,17 @@ const MINIONS := {
 ## Les Humains qui évoluent : [[nom au niveau 5, effet en plus], [nom au niveau 10, effet en plus]].
 ## Chaque évolution donne aussi +50 % d'ATQ et de PV.
 const EVOLUTIONS := {
-	"sniper": [["Tireur d'Élite", "Vise l'ennemi qui a le moins de PV."], ["Fantôme", "Attaque deux fois."]],
-	"swat": [["Commandant Swat", "Son Bouclier revient une fois par combat."], ["Forteresse", "Donne un Bouclier à ses voisins au début du combat."]],
-	"assassin": [["Ombre", "Ses coups ont une chance sur deux d'être doublés."], ["Maître des Ombres", "Ses coups sont toujours doublés."]],
-	"jason": [["Champion Jason", "Frappe aussi un voisin de sa cible."], ["Légende du Ring", "Assomme sa cible, qui saute sa prochaine attaque."]],
+	"sniper": [["Tireur d'Élite", "Vise l'ennemi qui a le plus d'ATQ."], ["Fantôme", "Attaque deux fois."]],
+	"swat": [["Commandant Swat", "Son Bouclier a deux charges."], ["Forteresse", "Donne un Bouclier à ses voisins au début du combat."]],
+	"assassin": [["Ombre", "Ses coups ont une chance sur deux d'être doublés."], ["Maître des Ombres", "Chaque ennemi tué lui donne son bonus deux fois."]],
+	"jason": [["Champion Jason", "Frappe aussi un voisin de sa cible."], ["Légende du Ring", "Assomme sa cible, qui saute sa prochaine attaque (sauf un boss)."]],
+	"chope": [["Chope Dorée", "Donne {2/2} au lieu de {0/1}."], ["Tonneau Royal", "Donne {4/4} au lieu de {0/1}."]],
+	"martyr": [["Martyr Béni", "Son Râle donne aussi +1 or maximum."], ["Saint Martyr", "Son Râle donne aussi Puissance +1/+1."]],
+	"kamikaz": [["Artificier", "Frappe 2 ennemis au hasard."], ["Apocalypse", "Frappe 3 ennemis au hasard."]],
+	"h_scientifique": [["Chercheuse", "Râle : ajoute aussi un sort Technologie à votre main."], ["Prix Nobel", "Fin du tour : ajoute aussi un sort Technologie à votre main."]],
+	"moine": [["Maître Moine", "Son bonus est doublé."], ["Grand Sage", "Son bonus est triplé."]],
+	"paladin": [["Croisé", "Les sorts Technologie ont leur effet 2 fois de plus."], ["Champion de Lumière", "Les sorts Technologie ont leur effet 3 fois de plus."]],
+	"baron": [["Parrain", "Tire 3 balles."], ["Don", "Tire 4 balles."]],
 	"megastattam": [["GigaStattam", "Sans riposte, et frappe tous les ennemis une attaque sur deux."], ["StattamPrime", "Frappe tous les ennemis à chaque attaque."]],
 }
 
@@ -237,32 +244,32 @@ const SPELLS := {
 	"b_instinct": ["Instinct de Meute", 3, 2, "bete", "{2/2} à une Bête, et +1/+1 de plus par autre Bête posée.", "bete"],
 	"b_rage": ["Rage Sauvage", 4, 3, "", "{2/2} à toutes vos Bêtes.", "bete"],
 	"b_sang": ["Lien du Sang", 4, 3, "bete", "+1/+1 à une Bête pour chaque Bête morte au dernier combat, plus la Puissance.", "bete"],
-	"b_cri_chef": ["Cri du Chef", 5, 4, "", "Au prochain combat, la première Bête qui meurt compte comme trois.", "bete"],
+	"b_cri_chef": ["Cri du Chef", 5, 4, "", "Au prochain combat, la première Bête qui meurt compte comme deux.", "bete"],
 	"b_jungle": ["Appel de la Jungle", 6, 5, "", "Au prochain combat, les bonus de « Loi de la meute » sont doublés.", "bete"],
 	# Nature
 	"n_engrais": ["Engrais", 1, 1, "", "Forêt {1/1}.", "nature"],
 	"n_graine_s": ["Graine", 1, 1, "", "Ajoute 2 Arbres à votre main dans 2 tours.", "nature"],
 	"s_botanique": ["Botanique", 2, 2, "", "Ajoute un Arbre à votre main.", "nature"],
 	"n_rosee": ["Rosée", 2, 1, "", "Forêt {0/2}.", "nature"],
-	"n_seve": ["Sève Ancienne", 3, 2, "arbre", "Un Arbre gagne 1 niveau de fusion.", "nature"],
-	"n_pousse": ["Pousse Sauvage", 4, 3, "", "Forêt {3/3}.", "nature"],
-	"n_pluies": ["Saison des Pluies", 5, 4, "", "Forêt +1/+1 pour chaque carte Nature posée, plus la Puissance.", "nature"],
+	"n_seve": ["Sève Ancienne", 3, 2, "", "Ajoute à votre main une carte Nature au hasard, de votre niveau de taverne ou moins.", "nature"],
+	"n_pousse": ["Pousse Sauvage", 4, 3, "", "Au prochain combat, chaque allié qui meurt a une chance sur deux de vous donner une carte Nature.", "nature"],
+	"n_pluies": ["Saison des Pluies", 5, 4, "", "Forêt +1/+1 pour chaque carte Nature posée pendant ce tour, plus la Puissance.", "nature"],
 	"n_reboise": ["Reboisement", 6, 4, "", "Remplit vos cases vides avec des Arbres.", "nature"],
 	# Morts-vivants
 	"m_offrande": ["Offrande", 1, 1, "mort", "Détruit un de vos Morts-vivants : Fléau +1 et +2 or.", "mort"],
 	"m_profanation": ["Profanation", 2, 2, "", "Fléau +1.", "mort"],
 	"m_fosse": ["Fosse Commune", 2, 2, "", "Ajoute 2 Squelettes à votre main.", "mort"],
-	"m_souffle": ["Dernier Souffle", 3, 2, "mort", "Au prochain combat, un Mort-vivant déclenche son râle une fois de plus.", "mort"],
-	"m_linceul": ["Linceul", 4, 3, "", "Donne Renaissance à 2 de vos Morts-vivants au hasard, pour toute la partie.", "mort"],
-	"m_rituel": ["Rituel Noir", 5, 4, "", "Fléau +3.", "mort"],
-	"m_festin": ["Festin des Vers", 5, 4, "", "Fléau +1 pour 2 Morts-vivants posés.", "mort"],
+	"m_souffle": ["Dernier Souffle", 3, 2, "mort", "Au prochain combat, le Mort-vivant choisi déclenche son râle une fois de plus.", "mort"],
+	"m_linceul": ["Linceul", 4, 3, "", "Donne Renaissance à 1 de vos Morts-vivants au hasard, pour toute la partie.", "mort"],
+	"m_rituel": ["Rituel Noir", 5, 4, "", "Au prochain combat : Fléau +1 tous les 3 Morts-vivants morts.", "mort"],
+	"m_festin": ["Festin des Vers", 5, 4, "", "Ajoute à votre main vos 2 derniers Morts-vivants morts au combat.", "mort"],
 	"m_nuit": ["Nuit Éternelle", 6, 5, "", "Fléau +5.", "mort"],
 	# Mécas
 	"k_huile": ["Huile de Moteur", 1, 1, "meca", "{2/2} à un Méca.", "meca"],
 	"k_piece": ["Pièce Détachée", 1, 1, "", "{1/1} à 2 de vos Mécas au hasard.", "meca"],
 	"k_plan": ["Plan de Montage", 2, 2, "", "Ajoute à votre main un Méca au hasard, du niveau de votre taverne ou moins.", "meca"],
 	"k_blindage": ["Blindage", 3, 2, "meca", "{0/3} et Bouclier à un Méca.", "meca"],
-	"k_court": ["Court-Circuit", 4, 3, "meca", "Au prochain combat, un Méca déclenche son râle 2 fois de plus.", "meca"],
+	"k_court": ["Court-Circuit", 4, 3, "any", "Au prochain combat, un serviteur déclenche son râle 2 fois de plus.", "meca"],
 	"k_chaine": ["Chaîne de Production", 5, 4, "meca", "Ajoute à votre main 2 copies neuves d'un Méca de niveau 1 à 3.", "meca"],
 	"k_surcharge": ["Surcharge", 5, 4, "", "{3/3} à tous vos Mécas.", "meca"],
 	"k_reacteur_s": ["Réacteur", 6, 5, "", "{3/3} et Bouclier à tous vos Mécas.", "meca"],
@@ -284,7 +291,7 @@ const SPELLS := {
 	"s_buff_degats": ["Sérum de Rage", 2, 2, "", "Puissance +1 ATQ.", ""],
 	"x_provoc": ["Provocation", 2, 1, "any", "Donne Provocation et {0/2} à un serviteur.", ""],
 	"s_frappe": ["Frappe Divine", 3, 3, "any", "{5/5} à un serviteur.", ""],
-	"s_pluie_or": ["Pluie d'Or", 3, 1, "", "+3 or.", ""],
+	"s_pluie_or": ["Pluie d'Or", 6, 10, "", "+3 or maximum.", ""],
 	"s_bouclier": ["Gemme de Mana", 3, 2, "any", "Donne Bouclier à un serviteur, pour toute la partie.", ""],
 	"x_ordre": ["Ordre de Tir", 3, 1, "any", "Un serviteur vise désormais l'ennemi qui a le plus d'ATQ.", ""],
 	"s_grimoire": ["Grimoire", 4, 3, "", "Ajoute 3 sorts de niveau 1 à 3 à votre main.", ""],
@@ -292,9 +299,9 @@ const SPELLS := {
 	"s_metamorphose": ["Métamorphose", 4, 2, "any", "Change un serviteur en un autre d'un niveau supérieur. Il garde ses bonus.", ""],
 	"s_resurrection": ["Résurrection", 5, 4, "any", "Donne Renaissance à un serviteur, pour toute la partie.", ""],
 	"s_imprimante": ["Imprimante", 5, 4, "any", "Ajoute à votre main une copie neuve d'un serviteur.", ""],
-	"s_fusion": ["Fusion", 6, 7, "any", "+1 niveau de fusion et +50 % d'ATQ et de PV à un serviteur. Au Marathon, le gain baisse à chaque niveau.", ""],
-	"s_sabbat": ["Sabbat", 7, 4, "", "La taverne se remplit de sorts à 1 or.", ""],
-	"s_temple": ["Temple", 7, 8, "", "Débloque la taverne de niveau 8 et ses créatures légendaires.", ""],
+	"s_fusion": ["Fusion", 6, 7, "any", "+1 niveau de fusion à un serviteur.", ""],
+	"s_sabbat": ["Sabbat", 7, 3, "", "La taverne se remplit de sorts à 1 or.", ""],
+	"s_temple": ["Temple", 7, 10, "", "Débloque la taverne de niveau 8 et ses créatures légendaires. Rare.", ""],
 }
 
 const KEYWORDS := {
@@ -423,16 +430,27 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
+## Multiplicateur d'un niveau de fusion : 1, 2, 4, 6, 9, 12, 16, 20, 25, 30...
+## Monter une carte haut en étoiles rapporte toujours un peu plus que la copie d'avant.
+static func mult(stars: int) -> int:
+	return floori((stars + 1) * (stars + 1) / 4.0)
+
+
+## L'Arbre et le Géant de Glace profitent de la Forêt.
+static func is_tree(id: String) -> bool:
+	return id == "arbre" or id == "geant_glace"
+
+
 static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0) -> String:
 	var s: String = row(id)[4] if is_spell(id) else row(id)[6]
-	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
-		var a := int(m.get_string(1)) * stars + power_atk
-		var h := int(m.get_string(2)) * stars + power_hp
-		s = s.replace(m.get_string(), stat_text(a, h))
-	for m in RegEx.create_from_string("\\[(\\d+)\\]").search_all(s):
-		s = s.replace(m.get_string(), str(int(m.get_string(1)) * stars))
 	if EVOLUTIONS.has(id):
 		for i in 2:
 			var e: Array = EVOLUTIONS[id][i]
 			s += "\nNiveau %d, %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
+	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
+		var a := int(m.get_string(1)) * mult(stars) + power_atk
+		var h := int(m.get_string(2)) * mult(stars) + power_hp
+		s = s.replace(m.get_string(), stat_text(a, h))
+	for m in RegEx.create_from_string("\\[(\\d+)\\]").search_all(s):
+		s = s.replace(m.get_string(), str(int(m.get_string(1)) * mult(stars)))
 	return s

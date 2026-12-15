@@ -15,7 +15,10 @@ const LIST := {
 	"bete": {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",
 		"desc": "Faibles seules, redoutables ensemble : chaque mort renforce la meute.", "power": "Loi de la meute",
-		"synergy": "En combat, chaque Bête qui meurt donne +{v}/+{v} à toutes vos autres Bêtes, pour toute la partie.", "values": [1, 2, 4],
+		"synergy": "Des Bêtes qui reviennent et grandissent à chaque mort.", "values": [1, 2, 3],
+		"texts": ["Début du combat : une Bête au hasard gagne « Râle : réinvoque ce serviteur ».",
+			"En plus : chaque Bête qui meurt donne +1/+1 à toutes vos autres Bêtes, pour toute la partie.",
+			"En plus : une autre Bête au hasard gagne « Râle : invoque 2 Ours »."],
 	},
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
@@ -87,4 +90,6 @@ static func value(id: String, at_step: int) -> int:
 
 ## Texte de la synergie pour un palier donné.
 static func text(id: String, at_step: int) -> String:
+	if LIST[id].has("texts"):
+		return "" if at_step <= 0 else LIST[id]["texts"][at_step - 1]
 	return (LIST[id]["synergy"] as String).replace("{v}", str(value(id, at_step)))
