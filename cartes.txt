@@ -17,7 +17,7 @@ LES RÈGLES GÉNÉRALES
 - Les textes des cartes en jeu montrent le vrai nombre, Puissance comprise.
 - Chaque case de l'étal a 60 % de chances de montrer une carte de vos sets, sinon une carte neutre.
 - Au début de chaque partie, dans tous les modes, vous choisissez 1, 2 ou 3 sets. Avec un seul set, ses cartes reviennent plus souvent et les fusions sont plus faciles.
-- Brann double les Cris de guerre, Titus les Râles d'agonie et l'Horloger les Fins du tour. Fusionnés, ils les triplent (pas plus).
+- Brann double les effets Pose, Titus les effets Mort et l'Horloger les Fins du tour. Fusionnés, ils les triplent (pas plus).
 - Toutes les cartes ont un effet qui grandit avec leur niveau de fusion. Les Humains en profitent plus que les autres.
 - Tous les bonus d'ATQ et de PV gagnés en combat sont gardés pour toute la partie.
 - Les synergies en pourcentage (Morts-vivants, Mécas) sont recalculées à chaque combat, sinon elles se multiplieraient entre elles à chaque manche.
@@ -26,12 +26,12 @@ LES RÈGLES GÉNÉRALES
 - Niveau : de 1 à 7, le niveau de taverne où la carte apparaît. Le 8 se débloque avec le sort Temple.
 
 LES TYPES
-- Cri de guerre : Se déclenche quand vous posez la carte.
-- Râle d'agonie : Se déclenche quand le serviteur meurt au combat.
+- Pose : Se déclenche quand vous posez la carte.
+- Mort : Se déclenche quand le serviteur meurt au combat.
 - Début du tour : Se déclenche à chaque retour à la taverne.
 - Fin du tour : Se déclenche quand vous lancez le combat.
 - Début du combat : Se déclenche avant la première attaque.
-- Provocation : Les ennemis doivent attaquer ce serviteur en premier.
+- Cible : Les ennemis doivent attaquer ce serviteur en premier.
 - Bouclier : Annule les dégâts du premier coup reçu.
 - Renaissance : Revient à la vie une fois par combat, avec 1 PV.
 - Distance : Attaque sans subir de riposte.
@@ -99,8 +99,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : +[1]/+[1] à un autre Humain de votre choix.
+Type : Pose
+Effet : Pose : +[1]/+[1] à un autre Humain de votre choix.
 
 Nom : Forgeron
 Code : forgeron
@@ -109,8 +109,8 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : +[3] ATQ à un autre Humain de votre choix.
+Type : Pose
+Effet : Pose : +[3] ATQ à un autre Humain de votre choix.
 
 Nom : Swat
 Code : swat
@@ -131,8 +131,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] Humain avec Cri de guerre au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] Humain avec Pose au hasard à votre main.
 
 Nom : Garde de Nuit
 Code : h_garde_nuit
@@ -163,10 +163,10 @@ Niveau : 3
 Coût : 3
 Attaque : 4
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : +[1]/+[1] à vos autres Humains.
-Évolution au niveau 5 : Martyr Béni : Son Râle donne aussi +1 or maximum.
-Évolution au niveau 10 : Saint Martyr : Son Râle donne aussi Puissance +1/+1.
+Type : Mort
+Effet : Mort : +[1]/+[1] à vos autres Humains.
+Évolution au niveau 5 : Martyr Béni : Son effet Mort donne aussi +1 or maximum.
+Évolution au niveau 10 : Saint Martyr : Son effet Mort donne aussi Puissance +1/+1.
 
 Nom : Vétéran
 Code : h_veteran
@@ -175,8 +175,8 @@ Niveau : 3
 Coût : 3
 Attaque : 4
 Vie : 4
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] sort Technologie à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] sort Technologie à votre main.
 
 Nom : Sentinelle
 Code : h_sentinelle
@@ -195,8 +195,8 @@ Niveau : 4
 Coût : 3
 Attaque : 7
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : inflige [1] fois son ATQ à un ennemi au hasard.
+Type : Mort
+Effet : Mort : inflige [1] fois son ATQ à un ennemi au hasard.
 Évolution au niveau 5 : Artificier : Frappe 2 ennemis au hasard.
 Évolution au niveau 10 : Apocalypse : Frappe 3 ennemis au hasard.
 
@@ -221,7 +221,7 @@ Attaque : 3
 Vie : 6
 Type : Début du tour
 Effet : Début du tour : ajoute [1] sort Technologie à votre main.
-Évolution au niveau 5 : Chercheuse : Râle : ajoute aussi un sort Technologie à votre main.
+Évolution au niveau 5 : Chercheuse : Mort : ajoute aussi un sort Technologie à votre main.
 Évolution au niveau 10 : Prix Nobel : Fin du tour : ajoute aussi un sort Technologie à votre main.
 
 Nom : Moine
@@ -243,8 +243,8 @@ Niveau : 5
 Coût : 4
 Attaque : 5
 Vie : 5
-Type : Cri de guerre
-Effet : Cri de guerre : devient une copie d'un autre Humain posé de votre choix, en gardant les stats du Clone.
+Type : Pose
+Effet : Pose : devient une copie d'un autre Humain posé de votre choix, en gardant les stats du Clone.
 
 Nom : Général
 Code : h_general
@@ -253,8 +253,8 @@ Niveau : 5
 Coût : 4
 Attaque : 5
 Vie : 6
-Type : Cri de guerre
-Effet : Cri de guerre : +[2]/+[2] à tous vos autres Humains.
+Type : Pose
+Effet : Pose : +[2]/+[2] à tous vos autres Humains.
 
 Nom : Capitaine
 Code : h_capitaine
@@ -385,9 +385,9 @@ SET : BÊTES (23 cartes, 8 sorts)
 Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
 Synergie « Loi de la meute » : Faibles seules, redoutables ensemble : chaque mort renforce la meute.
-- 2 Bêtes sur le plateau : Début du combat : une Bête au hasard gagne « Râle : réinvoque ce serviteur ».
+- 2 Bêtes sur le plateau : Début du combat : une Bête au hasard gagne « Mort : réinvoque ce serviteur ».
 - 4 Bêtes sur le plateau : En plus : chaque Bête qui meurt donne +1/+1 à toutes vos autres Bêtes, pour toute la partie.
-- 6 Bêtes sur le plateau : En plus : une autre Bête au hasard gagne « Râle : invoque 2 Ours ».
+- 6 Bêtes sur le plateau : En plus : une autre Bête au hasard gagne « Mort : invoque 2 Ours ».
 
 Nom : Chat
 Code : chat
@@ -396,8 +396,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 1
-Type : Renaissance, Râle d'agonie
-Effet : Râle : +[1] ATQ à vos autres Bêtes.
+Type : Renaissance, Mort
+Effet : Mort : +[1] ATQ à vos autres Bêtes.
 
 Nom : Croco
 Code : croco
@@ -416,8 +416,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 1
-Type : Cri de guerre
-Effet : Cri de guerre : +[1]/+[1] à une autre Bête de votre choix.
+Type : Pose
+Effet : Pose : +[1]/+[1] à une autre Bête de votre choix.
 
 Nom : Porkipic
 Code : porkipic
@@ -436,8 +436,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : invoque 2 Louveteaux [1]/[1].
+Type : Mort
+Effet : Mort : invoque 2 Louveteaux [1]/[1].
 
 Nom : Hyène
 Code : b_hyene
@@ -446,8 +446,8 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] Bête avec Râle d'agonie au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] Bête avec Mort au hasard à votre main.
 
 Nom : Berger
 Code : b_berger
@@ -486,8 +486,8 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 4
-Type : Râle d'agonie
-Effet : Râle : invoque 2 Chats avec +[1]/+[1].
+Type : Mort
+Effet : Mort : invoque 2 Chats avec +[1]/+[1].
 
 Nom : Chef de Meute
 Code : b_chef
@@ -497,7 +497,7 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos Bêtes qui ont un Râle d'agonie.
+Effet : Fin du tour : +[1]/+[1] à vos Bêtes qui ont un effet Mort.
 
 Nom : Gorille
 Code : gorille
@@ -506,8 +506,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 9
-Type : Râle d'agonie
-Effet : Râle : +[3] ATQ à toutes vos Bêtes.
+Type : Mort
+Effet : Mort : +[3] ATQ à toutes vos Bêtes.
 
 Nom : Rhyno
 Code : rhyno
@@ -526,8 +526,8 @@ Niveau : 4
 Coût : 4
 Attaque : 4
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : +[2]/+[2] à toutes vos autres Bêtes.
+Type : Pose
+Effet : Pose : +[2]/+[2] à toutes vos autres Bêtes.
 
 Nom : Serpent à Deux Têtes
 Code : b_serpent
@@ -536,8 +536,8 @@ Niveau : 5
 Coût : 4
 Attaque : 4
 Vie : 6
-Type : Râle d'agonie
-Effet : Râle : invoque 2 Serpents [3]/[3].
+Type : Mort
+Effet : Mort : invoque 2 Serpents [3]/[3].
 
 Nom : Loup-Garou
 Code : loup_garou
@@ -576,8 +576,8 @@ Niveau : 6
 Coût : 5
 Attaque : 4
 Vie : 8
-Type : Cri de guerre, Râle d'agonie
-Effet : Cri de guerre et Râle : ajoute [1] Bête au hasard à votre main.
+Type : Pose, Mort
+Effet : Pose et Mort : ajoute [1] Bête au hasard à votre main.
 
 Nom : Phénix
 Code : phenix
@@ -596,8 +596,8 @@ Niveau : 6
 Coût : 5
 Attaque : 6
 Vie : 9
-Type : Râle d'agonie
-Effet : Râle : +[3]/+[3] à toutes vos Bêtes.
+Type : Mort
+Effet : Mort : +[3]/+[3] à toutes vos Bêtes.
 
 Nom : Léviathan
 Code : leviathan
@@ -713,8 +713,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 1
-Type : Râle d'agonie
-Effet : Râle : Forêt +[1] ATQ.
+Type : Mort
+Effet : Mort : Forêt +[1] ATQ.
 
 Nom : Nuage
 Code : nuage
@@ -733,8 +733,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : Forêt +[1]/+[1].
+Type : Pose
+Effet : Pose : Forêt +[1]/+[1].
 
 Nom : Arbre
 Code : arbre
@@ -763,8 +763,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : invoque [1] Arbre.
+Type : Mort
+Effet : Mort : invoque [1] Arbre.
 
 Nom : Fée des Bois
 Code : n_fee
@@ -773,8 +773,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] carte Nature avec Cri de guerre au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] carte Nature avec Pose au hasard à votre main.
 
 Nom : Chamane
 Code : chamane
@@ -783,8 +783,8 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] Arbre à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] Arbre à votre main.
 
 Nom : Golem
 Code : golem
@@ -803,8 +803,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] Arbre à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] Arbre à votre main.
 
 Nom : Jardinier
 Code : n_jardinier
@@ -823,8 +823,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 5
-Type : Râle d'agonie
-Effet : Râle : invoque [2] Arbres.
+Type : Mort
+Effet : Mort : invoque [2] Arbres.
 
 Nom : Raz-de-marée
 Code : vague
@@ -843,8 +843,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 6
-Type : Cri de guerre
-Effet : Cri de guerre : Forêt +[2]/+[2].
+Type : Pose
+Effet : Pose : Forêt +[2]/+[2].
 
 Nom : Esprit du Marais
 Code : n_marais
@@ -853,8 +853,8 @@ Niveau : 5
 Coût : 4
 Attaque : 4
 Vie : 6
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] carte Nature au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] carte Nature au hasard à votre main.
 
 Nom : Géant de Glace
 Code : geant_glace
@@ -903,8 +903,8 @@ Niveau : 6
 Coût : 5
 Attaque : 6
 Vie : 8
-Type : Râle d'agonie
-Effet : Râle : Forêt +[3]/+[3].
+Type : Mort
+Effet : Mort : Forêt +[3]/+[3].
 
 Nom : Dieu Nature
 Code : dieu_nature
@@ -913,8 +913,8 @@ Niveau : 7
 Coût : 6
 Attaque : 6
 Vie : 10
-Type : Aura, Râle d'agonie
-Effet : Aura : les bonus de Forêt sont donnés [1] fois de plus (3 au maximum). Râle : invoque 3 Arbres.
+Type : Aura, Mort
+Effet : Aura : les bonus de Forêt sont donnés [1] fois de plus (3 au maximum). Mort : invoque 3 Arbres.
 
 Nom : Yggdrasil
 Code : n_yggdrasil
@@ -996,9 +996,9 @@ Effet : Remplit vos cases vides avec des Arbres.
 ============================================================
 SET : MORTS-VIVANTS (21 cartes, 8 sorts)
 ============================================================
-Principe : Peu de PV, beaucoup de râles et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
+Principe : Peu de PV, beaucoup d'effets Mort et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
 
-Synergie « Armée éternelle » : Des râles, des retours à la vie, et une ATQ qui monte pour toujours.
+Synergie « Armée éternelle » : Des effets Mort, des retours à la vie, et une ATQ qui monte pour toujours.
 - 2 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +20 % d'ATQ.
 - 4 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +40 % d'ATQ.
 - 6 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +80 % d'ATQ.
@@ -1010,8 +1010,8 @@ Niveau : 1
 Coût : 3
 Attaque : 0
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : invoque un Squelette [1]/[1].
+Type : Mort
+Effet : Mort : invoque un Squelette [1]/[1].
 
 Nom : Main Maudite
 Code : main
@@ -1020,8 +1020,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 1
-Type : Râle d'agonie
-Effet : Râle : Fléau +[1].
+Type : Mort
+Effet : Mort : Fléau +[1].
 
 Nom : Rat Pestiféré
 Code : m_rat
@@ -1030,8 +1030,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : Fléau +[1].
+Type : Pose
+Effet : Pose : Fléau +[1].
 
 Nom : Boîte à Clown
 Code : box
@@ -1040,8 +1040,8 @@ Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : libère un Clown [2]/[2].
+Type : Mort
+Effet : Mort : libère un Clown [2]/[2].
 
 Nom : Zombie
 Code : zombie
@@ -1050,8 +1050,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Renaissance, Râle d'agonie
-Effet : Râle : invoque un Petit Zombie [1]/[1].
+Type : Renaissance, Mort
+Effet : Mort : invoque un Petit Zombie [1]/[1].
 
 Nom : Fossoyeur
 Code : m_fossoyeur
@@ -1060,8 +1060,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] Mort-vivant avec Râle d'agonie au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] Mort-vivant avec Mort au hasard à votre main.
 
 Nom : Croque-mort
 Code : m_croque
@@ -1080,8 +1080,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : [2] dégâts à tous les ennemis.
+Type : Mort
+Effet : Mort : [2] dégâts à tous les ennemis.
 
 Nom : Croque-mitaine
 Code : croque
@@ -1110,8 +1110,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : invoque 2 Spectres [2]/[2].
+Type : Mort
+Effet : Mort : invoque 2 Spectres [2]/[2].
 
 Nom : Le Boucher
 Code : boucher
@@ -1120,8 +1120,8 @@ Niveau : 4
 Coût : 4
 Attaque : 5
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : inflige [1] fois son ATQ à un ennemi au hasard.
+Type : Mort
+Effet : Mort : inflige [1] fois son ATQ à un ennemi au hasard.
 
 Nom : Prêtre Noir
 Code : m_pretre
@@ -1130,8 +1130,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : donne Renaissance à un autre Mort-vivant de votre choix, pour toute la partie.
+Type : Pose
+Effet : Pose : donne Renaissance à un autre Mort-vivant de votre choix, pour toute la partie.
 
 Nom : Banshee
 Code : m_banshee
@@ -1140,8 +1140,8 @@ Niveau : 5
 Coût : 4
 Attaque : 4
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] Mort-vivant au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] Mort-vivant au hasard à votre main.
 
 Nom : Vampire
 Code : vampire
@@ -1160,8 +1160,8 @@ Niveau : 5
 Coût : 4
 Attaque : 6
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : Fléau +[2].
+Type : Mort
+Effet : Mort : Fléau +[2].
 
 Nom : Sonneur de Glas
 Code : m_glas
@@ -1190,8 +1190,8 @@ Niveau : 6
 Coût : 5
 Attaque : 6
 Vie : 4
-Type : Râle d'agonie
-Effet : Râle : invoque un Destrier [4]/[4] avec Renaissance.
+Type : Mort
+Effet : Mort : invoque un Destrier [4]/[4] avec Renaissance.
 
 Nom : Vlad
 Code : vlad
@@ -1200,8 +1200,8 @@ Niveau : 7
 Coût : 6
 Attaque : 8
 Vie : 6
-Type : Renaissance, Râle d'agonie
-Effet : Râle : Fléau +[1] tous les 3 Morts-vivants morts pendant ce combat.
+Type : Renaissance, Mort
+Effet : Mort : Fléau +[1] tous les 3 Morts-vivants morts pendant ce combat.
 
 Nom : La Faucheuse
 Code : m_faucheuse
@@ -1210,8 +1210,8 @@ Niveau : 8
 Coût : 6
 Attaque : 10
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : Fléau +[2], et réanime vos autres Morts-vivants tombés avec 1 PV, une fois par combat.
+Type : Mort
+Effet : Mort : Fléau +[2], et réanime vos autres Morts-vivants tombés avec 1 PV, une fois par combat.
 
 --- sorts des Morts-vivants ---
 
@@ -1245,7 +1245,7 @@ Set : Morts-vivants
 Niveau : 3
 Coût : 2
 Cible : un Mort-vivant
-Effet : Au prochain combat, le Mort-vivant choisi déclenche son râle une fois de plus.
+Effet : Au prochain combat, le Mort-vivant choisi déclenche son effet Mort une fois de plus.
 
 Nom : Linceul
 Code : m_linceul
@@ -1283,9 +1283,9 @@ Effet : Fléau +5.
 ============================================================
 SET : MÉCAS (21 cartes, 8 sorts)
 ============================================================
-Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques râles, quelques invocations, des Boucliers.
+Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques effets Mort, quelques invocations, des Boucliers.
 
-Synergie « Assemblage » : Un peu de tout : de bonnes stats, des Boucliers et des râles.
+Synergie « Assemblage » : Un peu de tout : de bonnes stats, des Boucliers et des effets Mort.
 - 2 Mécas sur le plateau : Début du combat : vos Mécas gagnent +10 % d'ATQ et de PV.
 - 4 Mécas sur le plateau : Début du combat : vos Mécas gagnent +20 % d'ATQ et de PV.
 - 6 Mécas sur le plateau : Début du combat : vos Mécas gagnent +40 % d'ATQ et de PV.
@@ -1317,8 +1317,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : +[1]/+[1] à un autre Méca de votre choix.
+Type : Pose
+Effet : Pose : +[1]/+[1] à un autre Méca de votre choix.
 
 Nom : Bombe
 Code : bombe
@@ -1327,8 +1327,8 @@ Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : [3] dégâts à tous les ennemis.
+Type : Mort
+Effet : Mort : [3] dégâts à tous les ennemis.
 
 Nom : Dogméca
 Code : dogmeca
@@ -1337,8 +1337,8 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 3
-Type : Râle d'agonie
-Effet : Râle : invoque un Robot [2]/[2] avec Bouclier.
+Type : Mort
+Effet : Mort : invoque un Robot [2]/[2] avec Bouclier.
 
 Nom : Assembleur
 Code : k_assembleur
@@ -1347,8 +1347,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] Méca avec Râle d'agonie au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] Méca avec Mort au hasard à votre main.
 
 Nom : Soudeur
 Code : k_soudeur
@@ -1377,8 +1377,8 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 5
-Type : Râle d'agonie
-Effet : Râle : +[2]/+[2] à un autre Méca au hasard, qu'il soigne de [1] fois son ATQ.
+Type : Mort
+Effet : Mort : +[2]/+[2] à un autre Méca au hasard, qu'il soigne de [1] fois son ATQ.
 
 Nom : Mine
 Code : k_mine
@@ -1387,8 +1387,8 @@ Niveau : 3
 Coût : 3
 Attaque : 1
 Vie : 4
-Type : Râle d'agonie
-Effet : Râle : inflige [6] dégâts à l'ennemi le plus fort.
+Type : Mort
+Effet : Mort : inflige [6] dégâts à l'ennemi le plus fort.
 
 Nom : Grue
 Code : k_grue
@@ -1457,8 +1457,8 @@ Niveau : 5
 Coût : 4
 Attaque : 5
 Vie : 8
-Type : Râle d'agonie
-Effet : Râle : invoque 2 Robots [3]/[3] avec Bouclier.
+Type : Mort
+Effet : Mort : invoque 2 Robots [3]/[3] avec Bouclier.
 
 Nom : Méca Brasier
 Code : mecafeu
@@ -1477,8 +1477,8 @@ Niveau : 6
 Coût : 5
 Attaque : 5
 Vie : 9
-Type : Cri de guerre
-Effet : Cri de guerre : Bouclier et +[2]/+[2] à tous vos autres Mécas.
+Type : Pose
+Effet : Pose : Bouclier et +[2]/+[2] à tous vos autres Mécas.
 
 Nom : MécaAnge
 Code : mecaange
@@ -1540,7 +1540,7 @@ Set : Mécas
 Niveau : 4
 Coût : 3
 Cible : un serviteur
-Effet : Au prochain combat, un serviteur déclenche son râle 2 fois de plus.
+Effet : Au prochain combat, un serviteur déclenche son effet Mort 2 fois de plus.
 
 Nom : Chaîne de Production
 Code : k_chaine
@@ -1584,8 +1584,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : +[1]/+[1] à vos autres serviteurs.
+Type : Pose
+Effet : Pose : +[1]/+[1] à vos autres serviteurs.
 
 Nom : Apprentie
 Code : w_apprentie
@@ -1604,8 +1604,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 1
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] sort au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] sort au hasard à votre main.
 
 Nom : Grimoire Vivant
 Code : grimoire
@@ -1614,8 +1614,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] sort à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] sort à votre main.
 
 Nom : Naga
 Code : naga
@@ -1644,8 +1644,8 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 5
-Type : Cri de guerre
-Effet : Cri de guerre : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne +[3]/+[3].
+Type : Pose
+Effet : Pose : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne +[3]/+[3].
 
 Nom : Ifrit
 Code : ifrit
@@ -1664,8 +1664,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] Sorcier avec Cri de guerre au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] Sorcier avec Pose au hasard à votre main.
 
 Nom : Sablier Enchanté
 Code : w_sablier
@@ -1704,8 +1704,8 @@ Niveau : 4
 Coût : 5
 Attaque : 2
 Vie : 5
-Type : Cri de guerre
-Effet : Cri de guerre : choisissez [1] souhait (or, or maximum, stats ou carte).
+Type : Pose
+Effet : Pose : choisissez [1] souhait (or, or maximum, stats ou carte).
 
 Nom : Thor
 Code : thor
@@ -1724,8 +1724,8 @@ Niveau : 5
 Coût : 4
 Attaque : 4
 Vie : 7
-Type : Cri de guerre
-Effet : Cri de guerre : +[3]/+[3] à tous vos autres Sorciers.
+Type : Pose
+Effet : Pose : +[3]/+[3] à tous vos autres Sorciers.
 
 Nom : Poséidon
 Code : poseidon
@@ -1744,8 +1744,8 @@ Niveau : 6
 Coût : 5
 Attaque : 5
 Vie : 6
-Type : Râle d'agonie
-Effet : Râle : ajoute [2] sorts au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [2] sorts au hasard à votre main.
 
 Nom : Zeus
 Code : zeus
@@ -1837,7 +1837,7 @@ Effet : +[5]/+[5] à tous vos Sorciers.
 ============================================================
 CARTES NEUTRES (43 cartes, 19 sorts)
 ============================================================
-Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Provocation, donner Renaissance, et augmenter la Puissance de tous vos bonus.
+Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
 
 Nom : Reroll I
@@ -1857,8 +1857,8 @@ Niveau : 1
 Coût : 3
 Attaque : 1
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : +[3] or.
+Type : Pose
+Effet : Pose : +[3] or.
 
 Nom : Mineur
 Code : x_mineur
@@ -1867,8 +1867,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : +[1] or au prochain tour.
+Type : Mort
+Effet : Mort : +[1] or au prochain tour.
 
 Nom : Reroll II
 Code : reroll2
@@ -1887,8 +1887,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : +[1]/+[1] à tous vos autres alliés.
+Type : Pose
+Effet : Pose : +[1]/+[1] à tous vos autres alliés.
 
 Nom : Banquier
 Code : x_banquier
@@ -1907,8 +1907,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : donne Provocation et +[2] PV à un autre serviteur de votre choix.
+Type : Pose
+Effet : Pose : donne Cible et +[2] PV à un autre serviteur de votre choix.
 
 Nom : Maître d'Armes
 Code : x_maitre_armes
@@ -1917,8 +1917,8 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 2
-Type : Cri de guerre
-Effet : Cri de guerre : Puissance +[1] ATQ.
+Type : Pose
+Effet : Pose : Puissance +[1] ATQ.
 
 Nom : Herboriste
 Code : x_herboriste
@@ -1927,8 +1927,8 @@ Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 5
-Type : Cri de guerre
-Effet : Cri de guerre : Puissance +[1] PV.
+Type : Pose
+Effet : Pose : Puissance +[1] PV.
 
 Nom : Crieur Public
 Code : x_crieur
@@ -1937,8 +1937,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] carte avec Cri de guerre au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] carte avec Pose au hasard à votre main.
 
 Nom : Tirelire
 Code : x_tirelire
@@ -1957,8 +1957,8 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 2
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] sort au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] sort au hasard à votre main.
 
 Nom : Veilleur
 Code : x_veilleur
@@ -1997,8 +1997,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : un autre serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV.
+Type : Pose
+Effet : Pose : un autre serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV.
 
 Nom : Médium
 Code : x_medium
@@ -2007,8 +2007,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 3
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] carte avec Râle d'agonie au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] carte avec Mort au hasard à votre main.
 
 Nom : Contrebandier
 Code : x_contrebandier
@@ -2067,8 +2067,8 @@ Niveau : 4
 Coût : 4
 Attaque : 2
 Vie : 6
-Type : Cri de guerre
-Effet : Cri de guerre : donne Renaissance pour toute la partie, et +[2] PV, à un autre serviteur de votre choix.
+Type : Pose
+Effet : Pose : donne Renaissance pour toute la partie, et +[2] PV, à un autre serviteur de votre choix.
 
 Nom : Grand Maître
 Code : x_grand_maitre
@@ -2077,8 +2077,8 @@ Niveau : 4
 Coût : 4
 Attaque : 4
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : Puissance +[1]/+[1].
+Type : Pose
+Effet : Pose : Puissance +[1]/+[1].
 
 Nom : Urne Funéraire
 Code : x_urne
@@ -2087,8 +2087,8 @@ Niveau : 4
 Coût : 4
 Attaque : 1
 Vie : 6
-Type : Râle d'agonie
-Effet : Râle : ajoute [1] carte avec Râle d'agonie au hasard à votre main.
+Type : Mort
+Effet : Mort : ajoute [1] carte avec Mort au hasard à votre main.
 
 Nom : Investisseur
 Code : x_investisseur
@@ -2097,8 +2097,8 @@ Niveau : 4
 Coût : 5
 Attaque : 3
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : +[1] or maximum, pour toute la partie.
+Type : Pose
+Effet : Pose : +[1] or maximum, pour toute la partie.
 
 Nom : Photocopieuse
 Code : photocopieuse
@@ -2107,8 +2107,8 @@ Niveau : 4
 Coût : 5
 Attaque : 1
 Vie : 4
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] carte avec Cri de guerre au hasard à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] carte avec Pose au hasard à votre main.
 
 Nom : Reroll V
 Code : reroll5
@@ -2128,7 +2128,7 @@ Coût : 4
 Attaque : 2
 Vie : 4
 Type : Aura
-Effet : Aura : vos cris de guerre se déclenchent [1] fois de plus (2 au maximum).
+Effet : Aura : vos effets Pose se déclenchent [1] fois de plus (2 au maximum).
 
 Nom : Maître des Étoiles
 Code : x_maitre_etoiles
@@ -2137,8 +2137,8 @@ Niveau : 5
 Coût : 5
 Attaque : 3
 Vie : 5
-Type : Cri de guerre
-Effet : Cri de guerre : un autre serviteur de votre choix gagne 1 niveau de fusion et +[3]/+[3].
+Type : Pose
+Effet : Pose : un autre serviteur de votre choix gagne 1 niveau de fusion et +[3]/+[3].
 
 Nom : Collectionneuse
 Code : x_collectionneuse
@@ -2147,8 +2147,8 @@ Niveau : 5
 Coût : 4
 Attaque : 3
 Vie : 6
-Type : Cri de guerre
-Effet : Cri de guerre : ajoute [1] serviteur d'un niveau au-dessus de votre taverne à votre main.
+Type : Pose
+Effet : Pose : ajoute [1] serviteur d'un niveau au-dessus de votre taverne à votre main.
 
 Nom : Ménestrel
 Code : x_menestrel
@@ -2158,7 +2158,7 @@ Coût : 4
 Attaque : 4
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : ajoute [1] carte avec Cri de guerre au hasard à votre main.
+Effet : Fin du tour : ajoute [1] carte avec Pose au hasard à votre main.
 
 Nom : Reroll VI
 Code : reroll6
@@ -2178,7 +2178,7 @@ Coût : 5
 Attaque : 5
 Vie : 7
 Type : Aura
-Effet : Aura : vos râles d'agonie se déclenchent [1] fois de plus (2 au maximum).
+Effet : Aura : vos effets Mort se déclenchent [1] fois de plus (2 au maximum).
 
 Nom : Ange Gardien
 Code : x_ange
@@ -2320,13 +2320,13 @@ Coût : 2
 Cible : aucune
 Effet : Puissance +1 ATQ.
 
-Nom : Provocation
+Nom : Cible
 Code : x_provoc
 Set : Neutre
 Niveau : 2
 Coût : 1
 Cible : un serviteur
-Effet : Donne Provocation et +[2] PV à un serviteur.
+Effet : Donne Cible et +[2] PV à un serviteur.
 
 Nom : Frappe Divine
 Code : s_frappe
@@ -2451,8 +2451,8 @@ Code : zombie2
 Set : Morts-vivants
 Attaque : 1
 Vie : 1
-Type : Râle d'agonie
-Effet : Râle : laisse un Rampant 1/1.
+Type : Mort
+Effet : Mort : laisse un Rampant 1/1.
 
 Nom : Rampant
 Code : zombie3
@@ -2491,7 +2491,7 @@ Code : n_racine
 Set : Neutre
 Attaque : 1
 Vie : 1
-Type : Provocation
+Type : Cible
 Effet : Protège l'Arbre Maudit.
 
 
@@ -2537,7 +2537,7 @@ Image : champi
 Nom : L'Ombre Rouge
 Code : boss_assassin
 Moment : Début de partie
-Pouvoir : Attaque toujours votre serviteur qui a le plus d'ATQ, sans riposte, même s'il y a une Provocation.
+Pouvoir : Attaque toujours votre serviteur qui a le plus d'ATQ, sans riposte, même s'il y a une Cible.
 Image : assassin
 
 Nom : Le Géant des Glaces
@@ -2609,7 +2609,7 @@ Image : leviathan
 Nom : L'Arbre Maudit
 Code : boss_arbre
 Moment : Fin de partie
-Pouvoir : Se soigne un peu à chaque attaque et fait pousser des Racines avec Provocation.
+Pouvoir : Se soigne un peu à chaque attaque et fait pousser des Racines avec Cible.
 Image : sylvain
 
 Nom : La Reine Liche

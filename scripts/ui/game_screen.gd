@@ -501,7 +501,7 @@ func _layout_side() -> void:
 func _update_hint() -> void:
 	var cry := Game.pending_card()
 	if cry:
-		_hint.text = "%s : touchez la cible de son cri de guerre" % cry.title()
+		_hint.text = "%s : touchez la cible de son effet Pose" % cry.title()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 		return
 	if _targeting:
