@@ -5,7 +5,7 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (93)
+SERVITEURS SANS IMAGE (89)
 
 Humains
 - Médecin (code : h_medecin)
@@ -81,7 +81,6 @@ Sorciers
 
 Neutres
 - Mineur (code : x_mineur)
-- Reroll II (code : reroll2) : même dessin que les autres Reroll, d'une autre couleur
 - Banquier (code : x_banquier) : un gobelin en costume avec un coffre
 - Porte-Étendard (code : x_porte) : un soldat qui agite un grand drapeau rouge
 - Maître d'Armes (code : x_maitre_armes) : un vieux guerrier devant un mur d'épées
@@ -95,7 +94,6 @@ Neutres
 - Aubergiste (code : x_aubergiste)
 - Veilleur (code : x_veilleur)
 - Tavernier (code : x_tavernier)
-- Reroll IV (code : reroll4) : même dessin que les autres Reroll, d'une autre couleur
 - Horloger (code : x_horloger)
 - Prêtresse (code : x_pretresse) : une prêtresse en robe blanche entourée de lumière
 - Grand Maître (code : x_grand_maitre) : un maître d'arts martiaux à longue barbe
@@ -104,23 +102,20 @@ Neutres
 - Maître des Étoiles (code : x_maitre_etoiles) : un astronome qui tient une étoile dans sa main
 - Collectionneuse (code : x_collectionneuse)
 - Ménestrel (code : x_menestrel)
-- Reroll VI (code : reroll6) : même dessin que les autres Reroll, d'une autre couleur
 - Ange Gardien (code : x_ange) : un ange aux grandes ailes dorées
 - Oracle (code : x_oracle) : une voyante devant une boule de cristal
 - Roi des Voleurs (code : x_roi_voleurs)
-- Reroll VII (code : reroll7) : même dessin que les autres Reroll, d'une autre couleur
 - Trésorier Royal (code : x_tresorier) : un intendant couvert de clés et de pièces
 - Mécène (code : x_mecene)
 - Reroll VIII (code : reroll8) : même dessin que les autres Reroll, d'une autre couleur
 - Dragon d'Or (code : x_dragon_or)
 
 
-SORTS SANS IMAGE (49)
+SORTS SANS IMAGE (42)
 
 Humains
 - Lame Laser (code : t_lame)
 - Gilet Pare-balles (code : t_gilet)
-- Recrutement (code : t_recrutement)
 - Exosquelette (code : t_exo)
 - Drone de Soutien (code : t_drone)
 - Clonage (code : t_clonage)
@@ -152,7 +147,6 @@ Morts-vivants
 - Fosse Commune (code : m_fosse)
 - Dernier Souffle (code : m_souffle)
 - Linceul (code : m_linceul)
-- Rituel Noir (code : m_rituel)
 - Festin des Vers (code : m_festin)
 - Nuit Éternelle (code : m_nuit)
 
@@ -160,21 +154,16 @@ Mécas
 - Huile de Moteur (code : k_huile)
 - Pièce Détachée (code : k_piece)
 - Plan de Montage (code : k_plan)
-- Blindage (code : k_blindage)
 - Court-Circuit (code : k_court)
 - Chaîne de Production (code : k_chaine)
 - Surcharge (code : k_surcharge)
 - Réacteur (code : k_reacteur_s)
 
 Sorciers
-- Étincelle (code : w_etincelle)
 - Inversion (code : w_inversion)
 - Pacte Arcanique (code : w_pacte)
 - Écho (code : w_echo)
-- Pluie d'Étoiles (code : w_pluie)
-- Transmutation (code : w_transmut)
 - Sacrifice (code : w_sacrifice)
-- Grand Rituel (code : w_rituel)
 
 Neutres
 - Cible (code : x_provoc)
@@ -194,7 +183,7 @@ Neutres
 - Racine Maudite (code : n_racine)
 
 
-BOSS QUI EMPRUNTENT UNE IMAGE (21)
+BOSS QUI EMPRUNTENT UNE IMAGE (20)
 Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 
 - Le Grand Boucher (code : boss_boucher) : utilise l'image de Le Boucher
@@ -202,7 +191,6 @@ Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 - Monsieur Rire (code : boss_clown) : utilise l'image de Clown
 - Colosse de Pierre (code : boss_golem) : utilise l'image de Golem
 - La Moisissure (code : boss_champi) : utilise l'image de Champi
-- L'Ombre Rouge (code : boss_assassin) : utilise l'image de Assassin
 - Le Géant des Glaces (code : boss_geant) : utilise l'image de Géant de Glace
 - Phénix Éternel (code : boss_phenix) : utilise l'image de Phénix
 - Alien Suprême (code : boss_alien) : utilise l'image de Alien

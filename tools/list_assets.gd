@@ -34,7 +34,7 @@ func _init() -> void:
 				if hints.has(id) or hints.has(Cards.card_name(id)):
 					line += " : %s" % hints.get(id, hints.get(Cards.card_name(id)))
 				t += line + "\n"
-	t += "\n\nBOSS QUI EMPRUNTENT UNE IMAGE (%d)\n" % Bosses.LIST.size()
+	t += "\n\nBOSS QUI EMPRUNTENT UNE IMAGE (%d)\n" % Bosses.LIST.keys().filter(func(id: String) -> bool: return not _has(id)).size()
 	t += "Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.\n\n"
 	for id: String in Bosses.LIST:
 		var b: Dictionary = Bosses.LIST[id]

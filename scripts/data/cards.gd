@@ -392,7 +392,8 @@ static var _art := {}
 
 
 static func art(id: String) -> Texture2D:
-	if Bosses.LIST.has(id):
+	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.
+	if Bosses.LIST.has(id) and not ResourceLoader.exists("res://assets/cards/%s.webp" % id):
 		id = Bosses.LIST[id]["art"]
 	if not _art.has(id):
 		var path := "res://assets/cards/%s.webp" % id
