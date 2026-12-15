@@ -441,12 +441,22 @@ static func is_tree(id: String) -> bool:
 	return id == "arbre" or id == "geant_glace"
 
 
-static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0) -> String:
+static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0, evolutions := true) -> String:
 	var s: String = row(id)[4] if is_spell(id) else row(id)[6]
-	if EVOLUTIONS.has(id):
+	if EVOLUTIONS.has(id) and evolutions:
 		for i in 2:
-			var e: Array = EVOLUTIONS[id][i]
-			s += "\nNiveau %d, %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
+			s += "\n" + evolution(id, i)
+	return fill(s, stars, power_atk, power_hp)
+
+
+## Texte d'une évolution (0 : niveau 5, 1 : niveau 10), nombres non remplacés.
+static func evolution(id: String, i: int) -> String:
+	var e: Array = EVOLUTIONS[id][i]
+	return "Niveau %d, %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
+
+
+## Remplace {a/h} et [n] par les vrais nombres selon les étoiles et la Puissance.
+static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0) -> String:
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
 		var a := int(m.get_string(1)) * mult(stars) + power_atk
 		var h := int(m.get_string(2)) * mult(stars) + power_hp

@@ -110,14 +110,11 @@ func _show(id: String) -> void:
 		# Valeurs du premier tour
 		[(h["desc"] as String).replace("{a}", "1").replace("{b}", "3").replace("{c}", "1"), 19, UiKit.TEXT],
 	]
-	var rec: Dictionary = Profile.records.get(id, {})
-	if int(rec.get("best", 0)) > 0:
-		lines.append(["Record en survie : tour %d" % int(rec["best"]), 16, UiKit.GOLD])
 	for line: Array in lines:
 		var l := UiKit.paragraph(line[0], 380, line[1], line[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_info.add_child(l)
-	var go := UiKit.NeonButton.make("Jouer avec %s" % h["name"] if open else "Se débloque au niveau %d" % Progress.unlock_level("hero", id),
+	var go := UiKit.NeonButton.make("Jouer avec %s" % h["name"] if open else "À débloquer à la boutique",
 		"play" if open else "lock", 21, Vector2(380, 66)).paint("green" if open else "gray")
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	go.disabled = not open

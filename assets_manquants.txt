@@ -1,0 +1,232 @@
+﻿IMAGES MANQUANTES DE MINI BATTLEGROUND
+
+Format : 400 x 600 pixels (portrait), en .webp ou .png. Nommez le fichier avec le code de la carte,
+par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend tout seul.
+En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
+
+
+SERVITEURS SANS IMAGE (93)
+
+Humains
+- Médecin (code : h_medecin)
+- Recruteur (code : h_recruteur)
+- Vétéran (code : h_veteran)
+- Sentinelle (code : h_sentinelle)
+- Garde de Nuit (code : h_garde_nuit)
+- Capitaine (code : h_capitaine)
+- Scientifique (code : h_scientifique) : une savante avec des lunettes de protection, dans son laboratoire
+- Général (code : h_general)
+- Ingénieure (code : h_ingenieure)
+
+Bêtes
+- Corbeau (code : b_corbeau)
+- Louve (code : b_louve) : une louve grise avec ses petits
+- Hyène (code : b_hyene)
+- Chef de Meute (code : b_chef)
+- Berger (code : b_berger)
+- Hurleur (code : b_hurleur)
+- Sanglier (code : b_sanglier)
+- Serpent à Deux Têtes (code : b_serpent)
+- Mammouth (code : b_mammouth)
+
+Nature
+- Graine Volante (code : n_graine)
+- Fée des Bois (code : n_fee)
+- Écureuil (code : n_ecureuil)
+- Jardinier (code : n_jardinier)
+- Goutte de Rosée (code : n_goutte)
+- Druide de Lune (code : n_druide_lune)
+- Dryade (code : n_dryade)
+- Esprit du Marais (code : n_marais)
+- Mère Forêt (code : n_mere) : un esprit féminin fait de branches et de fleurs
+- Cerf Ancien (code : n_cerf)
+- Yggdrasil (code : n_yggdrasil) : un arbre géant dont les racines portent un monde
+
+Morts-vivants
+- Rat Pestiféré (code : m_rat)
+- Fossoyeur (code : m_fossoyeur)
+- Goule (code : m_goule)
+- Croque-mort (code : m_croque)
+- Sonneur de Glas (code : m_glas)
+- Prêtre Noir (code : m_pretre)
+- Banshee (code : m_banshee)
+- Cavalier Sans Tête (code : m_cavalier)
+- La Faucheuse (code : m_faucheuse) : on peut reprendre celle du boss La Mort
+
+Mécas
+- Boulon (code : k_boulon)
+- Assembleur (code : k_assembleur)
+- Drone Réparateur (code : k_drone) : un petit drone volant avec des pinces et une clé
+- Mine (code : k_mine)
+- Usine (code : k_usine) : une petite usine vivante avec des bras mécaniques
+- Grue (code : k_grue)
+- Soudeur (code : k_soudeur)
+- Turbine (code : k_turbine)
+- Tank (code : k_tank)
+- Réacteur Vivant (code : k_reacteur)
+- Titan Oméga (code : k_titan) : un robot géant fait de pièces des autres Mécas
+
+Sorciers
+- Apprentie (code : w_apprentie) : on peut reprendre celle de l'héroïne Gingerina
+- Familier (code : w_familier)
+- Alchimiste (code : w_alchimiste) : un vieil homme entouré de fioles colorées
+- Invocatrice (code : w_invocatrice)
+- Sorcière (code : w_sorciere) : on peut reprendre celle de l'héroïne Morgane
+- Mage du Temps (code : w_temps)
+- Astrologue (code : w_astrologue)
+- Sablier Enchanté (code : w_sablier)
+- Enchanteresse (code : w_enchanteresse)
+- Fantôme Érudit (code : w_erudit)
+- Archimage (code : w_archimage) : on peut reprendre celle du héros Mortis
+
+Neutres
+- Mineur (code : x_mineur)
+- Reroll II (code : reroll2) : même dessin que les autres Reroll, d'une autre couleur
+- Banquier (code : x_banquier) : un gobelin en costume avec un coffre
+- Porte-Étendard (code : x_porte) : un soldat qui agite un grand drapeau rouge
+- Maître d'Armes (code : x_maitre_armes) : un vieux guerrier devant un mur d'épées
+- Herboriste (code : x_herboriste) : une femme qui prépare des potions vertes
+- Crieur Public (code : x_crieur)
+- Tirelire (code : x_tirelire)
+- Colporteur (code : x_colporteur)
+- Éclaireur (code : x_eclaireur) : une exploratrice avec une longue-vue
+- Médium (code : x_medium)
+- Contrebandier (code : x_contrebandier)
+- Aubergiste (code : x_aubergiste)
+- Veilleur (code : x_veilleur)
+- Tavernier (code : x_tavernier)
+- Reroll IV (code : reroll4) : même dessin que les autres Reroll, d'une autre couleur
+- Horloger (code : x_horloger)
+- Prêtresse (code : x_pretresse) : une prêtresse en robe blanche entourée de lumière
+- Grand Maître (code : x_grand_maitre) : un maître d'arts martiaux à longue barbe
+- Urne Funéraire (code : x_urne)
+- Investisseur (code : x_investisseur)
+- Maître des Étoiles (code : x_maitre_etoiles) : un astronome qui tient une étoile dans sa main
+- Collectionneuse (code : x_collectionneuse)
+- Ménestrel (code : x_menestrel)
+- Reroll VI (code : reroll6) : même dessin que les autres Reroll, d'une autre couleur
+- Ange Gardien (code : x_ange) : un ange aux grandes ailes dorées
+- Oracle (code : x_oracle) : une voyante devant une boule de cristal
+- Roi des Voleurs (code : x_roi_voleurs)
+- Reroll VII (code : reroll7) : même dessin que les autres Reroll, d'une autre couleur
+- Trésorier Royal (code : x_tresorier) : un intendant couvert de clés et de pièces
+- Mécène (code : x_mecene)
+- Reroll VIII (code : reroll8) : même dessin que les autres Reroll, d'une autre couleur
+- Dragon d'Or (code : x_dragon_or)
+
+
+SORTS SANS IMAGE (49)
+
+Humains
+- Lame Laser (code : t_lame)
+- Gilet Pare-balles (code : t_gilet)
+- Recrutement (code : t_recrutement)
+- Exosquelette (code : t_exo)
+- Drone de Soutien (code : t_drone)
+- Clonage (code : t_clonage)
+- Super-Soldat (code : t_super)
+- Protocole Oméga (code : t_omega)
+
+Bêtes
+- Os à Ronger (code : b_os)
+- Traque (code : b_traque)
+- Œuf Mystérieux (code : b_oeuf)
+- Instinct de Meute (code : b_instinct)
+- Rage Sauvage (code : b_rage)
+- Lien du Sang (code : b_sang)
+- Cri du Chef (code : b_cri_chef)
+- Appel de la Jungle (code : b_jungle)
+
+Nature
+- Engrais (code : n_engrais)
+- Graine (code : n_graine_s)
+- Rosée (code : n_rosee)
+- Sève Ancienne (code : n_seve)
+- Pousse Sauvage (code : n_pousse)
+- Saison des Pluies (code : n_pluies)
+- Reboisement (code : n_reboise)
+
+Morts-vivants
+- Offrande (code : m_offrande)
+- Profanation (code : m_profanation)
+- Fosse Commune (code : m_fosse)
+- Dernier Souffle (code : m_souffle)
+- Linceul (code : m_linceul)
+- Rituel Noir (code : m_rituel)
+- Festin des Vers (code : m_festin)
+- Nuit Éternelle (code : m_nuit)
+
+Mécas
+- Huile de Moteur (code : k_huile)
+- Pièce Détachée (code : k_piece)
+- Plan de Montage (code : k_plan)
+- Blindage (code : k_blindage)
+- Court-Circuit (code : k_court)
+- Chaîne de Production (code : k_chaine)
+- Surcharge (code : k_surcharge)
+- Réacteur (code : k_reacteur_s)
+
+Sorciers
+- Étincelle (code : w_etincelle)
+- Inversion (code : w_inversion)
+- Pacte Arcanique (code : w_pacte)
+- Écho (code : w_echo)
+- Pluie d'Étoiles (code : w_pluie)
+- Transmutation (code : w_transmut)
+- Sacrifice (code : w_sacrifice)
+- Grand Rituel (code : w_rituel)
+
+Neutres
+- Cible (code : x_provoc)
+- Ordre de Tir (code : x_ordre)
+
+
+INVOCATIONS SANS IMAGE (4)
+
+Bêtes
+- Louveteau (code : b_louveteau)
+- Serpent (code : b_serpenteau)
+
+Morts-vivants
+- Destrier (code : m_destrier)
+
+Neutres
+- Racine Maudite (code : n_racine)
+
+
+BOSS QUI EMPRUNTENT UNE IMAGE (21)
+Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
+
+- Le Grand Boucher (code : boss_boucher) : utilise l'image de Le Boucher
+- Vieux Croc (code : boss_croco) : utilise l'image de Croco
+- Monsieur Rire (code : boss_clown) : utilise l'image de Clown
+- Colosse de Pierre (code : boss_golem) : utilise l'image de Golem
+- La Moisissure (code : boss_champi) : utilise l'image de Champi
+- L'Ombre Rouge (code : boss_assassin) : utilise l'image de Assassin
+- Le Géant des Glaces (code : boss_geant) : utilise l'image de Géant de Glace
+- Phénix Éternel (code : boss_phenix) : utilise l'image de Phénix
+- Alien Suprême (code : boss_alien) : utilise l'image de Alien
+- Le Dévoreur (code : boss_devoreur) : utilise l'image de Loup-Garou
+- Le Roi Nécromancien (code : boss_necro) : utilise l'image de Nécromancien
+- Dragon Ancestral (code : boss_dragon) : utilise l'image de Dragon
+- Comte Sanglant (code : boss_vampire) : utilise l'image de Vampire
+- Le Reflet (code : boss_reflet) : utilise l'image de Photocopieuse
+- Méca-Titan (code : boss_titan) : utilise l'image de Mécagodzilla
+- Le Dieu du Tonnerre (code : boss_thor) : utilise l'image de Thor
+- La Bête des Abysses (code : boss_abysses) : utilise l'image de Léviathan
+- L'Arbre Maudit (code : boss_arbre) : utilise l'image de Sylvain
+- La Reine Liche (code : boss_liche) : utilise l'image de Liche
+- La Mort (code : boss_mort) : utilise l'image de mort
+- Satan (code : boss_satan) : utilise l'image de satan
+
+
+HÉROS QUI EMPRUNTENT UNE IMAGE DE CARTE
+
+- Léo (code : leo) : à déposer dans assets/heroes/leo.webp
+- Lucky (code : lucky) : à déposer dans assets/heroes/lucky.webp
+- Kaito (code : kaito) : à déposer dans assets/heroes/kaito.webp
+- Sylva (code : sylva) : à déposer dans assets/heroes/sylva.webp
+- Mira (code : mira) : à déposer dans assets/heroes/mira.webp
+- Tek (code : tek) : à déposer dans assets/heroes/tek.webp
+- Djinn (code : djinn) : à déposer dans assets/heroes/djinn.webp
+- Shen (code : shen) : à déposer dans assets/heroes/shen.webp

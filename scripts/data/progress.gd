@@ -4,17 +4,33 @@ extends RefCounted
 
 const MAX_LEVEL := 20
 
-const START_SETS := ["humain", "bete", "nature"]
-const START_HEROES := ["raph", "sultan", "gingerina", "vlady"]
+## Au départ, le joueur a peu de choses. Le reste s'achète à la boutique avec des pièces.
+const START_SETS := ["humain", "bete"]
+const START_HEROES := ["raph", "sultan"]
 
-## niveau : [type, id]. Types : "set", "hero", "board", "perk".
+## Phase de test : tout est débloqué. Mettre false pour la vraie progression.
+const TEST_UNLOCK := true
+
+## Prix à la boutique, en pièces. Chaque point d'expérience gagné rapporte aussi une pièce.
+const PRICES := {
+	"set": {"nature": 400, "mort": 600, "meca": 800, "sorcier": 1000},
+	"hero": {"gingerina": 300, "vlady": 300, "leo": 400, "lucky": 400, "kaito": 500, "sylva": 500,
+		"mira": 600, "tek": 600, "morgane": 700, "mortis": 700, "djinn": 800, "shen": 900},
+}
+
+## niveau : [type, id]. Types : "coins" (pièces), "board", "perk".
 const REWARDS := {
-	2: ["hero", "leo"], 3: ["set", "mort"], 4: ["hero", "lucky"], 5: ["set", "meca"],
-	6: ["board", "mousse"], 7: ["hero", "kaito"], 8: ["set", "sorcier"], 9: ["hero", "sylva"],
-	10: ["board", "braise"], 11: ["hero", "mira"], 12: ["hero", "tek"], 13: ["board", "glace"],
-	14: ["hero", "morgane"], 15: ["hero", "mortis"], 16: ["hero", "djinn"], 17: ["hero", "shen"],
+	2: ["coins", "200"], 3: ["coins", "200"], 4: ["coins", "300"], 5: ["coins", "300"],
+	6: ["board", "mousse"], 7: ["coins", "400"], 8: ["coins", "400"], 9: ["coins", "400"],
+	10: ["board", "braise"], 11: ["coins", "500"], 12: ["coins", "500"], 13: ["board", "glace"],
+	14: ["coins", "600"], 15: ["coins", "600"], 16: ["coins", "700"], 17: ["coins", "700"],
 	18: ["board", "abysse"], 19: ["perk", "bourse"], 20: ["board", "or"],
 }
+
+
+## Prix d'un set ou d'un héros, 0 s'il est donné au départ.
+static func price(type: String, id: String) -> int:
+	return int(PRICES.get(type, {}).get(id, 0))
 
 ## Plateaux : nom et teinte de la pierre.
 const BOARDS := {
@@ -62,11 +78,8 @@ static func unlock_level(type: String, id: String) -> int:
 static func reward_info(level: int) -> Array:
 	var r: Array = REWARDS[level]
 	match r[0]:
-		"set":
-			var s: Dictionary = Sets.LIST[r[1]]
-			return [s["name"], "Nouveau set", s["icon"], s["color"]]
-		"hero":
-			return [Heroes.LIST[r[1]]["name"], "Nouveau héros", "person", Color("ffcf6a")]
+		"coins":
+			return ["%s pièces" % r[1], "Pour la boutique", "coin", Color("ffcf3a")]
 		"board":
 			return [BOARDS[r[1]][0], "Plateau", "grid", (BOARDS[r[1]][1] as Color).clamp()]
 	return [PERKS[r[1]][0], "Avantage", "coin", Color("ffcf3a")]

@@ -102,6 +102,7 @@ func go(screen_name: String) -> void:
 		"sets": screen = SetsScreen.new()
 		"progress": screen = ProgressScreen.new()
 		"options": screen = OptionsScreen.new()
+		"shop": screen = ShopScreen.new()
 	_screens.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE

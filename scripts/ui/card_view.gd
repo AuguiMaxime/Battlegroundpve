@@ -17,6 +17,8 @@ var stunned := false
 var show_cost := false
 var affordable := true
 var highlight := Color.TRANSPARENT
+## Carte de l'étal gelée : couche de givre par-dessus l'illustration.
+var frozen := false
 ## Place et inclinaison de repos, utilisées par les écrans pour animer les déplacements.
 var home := Vector2.ZERO
 var home_rot := 0.0
@@ -294,7 +296,8 @@ func _text(s: String, center_at: Vector2, fs: int, color: Color, width := 0.0) -
 	if width > 0.0 and w > width:
 		fs = int(fs * width / w)
 		w = font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var at := Vector2(center_at.x - w * 0.5, center_at.y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5)
+	# Centré sur la hauteur des capitales et des chiffres, pas sur toute la ligne.
+	var at := Vector2(center_at.x - w * 0.5, center_at.y + fs * 0.34)
 	_over.draw_string_outline(font, at + Vector2(0, fs * 0.07), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, int(fs * 0.36)), Color(0.06, 0.02, 0, 0.95))
 	_over.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
@@ -343,6 +346,8 @@ func _draw_over() -> void:
 		s.set_border_width_all(maxi(2, int(2.5 * k)))
 		s.set_corner_radius_all(int(w * 0.11))
 		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
+	if frozen:
+		_frost(k)
 	_text(card.title(), Vector2(w * 0.5, h * 0.7335), int(15.5 * k), UiKit.TEXT, w * 0.8)
 	var genre := Sets.of(card.id)
 	if not card.foe and not Cards.is_token(card.id):
@@ -390,6 +395,34 @@ func _draw_over() -> void:
 		UiKit.draw_icon(_over, icons[i][0], at, 7.5 * k, icons[i][1])
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
+
+
+## Givre : voile blanc bleuté, bord glacé, stalactites en haut et petits cristaux.
+func _frost(k: float) -> void:
+	var w := size.x
+	var h := size.y
+	var ice := StyleBoxFlat.new()
+	ice.bg_color = Color(0.86, 0.95, 1.0, 0.26)
+	ice.border_color = Color(0.92, 0.98, 1.0, 0.95)
+	ice.set_border_width_all(maxi(2, int(3.5 * k)))
+	ice.set_corner_radius_all(int(w * 0.085))
+	ice.shadow_color = Color(0.6, 0.88, 1.0, 0.6)
+	ice.shadow_size = int(8 * k)
+	_over.draw_style_box(ice, Rect2(Vector2.ZERO, size))
+	# Stalactites le long du bord haut
+	var x := w * 0.1
+	var i := 0
+	while x < w * 0.9:
+		var tw := (7.0 + fmod(i * 5.3, 6.0)) * k
+		var th := (9.0 + fmod(i * 7.7, 14.0)) * k
+		_over.draw_colored_polygon(PackedVector2Array([Vector2(x, 2 * k), Vector2(x + tw, 2 * k), Vector2(x + tw * 0.5, 2 * k + th)]), Color(0.95, 0.99, 1.0, 0.92))
+		x += tw * 1.15
+		i += 1
+	# Cristaux de givre dans les coins
+	for at: Vector2 in [Vector2(w * 0.16, h * 0.2), Vector2(w * 0.84, h * 0.42), Vector2(w * 0.2, h * 0.55)]:
+		for a in 3:
+			var d := Vector2.from_angle(a * PI / 3.0) * 7.0 * k
+			_over.draw_line(at - d, at + d, Color(1, 1, 1, 0.85), maxf(1.0, 1.6 * k), true)
 
 
 ## Étiquette de prix accrochée sous la carte, posée sur l'étagère.

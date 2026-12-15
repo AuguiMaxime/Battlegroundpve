@@ -1637,7 +1637,7 @@ func _earn(n: int) -> void:
 	if not autosave:
 		return
 	run_xp += n
-	Profile.xp += n
+	Profile.earn(n)
 
 
 func _start_of_turn() -> void:

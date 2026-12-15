@@ -24,6 +24,9 @@ var board := "pierre"
 var tuto_done := false
 var last_sets: Array = []
 var last_hero := "raph"
+## Pièces de la boutique et achats (« set:mort », « hero:leo »).
+var coins := 0
+var owned: Array = []
 ## Débloque tout, pour essayer le jeu (versions de test seulement).
 var unlock_all := false
 
@@ -51,6 +54,8 @@ func load_file() -> void:
 	board = d.get("board", "pierre")
 	last_sets = d.get("last_sets", [])
 	last_hero = d.get("last_hero", "raph")
+	coins = int(d.get("coins", 0))
+	owned = d.get("owned", [])
 	tuto_done = bool(d.get("tuto_done", false))
 	unlock_all = bool(d.get("unlock_all", false)) and OS.is_debug_build()
 	seen_help = bool(d.get("seen_help", false))
@@ -64,7 +69,7 @@ func save_file() -> void:
 	f.store_string(JSON.stringify({
 		"settings": settings, "records": records, "runs": runs, "run": run, "seen_help": seen_help,
 		"campaign_run": campaign_run, "campaign": campaign, "marathon_run": marathon_run, "marathon": marathon,
-		"xp": xp, "last_sets": last_sets, "last_hero": last_hero, "board": board, "tuto_done": tuto_done, "unlock_all": unlock_all,
+		"xp": xp, "last_sets": last_sets, "last_hero": last_hero, "coins": coins, "owned": owned, "board": board, "tuto_done": tuto_done, "unlock_all": unlock_all,
 	}))
 
 
@@ -75,7 +80,35 @@ func level() -> int:
 
 
 func unlocked(type: String, id: String) -> bool:
-	return unlock_all or level() >= Progress.unlock_level(type, id)
+	if unlock_all or Progress.TEST_UNLOCK:
+		return true
+	if type == "set":
+		return id in Progress.START_SETS or "set:" + id in owned
+	if type == "hero":
+		return id in Progress.START_HEROES or "hero:" + id in owned
+	return level() >= Progress.unlock_level(type, id)
+
+
+## Achète un set ou un héros. Renvoie faux s'il manque des pièces.
+func buy(type: String, id: String) -> bool:
+	var p := Progress.price(type, id)
+	if coins < p or "%s:%s" % [type, id] in owned:
+		return false
+	coins -= p
+	owned.append("%s:%s" % [type, id])
+	save_file()
+	return true
+
+
+## Gagne de l'expérience, des pièces, et les pièces des niveaux franchis.
+func earn(n: int) -> void:
+	var before := level()
+	xp += n
+	coins += n
+	for l in range(before + 1, level() + 1):
+		var r: Array = Progress.REWARDS.get(l, [])
+		if not r.is_empty() and r[0] == "coins":
+			coins += int(r[1])
 
 
 func sets() -> Array:

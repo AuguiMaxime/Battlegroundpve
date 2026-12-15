@@ -32,6 +32,8 @@ var _up: UiKit.NeonButton
 var _refresh: UiKit.NeonButton
 var _freeze: UiKit.NeonButton
 var _fight: UiKit.NeonButton
+## Halo animé derrière le bouton Combat : flammes et braises.
+var _fight_fx: Control
 var _power: UiKit.NeonButton
 var _hero_card: Control
 var _wave_panel: PanelContainer
@@ -183,8 +185,13 @@ func _build_side() -> void:
 	var see := UiKit.label("Toucher pour voir", 14, UiKit.MUTED)
 	see.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(see)
-	_fight = UiKit.NeonButton.make("Combat", "sword", 28, Vector2(176, 120), true).paint("red")
+	_fight_fx = Control.new()
+	_fight_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fight_fx.draw.connect(_draw_fight_fx)
+	add_child(_fight_fx)
+	_fight = UiKit.NeonButton.make("COMBAT", "swords", 30, Vector2(176, 120), true).paint("red")
 	_fight.pressed.connect(_start_fight)
+	_fight.button_down.connect(func() -> void: Sfx.vibrate(20))
 	add_child(_fight)
 	_power = UiKit.NeonButton.make("Pouvoir", "bolt", 18, Vector2(112, 104), true).paint("purple")
 	_power.price(Heroes.LIST[Game.hero]["cost"])
@@ -533,6 +540,7 @@ func _layout_cards() -> void:
 			v.flip_in(fresh * 0.045 + (0.12 if _first else 0.0))
 			fresh += 1
 		v.show_cost = true
+		v.frozen = Game.frozen
 		v.affordable = Game.gold >= c.cost
 		v.sync()
 	for i in Game.BOARD:
@@ -586,6 +594,7 @@ func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, rot := 0.0,
 	elif absf(v.size.x - width) > 0.5:
 		v.resize_to(width)
 	v.show_cost = false
+	v.frozen = false
 	var cry := Game.pending_card()
 	if cry:
 		v.highlight = UiKit.GOLD if c == cry else UiKit.SPELL if c in Game.valid_targets(cry) else Color.TRANSPARENT
@@ -657,7 +666,7 @@ func _draw_table() -> void:
 	# Plateau de pierre
 	_strip(t, "board_stone", Rect2(0, stall - 4, size.x, desk - stall + 16), Color(0.8, 0.86, 0.95) * (Progress.BOARDS.get(Profile.board, Progress.BOARDS["pierre"])[1] as Color))
 	# Étal : mur de planches, auvent et étagère
-	_strip(t, "tavern_wall", Rect2(0, 0, size.x, stall - 20), Color(0.62, 0.8, 1.0) if Game.frozen else Color(0.78, 0.72, 0.68))
+	_strip(t, "tavern_wall", Rect2(0, 0, size.x, stall - 20), Color(0.78, 0.72, 0.68))
 	_shade(t, AWNING - 6, 46, 0.6)
 	_shade(t, stall, 34, 0.75)
 	_strip(t, "shelf", Rect2(0, stall - 36, size.x, 40))
@@ -679,23 +688,10 @@ func _draw_table() -> void:
 		t.draw_texture_rect(UiKit.tex("slot"), r, false, Color(1.5, 1.35, 0.9) if i == hot else Color.WHITE)
 
 
-## Par-dessus les cartes de l'étal : givre, et zone de vente pendant un glisser.
+## Par-dessus les cartes de l'étal : la zone de vente pendant un glisser.
 func _draw_veil() -> void:
 	var v := _veil
 	var stall := _stall_bottom()
-	if Game.frozen:
-		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING), Color(0.45, 0.8, 1.0, 0.2))
-		var x := 0.0
-		var i := 0
-		while x < size.x:
-			var w := 16.0 + fmod(i * 37.0, 23.0)
-			var h := 16.0 + fmod(i * 53.0, 38.0)
-			var y := AWNING - 12.0
-			v.draw_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + w, y), Vector2(x + w * 0.5, y + h)]),
-				PackedColorArray([Color(0.75, 0.93, 1, 0.95), Color(0.5, 0.8, 1, 0.9), Color(1, 1, 1, 0.75)]))
-			v.draw_line(Vector2(x + w * 0.3, y), Vector2(x + w * 0.48, y + h * 0.75), Color(1, 1, 1, 0.8), 2.0, true)
-			x += w * 0.92
-			i += 1
 	if _dragging and _press_view and not _in_shop(_press_view.card):
 		var on := _zone(_drag_pos) == "shop"
 		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING + 4), Color(0.08, 0.04, 0, 0.72 if on else 0.4))
@@ -766,13 +762,24 @@ func _process(delta: float) -> void:
 	_time += delta
 	if not _leaving:
 		# Les cartes de l'étal se balancent doucement, le bouton de combat respire.
+		var mine := {}
+		for c: CardInst in Game.hand + Game.board.filter(func(b: Variant) -> bool: return b != null):
+			mine[c.id] = true
 		for c: Variant in Game.shop + [Game.shop_spell]:
 			var v: CardView = _views.get(c.uid) if c else null
 			if v and v != _press_view and v != _hover and not v.gliding():
 				v.rotation = sin(_time * 1.5 + v.home.x * 0.013) * 0.013
+				if mine.has((c as CardInst).id):
+					# Petit frétillement toutes les 1,6 s : vous avez déjà cette carte.
+					var t := fmod(_time + v.home.x * 0.002, 1.6)
+					if t < 0.45:
+						v.rotation += sin(t * 42.0) * 0.07 * (1.0 - t / 0.45)
 		if not Game.minions_on_board().is_empty():
 			var glow := 1.1 + 0.14 * sin(_time * 4.0)
 			_fight.self_modulate = Color(glow, glow, glow)
+		_fight_fx.position = _fight.position
+		_fight_fx.size = _fight.size
+		_fight_fx.queue_redraw()
 	if _press_view and not _dragging:
 		# Une image en retard ne doit pas transformer un glisser en appui long.
 		_press_time += minf(delta, 0.05)
@@ -968,8 +975,6 @@ func _toggle_freeze() -> void:
 		if v:
 			v.flash(Color("bfe9ff"), 0.9, 0.5)
 			_fx.sparks(v.center(), Color("a8e0ff"), 12, 260)
-	_veil.modulate.a = 0.0
-	_veil.create_tween().tween_property(_veil, "modulate:a", 1.0, 0.35)
 
 
 func _use_power() -> void:
@@ -1050,6 +1055,27 @@ func _on_fx(uid: int, kind: String) -> void:
 				_fx.puff(foot + Vector2(-v.size.x * 0.35, 0), 4, 90)
 				_fx.puff(foot + Vector2(v.size.x * 0.35, 0), 4, 90)
 				_fx.ring(v.home + v.size * 0.5, Color("ffd9a0"), v.size.x, 0.35)
+
+
+## Derrière le bouton Combat : un halo de feu qui bat et des braises qui montent.
+func _draw_fight_fx() -> void:
+	var c := _fight_fx
+	var ready := not Game.minions_on_board().is_empty()
+	var beat := 0.5 + 0.5 * sin(_time * 4.0)
+	var halo := StyleBoxFlat.new()
+	halo.bg_color = Color(0, 0, 0, 0)
+	halo.set_corner_radius_all(22)
+	halo.shadow_color = Color(1.0, 0.35 + 0.2 * beat, 0.05, (0.55 + 0.35 * beat) if ready else 0.25)
+	halo.shadow_size = int(14 + 12 * beat) if ready else 8
+	c.draw_style_box(halo, Rect2(Vector2.ZERO, c.size).grow(-4))
+	if not ready:
+		return
+	for i in 14:
+		var life := fmod(_time * 0.7 + i * 0.137, 1.0)
+		var x := c.size.x * (0.08 + fmod(i * 0.381, 0.84)) + sin(_time * 3.0 + i) * 6.0
+		var y := c.size.y * 0.9 - life * (c.size.y * 0.9 + 40.0)
+		var a := (1.0 - life) * 0.9
+		c.draw_circle(Vector2(x, y), 2.0 + 2.5 * (1.0 - life), Color(1.0, 0.55 + 0.4 * (1.0 - life), 0.15, a), true, -1, true)
 
 
 func _start_fight() -> void:

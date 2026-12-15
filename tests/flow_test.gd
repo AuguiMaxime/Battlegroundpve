@@ -198,9 +198,10 @@ func _campaign() -> void:
 	_main.screen._new("difficile")
 	await _pause(1.0)
 	await _snap("30b_sets_verrouilles")
-	Profile.xp = 900
 	_main.screen._toggle("sorcier")
-	_expect(not "sorcier" in _main.screen._picked, "un set verrouillé ne se choisit pas")
+	if not Progress.TEST_UNLOCK:
+		_expect(not "sorcier" in _main.screen._picked, "un set pas acheté ne se choisit pas")
+	_expect(Profile.unlocked("set", "humain") and Profile.unlocked("hero", "raph"), "les sets et héros de départ sont ouverts")
 	_main.go("sets")
 	await _pause(1.0)
 	var picker: SetsScreen = _main.screen

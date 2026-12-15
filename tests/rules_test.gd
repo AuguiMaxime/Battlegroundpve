@@ -152,6 +152,24 @@ func _turns() -> void:
 
 func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 4, 9, 30], "la fusion multiplie les effets par 1, 2, 4, 9... 30")
+	# Boutique : les pièces viennent de l'expérience et des niveaux, un achat se fait une fois.
+	var real_path := Profile.path
+	Profile.path = "user://rules_profile.json"
+	var keep := [Profile.xp, Profile.coins, Profile.owned.duplicate()]
+	Profile.xp = 0
+	Profile.coins = 0
+	Profile.owned = []
+	Profile.earn(Progress.need(1))
+	_expect(Profile.coins == Progress.need(1) + int(Progress.REWARDS[2][1]), "monter de niveau donne des pièces")
+	Profile.coins = 1000
+	_expect(Profile.buy("set", "mort") and Profile.coins == 1000 - Progress.price("set", "mort"), "un set s'achète avec des pièces")
+	_expect(not Profile.buy("set", "mort"), "un set ne s'achète qu'une fois")
+	_expect(not Profile.buy("hero", "shen"), "sans assez de pièces, pas d'achat")
+	Profile.xp = keep[0]
+	Profile.coins = keep[1]
+	Profile.owned = keep[2]
+	DirAccess.remove_absolute(Profile.path)
+	Profile.path = real_path
 	_fresh()
 	for i in Game.HAND:
 		Game.hand.append(Game._new_card("x_eclaireur"))

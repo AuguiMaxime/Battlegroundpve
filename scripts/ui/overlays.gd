@@ -34,7 +34,8 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 		kind += " · fusion niveau %d" % card.stars
 	var genre := Sets.of(card.id)
 	v.add_child(UiKit.label(kind + (" · %s" % Sets.LIST[genre]["name"] if genre != "" else "" if card.is_spell() else " · Neutre"), 17, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
-	v.add_child(UiKit.paragraph(_text(card), 430, 22))
+	v.add_child(UiKit.paragraph(_text(card, false), 430, 22))
+	_evolutions(v, card, 430, 18)
 	var words := Cards.tags(card.id).duplicate()
 	if card.shield and not "bouclier" in words:
 		words.append("bouclier")
@@ -65,10 +66,26 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 
 
 ## Texte d'une carte avec ses vrais nombres. Les ennemis ne profitent pas de votre Puissance.
-static func _text(card: CardInst) -> String:
+static func _text(card: CardInst, evolutions := true) -> String:
 	if card.foe or Cards.is_token(card.id):
-		return Cards.describe(card.id, card.stars)
-	return Cards.describe(card.id, card.stars, Game.power_atk, Game.power_hp)
+		return Cards.describe(card.id, card.stars, 0, 0, evolutions)
+	return Cards.describe(card.id, card.stars, Game.power_atk, Game.power_hp, evolutions)
+
+
+## Évolutions : en or si la carte est assez fusionnée, grisées tant que le niveau n'est pas atteint.
+static func _evolutions(box: Control, card: CardInst, width: float, fs: int) -> void:
+	if not Cards.EVOLUTIONS.has(card.id):
+		return
+	for i in 2:
+		var open := card.stars >= (5 if i == 0 else 10)
+		var t := _fill(card, Cards.evolution(card.id, i))
+		box.add_child(UiKit.paragraph(t if open else t + " (verrouillé)", width, fs, UiKit.GOLD if open else Color(0.5, 0.46, 0.42)))
+
+
+static func _fill(card: CardInst, s: String) -> String:
+	if card.foe or Cards.is_token(card.id):
+		return Cards.fill(s, card.stars)
+	return Cards.fill(s, card.stars, Game.power_atk, Game.power_hp)
 
 
 ## Petite fiche affichée tant que le doigt reste posé sur une carte.
@@ -77,7 +94,8 @@ static func tip(card: CardInst, atk: int, hp: int) -> Control:
 	pv[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pv[1].add_child(UiKit.label(card.title(), 25, UiKit.GOLD, true))
 	pv[1].add_child(UiKit.label("%d d'attaque · %d points de vie" % [atk, hp], 16, UiKit.MUTED))
-	pv[1].add_child(UiKit.paragraph(_text(card), 320, 19))
+	pv[1].add_child(UiKit.paragraph(_text(card, false), 320, 19))
+	_evolutions(pv[1], card, 320, 16)
 	for t: String in Cards.tags(card.id):
 		pv[1].add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 320, 15, UiKit.MUTED))
 	return pv[0]
@@ -142,13 +160,10 @@ static func records() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 50)
 	v.add_child(cols)
-	var lists := [["Survie", []], ["Campagne", []]]
-	for id: String in Heroes.LIST:
-		var r: Dictionary = Profile.records.get(id, {})
-		lists[0][1].append([Heroes.LIST[id]["name"], "Tour %d" % int(r["best"]) if int(r.get("best", 0)) > 0 else "-", int(r.get("wins", 0))])
+	var lists := [["Campagne", []]]
 	for id: String in Campaign.DIFFICULTIES:
 		var r: Dictionary = Profile.campaign.get(id, {})
-		lists[1][1].append([Campaign.DIFFICULTIES[id]["name"], "%d / %d" % [int(r.get("best", 0)), Campaign.ROUNDS], int(r.get("wins", 0))])
+		lists[0][1].append([Campaign.DIFFICULTIES[id]["name"], "%d / %d" % [int(r.get("best", 0)), Campaign.ROUNDS], int(r.get("wins", 0))])
 	var mara := []
 	for r: Dictionary in Profile.marathon:
 		mara.append([Heroes.LIST[r["hero"]]["name"] if Heroes.LIST.has(r["hero"]) else "?", "Étape %d" % int(r["step"]), -1, UiKit.short(int(r["score"]))])

@@ -94,7 +94,7 @@ func _tile(id: String) -> Control:
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(n)
 	if not open:
-		_para(col, "Se débloque au niveau %d" % Progress.unlock_level("set", id), 17, UiKit.TEXT)
+		_para(col, "À débloquer à la boutique", 17, UiKit.TEXT)
 		_para(col, s["desc"], 15, UiKit.MUTED)
 		return b
 	_para(col, s["desc"], 15, UiKit.MUTED)
@@ -127,7 +127,7 @@ func _para(parent: Control, text: String, fs: int, color: Color) -> void:
 func _toggle(id: String) -> void:
 	if not Profile.unlocked("set", id):
 		Sfx.play("error")
-		Game.toast.emit("Se débloque au niveau %d" % Progress.unlock_level("set", id), false)
+		Game.toast.emit("À débloquer à la boutique", false)
 		return
 	if id in _picked:
 		_picked.erase(id)

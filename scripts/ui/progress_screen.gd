@@ -19,7 +19,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	v.add_child(grid)
-	grid.add_child(_cell(1, ["3 sets, 4 héros", "Départ", "flag", UiKit.GOLD]))
+	grid.add_child(_cell(1, ["2 sets, 2 héros", "Départ", "flag", UiKit.GOLD]))
 	for l in range(2, Progress.MAX_LEVEL + 1):
 		grid.add_child(_cell(l, Progress.reward_info(l)))
 	v.add_child(UiKit.label("Votre plateau", 22, UiKit.NEON_BRIGHT, true))

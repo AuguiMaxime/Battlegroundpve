@@ -30,6 +30,9 @@ func _ready() -> void:
 	_main.go("heroes")
 	await _pause(0.9)
 	await _snap("03_heros")
+	_main.go("shop")
+	await _pause(0.9)
+	await _snap("03b_boutique")
 
 	Game.new_run("raph")
 	_main.go("game")
@@ -94,6 +97,12 @@ func _ready() -> void:
 	gs._details(Game.board[3])
 	await _pause(0.5)
 	await _snap("10_fiche")
+	_main.close()
+	var evo := CardInst.make("swat")
+	evo.stars = 5
+	gs._details(evo)
+	await _pause(0.5)
+	await _snap("10b_fiche_evolution")
 	_main.close()
 	await _pause(0.3)
 	gs._show_wave()

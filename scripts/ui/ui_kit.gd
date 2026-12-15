@@ -28,26 +28,27 @@ static var _tex := {}
 
 static func body() -> Font:
 	if _body == null:
-		_body = _fredoka(500)
+		_body = _game_font(0.5)
 	return _body
 
 
 static func bold() -> Font:
 	if _bold == null:
-		_bold = _fredoka(680)
+		_bold = _game_font(1.0)
 	return _bold
 
 
-static func _fredoka(weight: int) -> FontVariation:
+## Une seule police partout, façon jeu vidéo : Lilita One (licence OFL).
+static func _game_font(spacing: float) -> FontVariation:
 	var f := FontVariation.new()
-	f.base_font = load("res://assets/fonts/Fredoka.ttf")
-	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	f.base_font = load("res://assets/fonts/LilitaOne.ttf")
+	f.spacing_glyph = int(spacing)
 	return f
 
 
 static func title_font() -> Font:
 	if _title == null:
-		_title = load("res://assets/fonts/RubikWetPaint.ttf")
+		_title = _game_font(1.0)
 	return _title
 
 
@@ -346,12 +347,13 @@ static func draw_icon(ci: CanvasItem, kind: String, c: Vector2, r: float, color:
 		return
 	match kind:
 		"sword":
-			var blade := PackedVector2Array()
-			for p: Vector2 in [Vector2(0.95, -0.95), Vector2(0.88, -0.5), Vector2(-0.2, 0.55), Vector2(-0.55, 0.2), Vector2(0.5, -0.88)]:
-				blade.append(c + p * r)
-			ci.draw_colored_polygon(blade, color)
-			ci.draw_line(c + Vector2(-0.75, -0.05) * r, c + Vector2(0.05, 0.75) * r, color, r * 0.22, true)
-			ci.draw_line(c + Vector2(-0.4, 0.4) * r, c + Vector2(-0.85, 0.85) * r, color, r * 0.26, true)
+			_sword(ci, c, r, color, 1.0)
+		"swords":
+			# Deux épées croisées, avec un contour sombre pour bien ressortir.
+			for side: float in [1.0, -1.0]:
+				_sword(ci, c + Vector2(0, 1.5), r * 1.08, Color(0.15, 0.02, 0, 0.8), side)
+			for side: float in [1.0, -1.0]:
+				_sword(ci, c, r, color, side)
 		"skull":
 			ci.draw_circle(c + Vector2(0, -0.18) * r, r * 0.78, color, true, -1, true)
 			ci.draw_rect(Rect2(c + Vector2(-0.42, 0.3) * r, Vector2(0.84, 0.62) * r), color)
@@ -365,6 +367,16 @@ static func draw_icon(ci: CanvasItem, kind: String, c: Vector2, r: float, color:
 			ci.draw_circle(c, r * 0.88, GOLD, true, -1, true)
 			ci.draw_circle(c, r * 0.62, Color("e09a10"), true, -1, true)
 			ci.draw_circle(c + Vector2(-0.12, -0.12) * r, r * 0.4, Color("ffe07a"), true, -1, true)
+
+
+static func _sword(ci: CanvasItem, c: Vector2, r: float, color: Color, side: float) -> void:
+	var m := Vector2(side, 1.0)
+	var blade := PackedVector2Array()
+	for p: Vector2 in [Vector2(0.95, -0.95), Vector2(0.88, -0.5), Vector2(-0.2, 0.55), Vector2(-0.55, 0.2), Vector2(0.5, -0.88)]:
+		blade.append(c + p * m * r)
+	ci.draw_colored_polygon(blade, color)
+	ci.draw_line(c + Vector2(-0.75, -0.05) * m * r, c + Vector2(0.05, 0.75) * m * r, color, r * 0.22, true)
+	ci.draw_line(c + Vector2(-0.4, 0.4) * m * r, c + Vector2(-0.85, 0.85) * m * r, color, r * 0.26, true)
 
 
 ## Petit contrôle qui affiche une icône dans une mise en page.
@@ -415,6 +427,8 @@ class NeonButton extends Button:
 			b.icon_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			b._row.add_child(b.icon_node)
 		b.text_node = UiKit.game_label(caption, font_size)
+		b.text_node.add_theme_constant_override("outline_size", maxi(6, int(font_size * 0.4)))
+		b.text_node.add_theme_constant_override("shadow_offset_y", 3)
 		b.text_node.visible = caption != ""
 		b.text_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b._row.add_child(b.text_node)
@@ -446,6 +460,18 @@ class NeonButton extends Button:
 
 	func _fit() -> void:
 		custom_minimum_size.x = maxf(custom_minimum_size.x, _row.get_combined_minimum_size().x + (18 if _row.vertical else 38))
+
+	## Reflet de verre sur la moitié haute et liseré clair : l'aspect « bouton d'arcade ».
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		var gloss := StyleBoxFlat.new()
+		gloss.bg_color = Color(1, 1, 1, 0.2 if not disabled else 0.06)
+		gloss.corner_radius_top_left = int(minf(size.y * 0.3, 18))
+		gloss.corner_radius_top_right = gloss.corner_radius_top_left
+		gloss.corner_radius_bottom_left = int(minf(size.y * 0.5, 40))
+		gloss.corner_radius_bottom_right = gloss.corner_radius_bottom_left
+		draw_style_box(gloss, Rect2(r.position + Vector2(9, 7), Vector2(r.size.x - 18, r.size.y * 0.38)))
+		draw_line(Vector2(14, 6), Vector2(size.x - 14, 6), Color(1, 1, 1, 0.45), 2.0, true)
 
 	func caption(t: String) -> void:
 		text_node.text = t
