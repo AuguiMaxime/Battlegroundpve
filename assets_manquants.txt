@@ -5,29 +5,7 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (89)
-
-Humains
-- Médecin (code : h_medecin)
-- Recruteur (code : h_recruteur)
-- Vétéran (code : h_veteran)
-- Sentinelle (code : h_sentinelle)
-- Garde de Nuit (code : h_garde_nuit)
-- Capitaine (code : h_capitaine)
-- Scientifique (code : h_scientifique) : une savante avec des lunettes de protection, dans son laboratoire
-- Général (code : h_general)
-- Ingénieure (code : h_ingenieure)
-
-Bêtes
-- Corbeau (code : b_corbeau)
-- Louve (code : b_louve) : une louve grise avec ses petits
-- Hyène (code : b_hyene)
-- Chef de Meute (code : b_chef)
-- Berger (code : b_berger)
-- Hurleur (code : b_hurleur)
-- Sanglier (code : b_sanglier)
-- Serpent à Deux Têtes (code : b_serpent)
-- Mammouth (code : b_mammouth)
+SERVITEURS SANS IMAGE (71)
 
 Nature
 - Graine Volante (code : n_graine)
