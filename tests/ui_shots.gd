@@ -54,8 +54,8 @@ func _ready() -> void:
 	Game.turn = 8
 	Game.level = 5
 	Game._set_level(5)
-	Game.spell_atk = 2
-	Game.spell_hp = 1
+	Game.power_atk = 2
+	Game.power_hp = 1
 	for id in ["ours", "s_frappe", "s_bouclier", "martyr", "liche", "s_canard"]:
 		Game._add(id)
 	var ids := ["golem", "swat", "zeus", "mecagodzilla", "phenix", "kamikaz"]

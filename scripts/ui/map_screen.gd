@@ -171,7 +171,7 @@ func _draw_node(t: int) -> void:
 		b.draw_arc(at, rad + 8, 0, TAU, 48, Color("fff3d8"), 4.0, true)
 	b.draw_circle(at + Vector2(0, 4), rad + 4, Color(0, 0, 0, 0.35), true, -1, true)
 	if Campaign.is_boss(t):
-		UiKit.draw_face(b, Cards.art(Campaign.lead(t)), at, rad, Color("d8391f") if t >= Game.turn else Color("8d6a3a"),
+		UiKit.draw_face(b, Cards.art(Campaign.lead(t, Game.run_seed)), at, rad, Color("d8391f") if t >= Game.turn else Color("8d6a3a"),
 			Color.WHITE if t >= Game.turn else Color(0.55, 0.5, 0.45))
 	else:
 		b.draw_circle(at, rad + 3, INK, true, -1, true)
@@ -215,9 +215,9 @@ func _tap(e: InputEvent) -> void:
 func _show(turn: int) -> void:
 	_picked = turn
 	var boss := Campaign.is_boss(turn)
-	_title.text = Campaign.round_name(turn)
+	_title.text = Campaign.round_name(turn, Game.run_seed)
 	UiKit.fit(_title, 290, 30)
-	_rule.text = "%s : %s" % [Campaign.BOSS_RULES[turn][1], Campaign.BOSS_RULES[turn][2]] if boss else ""
+	_rule.text = Bosses.LIST[Campaign.boss(turn, Game.run_seed)]["power"] if boss else ""
 	_rule.visible = boss
 	_kind.text = "Manche %d / %d%s" % [turn, Campaign.ROUNDS, "  ·  BOSS" if boss else ""]
 	_kind.add_theme_color_override("font_color", UiKit.BAD if boss else UiKit.MUTED)
@@ -225,7 +225,7 @@ func _show(turn: int) -> void:
 	_go.disabled = turn != Game.turn
 	for c in _team.get_children():
 		c.queue_free()
-	var team := Campaign.team(turn, Game.difficulty)
+	var team := Campaign.team(turn, Game.difficulty, Game.run_seed)
 	var w := 75.0
 	var x0 := (_team.size.x - team.size() * (w + 8) + 8) * 0.5
 	for i in team.size():
@@ -243,7 +243,7 @@ func _tell() -> bool:
 	Game.told = c
 	Game.save()
 	var info: Dictionary = Campaign.CHAPTERS[c - 1]
-	Overlays.story("Chapitre %d : %s" % [c, info["name"]], info["intro"], Cards.art(Campaign.lead(c * 5)), Campaign.round_name(c * 5), (info["color"] as Color).lightened(0.3))
+	Overlays.story("Chapitre %d : %s" % [c, info["name"]], info["intro"], Cards.art(Campaign.lead(c * 5, Game.run_seed)), Campaign.round_name(c * 5, Game.run_seed), (info["color"] as Color).lightened(0.3))
 	return true
 
 

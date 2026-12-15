@@ -2,20 +2,51 @@ class_name CombatSim
 extends RefCounted
 ## Combat calculé d'un bloc, sans affichage. Le résultat est une liste d'événements que
 ## l'écran de combat rejoue à son rythme. On peut donc accélérer, passer ou tester un combat.
+##
+## Chaque camp est une ligne ordonnée de gauche à droite, sans cases vides. Les invocations
+## s'insèrent à côté de celui qui les crée, jusqu'à MAX_UNITS par camp.
+## Les gains de stats du camp 0 (le joueur) sont permanents : ils sont rendus dans `gains`.
 
-const SLOTS := 7
-const MAX_ATTACKS := 300
+const MAX_UNITS := 14
+const MAX_ATTACKS := 700
+const MAX_CHAIN := 5
 
 var sides: Array = [[], []]
 var events: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
-var _last := [-1, -1]
-## Synergies du joueur : {genre: palier de 1 à 3}. Vide : aucune.
+
+# --- Réglages donnés par la partie ---
+## Synergies du joueur : {genre: palier de 1 à 3}.
 var synergies := {}
-## Règle du boss ("crochet", "blizzard", "ecailles", "rage") et le boss lui-même.
-var boss_rule := ""
+## Puissance : ajoutée à chaque bonus de stats {a/h} donné par une carte du joueur.
+var power := Vector2i.ZERO
+## Bonus en % reçu par les Humains du joueur (Discipline).
+var discipline := 0
+## Fléau et Forêt de la partie, au début du combat.
+var plague := 0
+var forest := Vector2i.ZERO
+## Cri du Chef : la première Bête morte compte triple. Appel de la Jungle : Loi de la meute doublée.
+var chief := false
+var jungle := false
+
+# --- Résultats pour la partie ---
+## uid de la carte du plateau : [ATQ, PV] gagnés pendant le combat.
+var gains := {}
+var plague_gain := 0
+var forest_gain := Vector2i.ZERO
+## Cartes à ajouter à la main : des descriptions comprises par Game.random_card().
+var loot: Array[String] = []
+var gold_next := 0
+var beast_deaths := 0
+var undead_deaths := 0
+
+var _plague_now := [0, 0]
+var _grave: Array = [[], []]
 var _boss: CardInst = null
-var _undying := 0
+var _poison := false
+var _beast_seen := false
+var _reaper_used := [false, false]
+var _necro_left := {}
 
 
 ## Renvoie "win", "lose" ou "draw".
@@ -24,6 +55,7 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	_plague_now = [plague, 0]
 	_place(player, 0)
 	_place(enemies, 1)
 	_apply_synergies()
@@ -36,7 +68,8 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 			break
 		if not _can_fight(0) and not _can_fight(1):
 			break
-		_side_attack(turn)
+		if _can_fight(turn):
+			_side_attack(turn)
 		turn = 1 - turn
 	var mine := not _alive(0).is_empty()
 	var theirs := not _alive(1).is_empty()
@@ -48,20 +81,35 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 
 
 func _place(cards: Array, side: int) -> void:
-	var arr := []
-	arr.resize(SLOTS)
-	# Les ennemis arrivent en liste compacte : on les centre.
-	var offset := 0 if cards.size() >= SLOTS else floori((SLOTS - cards.size()) / 2.0)
-	for i in cards.size():
-		if cards[i] != null:
-			arr[i + offset] = cards[i].battle_copy(side, i + offset)
-	sides[side] = arr
+	var line := []
+	for c: Variant in cards:
+		if c != null and line.size() < MAX_UNITS:
+			var u: CardInst = (c as CardInst).battle_copy(side, line.size())
+			if side == 0:
+				_dress(u)
+			line.append(u)
+	sides[side] = line
+	_renumber(side)
+
+
+## Bonus de partie du joueur : Fléau pour les Morts-vivants, Forêt pour les Arbres.
+func _dress(u: CardInst) -> void:
+	if u.genre() == "mort":
+		u.atk += _plague_now[u.side]
+	if u.id == "arbre" and u.side == 0:
+		u.buff(forest.x * u.stars, forest.y * u.stars)
+		u.hp = u.max_hp
+
+
+func _renumber(side: int) -> void:
+	for i in sides[side].size():
+		sides[side][i].slot = i
 
 
 func _alive(side: int) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	for u: CardInst in sides[side]:
-		if u != null and not u.dead and u.hp > 0:
+		if not u.dead and u.hp > 0:
 			out.append(u)
 	return out
 
@@ -70,8 +118,8 @@ func _can_fight(side: int) -> bool:
 	return _alive(side).any(func(u: CardInst) -> bool: return u.atk > 0)
 
 
-func _has(side: int, id: String) -> bool:
-	return _alive(side).any(func(u: CardInst) -> bool: return u.id == id)
+func _count(side: int, id: String) -> int:
+	return _alive(side).filter(func(u: CardInst) -> bool: return u.id == id).size()
 
 
 func _pick(arr: Array) -> CardInst:
@@ -87,9 +135,31 @@ func _say(u: CardInst, text: String) -> void:
 	_ev("say", {"u": u.uid, "text": text})
 
 
-func _buff(u: CardInst, a: int, h: int) -> void:
+## `keep` : le gain reste après le combat (faux pour les synergies en %).
+func _buff(u: CardInst, a: int, h: int, keep := true) -> void:
+	if u == null or (a == 0 and h == 0):
+		return
 	u.buff(a, h)
+	if keep and u.side == 0:
+		var g: Array = gains.get(u.uid, [0, 0])
+		gains[u.uid] = [g[0] + a, g[1] + h]
 	_ev("buff", {"u": u.uid, "a": a, "h": h, "atk": u.atk, "hp": u.hp, "max": u.max_hp})
+
+
+## Bonus {a/h} donné par la carte `src` : multiplié par sa fusion, plus la Puissance du joueur,
+## plus la Discipline si la cible est un Humain du joueur.
+func _give(target: CardInst, src: CardInst, a: int, h: int) -> void:
+	if target == null:
+		return
+	var v := amount(src, a, h)
+	if target.side == 0 and discipline > 0 and target.genre() == "humain":
+		v = Vector2i(ceili(v.x * (1.0 + discipline / 100.0)), ceili(v.y * (1.0 + discipline / 100.0)))
+	_buff(target, v.x, v.y)
+
+
+func amount(src: CardInst, a: int, h: int) -> Vector2i:
+	var p := power if src.side == 0 else Vector2i.ZERO
+	return Vector2i(a * src.stars + p.x, h * src.stars + p.y)
 
 
 func _heal(u: CardInst, n: int) -> void:
@@ -99,60 +169,36 @@ func _heal(u: CardInst, n: int) -> void:
 		_ev("heal", {"u": u.uid, "n": u.hp - before, "hp": u.hp})
 
 
-## `reflect` : dégâts renvoyés, qui ne déclenchent pas une nouvelle riposte (pas de boucle).
+## `reflect` : dégâts renvoyés, qui ne déclenchent rien de plus (pas de boucle).
 func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
-	if u == null or u.dead or n <= 0:
+	if u == null or u.dead or u.hp <= 0 or n <= 0:
 		return
 	if u.shield:
 		u.shield = false
 		_ev("shield", {"u": u.uid})
-		for a in _alive(u.side):
-			if a.id == "mecafeu":
-				_buff(a, 3 * a.stars, 3 * a.stars)
+		_on_shield_lost(u)
 		return
-	var was_alive := u.hp > 0
+	var dealt := mini(n, u.hp)
 	u.hp -= n
 	_ev("dmg", {"u": u.uid, "n": n, "hp": u.hp})
-	if was_alive and u.hp <= 0:
+	if u.hp <= 0:
 		u.killer = source
+	if _boss and _boss.id == "boss_vampire" and source and source.side == _boss.side and _boss.hp > 0 and not reflect:
+		_heal(_boss, ceili(dealt / 2.0))
 	_on_damaged(u, n, reflect)
 
 
-func _summon(id: String, side: int, near: int, atk := -1, hp := -1) -> void:
-	var spot := -1
-	for d in SLOTS:
-		if near - d >= 0 and sides[side][near - d] == null:
-			spot = near - d
-			break
-		if near + d < SLOTS and sides[side][near + d] == null:
-			spot = near + d
-			break
-	if spot < 0:
-		return
-	var c := CardInst.make(id)
-	if atk >= 0:
-		c.atk = atk
-		c.hp = hp
-		c.max_hp = hp
-	c.foe = side == 1
-	_enter(c, side, spot, "summon")
-
-
-func _enter(c: CardInst, side: int, spot: int, kind: String) -> void:
-	c.side = side
-	c.slot = spot
-	sides[side][spot] = c
-	# Copie figée : l'affichage ne doit pas voir les changements qui suivent.
-	var snap := c.battle_copy(side, spot)
-	snap.hp = c.hp
-	_ev(kind, {"u": c.uid, "side": side, "slot": spot, "card": snap})
-
-
 func _give_shield(u: CardInst) -> void:
-	if u.shield:
+	if u == null or u.shield:
 		return
 	u.shield = true
 	_ev("shield_up", {"u": u.uid})
+
+
+func _stun(u: CardInst) -> void:
+	if u and u.hp > 0 and not u.stunned:
+		u.stunned = true
+		_ev("stun", {"u": u.uid})
 
 
 func _strongest(side: int) -> CardInst:
@@ -163,71 +209,136 @@ func _strongest(side: int) -> CardInst:
 	return best
 
 
+func _kin(side: int, genre: String) -> Array[CardInst]:
+	return _alive(side).filter(func(u: CardInst) -> bool: return u.genre() == genre)
+
+
+func _neighbours(u: CardInst) -> Array[CardInst]:
+	return _alive(u.side).filter(func(a: CardInst) -> bool: return absi(a.slot - u.slot) == 1)
+
+
+func _uids(arr: Array) -> Array:
+	return arr.map(func(u: CardInst) -> int: return u.uid)
+
+
+## Fait entrer une carte dans une ligne, à l'index donné.
+func _enter(c: CardInst, side: int, index: int, kind: String) -> bool:
+	if _alive(side).size() >= MAX_UNITS:
+		return false
+	index = clampi(index, 0, sides[side].size())
+	c.side = side
+	c.foe = side == 1
+	sides[side].insert(index, c)
+	_renumber(side)
+	var snap := c.battle_copy(side, index)
+	snap.hp = c.hp
+	snap.atk = c.atk
+	_ev(kind, {"u": c.uid, "side": side, "index": index, "card": snap})
+	return true
+
+
+## Invoque une carte. Les invocations ennemies grandissent avec celui qui les crée.
+func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = null) -> CardInst:
+	var c := CardInst.make(id)
+	c.stars = 1
+	if side == 1 and src != null:
+		a = maxi(a, ceili(src.atk * 0.35))
+		h = maxi(h, ceili(src.max_hp * 0.25))
+	c.atk = a
+	c.hp = h
+	c.max_hp = h
+	if side == 0:
+		c.side = 0
+		_dress(c)
+	elif c.genre() == "mort":
+		c.atk += _plague_now[1]
+	var v := Sets.value("mort", int(synergies.get("mort", 0)))
+	if side == 0 and v > 0 and c.genre() == "mort":
+		c.atk += ceili(c.atk * v / 100.0)
+	if not _enter(c, side, index, "summon"):
+		return null
+	return c
+
+
+## Ajoute au Fléau d'un camp : tous ses Morts-vivants gagnent tout de suite cette ATQ.
+func _add_plague(side: int, n: int) -> void:
+	if n <= 0:
+		return
+	_plague_now[side] += n
+	if side == 0:
+		plague_gain += n
+	for u in _kin(side, "mort"):
+		_buff(u, n, 0, false)
+
+
+func _add_forest(src: CardInst, a: int, h: int) -> void:
+	if src.side != 0:
+		return
+	var v := amount(src, a, h)
+	forest_gain += v
+	for u in _alive(0):
+		if u.id == "arbre":
+			_buff(u, v.x * u.stars, v.y * u.stars, false)
+
+
+func _loot(src: CardInst, what: String, n: int) -> void:
+	if src.side == 0:
+		for i in mini(n, 10):
+			loot.append(what)
+
+
 # --- Synergies et boss ----------------------------------------------------------------------
 
-func _kin(set_id: String) -> Array:
-	return _alive(0).filter(func(u: CardInst) -> bool: return Sets.of(u.id) == set_id)
-
-
-func _power(set_id: String) -> int:
-	return Sets.value(set_id, int(synergies.get(set_id, 0)))
-
-
 func _apply_synergies() -> void:
-	var v := _power("humain")
-	if v > 0:
-		_ev("synergy", {"set": "humain"})
-		for u: CardInst in _kin("humain"):
-			_buff(u, ceili(u.atk * v / 100.0), ceili(u.max_hp * v / 100.0))
-	v = _power("meca")
-	if v > 0:
+	var v := Sets.value("meca", int(synergies.get("meca", 0)))
+	if v > 0 and not _kin(0, "meca").is_empty():
 		_ev("synergy", {"set": "meca"})
-		for u: CardInst in _kin("meca").filter(func(c: CardInst) -> bool: return not c.shield).slice(0, v):
-			_give_shield(u)
-	_undying = _power("mort")
-	v = _power("mythe")
-	if v > 0:
-		_ev("synergy", {"set": "mythe"})
-		var sum := 0
-		for u: CardInst in _kin("mythe"):
-			sum += u.atk
-		var foes := _alive(1)
-		var gods := _kin("mythe")
-		if not gods.is_empty():
-			_ev("bolt", {"a": gods[0].uid, "targets": _uids(foes)})
-			for f in foes:
-				_damage(f, maxi(1, int(sum * v / 100.0)), gods[0])
-			_resolve_deaths()
+		for u in _kin(0, "meca"):
+			_buff(u, ceili(u.atk * v / 100.0), ceili(u.max_hp * v / 100.0), false)
+	v = Sets.value("mort", int(synergies.get("mort", 0)))
+	if v > 0 and not _kin(0, "mort").is_empty():
+		_ev("synergy", {"set": "mort"})
+		for u in _kin(0, "mort"):
+			_buff(u, ceili(u.atk * v / 100.0), 0, false)
 
 
 func _boss_opening() -> void:
-	if boss_rule == "":
-		return
 	for u in _alive(1):
-		if _boss == null or u.max_hp > _boss.max_hp:
+		if u.id.begins_with("boss_"):
 			_boss = u
 	if _boss == null:
 		return
-	match boss_rule:
-		"crochet":
+	var mine := _alive(0)
+	match _boss.id:
+		"boss_boucher":
 			var weak: CardInst = null
-			for u in _alive(0):
+			for u in mine:
 				if weak == null or u.hp < weak.hp:
 					weak = u
 			if weak:
 				_say(_boss, "Viens par ici !")
 				_strike(_boss, weak, _boss.atk)
 				_resolve_deaths()
-		"blizzard":
+		"boss_geant":
 			_say(_boss, "Gelez sur place !")
-			var mine := _alive(0)
 			mine.sort_custom(func(a: CardInst, b: CardInst) -> bool: return a.atk > b.atk)
 			_ev("wave", {"a": _boss.uid, "targets": _uids(mine.slice(0, 2))})
 			for u: CardInst in mine.slice(0, 2):
-				u.stunned = true
-				_ev("stun", {"u": u.uid})
-		"ecailles":
+				_stun(u)
+		"boss_champi":
+			_say(_boss, "Respirez bien fort...")
+			_poison = true
+			_ev("wave", {"a": _boss.uid, "targets": _uids(mine)})
+		"boss_reflet":
+			var best := _strongest(0)
+			if best:
+				_say(_boss, "Je suis toi.")
+				_buff(_boss, maxi(0, best.atk - _boss.atk), maxi(0, best.max_hp - _boss.max_hp))
+		"boss_dragon":
 			_give_shield(_boss)
+		"boss_titan":
+			for u in _alive(1):
+				_give_shield(u)
 
 
 # --- Déroulement ----------------------------------------------------------------------------
@@ -238,102 +349,166 @@ func _start_of_combat() -> void:
 			if u.hp <= 0 or u.dead:
 				continue
 			match u.id:
-				"demolisseur":
-					for a in _alive(side):
-						if absi(a.slot - u.slot) == 1:
-							_give_shield(a)
-				"clone":
-					var best := _strongest(side)
-					if best and best != u:
-						_say(u, "Copie conforme !")
-						_buff(u, maxi(0, best.atk - u.atk), maxi(0, best.max_hp - u.max_hp))
-				"vague":
-					_ev("wave", {"a": u.uid, "targets": _uids(_alive(1 - side))})
-					for f in _alive(1 - side):
-						_buff(f, -ceili(f.atk * 0.15), 0)
-				"ifrit":
-					_ev("wave", {"a": u.uid, "targets": _uids(_alive(1 - side))})
-					for f in _alive(1 - side):
-						_damage(f, ceili(u.atk * 0.5), u)
-					_resolve_deaths()
-				"dieu_nature":
-					_say(u, "Bénédiction de la nature !")
-					for a in _alive(side):
-						if a != u:
-							_buff(a, 3 * u.stars, 3 * u.stars)
+				"lion":
+					for a in _neighbours(u):
+						if a.genre() == "bete":
+							_give(a, u, 2, 2)
 				"cameleon":
-					var best := 0
-					for f in _alive(1 - side):
-						best = maxi(best, f.atk)
-					if best > u.atk:
+					var left: CardInst = null
+					for a in _alive(side):
+						if a.slot < u.slot and a.genre() == "bete":
+							left = a
+					if left and left.atk > u.atk:
 						_say(u, "Camouflage !")
-						_buff(u, best - u.atk, 0)
+						_buff(u, left.atk - u.atk, 0, false)
+					_give(u, u, 1, 1)
+				"ours":
+					var n := _kin(side, "bete").size()
+					for i in n:
+						_give(u, u, 1, 1)
 				"rhyno":
-					var t := _pick(_alive(1 - side))
-					if t:
-						_ev("attack", {"a": u.uid, "d": t.uid})
-						_damage(t, u.atk, u)
-						_ev("attack_end", {"a": u.uid})
+					var foes := _alive(1 - side)
+					if not foes.is_empty():
+						var t: CardInst = foes[mini(u.slot, foes.size() - 1)]
+						_say(u, "Charge !")
+						_strike(u, t, u.atk * u.stars)
+						if t.hp <= 0:
+							_give(u, u, 2, 2)
 						_resolve_deaths()
+				"demolisseur":
+					for a in _neighbours(u):
+						_give_shield(a)
+						_give(a, u, 1, 1)
+				"swat":
+					if u.stars >= 10:
+						for a in _neighbours(u):
+							_give_shield(a)
+				"n_yggdrasil":
+					var pct := mini(30 * u.stars, 100) / 100.0
+					var sa := 0
+					var sh := 0
+					for a in _alive(side):
+						if a.id == "arbre":
+							sa += a.atk
+							sh += a.max_hp
+					if sa + sh > 0:
+						_say(u, "Les racines du monde !")
+						_buff(u, ceili(sa * pct), ceili(sh * pct), false)
+				"k_titan":
+					var pct := mini(10 * u.stars, 100) / 100.0
+					var sa := 0
+					var sh := 0
+					for a in _kin(side, "meca"):
+						if a != u:
+							sa += a.atk
+							sh += a.max_hp
+					if sa + sh > 0:
+						_buff(u, ceili(sa * pct), ceili(sh * pct), false)
 
 
 func _side_attack(side: int) -> void:
 	var u := _next_attacker(side)
 	if u == null:
 		return
-	_last[side] = u.slot
+	u.swings += 1
 	if u.stunned:
 		u.stunned = false
 		_ev("wake", {"u": u.uid})
 		return
-	var target := _pick(_alive(1 - side))
-	_attack(u, target)
-	_resolve_deaths()
-	if u.id == "leviathan" and target.dead and not u.dead and u.hp > 0 and not _alive(1 - side).is_empty():
-		_say(u, "Encore faim !")
-		_attack(u, _pick(_alive(1 - side)))
+	var times := 2 if u.id == "sniper" and u.stars >= 10 else 1
+	var chain := 0
+	while times > 0 and u.hp > 0 and not u.dead and not _alive(1 - side).is_empty():
+		times -= 1
+		u.stored = 0
+		_attack(u, _target(u))
 		_resolve_deaths()
+		# Léviathan et Bête des Abysses : chaque victime leur offre une nouvelle attaque.
+		if u.stored > 0 and u.hp > 0 and not u.dead and (u.id == "leviathan" or u.id == "boss_abysses"):
+			chain += 1
+			if chain < (MAX_CHAIN if u.id == "leviathan" else 3):
+				_say(u, "Encore faim !")
+				times += 1
 
 
 func _next_attacker(side: int) -> CardInst:
-	for i in range(1, SLOTS + 1):
-		var u: CardInst = sides[side][(_last[side] + i + SLOTS) % SLOTS]
-		if u != null and not u.dead and u.hp > 0 and u.atk > 0:
-			return u
-	return null
+	var best: CardInst = null
+	for u in _alive(side):
+		if u.atk > 0 and (best == null or u.swings < best.swings):
+			best = u
+	return best
+
+
+## Les Provocations d'abord, puis la cible préférée, sinon au hasard.
+func _target(u: CardInst) -> CardInst:
+	var foes := _alive(1 - u.side)
+	if u.id == "boss_assassin":
+		return _max_by(foes, "atk")
+	var taunts := foes.filter(func(f: CardInst) -> bool: return f.taunt)
+	if not taunts.is_empty():
+		return _pick(taunts)
+	var focus := u.focus
+	if focus == "":
+		if u.id == "trex" or (u.id == "sniper" and u.stars >= 5):
+			focus = "faible"
+		elif u.id == "assassin":
+			focus = "fort"
+	if focus == "faible":
+		var weak: CardInst = null
+		for f in foes:
+			if weak == null or f.hp < weak.hp:
+				weak = f
+		return weak
+	if focus == "fort":
+		return _max_by(foes, "atk")
+	return _pick(foes)
+
+
+func _max_by(arr: Array[CardInst], field: String) -> CardInst:
+	var best: CardInst = null
+	for f in arr:
+		if best == null or f.get(field) > best.get(field):
+			best = f
+	return best
 
 
 func _attack(u: CardInst, target: CardInst) -> void:
+	if target == null:
+		return
 	var foes := _alive(1 - u.side)
 	match u.id:
-		"sniper":
-			_shoot(u, target, ceili(u.atk * 0.5))
+		"sniper", "aigle":
+			_shoot(u, target, u.atk + 2 * u.stars)
 		"baron":
-			for i in 2:
+			for i in mini(2 * u.stars, 10):
 				var t := _pick(_alive(1 - u.side))
 				if t:
 					_shoot(u, t, ceili(u.atk * 0.5))
-		"zeus":
-			_ev("bolt", {"a": u.uid, "targets": _uids(foes)})
-			var each := maxi(4, floori(float(u.atk) / foes.size()))
-			for f in foes:
-				_damage(f, each, u)
-		"alien":
+		"assassin":
+			var double := u.stars >= 10 or (u.stars >= 5 and rng.randf() < 0.5)
+			if double:
+				_say(u, "Coup double !")
+			_strike(u, target, u.atk * (2 if double else 1))
+		"megastattam":
+			if u.stars >= 10 or (u.stars >= 5 and u.counter % 2 == 0):
+				_say(u, "MANDALE DIMENSIONNELLE !")
+				_ev("wave", {"a": u.uid, "targets": _uids(foes)})
+				for f in foes:
+					_damage(f, u.atk, u)
+			else:
+				_melee(u, target)
+			u.counter += 1
+		"jason":
+			_say(u, "Patate de Boxeur !")
+			_melee(u, target)
+			if u.stars >= 5:
+				for f in _neighbours(target).slice(0, 1):
+					_damage(f, u.atk, u)
+			if u.stars >= 10:
+				_stun(target)
+		"boss_alien":
 			_ev("wave", {"a": u.uid, "targets": _uids(foes)})
 			for f in foes:
 				_damage(f, u.atk, u)
-		"assassin":
-			var crit := rng.randf() < 0.5
-			if crit:
-				_say(u, "Critique !")
-			_strike(u, target, int(u.atk * 1.5) if crit else u.atk)
-		"jason":
-			var forain := u.counter % 2 == 0
-			_say(u, "Patate de Forain !" if forain else "Patate de Boxeur !")
-			_strike(u, target, u.atk * 2 if forain else u.atk + 3)
-			u.counter += 1
-		"megastattam":
-			_stattam(u, target, foes)
 		_:
 			_melee(u, target)
 	_after_attack(u, target)
@@ -359,74 +534,59 @@ func _shoot(u: CardInst, target: CardInst, n: int) -> void:
 	_damage(target, n, u)
 
 
-func _stattam(u: CardInst, target: CardInst, foes: Array[CardInst]) -> void:
-	match u.counter % 3:
-		0:
-			_say(u, "GIFLE COSMIQUE !")
-			_strike(u, target, u.atk * 2)
-		1:
-			_say(u, "BOURRE-PIF SIDÉRAL !")
-			_ev("attack", {"a": u.uid, "d": target.uid})
-			for f in foes:
-				_damage(f, ceili(u.atk * 0.5), u)
-			_ev("attack_end", {"a": u.uid})
-		2:
-			_say(u, "MANDALE DIMENSIONNELLE !")
-			_buff(target, -floori(target.atk * 0.5), 0)
-			_strike(u, target, u.atk)
-	u.counter += 1
-
-
 func _after_attack(u: CardInst, target: CardInst) -> void:
 	match u.id:
-		"thor":
-			if target.hp > 0 and not target.stunned:
-				target.stunned = true
-				_ev("stun", {"u": target.uid})
-		"mecagodzilla", "dragon":
-			_splash(u, target, int(u.atk * 0.5))
-		"satan":
-			_splash(u, target, int(u.atk * 0.3))
+		"mecagodzilla":
+			_splash(u, target, ceili(u.atk * mini(30 * u.stars, 100) / 100.0))
+		"dragon":
+			_splash(u, target, ceili(u.atk * 0.5))
 		"dino":
-			for f in _alive(1 - u.side):
-				if f != target and absi(f.slot - target.slot) == 1:
-					_damage(f, int(u.atk * 0.5), u)
-		"gorille":
-			var near: CardInst = null
-			for f in _alive(1 - u.side):
-				if f != target and (near == null or absi(f.slot - target.slot) < absi(near.slot - target.slot)):
-					near = f
-			_damage(near, int(u.atk * 0.7), u)
-		"mort":
+			var n := ceili(u.atk * mini(30 * u.stars, 100) / 100.0)
+			for f in _neighbours(target):
+				_damage(f, n, u)
+		"boss_satan":
+			_splash(u, target, ceili(u.atk * 0.3))
+		"boss_thor":
+			_stun(target)
+			for f in _neighbours(target):
+				_stun(f)
+		"boss_mort":
 			var victim := _pick(_alive(1 - u.side).filter(func(f: CardInst) -> bool: return f.hp < f.max_hp))
 			if victim:
 				_say(u, "Ton heure est venue.")
 				_ev("bolt", {"a": u.uid, "targets": [victim.uid]})
-				_damage(victim, victim.hp, u)
+				_damage(victim, victim.hp + 999999, u)
 	# Le reste ne concerne que les attaquants encore debout.
+	if u.side == 0 and _poison:
+		_damage(u, ceili(u.max_hp * 0.1), null, true)
 	if u.hp <= 0:
 		return
-	if u.side == 0 and _power("bete") > 0 and Sets.of(u.id) == "bete":
-		_buff(u, ceili(u.atk * _power("bete") / 100.0), 0)
-	if u == _boss and boss_rule == "ecailles":
-		u.counter += 1
-		if u.counter % 2 == 0:
-			_give_shield(u)
 	match u.id:
-		"vampire", "vlad":
-			_heal(u, u.atk)
-		"croco":
-			_buff(u, u.stars, 0)
-		"golem":
-			u.counter += u.stars
-			_buff(u, u.counter, u.counter)
 		"mecaange":
 			var worst: CardInst = null
-			for a in _alive(u.side):
-				if a.hp < a.max_hp and (worst == null or float(a.hp) / a.max_hp < float(worst.hp) / worst.max_hp):
+			for a in _kin(u.side, "meca"):
+				if a != u and (worst == null or float(a.hp) / a.max_hp < float(worst.hp) / worst.max_hp):
 					worst = a
 			if worst:
-				_heal(worst, u.atk)
+				_give_shield(worst)
+				_give(worst, u, 2, 2)
+		"boss_golem":
+			u.counter += 1
+			_buff(u, ceili(u.atk * 0.15) + u.counter, 0)
+		"boss_dragon":
+			u.counter += 1
+			if u.counter % 2 == 0:
+				_give_shield(u)
+		"boss_arbre":
+			_heal(u, ceili(u.max_hp * 0.1))
+			_summon("n_racine", u.side, u.slot, 1, 1, u)
+		"boss_necro":
+			u.counter += 1
+			if u.counter % 2 == 0:
+				var grow := u.counter / 2
+				var s := _summon("spectre", u.side, u.slot + 1, ceili(u.atk * 0.2 * grow), ceili(u.max_hp * 0.1 * grow), u)
+				if s:
+					_say(u, "Relève-toi !")
 
 
 func _splash(u: CardInst, target: CardInst, n: int) -> void:
@@ -438,152 +598,327 @@ func _splash(u: CardInst, target: CardInst, n: int) -> void:
 		_damage(f, n, u)
 
 
-func _uids(arr: Array) -> Array:
-	return arr.map(func(u: CardInst) -> int: return u.uid)
+func _on_shield_lost(u: CardInst) -> void:
+	match u.id:
+		"robot":
+			_give(u, u, 1, 1)
+		"swat":
+			_give(u, u, 2, 2)
+			if u.stars >= 5 and u.counter == 0:
+				u.counter = 1
+				_give_shield(u)
+	if u.genre() == "meca":
+		for a in _alive(u.side):
+			if a.id == "alien":
+				_give(_pick(_kin(u.side, "meca")), a, 2, 2)
+			elif a.id == "mecafeu":
+				_give(a, a, 3, 3)
 
 
 func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
-	if u == _boss and boss_rule == "rage" and u.counter == 0 and u.hp > 0 and u.hp * 2 < u.max_hp:
-		u.counter = 1
-		_say(u, "ASSEZ !")
-		_buff(u, ceili(u.atk * 0.5), 0)
-		_summon("demon", u.side, u.slot, maxi(6, floori(u.atk / 2.0)), maxi(6, floori(u.max_hp / 6.0)))
+	if reflect:
+		return
+	if u.id == "porkipic":
+		for a in _neighbours(u):
+			_give(a, u, 1, 0)
+	if u != _boss:
+		return
 	match u.id:
-		"geant_glace":
-			if u.hp > 0:
-				_buff(u, 2 * u.stars, 0)
-		"sylvain":
-			if u.hp > 0:
-				_buff(u, 2 * u.stars, 2 * u.stars)
-		"tombe":
-			u.counter += 1
-			_summon("squelette", u.side, u.slot, u.counter * u.stars, u.stars)
-		"porkipic":
-			var t: CardInst = null if reflect else _pick(_alive(1 - u.side))
-			if t:
-				_ev("shot", {"a": u.uid, "d": t.uid})
-				_damage(t, maxi(1, int(u.max_hp * 0.3)), u, true)
-		"moine":
-			u.stored += n
-			u.counter += 1
-			if u.counter >= 3 and not reflect:
-				var total := u.stored + u.atk
-				u.counter = 0
-				u.stored = 0
-				var foes := _alive(1 - u.side)
-				_say(u, "Karma !")
-				_ev("wave", {"a": u.uid, "targets": _uids(foes)})
-				for f in foes:
-					_damage(f, total, u, true)
+		"boss_satan":
+			if u.counter == 0 and u.hp > 0 and u.hp * 2 < u.max_hp:
+				u.counter = 1
+				_say(u, "ASSEZ !")
+				_buff(u, ceili(u.atk * 0.5), 0)
+				for i in 2:
+					_summon("demon", u.side, u.slot + 1, maxi(6, floori(u.atk / 3.0)), maxi(6, floori(u.max_hp / 8.0)), u)
+		"boss_clown":
+			# Un Clown pour chaque quart de PV perdu.
+			var lost := floori((u.max_hp - maxi(u.hp, 0)) * 4.0 / u.max_hp)
+			while u.stored < mini(lost, 3):
+				u.stored += 1
+				_say(u, "Surprise !")
+				var c := _summon("clown", u.side, u.slot + 1, 3, 2, u)
+				if c:
+					c.stars = maxi(1, floori(u.atk / 6.0))
 
 
 # --- Morts ----------------------------------------------------------------------------------
 
 func _resolve_deaths() -> void:
-	while true:
+	var guard := 0
+	while guard < 200:
+		guard += 1
 		var fallen: Array[CardInst] = []
 		for side in 2:
 			for u: CardInst in sides[side]:
-				if u != null and not u.dead and u.hp <= 0:
+				if not u.dead and u.hp <= 0:
 					fallen.append(u)
 		if fallen.is_empty():
 			return
 		for u in fallen:
 			u.dead = true
-			sides[u.side][u.slot] = null
+			sides[u.side].erase(u)
 			_ev("death", {"u": u.uid})
+			_grave[u.side].append(u)
+		for side in 2:
+			_renumber(side)
 		for u in fallen:
 			var k := u.killer
 			if k and not k.dead and k.hp > 0 and k.side != u.side:
+				k.stored += 1
 				_on_kill(k, u)
 			u.killer = null
-			for i in (2 if u.id != "titus" and _has(u.side, "titus") else 1):
+			var times := 1 + u.extra_rale + _amplifier(u.side, "titus")
+			for i in (times if "rale" in Cards.tags(u.id) else 1):
 				_on_death(u)
-			if u.reborn:
-				_revive(u)
-			elif u.side == 0 and _undying > 0 and Sets.of(u.id) == "mort":
-				_undying -= 1
-				_revive(u, ceili(u.max_hp * 0.3))
-			for side in 2:
-				for a in _alive(side):
-					if a.id == "necromancien" and a.uid != u.uid:
-						_buff(a, 2 * a.stars, 2 * a.stars)
-					elif a.id == "croque" and a.side == u.side and a.uid != u.uid:
-						_buff(a, 2 * a.stars, 2 * a.stars)
-					elif a.id == "demon" and a.side != u.side:
-						_buff(a, a.stars, a.stars)
+			_watchers(u)
+			_bring_back(u)
 
 
-func _revive(u: CardInst, hp := 0) -> void:
-	var spot := u.slot
-	if sides[u.side][spot] != null:
-		spot = sides[u.side].find(null)
-		if spot < 0:
-			return
-	var c := u.battle_copy(u.side, spot)
-	c.reborn = false
+## Brann, Titus : un effet de plus par fusion, deux au maximum.
+func _amplifier(side: int, id: String) -> int:
+	var best := 0
+	for u in _alive(side):
+		if u.id == id:
+			best = maxi(best, mini(u.stars, 2))
+	return best
+
+
+func _watchers(u: CardInst) -> void:
+	var side := u.side
+	if u.genre() == "bete":
+		var count := 1
+		if side == 0:
+			beast_deaths += 1
+			if chief and not _beast_seen:
+				count = 3
+			_beast_seen = true
+		var law := Sets.value("bete", int(synergies.get("bete", 0))) * (2 if jungle else 1) if side == 0 else 0
+		for i in count:
+			for a in _alive(side):
+				match a.id:
+					"croco":
+						_give(a, a, 1, 1)
+					"loup_garou":
+						for b in _kin(side, "bete"):
+							_give(b, a, 1, 0)
+						_give(a, a, 1, 1)
+					"ours_alpha":
+						for b in _kin(side, "bete"):
+							_give(b, a, 1, 1)
+					"dragon":
+						_give(a, a, 2, 2)
+			if law > 0:
+				for b in _kin(side, "bete"):
+					_buff(b, law, law)
+	if u.genre() == "mort":
+		if side == 0:
+			undead_deaths += 1
+		for a in _alive(side):
+			if a.id == "croque":
+				_give(a, a, 1, 0)
+			elif a.id == "vlad":
+				a.counter += 1
+	if _boss and _boss.hp > 0 and not _boss.dead:
+		if _boss.id == "boss_titan" and side == _boss.side:
+			_give_shield(_pick(_alive(side).filter(func(a: CardInst) -> bool: return not a.shield)))
+		elif _boss.id == "boss_liche" and side == 0 and not u.id.begins_with("boss_"):
+			var c := CardInst.make(u.id)
+			c.atk = maxi(1, ceili(u.atk / 2.0))
+			c.hp = maxi(1, ceili(u.max_hp / 2.0))
+			c.max_hp = c.hp
+			c.reborn = false
+			c.shield = false
+			if _enter(c, 1, _boss.slot + 1, "summon"):
+				_say(_boss, "Rejoins-moi.")
+
+
+## Renaissance, Nécromancien, Phénix géant : qui revient à la vie.
+func _bring_back(u: CardInst) -> void:
+	if u.id == "boss_phenix" and u.counter < 2:
+		u.counter += 1
+		var again := _revive(u, u.max_hp, true)
+		if again:
+			_say(again, "Je renais !")
+		return
+	if u.reborn:
+		var back := _revive(u, 1)
+		if back and u.id == "phenix":
+			_say(back, "Renaissance !")
+			var dead_beasts: Array = _grave[u.side].filter(func(d: CardInst) -> bool: return d.genre() == "bete" and d != u)
+			for d: CardInst in dead_beasts.slice(maxi(0, dead_beasts.size() - u.stars)):
+				_grave[u.side].erase(d)
+				_revive(d, maxi(1, ceili(d.max_hp / 2.0)))
+		return
+	if u.genre() == "mort":
+		for a in _alive(u.side):
+			if a.id == "necromancien":
+				var left: int = _necro_left.get(a.uid, 2 * a.stars)
+				if left > 0:
+					_necro_left[a.uid] = left - 1
+					_say(a, "Relève-toi !")
+					_grave[u.side].erase(u)
+					_revive(u, 1)
+					return
+
+
+func _revive(u: CardInst, hp: int, keep_reborn := false) -> CardInst:
+	# Une même carte ne revient qu'une fois à la fois : elle quitte le cimetière.
+	_grave[u.side].erase(u)
+	if _alive(u.side).any(func(o: CardInst) -> bool: return o.uid == u.uid):
+		return null
+	var c := u.battle_copy(u.side, u.slot)
+	c.atk = u.atk
+	c.reborn = keep_reborn and u.reborn
 	c.shield = false
-	c.hp = hp if hp > 0 else (c.max_hp if u.id == "phenix" else 1)
-	_enter(c, u.side, spot, "revive")
+	c.counter = u.counter
+	c.hp = mini(hp, c.max_hp)
+	if not _enter(c, u.side, u.slot, "revive"):
+		return null
+	if c.genre() == "mort":
+		for a in _alive(u.side):
+			if a.id == "vampire":
+				_add_plague(u.side, a.stars)
+	return c
 
 
 func _on_kill(u: CardInst, victim: CardInst) -> void:
 	match u.id:
-		"loup_garou":
+		"assassin":
+			_give(u, u, 2, 0)
+		"trex":
+			_give(u, u, 2, 2)
+		"leviathan":
+			_give(u, u, 3, 3)
+		"boss_croco":
+			_heal(u, u.max_hp)
+		"boss_devoreur":
 			_say(u, "Dévoré !")
 			_buff(u, victim.atk, victim.max_hp)
-		"gorille":
-			_buff(u, 5 * u.stars, 0)
-		"trex":
-			_buff(u, 4 * u.stars, 4 * u.stars)
-		"boucher":
-			_buff(u, 2 * u.stars, 2 * u.stars)
 
 
 func _on_death(u: CardInst) -> void:
 	var m := u.stars
-	var foes := _alive(1 - u.side)
+	var side := u.side
+	var at := u.slot
+	var foes := _alive(1 - side)
 	match u.id:
-		"champi":
-			var t := _pick(_alive(u.side))
+		# Humains
+		"martyr":
+			for a in _kin(side, "humain"):
+				_give(a, u, 1, 1)
+		"h_veteran":
+			_loot(u, "spell|humain", m)
+		"kamikaz":
+			var t := _strongest(1 - side)
 			if t:
-				_buff(t, m, m)
-		"bombe", "clown":
-			_ev("blast", {"side": u.side, "slot": u.slot})
-			for f in foes:
-				_damage(f, (3 if u.id == "bombe" else 2) * m, u)
+				_ev("blast", {"side": t.side, "u": t.uid})
+				_damage(t, u.atk * m, u)
+		# Bêtes
+		"chat":
+			for a in _kin(side, "bete"):
+				_give(a, u, 1, 0)
+		"b_louve":
+			for i in 2:
+				_summon("b_louveteau", side, at, m, m, u)
+		"b_hyene":
+			_loot(u, "bete|rale", m)
+		"gorille":
+			for a in _kin(side, "bete"):
+				_give(a, u, 3, 0)
+		"b_serpent":
+			for i in 2:
+				_summon("b_serpenteau", side, at, 3 * m, 3 * m, u)
+		"b_mammouth":
+			for a in _kin(side, "bete"):
+				_give(a, u, 3, 3)
+		# Nature
+		"n_graine":
+			_add_forest(u, 1, 0)
+		"sapin":
+			var v := amount(u, 2, 2)
+			_summon("arbre", side, at, 1 + v.x, 1 + v.y, u)
+		"n_ecureuil":
+			_loot(u, "arbre", m)
+		"sylvain":
+			var v := amount(u, 3, 3)
+			for i in 2:
+				_summon("arbre", side, at, 1 + v.x, 1 + v.y, u)
+		"n_marais":
+			_loot(u, "nature|", m)
+		"n_cerf":
+			_add_forest(u, 3, 3)
+		"dieu_nature":
+			for i in 3:
+				_summon("arbre", side, at, 1, 1, u)
+		# Morts-vivants
+		"tombe":
+			_summon("squelette", side, at, m, m, u)
 		"main":
+			_add_plague(side, m)
+		"box":
+			_summon("clown", side, at, 2 * m, 2 * m, u)
+		"zombie":
+			_summon("zombie2", side, at, m, m, u)
+		"zombie2":
+			_summon("zombie3", side, at, 1, 1, u)
+		"clown":
+			_ev("blast", {"side": side, "u": u.uid})
+			for f in foes:
+				_damage(f, 2 * m, u)
+		"liche":
+			for i in 2:
+				_summon("spectre", side, at, 2 * m, 2 * m, u)
+		"boucher":
 			var t := _pick(foes)
 			if t:
 				_ev("shot", {"a": u.uid, "d": t.uid})
-				_damage(t, 3 * m, u)
-		"box":
-			_summon("clown", u.side, u.slot, 3 * m, 3 * m)
-		"paladin":
-			for a in _alive(u.side):
-				if Sets.of(a.id) == "humain":
-					_give_shield(a)
-		"kamikaz":
-			var t := _pick(foes)
-			if t:
-				_ev("blast", {"side": t.side, "slot": t.slot})
-				_damage(t, u.atk, u)
-		"martyr":
-			for a in _alive(u.side):
-				_buff(a, 3 * m, 3 * m)
+				_damage(t, u.atk * m, u)
+		"demon":
+			_add_plague(side, 2 * m)
+		"m_banshee":
+			_loot(u, "mort|", m)
+		"m_cavalier":
+			var c := _summon("m_destrier", side, at, 4 * m, 4 * m, u)
+			if c:
+				c.reborn = true
+		"vlad":
+			_add_plague(side, m * floori(u.counter / 3.0))
+		"m_faucheuse":
+			_add_plague(side, 2 * m)
+			if not _reaper_used[side]:
+				_reaper_used[side] = true
+				var dead: Array = _grave[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d != u)
+				for d: CardInst in dead:
+					_grave[side].erase(d)
+					var back := _revive(d, 1)
+					if back and d == dead[0]:
+						_say(back, "La Faucheuse m'a rappelé.")
+		# Mécas
+		"bombe":
+			_ev("blast", {"side": side, "u": u.uid})
+			for f in foes:
+				_damage(f, 3 * m, u)
 		"dogmeca":
-			_summon("robot", u.side, u.slot, 2 * m, m)
-		"liche":
+			var c := _summon("robot", side, at, 2 * m, 2 * m, u)
+			_give_shield(c)
+		"k_drone":
+			_give(_pick(_kin(side, "meca")), u, 2, 2)
+		"k_mine":
+			var t := _strongest(1 - side)
+			if t:
+				_ev("shot", {"a": u.uid, "d": t.uid})
+				_damage(t, 6 * m, u)
+		"k_tank":
 			for i in 2:
-				_summon("spectre", u.side, u.slot, 3 * m, 3 * m)
-		"dieu_nature":
-			for i in 4:
-				_summon("arbre", u.side, u.slot, 4 * m, 4 * m)
-		"zombie":
-			for i in 3:
-				_summon("zombie2", u.side, u.slot, maxi(1, floori(u.atk / 3.0)), maxi(1, floori(u.max_hp / 4.0)))
-		"zombie2":
-			_summon("zombie3", u.side, u.slot, 1, 1)
-		"satan":
-			for i in 2:
-				_summon("demon", u.side, u.slot, maxi(6, floori(u.atk / 2.0)), maxi(6, floori(u.max_hp / 5.0)))
+				_give_shield(_summon("robot", side, at, 3 * m, 3 * m, u))
+		# Sorciers et neutres
+		"w_familier", "x_colporteur":
+			_loot(u, "spell|", m)
+		"w_erudit":
+			_loot(u, "spell|", 2 * m)
+		"x_mineur":
+			if side == 0:
+				gold_next += m
+		"x_urne":
+			_loot(u, "|rale", m)

@@ -1,7 +1,7 @@
 class_name Sets
 extends RefCounted
-## Les sets de cartes (genres) et leurs synergies. Une partie n'utilise que 2 ou 3 sets, plus
-## les neutres. La synergie compte les serviteurs du genre posés sur le plateau.
+## Les sets de cartes (genres) et leurs synergies. Une partie utilise 1, 2 ou 3 sets, plus les
+## neutres. La synergie compte les serviteurs du genre posés sur le plateau.
 
 const STEPS := [2, 4, 6]
 
@@ -9,56 +9,68 @@ const STEPS := [2, 4, 6]
 const LIST := {
 	"humain": {
 		"name": "Humains", "icon": "person", "color": Color("f0c27a"), "art": "paladin",
-		"desc": "Armes, discipline et coups fourrés.", "power": "Discipline",
-		"synergy": "Début du combat : vos Humains gagnent +{v} % ATQ et PV.", "values": [15, 30, 50],
-		"cards": ["sniper", "chope", "forgeron", "assassin", "swat", "martyr", "kamikaz", "jason", "clone", "moine", "megastattam", "paladin", "baron"],
+		"desc": "De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.", "power": "Discipline",
+		"synergy": "Les bonus d'ATQ et de PV reçus par vos Humains sont augmentés de {v} % par niveau de fusion de vos Humains posés.", "values": [3, 6, 10],
 	},
 	"bete": {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",
-		"desc": "Des crocs, des griffes, aucun calme.", "power": "Frénésie",
-		"synergy": "Une Bête gagne +{v} % ATQ après chacune de ses attaques.", "values": [15, 30, 50],
-		"cards": ["chat", "croco", "ours", "lion", "cameleon", "porkipic", "ours_alpha", "rhyno", "trex", "leviathan", "gorille", "loup_garou"],
+		"desc": "Faibles seules, redoutables ensemble : chaque mort renforce la meute.", "power": "Loi de la meute",
+		"synergy": "En combat, chaque Bête qui meurt donne +{v}/+{v} à toutes vos autres Bêtes, pour toute la partie.", "values": [1, 2, 4],
 	},
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
-		"desc": "Lente au départ, immense à la fin.", "power": "Croissance",
-		"synergy": "Début du tour : votre Nature gagne +{v}/+{v}, pour toute la partie.", "values": [1, 2, 4],
-		"cards": ["champi", "nuage", "bonzai", "sapin", "arbre", "golem", "chamane", "vague", "sylvain", "chene", "dieu_nature", "geant_glace"],
+		"desc": "Lente au début : la Forêt fait grandir tous vos Arbres.", "power": "Germination",
+		"synergy": "Début du tour : {v} % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.", "values": [25, 50, 100],
 	},
 	"mort": {
 		"name": "Morts-vivants", "icon": "skull", "color": Color("b7a2e8"), "art": "liche",
-		"desc": "Mourir n'est qu'un début.", "power": "Sans repos",
-		"synergy": "En combat, vos {v} premiers Morts-vivants tombés se relèvent avec 30 % de leurs PV.", "values": [1, 2, 4],
-		"cards": ["tombe", "main", "box", "clown", "boucher", "croque", "liche", "vampire", "necromancien", "zombie", "vlad"],
+		"desc": "Des râles, des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
+		"synergy": "En combat, vos Morts-vivants gagnent +{v} % d'ATQ.", "values": [20, 40, 80],
 	},
 	"meca": {
 		"name": "Mécas", "icon": "chip", "color": Color("7fc8ff"), "art": "mecafeu",
-		"desc": "De l'acier, des boucliers et du feu.", "power": "Blindage",
-		"synergy": "Début du combat : {v} de vos Mécas reçoivent un Bouclier.", "values": [1, 3, 7],
-		"cards": ["robot", "aigle", "bombe", "dogmeca", "demolisseur", "dino", "photocopieuse", "mecagodzilla", "mecafeu", "mecaange", "alien"],
+		"desc": "Un peu de tout : de bonnes stats, des Boucliers et des râles.", "power": "Assemblage",
+		"synergy": "Début du combat : vos Mécas gagnent +{v} % d'ATQ et de PV.", "values": [10, 20, 40],
 	},
-	"mythe": {
-		"name": "Mythes", "icon": "spark", "color": Color("ffd75a"), "art": "zeus",
-		"desc": "Dieux, démons et sortilèges.", "power": "Foudre divine",
-		"synergy": "Début du combat : la foudre inflige {v} % de l'ATQ de vos Mythes à chaque ennemi.", "values": [10, 20, 35],
-		"cards": ["feu_follet", "grimoire", "naga", "demon", "ifrit", "genie", "zeus", "poseidon", "dragon", "thor", "phenix"],
+	"sorcier": {
+		"name": "Sorciers", "icon": "spark", "color": Color("ffd75a"), "art": "zeus",
+		"desc": "Rien en combat : des sorts, de l'or et de très grosses stats.", "power": "Arcanes",
+		"synergy": "Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de {v} %.", "values": [20, 50, 100],
 	},
 }
 
-## Invocations et ennemis qui appartiennent aussi à un genre.
-const EXTRA := {"squelette": "mort", "spectre": "mort", "zombie2": "mort", "zombie3": "mort", "satan": "mythe", "mort": "mort"}
+## Anciens noms, pour les sauvegardes.
+const RENAMED := {"mythe": "sorcier"}
 
-static var _of := {}
+static var _cards := {}
 
 
 ## Genre d'une carte, ou "" pour une neutre.
 static func of(id: String) -> String:
-	if _of.is_empty():
-		_of = EXTRA.duplicate()
-		for s: String in LIST:
-			for c: String in LIST[s]["cards"]:
-				_of[c] = s
-	return _of.get(id, "")
+	return Cards.genre(id) if Cards.exists(id) else ""
+
+
+## Serviteurs du set vendus à la taverne, du niveau 1 au niveau 8.
+static func cards(id: String) -> Array:
+	if not _cards.has(id):
+		var out: Array = Cards.minions(1, 8, [id], false)
+		out.sort_custom(func(a: String, b: String) -> bool: return Cards.tier(a) < Cards.tier(b))
+		_cards[id] = out
+	return _cards[id]
+
+
+static func spells(id: String) -> Array:
+	return Cards.SPELLS.keys().filter(func(s: String) -> bool: return Cards.genre(s) == id)
+
+
+## Garde les sets connus, en traduisant les anciens noms.
+static func clean(list: Array) -> Array:
+	var out := []
+	for s: Variant in list:
+		var k: String = RENAMED.get(str(s), str(s))
+		if LIST.has(k) and not k in out:
+			out.append(k)
+	return out
 
 
 ## Palier atteint avec n serviteurs : 0 (aucun) à 3.

@@ -17,24 +17,19 @@ const DIFFICULTIES := {
 
 const CHAPTERS := [
 	{"name": "Le Cimetière", "color": Color("6f9a4e"),
-		"intro": "Les tombes s'ouvrent une à une et la taverne est la dernière lumière du village. Le Boucher rôde derrière les grilles. Il a faim, et il a entendu parler de votre équipe."},
+		"intro": "Les tombes s'ouvrent une à une et la taverne est la dernière lumière du village. Quelque chose rôde derrière les grilles du cimetière. Il a faim, et il a entendu parler de votre équipe."},
 	{"name": "Les Terres Gelées", "color": Color("4f94b8"),
-		"intro": "Le Boucher gardait une carte, dessinée sur une peau. Elle mène au nord, là où les loups hurlent même en plein jour. Au bout du chemin, une montagne respire."},
+		"intro": "Le premier gardien tenait une carte, dessinée sur une peau. Elle mène au nord, là où les loups hurlent même en plein jour. Au bout du chemin, une montagne respire."},
 	{"name": "La Forge", "color": Color("c9782f"),
-		"intro": "Sous la glace du Géant brûlait une forge. On y fabrique des armes pour une guerre que personne n'a déclarée. Un Dragon en surveille l'entrée."},
+		"intro": "Sous la glace brûlait une forge. On y fabrique des armes pour une guerre que personne n'a déclarée. Un monstre ancien en surveille l'entrée."},
 	{"name": "Les Enfers", "color": Color("b3342a"),
-		"intro": "Le Dragon n'était que le portier. Derrière la dernière porte, Satan vous attend avec un contrat et un très mauvais sourire. Personne n'est jamais remonté pour raconter la suite."},
+		"intro": "Ce monstre n'était que le portier. Derrière la dernière porte, Satan vous attend avec un contrat et un très mauvais sourire. Personne n'est jamais remonté pour raconter la suite."},
 ]
 
 const ENDING := "Satan pose sa hache et vous tend les clés de la taverne. « Prenez-la. Le loyer est infernal. » Au village, on refait déjà la fête."
 
-## Mécanique propre à chaque boss, appliquée dans combat_sim.gd.
-const BOSS_RULES := {
-	5: ["crochet", "Crochet", "Il commence le combat en attrapant votre serviteur le plus faible, et le frappe sans riposte."],
-	10: ["blizzard", "Blizzard", "Il gèle vos deux plus gros attaquants : ils sautent leur première attaque."],
-	15: ["ecailles", "Écailles", "Il commence avec un Bouclier et le retrouve toutes les deux attaques."],
-	20: ["rage", "Rage infernale", "Sous la moitié de ses PV, il gagne 50 % d'ATQ et appelle un Démon."],
-}
+## Manche: moment de la partie d'où vient son boss. Satan ferme toujours la campagne.
+const BOSS_TURNS := {5: "debut", 10: "milieu", 15: "fin", 20: "dernier"}
 
 ## [nom, équipe]. Dans les manches de boss, la créature marquée "!" est le boss.
 const LIST := [
@@ -42,22 +37,22 @@ const LIST := [
 	["Tombes ouvertes", ["zombie2", "squelette"]],
 	["Les Fossoyeurs", ["zombie2", "zombie3", "zombie2"]],
 	["La Crypte", ["spectre", "squelette", "spectre"]],
-	["Le Boucher", ["clown", "!boucher", "zombie2"]],
+	["Le Gardien du Cimetière", ["clown", "!", "zombie2"]],
 	["La Meute", ["loup_garou", "loup_garou", "spectre"]],
 	["Pleine Lune", ["loup_garou", "loup_garou", "loup_garou", "clown"]],
 	["Nuit sans Fin", ["vampire", "spectre", "loup_garou", "vampire"]],
 	["Le Blizzard", ["vampire", "liche", "loup_garou", "spectre"]],
-	["Le Géant de Glace", ["vampire", "!geant_glace", "loup_garou"]],
+	["Le Seigneur du Nord", ["vampire", "!", "loup_garou"]],
 	["Cendres", ["phenix", "baron", "phenix", "clown"]],
-	["Invasion", ["baron", "alien", "clown", "alien"]],
+	["Invasion", ["baron", "mecagodzilla", "clown", "dino"]],
 	["Rites funéraires", ["zombie", "necromancien", "zombie", "liche"]],
-	["Le Tonnerre", ["thor", "phenix", "thor", "vampire"]],
-	["Le Dragon", ["demon", "!dragon", "demon", "phenix"]],
+	["Le Tonnerre", ["k_tank", "phenix", "leviathan", "vampire"]],
+	["Le Portier de la Forge", ["demon", "!", "demon", "phenix"]],
 	["Les Damnés", ["demon", "zombie", "vampire", "demon", "clown"]],
 	["La Cour des Ombres", ["vlad", "spectre", "baron", "vampire", "vlad"]],
-	["Légion", ["demon", "necromancien", "demon", "alien", "demon"]],
-	["L'Avant-garde", ["demon", "vlad", "alien", "thor", "liche", "demon"]],
-	["Satan", ["demon", "vlad", "!satan", "necromancien", "demon"]],
+	["Légion", ["demon", "necromancien", "demon", "mecagodzilla", "demon"]],
+	["L'Avant-garde", ["demon", "vlad", "dino", "leviathan", "liche", "demon"]],
+	["Satan", ["demon", "vlad", "!", "necromancien", "demon"]],
 ]
 
 ## Force d'une créature ordinaire à chaque manche.
@@ -70,30 +65,34 @@ static func chapter(turn: int) -> int:
 
 
 static func is_boss(turn: int) -> bool:
-	return turn % 5 == 0
+	return BOSS_TURNS.has(turn)
 
 
-static func round_name(turn: int) -> String:
+static func boss(turn: int, seed_value: int) -> String:
+	return Bosses.pick(BOSS_TURNS[turn], 0, seed_value) if is_boss(turn) else ""
+
+
+static func round_name(turn: int, seed_value := -1) -> String:
+	if is_boss(turn) and seed_value >= 0:
+		return Bosses.LIST[boss(turn, seed_value)]["name"]
 	return LIST[clampi(turn, 1, ROUNDS) - 1][0]
 
 
 ## Créature mise en avant : le boss, sinon la première de l'équipe.
-static func lead(turn: int) -> String:
-	var ids: Array = LIST[clampi(turn, 1, ROUNDS) - 1][1]
-	for id: String in ids:
-		if id.begins_with("!"):
-			return id.trim_prefix("!")
-	return ids[0]
+static func lead(turn: int, seed_value := 0) -> String:
+	if is_boss(turn):
+		return boss(turn, seed_value)
+	return LIST[clampi(turn, 1, ROUNDS) - 1][1][0]
 
 
-static func team(turn: int, difficulty: String) -> Array[CardInst]:
+static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var power: float = DIFFICULTIES[difficulty]["power"]
 	for raw: String in LIST[t][1]:
-		var boss := raw.begins_with("!")
-		var id := raw.trim_prefix("!")
-		var atk: float = ATK[t] * power * (1.25 if boss else 1.0) * (0.5 if id == "alien" else 1.0)
-		var hp: float = HP[t] * power * (3.4 if boss else 1.0)
+		var big := raw.begins_with("!")
+		var id := boss(turn, seed_value) if big else raw
+		var atk: float = ATK[t] * power * (1.25 if big else 1.0)
+		var hp: float = HP[t] * power * (3.4 if big else 1.0)
 		out.append(Waves._enemy(id, maxi(1, roundi(atk)), maxi(1, roundi(hp))))
 	return out

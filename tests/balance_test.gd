@@ -26,6 +26,7 @@ func _ready() -> void:
 		if a.begins_with("--sets="):
 			sets = a.trim_prefix("--sets=").split(",")
 	Game.autosave = false
+	Game.auto_aim = true
 	for h: String in Heroes.LIST:
 		var reached := []
 		var wins := 0
@@ -121,11 +122,15 @@ func _deploy() -> void:
 			continue
 		if c.is_spell():
 			var t: CardInst = null
-			for m in Game.minions_on_board():
+			for m in Game.spell_targets(c):
 				if t == null or _value(m) > _value(t):
 					t = m
+			if c.id in ["m_offrande", "w_sacrifice"]:
+				t = _weakest()
 			if not Cards.needs_target(c.id) or t:
 				Game.cast(c, t)
+			elif Game.hand.size() > 6:
+				Game.sell(c)
 			continue
 		if not Game.board.has(null):
 			var w := _weakest()

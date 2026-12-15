@@ -42,7 +42,7 @@ func _ready() -> void:
 	elif not Profile.marathon.is_empty():
 		mara = "Record : %s points" % UiKit.short(int(Profile.marathon[0]["score"]))
 	_tile(row, "mort", "Marathon", mara, "infinite", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
-	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size()), "book",
+	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size() + Bosses.LIST.size()), "book",
 		func() -> void: Main.I.go("collection"))
 
 	var bar := HBoxContainer.new()
@@ -115,5 +115,4 @@ func _survival() -> void:
 
 func _new_survival() -> void:
 	Main.I.next_mode = "survie"
-	Main.I.next_sets = Profile.random_sets()
-	Main.I.go("heroes")
+	Main.I.go("sets")

@@ -10,7 +10,7 @@ const START_HEROES := ["raph", "sultan", "gingerina", "vlady"]
 ## niveau : [type, id]. Types : "set", "hero", "board", "perk".
 const REWARDS := {
 	2: ["hero", "leo"], 3: ["set", "mort"], 4: ["hero", "lucky"], 5: ["set", "meca"],
-	6: ["board", "mousse"], 7: ["hero", "kaito"], 8: ["set", "mythe"], 9: ["hero", "sylva"],
+	6: ["board", "mousse"], 7: ["hero", "kaito"], 8: ["set", "sorcier"], 9: ["hero", "sylva"],
 	10: ["board", "braise"], 11: ["hero", "mira"], 12: ["hero", "tek"], 13: ["board", "glace"],
 	14: ["hero", "morgane"], 15: ["hero", "mortis"], 16: ["hero", "djinn"], 17: ["hero", "shen"],
 	18: ["board", "abysse"], 19: ["perk", "bourse"], 20: ["board", "or"],

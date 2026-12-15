@@ -39,6 +39,8 @@ var _flash := 0.0
 var _pulse := {"atk": 1.0, "hp": 1.0}
 var _move: Tween
 var _pop: Tween
+## Retournement à part : un zoom ou un rebond ne doit jamais l'interrompre (carte restée de dos).
+var _flip: Tween
 
 
 static func make(c: CardInst, width: float) -> CardView:
@@ -120,7 +122,7 @@ func sync() -> void:
 		style = "spell"
 	elif card.stars > 1:
 		style = "gold"
-	elif card.foe or Cards.TOKENS.has(card.id):
+	elif card.foe or Cards.is_token(card.id):
 		style = "enemy"
 	_frame.texture = UiKit.tex("frame_" + style)
 	redraw()
@@ -176,6 +178,7 @@ func flash(color: Color, strength := 0.75, time := 0.28) -> void:
 
 
 func pop(amount := 1.18) -> void:
+	_end_flip()
 	if _pop:
 		_pop.kill()
 	scale = Vector2.ONE * amount
@@ -184,10 +187,19 @@ func pop(amount := 1.18) -> void:
 
 
 func zoom(to: float, time := 0.12) -> void:
+	_end_flip()
 	if _pop:
 		_pop.kill()
 	_pop = create_tween()
 	_pop.tween_property(self, "scale", Vector2.ONE * to, time).set_ease(Tween.EASE_OUT)
+
+
+## Un retournement en cours se termine tout de suite : la carte montre sa face.
+func _end_flip() -> void:
+	if _flip and _flip.is_valid():
+		_flip.kill()
+	_flip = null
+	show_front()
 
 
 func raise(to: float, time := 0.14) -> void:
@@ -200,14 +212,21 @@ func flip_in(delay := 0.0) -> void:
 	_over.visible = false
 	if _pop:
 		_pop.kill()
-	_pop = create_tween()
-	_pop.tween_interval(delay + 0.12)
-	_pop.tween_property(self, "scale", Vector2(0.02, 1.08), 0.11).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	_pop.tween_callback(func() -> void:
-		_back.visible = false
-		_over.visible = true
-		Sfx.play("place", -12.0, 1.5))
-	_pop.tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _flip:
+		_flip.kill()
+	_flip = create_tween()
+	_flip.tween_interval(delay + 0.12)
+	_flip.tween_property(self, "scale", Vector2(0.02, 1.08), 0.11).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	_flip.tween_callback(show_front)
+	_flip.tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func show_front() -> void:
+	if not _back.visible:
+		return
+	_back.visible = false
+	_over.visible = true
+	Sfx.play("place", -12.0, 1.5)
 
 
 func glide(to: Vector2, time := 0.24, rot := 0.0, delay := 0.0) -> void:
@@ -326,7 +345,7 @@ func _draw_over() -> void:
 		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
 	_text(card.title(), Vector2(w * 0.5, h * 0.7335), int(15.5 * k), UiKit.TEXT, w * 0.8)
 	var genre := Sets.of(card.id)
-	if not card.foe and not Cards.TOKENS.has(card.id):
+	if not card.foe and not Cards.is_token(card.id):
 		_gem("tier", Vector2(15, 15) * k, 17 * k)
 		_text(str(Cards.tier(card.id)), Vector2(15, 15) * k, int(17 * k), Color.WHITE)
 		if genre != "":
@@ -334,7 +353,11 @@ func _draw_over() -> void:
 			_over.draw_circle(at, 14 * k, Color("d9a441"), true, -1, true)
 			_over.draw_circle(at, 12 * k, Color(0.09, 0.04, 0.02), true, -1, true)
 			UiKit.draw_icon(_over, Sets.LIST[genre]["icon"], at, 9 * k, Sets.LIST[genre]["color"])
-	if card.stars > 1:
+	if card.stars > 5:
+		UiKit.draw_icon(_over, "star", Vector2(w * 0.5 - 16 * k, h * 0.635), 12 * k, Color("3a1c00"))
+		UiKit.draw_icon(_over, "star", Vector2(w * 0.5 - 16 * k, h * 0.635), 9.5 * k, UiKit.GOLD)
+		_text(str(card.stars), Vector2(w * 0.5 + 9 * k, h * 0.635), int(17 * k), UiKit.GOLD)
+	elif card.stars > 1:
 		for i in card.stars:
 			var x := w * 0.5 + (i - (card.stars - 1) * 0.5) * 21 * k
 			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 12 * k, Color("3a1c00"))
@@ -354,8 +377,13 @@ func _draw_over() -> void:
 			"cri": icons.append(["bolt", UiKit.GOLD])
 			"rale": icons.append(["skull", Color("efe6da")])
 			"tour": icons.append(["hourglass", UiKit.NEON_BRIGHT])
+			"fin": icons.append(["flag", Color("ffb35c")])
 	if reborn:
 		icons.append(["cycle", UiKit.GOOD])
+	if card.taunt:
+		icons.append(["shield", Color("ffcf6a")])
+	if card.focus != "":
+		icons.append(["target", UiKit.BAD])
 	for i in icons.size():
 		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * k, h * 0.862)
 		_over.draw_circle(at, 10 * k, Color(0.06, 0.02, 0, 0.82), true, -1, true)
@@ -388,6 +416,6 @@ func _stat(at: Vector2, value: int, stat: String, k: float) -> void:
 	var color := Color.WHITE
 	if stat == "hp" and value < max_hp:
 		color = Color("ffb0a0")
-	elif card.stars == 1 and not card.foe and not Cards.TOKENS.has(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
+	elif card.stars == 1 and not card.foe and not Cards.is_token(card.id) and value > int(Cards.row(card.id)[1 if stat == "atk" else 2]):
 		color = Color("8dff9f")
 	_text(UiKit.short(maxi(0, value)), at + Vector2(0, k), int(25 * k * p), color, r * 1.45)

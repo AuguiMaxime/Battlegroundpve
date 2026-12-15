@@ -9,10 +9,20 @@ var id := ""
 var atk := 0
 var hp := 0
 var max_hp := 0
+## Niveau de fusion, de 1 à l'infini.
 var stars := 1
 var cost := 0
 var shield := false
 var reborn := false
+var taunt := false
+## Cible préférée : "" (au hasard), "faible" (le moins de PV) ou "fort" (le plus d'ATQ).
+var focus := ""
+## Tours passés sur le plateau (Tirelire).
+var turns := 0
+## Râles en plus au prochain combat (Dernier Souffle, Court-Circuit).
+var extra_rale := 0
+## Carte créée par une autre carte : elle n'en crée pas à son tour.
+var made := false
 
 # État de combat (remis à zéro à chaque copie)
 var side := 0
@@ -23,7 +33,10 @@ var foe := false
 var stunned := false
 var counter := 0
 var stored := 0
+var swings := 0
 var killer: CardInst = null
+## Carte d'origine sur le plateau du joueur, pour lui rendre ses gains après le combat.
+var origin := 0
 
 
 static func make(card_id: String) -> CardInst:
@@ -36,8 +49,10 @@ static func make(card_id: String) -> CardInst:
 		c.atk = Cards.row(card_id)[1]
 		c.hp = Cards.row(card_id)[2]
 		c.max_hp = c.hp
-		c.shield = "bouclier" in Cards.tags(card_id)
-		c.reborn = "renaissance" in Cards.tags(card_id)
+		var t := Cards.tags(card_id)
+		c.shield = "bouclier" in t
+		c.reborn = "renaissance" in t
+		c.taunt = "provocation" in t
 	return c
 
 
@@ -53,9 +68,13 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.cost = cost
 	c.shield = shield
 	c.reborn = reborn
+	c.taunt = taunt
+	c.focus = focus
+	c.extra_rale = extra_rale
 	c.side = on_side
 	c.slot = at_slot
 	c.foe = foe
+	c.origin = uid if on_side == 0 else 0
 	return c
 
 
@@ -64,7 +83,11 @@ func is_spell() -> bool:
 
 
 func title() -> String:
-	return Cards.card_name(id)
+	return Cards.title_at(id, stars)
+
+
+func genre() -> String:
+	return Cards.genre(id)
 
 
 func buff(a: int, h: int) -> void:
@@ -74,10 +97,18 @@ func buff(a: int, h: int) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {
-		"id": id, "atk": atk, "hp": max_hp, "stars": stars,
-		"cost": cost, "shield": shield, "reborn": reborn,
-	}
+	var d := {"id": id, "atk": atk, "hp": max_hp, "stars": stars, "cost": cost, "shield": shield, "reborn": reborn}
+	if taunt:
+		d["taunt"] = true
+	if focus != "":
+		d["focus"] = focus
+	if turns > 0:
+		d["turns"] = turns
+	if extra_rale > 0:
+		d["extra_rale"] = extra_rale
+	if made:
+		d["made"] = true
+	return d
 
 
 static func from_dict(d: Variant) -> CardInst:
@@ -91,4 +122,9 @@ static func from_dict(d: Variant) -> CardInst:
 	c.cost = int(d.get("cost", c.cost))
 	c.shield = bool(d.get("shield", false))
 	c.reborn = bool(d.get("reborn", false))
+	c.taunt = bool(d.get("taunt", c.taunt))
+	c.focus = str(d.get("focus", ""))
+	c.turns = int(d.get("turns", 0))
+	c.extra_rale = int(d.get("extra_rale", 0))
+	c.made = bool(d.get("made", false))
 	return c

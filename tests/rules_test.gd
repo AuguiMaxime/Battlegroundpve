@@ -1,5 +1,5 @@
 extends Node
-## Vérifie les règles, en particulier les effets qui ne marchaient pas dans l'ancien jeu.
+## Vérifie les règles : fusion, Puissance, Forêt, Fléau, cris, fins de tour, combats et boss.
 ##   godot --headless --path . res://tests/rules_test.tscn
 
 var _fails := 0
@@ -7,10 +7,14 @@ var _fails := 0
 
 func _ready() -> void:
 	Game.autosave = false
-	_tavern()
+	_fusion()
+	_power()
+	_cries()
+	_turns()
+	_economy()
 	_combat()
-	_sets()
-	_marathon()
+	_bosses()
+	_modes()
 	_every_card()
 	_synergy_fuzz()
 	print("Tout est bon" if _fails == 0 else "%d échec(s)" % _fails)
@@ -22,197 +26,142 @@ func _expect(ok: bool, what: String) -> void:
 	_fails += int(not ok)
 
 
+func _fresh(sets: Array = []) -> void:
+	Game.auto_aim = false
+	Game.new_run("raph", "survie", "moyen", sets)
+	Game.shop = []
+	Game.gold = 100
+
+
 func _put(id: String, slot: int) -> CardInst:
-	var c := CardInst.make(id)
+	var c := Game._new_card(id)
 	Game.board[slot] = c
 	return c
 
 
-func _play(id: String) -> CardInst:
-	var c := CardInst.make(id)
+func _hand(id: String) -> CardInst:
+	var c := Game._new_card(id)
 	Game.hand.append(c)
-	Game.play_minion(c)
 	return c
 
 
-func _cast(id: String, target: CardInst = null) -> void:
-	var c := CardInst.make(id)
-	Game.hand.append(c)
-	Game.cast(c, target)
+func _fusion() -> void:
+	_fresh()
+	for i in 3:
+		Game._add("chat")
+	var f: Array = Game.hand.filter(func(c: CardInst) -> bool: return c.id == "chat")
+	_expect(f.size() == 1 and f[0].stars == 2 and Game.gold == 103, "trois copies fusionnent au niveau 2, avec 3 or")
+	var uid: int = f[0].uid
+	Game._add("chat")
+	f = Game.hand.filter(func(c: CardInst) -> bool: return c.id == "chat")
+	_expect(f.size() == 1 and f[0].stars == 3 and f[0].uid == uid, "une copie de plus fait monter d'un niveau")
+	_fresh()
+	var h := _put("sniper", 0)
+	var before := h.atk
+	Game._level_up(h, 4)
+	_expect(h.stars == 5 and h.atk > before * 2 and h.title() == "Tireur d'Élite", "un Humain évolue au niveau 5")
 
 
-func _tavern() -> void:
-	Game.new_run("raph")
-	_expect(Game.gold == 3 and Game.shop.size() == 3 and Game.shop_spell != null, "départ : 3 or, 3 serviteurs et 1 sort")
-	var ours := _put("ours", 0)
-	_put("gobelin", 1)
-	_put("photocopieuse", 2)
-	Game.last_outcome = "win"
-	Game.end_combat()
-	_expect(ours.atk == 5 and ours.max_hp == 4, "Ours gagne +2/+2 au début du tour")
-	_expect(Game.gold == Game.max_gold() + 1, "Gobelin donne +1 or au début du tour")
-	_expect(Game.hand.size() == 1 and Game.hand[0].is_spell(), "Photocopieuse ajoute un sort")
-
-	Game.new_run("raph")
-	var ally := _put("golem", 0)
-	_put("brann", 1)
-	_play("heraut")
-	_expect(ally.atk == 4 and ally.max_hp == 9, "Brann double le cri de guerre du Héraut")
-	_play("genie")
-	_expect(Game.choices.size() == 2 and Game.choices[0]["kind"] == "wish", "Génie propose ses souhaits (deux fois avec Brann)")
-	var g := Game.gold
-	Game.choose("w_gold")
-	_expect(Game.gold == g + 6 and Game.choices.size() == 1, "le souhait Richesse donne 6 or")
-
-	Game.new_run("raph")
-	_play("arbre")
-	var tree: CardInst = Game._add("arbre")
-	_expect(tree.atk == 5, "un Arbre joué renforce les suivants de +4/+4")
-	Game.play_minion(tree)
-	Game._add("arbre")
-	var fused: CardInst = Game.hand[0]
-	_expect(fused.stars == 2 and fused.atk == 1 + 5 + 9 + 10, "fusion d'Arbres : somme et +10")
-
-	Game.new_run("raph")
-	Game.gold = Game.max_gold()
-	_cast("s_canard")
-	_expect(Game.gold == 5, "l'or des sorts n'est plus perdu quand la bourse est pleine")
-	var t := _put("robot", 0)
-	_cast("s_buff_double")
-	_cast("s_benediction", t)
-	_expect(t.atk == 4 and t.max_hp == 3, "les Sérums renforcent les sorts de bonus")
-	_cast("s_metamorphose", t)
-	_expect(Cards.tier(Game.board[0].id) == 2 and Game.board[0].atk == Cards.row(Game.board[0].id)[1] + 2, "Métamorphose garde les bonus")
-	_cast("s_temple")
-	_expect(Game.level == 8, "le Temple ouvre la taverne de niveau 8")
-	for i in 20:
-		Game._add("chat" if i % 2 else "robot")
-	_expect(Game.hand.size() <= Game.HAND, "la main ne déborde jamais")
-	Game.hp = 1
-	Game.last_outcome = "lose"
-	_expect(Game.end_combat() == "over", "le dernier cœur perdu termine la partie")
-	Game.new_run("sultan")
-	Game.turn = Waves.FINAL_TURN
-	Game.last_outcome = "lose"
-	Game.end_combat()
-	_expect(Game.turn == Waves.FINAL_TURN and Game.hp == 4, "perdre contre Satan : un cœur en moins et on retente")
-	Game.last_outcome = "win"
-	_expect(Game.end_combat() == "victory" and Game.over and Game.won and Game.turn == 15, "battre Satan termine la Survie")
+func _power() -> void:
+	_fresh()
+	Game.play_minion(_hand("x_grand_maitre"))
+	_expect(Game.power_atk == 1 and Game.power_hp == 1, "le Grand Maître donne Puissance +1/+1")
+	var t := _put("chat", 3)
+	Game.cast(_hand("s_benediction"), t)
+	_expect(t.atk == 1 + 2 and t.max_hp == 1 + 2, "la Puissance s'ajoute aux sorts de stats")
+	_expect(Cards.describe("s_benediction", 1, 1, 1).contains("+2/+2"), "les textes montrent les vrais bonus")
+	_expect(Cards.describe("t_lame", 1, 0, 3).contains("+3/+3"), "un bonus d'ATQ prend aussi la Puissance en PV")
+	# Forêt et Fléau
+	_fresh(["nature", "mort"])
+	var tree := _hand("arbre")
+	Game.play_minion(_hand("champi"))
+	_expect(Game.forest_atk == 1 and tree.atk == 2, "la Forêt fait grandir les Arbres de la main")
+	_expect(Game._new_card("arbre").atk == 2, "un nouvel Arbre reçoit la Forêt")
+	var zombie := _hand("zombie")
+	Game.play_minion(_hand("m_rat"))
+	_expect(Game.plague == 1 and zombie.atk == 3 and Game._new_card("main").atk == 3, "le Fléau donne de l'ATQ à tous les Morts-vivants")
 
 
-func _sets() -> void:
-	_expect(Progress.level_of(0)[0] == 1 and Progress.level_of(240)[0] == 3 and Progress.level_of(999999)[0] == 20, "les niveaux montent avec l'expérience")
-	for s: String in Sets.LIST:
-		_expect(Sets.LIST[s]["cards"].all(func(c: String) -> bool: return Cards.MINIONS.has(c)), "toutes les cartes du set %s existent" % s)
-		_expect(not Cards.minions(1, 1, [s]).is_empty(), "le set %s a des cartes de niveau 1" % s)
-	for id: String in Cards.MINIONS.keys() + Cards.TOKENS.keys() + Cards.SPELLS.keys():
-		if not ResourceLoader.exists("res://assets/cards/%s.webp" % id):
-			_expect(false, "illustration de %s" % id)
-	for h: String in Heroes.LIST:
-		Game.new_run(h, "survie", "moyen", ["humain", "bete"])
-		Game.gold = 50
-		_put("sniper", 0)
-		_put("chat", 1)
-		_expect(Heroes.art(h) != null and Game.use_power() and Game.power_used, "pouvoir de %s" % h)
-	Game.new_run("raph", "survie", "moyen", ["nature", "bete"])
-	for i in 60:
-		Game._set_level(1 + i % 8)
-		Game._roll_shop()
-		if not Game.shop.all(func(c: CardInst) -> bool: return Sets.of(c.id) in ["", "nature", "bete"]):
-			_expect(false, "carte hors set à l'étal")
-	var a := _put("champi", 0)
-	_put("bonzai", 1)
-	Game.last_outcome = "win"
-	Game.end_combat()
-	_expect(a.atk == 2 and a.max_hp == 4, "Croissance : la Nature gagne +1/+1 par tour")
-	# Combats avec synergies
-	var sim := _with({"humain": 1}, [_unit("swat", 10, 10)], [_unit("zombie3", 1, 1)])
-	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["atk"] == 12), "Discipline : +15 %")
-	sim = _with({"mort": 1}, [_unit("liche", 1, 10)], [_unit("zombie3", 99, 400)])
-	_expect(_count(sim, "revive") == 1, "Sans repos : un mort se relève")
-	sim = _with({"meca": 1}, [_unit("dino", 5, 10)], [_unit("zombie3", 1, 5)])
-	_expect(_count(sim, "shield_up") == 1, "Blindage : un Bouclier")
-	sim = _with({"mythe": 3}, [_unit("zeus", 100, 10)], [_unit("zombie3", 1, 20), _unit("zombie3", 1, 20)])
-	_expect(sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "dmg" and e["n"] == 35).size() == 2, "Foudre divine : 35 % à chaque ennemi")
-	sim = _with({"bete": 2}, [_unit("chat", 10, 99)], [_unit("zombie3", 1, 25)])
-	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["a"] == 3), "Frénésie : +30 %")
-	for r: String in ["crochet", "blizzard", "ecailles", "rage"]:
-		sim = _with({}, [_unit("golem", 20, 60), _unit("swat", 8, 60), _unit("chat", 2, 9)], [_unit("demon", 4, 9), _unit("satan", 9, 120)], r)
-		var kind: String = {"crochet": "say", "blizzard": "stun", "ecailles": "shield_up", "rage": "summon"}[r]
-		_expect(_count(sim, kind) >= 1, "boss : %s" % r)
-	# Chaque option de rencontre
-	for e: String in Events.LIST:
-		for o: String in Events.LIST[e]["options"]:
-			Game.new_run("raph", "campagne", "moyen", ["humain", "meca"])
-			_put("robot", 2)
-			Game.gold = 9
-			Game.hp = 3
-			Game._offer(e, [o])
-			Game.choose(o)
-			_expect(Game.choices.is_empty() and Game.board[2].max_hp > 0, "rencontre : %s" % Events.OPTIONS[o][0])
+func _cries() -> void:
+	_fresh()
+	Game.play_minion(_hand("brann"))
+	var gold := Game.gold
+	Game.play_minion(_hand("marchande"))
+	_expect(Game.gold == gold + 4, "Brann double les cris de guerre")
+	Game.board[0].stars = 2
+	gold = Game.gold
+	Game.play_minion(_hand("marchande"))
+	_expect(Game.gold == gold + 6, "Brann fusionné les triple")
+	# Cri de guerre ciblé
+	_fresh(["humain"])
+	var a := _put("sniper", 0)
+	var b := _put("chope", 1)
+	Game.play_minion(_hand("forgeron"))
+	_expect(Game.pending_card() != null and Game.pending_card().id == "forgeron", "le Forgeron attend sa cible")
+	Game.pick_target(b)
+	_expect(b.atk >= 2 + 3 and a.atk == 4, "la cible choisie reçoit le bonus (Discipline comprise)")
+	Game.play_minion(_hand("forgeron"))
+	Game.refresh()
+	_expect(Game.pending_card() == null, "une autre action vise toute seule")
+	# Provocation
+	_fresh()
+	var t := _put("chat", 0)
+	Game.play_minion(_hand("x_porte"))
+	_expect(t.taunt, "le Porte-Étendard donne Provocation")
+	# Générateurs
+	var ok := true
+	for i in 300:
+		var id := Game.random_card(["|cri", "|rale", "spell|", "up", "tier:3", "nature|cri"][i % 6])
+		ok = ok and Cards.exists(id) and not id in Cards.MAKERS
+	_expect(ok, "une carte créée par une autre n'en crée jamais à son tour")
 
 
-func _marathon() -> void:
-	for step in range(1, 401):
-		var t := Marathon.team(step, 42)
-		if t.size() < 2 or t.size() > 7 or t.any(func(c: CardInst) -> bool: return c.atk < 1 or c.max_hp < 1):
-			_expect(false, "équipe de l'étape %d" % step)
-	_expect(Marathon.scale(60) > Marathon.scale(50) * 2.0, "les ennemis deviennent toujours plus forts")
-	_expect(Marathon.mutations(9, 7).is_empty() and Marathon.mutations(50, 7).values().reduce(func(a: int, b: int) -> int: return a + b) == 5, "une mutation toutes les dix étapes")
-	Game.new_run("raph", "marathon", "moyen", ["humain", "bete"])
-	_put("sniper", 0)
-	Game.turn = 5
-	Game.hp = 3
-	Game.last_outcome = "win"
-	_expect(Game.boss_rule()[0] == "crochet" and Game.end_combat() == "next", "le Marathon continue après un boss")
-	_expect(Game.hp == 4 and Game.score == 150 and Game.turn == 6, "un boss rend un cœur et compte triple")
-	_expect(Game.choices.size() == 1 and Game.choices[0]["kind"] == "bonus", "un bonus suit chaque boss")
-	Game.choices.clear()
-	Game.turn = 26
-	Game.last_outcome = "lose"
-	Game.end_combat()
-	_expect(Game.hp == 2 and Game.score == 150, "après l'étape 25, une défaite coûte deux cœurs")
-	Game.turn = 80
-	Game.last_outcome = "lose"
-	_expect(Game.end_combat() == "over" and Game.hp == 0, "le Marathon finit à zéro cœur")
-	Game.new_run("raph", "marathon")
-	var c := _put("sniper", 0)
-	c.stars = 2
-	c.atk = 100
-	var s := CardInst.make("s_fusion")
-	Game.hand.append(s)
-	Game.cast(s, c)
-	_expect(c.atk == 150 and c.stars == 3, "au Marathon, la Fusion ajoute une étoile de puissance")
-
-
-func _with(syn: Dictionary, mine: Array, foes: Array, rule := "") -> CombatSim:
-	var sim := CombatSim.new()
-	sim.synergies = syn
-	sim.boss_rule = rule
-	sim.run(mine, foes, 3)
-	return sim
-
-
-func _synergy_fuzz() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
-	var ids: Array = Cards.MINIONS.keys() + Cards.TOKENS.keys()
-	var longest := 0
-	var orphans := 0
-	for n in 1500:
-		var mine: Array = []
-		var foes: Array = []
+func _turns() -> void:
+	_fresh()
+	_put("x_aubergiste", 0)
+	Game.end_of_turn()
+	_expect(Game.gold_next == 1, "Fin du tour : l'Aubergiste prépare 1 or")
+	Game.gold_next = 0
+	_put("x_horloger", 1)
+	Game.end_of_turn()
+	_expect(Game.gold_next == 2, "l'Horloger double les fins de tour")
+	Game.gold_next = 0
+	Game.board[1].stars = 2
+	Game.end_of_turn()
+	_expect(Game.gold_next == 3, "l'Horloger fusionné les triple")
+	# Toutes les cartes Fin du tour, ensemble sur le plateau.
+	var fins: Array = Cards.MINIONS.keys().filter(func(id: String) -> bool: return "fin" in Cards.tags(id))
+	for round in 2:
+		_fresh()
+		Game.plague = 3
+		Game.last_beasts = 2
+		Game.spells_turn = 1
 		for i in 7:
-			mine.append(CardInst.make(ids[rng.randi() % ids.size()]))
-			foes.append(CardInst.make(ids[rng.randi() % ids.size()]))
-		var syn := {}
-		for s: String in Sets.LIST:
-			syn[s] = rng.randi() % 4
-		var sim := _with(syn, mine, foes, ["", "crochet", "blizzard", "ecailles", "rage"][n % 5])
-		longest = maxi(longest, sim.events.size())
-		orphans += _orphans(sim, mine + foes)
-	_expect(longest < 2500, "synergies : aucun combat interminable (%d événements)" % longest)
-	_expect(orphans == 0, "synergies : aucun événement orphelin")
+			_put(fins[(i + round * 7) % fins.size()], i)
+		var before := 0
+		for c in Game.minions_on_board():
+			before += c.atk + c.max_hp
+		Game.end_of_turn()
+	_expect(fins.size() >= 21, "%d cartes Fin du tour" % fins.size())
+	_fresh()
+	_put("gobelin", 0)
+	Game.last_outcome = "lose"
+	Game._next_turn(true)
+	_expect(Game.gold == Game.max_gold() + 1, "Début du tour : le Gobelin donne 1 or")
+
+
+func _economy() -> void:
+	_fresh()
+	Game.sell(_hand("x_banquier"))
+	_expect(Game.gold_next == 5, "le Banquier vendu prépare 5 or")
+	var r := _hand("reroll3")
+	var n := Game.hand.size()
+	Game.sell(r)
+	_expect(Game.hand.size() == n and Cards.tier(Game.hand[-1].id) == 3, "Reroll III vendu donne un serviteur de niveau 3")
+	_fresh()
+	var piggy := _put("x_tirelire", 0)
+	piggy.turns = 4
+	_expect(Game.sell_value(piggy) == 5, "la Tirelire rend 1 or par tour passé")
 
 
 func _unit(id: String, atk: int, hp: int) -> CardInst:
@@ -235,12 +184,92 @@ func _combat() -> void:
 	_expect(sim.run([_unit("phenix", 5, 5)], [_unit("demon", 4, 9)], 1) == "win", "le Phénix renaît et gagne")
 	_expect(_count(sim, "revive") == 1, "une seule renaissance")
 	sim = CombatSim.new()
-	sim.run([_unit("tombe", 0, 9)], [_unit("zombie3", 1, 60)], 1)
-	_expect(_count(sim, "summon") >= 5, "la Tombe invoque à chaque coup")
-	sim = CombatSim.new()
 	_expect(sim.run([_unit("tombe", 0, 5)], [_unit("tombe", 0, 5)], 1) == "draw", "deux camps sans attaque : égalité")
+	# Provocation : tous les coups ennemis vont sur elle.
+	var wall := _unit("chat", 0, 50000)
+	wall.reborn = false
+	wall.taunt = true
+	var foe := _unit("demon", 3, 900)
 	sim = CombatSim.new()
-	_expect(sim.run([_unit("demon", 5, 5)], [_unit("demon", 5, 5)], 1) == "draw", "tout le monde tombe : égalité")
+	sim.run([_unit("chope", 1, 500), wall, _unit("chope", 1, 500)], [foe], 1)
+	var stray := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack" and e["a"] == foe.uid and e["d"] != wall.uid)
+	_expect(stray.is_empty(), "les ennemis frappent la Provocation")
+	# Gains permanents
+	var rex := _unit("trex", 5, 50)
+	sim = CombatSim.new()
+	sim.run([rex], [_unit("zombie3", 1, 1), _unit("zombie3", 1, 1)], 1)
+	_expect(sim.gains.has(rex.uid) and sim.gains[rex.uid][0] >= 4, "les gains de combat sont rendus à la carte")
+	# Beaucoup d'invocations : plus de 7 unités, 14 au plus.
+	var mine: Array = []
+	for i in 7:
+		mine.append(_unit("b_louve", 1, 1))
+	sim = CombatSim.new()
+	sim.run(mine, [_unit("zombie3", 1, 2000)], 1)
+	var most := 0
+	var line := 7
+	for e in sim.events:
+		if e["t"] in ["summon", "revive"] and e["side"] == 0:
+			line += 1
+		elif e["t"] == "death" and e["u"] != sim.sides[1][0].uid:
+			line -= 1
+		most = maxi(most, line)
+	_expect(most > 7 and most <= CombatSim.MAX_UNITS, "plus de 7 unités en combat (%d au plus)" % most)
+	_expect(sim.beast_deaths >= 7, "les Bêtes mortes sont comptées")
+	sim = CombatSim.new()
+	sim.run([_unit("demon", 1, 1)], [_unit("zombie3", 5, 50)], 1)
+	_expect(sim.plague_gain == 2, "le Démon donne Fléau +2 en mourant")
+
+
+func _bosses() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var ok := true
+	var ids: Array = Cards.MINIONS.keys()
+	for id: String in Bosses.LIST:
+		for n in 20:
+			var boss := _unit(id, 20, 200)
+			boss.foe = true
+			var mine: Array = []
+			for i in 7:
+				mine.append(CardInst.make(ids[rng.randi() % ids.size()]))
+				mine[-1].buff(10, 30)
+			var sim := CombatSim.new()
+			var foes := [_unit("demon", 5, 20), boss, _unit("demon", 5, 20)]
+			sim.run(mine, foes, rng.randi() % 9999)
+			if sim.events.size() >= 4000 or _orphans(sim, mine + foes) > 0:
+				ok = false
+				print("  boss en défaut : ", id, " ", sim.events.size(), " ", _orphans(sim, mine + foes))
+				break
+	_expect(ok, "les 21 boss se battent sans blocage")
+	var sim := CombatSim.new()
+	sim.run([_unit("chope", 100, 1000)], [_unit("boss_phenix", 1, 10)], 1)
+	_expect(_count(sim, "revive") == 2, "le Phénix Éternel renaît deux fois")
+
+
+func _modes() -> void:
+	_expect(Campaign.boss(20, 1) == "boss_satan" and Waves.boss(15, 77) == "boss_satan", "Satan ferme la campagne et la survie")
+	_expect(Bosses.LIST[Campaign.boss(10, 5)]["when"] == "milieu", "la manche 10 a un boss de milieu de partie")
+	var seen := {}
+	for s in 40:
+		seen[Campaign.boss(5, s)] = true
+	_expect(seen.size() >= 4, "les boss changent d'une partie à l'autre (%d différents)" % seen.size())
+	var all := {}
+	for i in 21:
+		all[Bosses.endless(i, 3)] = true
+	_expect(all.size() == 21, "au Marathon, tous les boss passent avant qu'un revienne")
+	var ok := true
+	for step in range(1, 80):
+		var t := Marathon.team(step, 42)
+		ok = ok and not t.is_empty() and (not Marathon.is_boss(step) or t.any(func(c: CardInst) -> bool: return c.id.begins_with("boss_")))
+	_expect(ok, "le Marathon a une équipe et ses boss à chaque étape")
+	_fresh()
+	Game.sets = ["humain"]
+	var only := true
+	for i in 30:
+		Game._roll_shop()
+		for c: CardInst in Game.shop:
+			only = only and c.genre() in ["", "humain"]
+	_expect(only, "un seul set : seuls ce set et les neutres sortent")
 
 
 ## Chaque serviteur se bat 30 fois dans une équipe au hasard : aucun combat ne doit se bloquer
@@ -259,15 +288,45 @@ func _every_card() -> void:
 			for i in 6:
 				mine.append(CardInst.make(ids[rng.randi() % ids.size()]))
 				foes.append(CardInst.make(ids[rng.randi() % ids.size()]))
+			mine[0].stars = 1 + n % 4
 			var before: int = mine[0].atk + mine[0].hp * 1000
 			var sim := CombatSim.new()
+			sim.power = Vector2i(n % 3, n % 2)
 			sim.run(mine, foes, rng.randi() % 99999)
 			longest = maxi(longest, sim.events.size())
 			intact = intact and mine[0].atk + mine[0].hp * 1000 == before
 			orphans += _orphans(sim, mine + foes)
-	_expect(longest < 1500, "aucun combat interminable (le plus long : %d événements)" % longest)
+	_expect(longest < 3000, "aucun combat interminable (le plus long : %d événements)" % longest)
 	_expect(intact, "le combat ne modifie pas le plateau")
 	_expect(orphans == 0, "aucun événement ne vise une carte absente de l'écran")
+
+
+func _synergy_fuzz() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var ids: Array = Cards.MINIONS.keys() + Cards.TOKENS.keys()
+	var longest := 0
+	var orphans := 0
+	for n in 1500:
+		var mine: Array = []
+		var foes: Array = []
+		for i in 7:
+			mine.append(CardInst.make(ids[rng.randi() % ids.size()]))
+			foes.append(CardInst.make(ids[rng.randi() % ids.size()]))
+		var syn := {}
+		for s: String in Sets.LIST:
+			syn[s] = rng.randi() % 4
+		var sim := CombatSim.new()
+		sim.synergies = syn
+		sim.discipline = rng.randi() % 50
+		sim.plague = rng.randi() % 5
+		sim.chief = n % 2 == 0
+		sim.jungle = n % 3 == 0
+		sim.run(mine, foes, 3)
+		longest = maxi(longest, sim.events.size())
+		orphans += _orphans(sim, mine + foes)
+	_expect(longest < 4000, "synergies : aucun combat interminable (%d événements)" % longest)
+	_expect(orphans == 0, "synergies : aucun événement orphelin")
 
 
 func _orphans(sim: CombatSim, cards: Array) -> int:
@@ -278,7 +337,9 @@ func _orphans(sim: CombatSim, cards: Array) -> int:
 	for e in sim.events:
 		if e["t"] in ["summon", "revive"]:
 			alive[e["u"]] = true
-		elif e.has("u") and not alive.has(e["u"]):
+		elif e.has("u") and e["t"] != "blast" and not alive.has(e["u"]):
+			if bad == 0 and OS.has_environment("BG_DEBUG"):
+				print("  orphelin : ", e)
 			bad += 1
 		if e["t"] == "death":
 			alive.erase(e["u"])

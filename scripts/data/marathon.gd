@@ -8,14 +8,11 @@ const ACCEL := 0.001
 const CAP := 1.0e15
 const START_POWER := 0.85
 
-const BOSSES := ["boucher", "geant_glace", "dragon", "satan", "mort"]
-## Règles de boss, reprises de la campagne (par manche).
-const RULES := [5, 10, 15, 20]
 
 ## [étape de départ, créatures]
 const POOLS := [
-	[15, ["demon", "vlad", "alien", "thor", "vampire", "phenix", "baron", "necromancien", "zombie", "liche", "dragon"]],
-	[10, ["phenix", "baron", "alien", "zombie", "necromancien", "liche", "vampire", "clown"]],
+	[15, ["demon", "vlad", "mecagodzilla", "leviathan", "vampire", "phenix", "baron", "necromancien", "zombie", "liche", "dragon", "k_tank", "mecaange"]],
+	[10, ["phenix", "baron", "dino", "zombie", "necromancien", "liche", "vampire", "clown", "b_serpent"]],
 	[5, ["loup_garou", "vampire", "spectre", "clown", "zombie2"]],
 	[1, ["zombie3", "zombie2", "squelette", "spectre"]],
 ]
@@ -33,20 +30,14 @@ static func is_boss(step: int) -> bool:
 	return step % 5 == 0
 
 
-static func boss_id(step: int) -> String:
-	return BOSSES[(floori(step / 5.0) - 1) % BOSSES.size()]
-
-
-## Règle du boss, au format de Campaign.BOSS_RULES. Boss et règles tournent à des rythmes différents.
-static func boss_rule(step: int) -> Array:
-	if not is_boss(step):
-		return []
-	return Campaign.BOSS_RULES[RULES[(floori(step / 5.0) - 1) % RULES.size()]]
+## Boss de l'étape : tous les boss passent, Satan compris, avant qu'un revienne.
+static func boss(step: int, seed_value: int) -> String:
+	return Bosses.endless(floori(step / 5.0) - 1, seed_value) if is_boss(step) else ""
 
 
 static func step_name(step: int) -> String:
 	if is_boss(step):
-		return Cards.card_name(boss_id(step))
+		return "Boss"
 	return ["Les Éclaireurs", "La Horde", "Les Traqueurs", "La Légion", "Les Sans-repos", "Le Déluge"][mini(5, floori(step / 10.0))]
 
 
@@ -88,10 +79,10 @@ static func team(step: int, seed_value: int) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	for j in n:
 		var id: String = pool[rng.randi() % pool.size()]
-		var a := atk * rng.randf_range(0.85, 1.15) * (0.5 if id == "alien" else 1.0)
+		var a := atk * rng.randf_range(0.85, 1.15)
 		out.append(Waves._enemy(id, maxi(1, roundi(a)), maxi(1, roundi(hp * rng.randf_range(0.85, 1.15)))))
 	if is_boss(step):
-		out[floori(n / 2.0)] = Waves._enemy(boss_id(step), maxi(1, roundi(atk * 1.25)), maxi(1, roundi(hp * 3.4)))
+		out[floori(n / 2.0)] = Waves._enemy(boss(step, seed_value), maxi(1, roundi(atk * 1.25)), maxi(1, roundi(hp * 3.4)))
 	for j in mini(n, 2 * int(mut.get("blinde", 0))):
 		out[j].shield = true
 	for j in mini(n, int(mut.get("immortel", 0))):

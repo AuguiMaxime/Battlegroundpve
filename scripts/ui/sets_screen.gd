@@ -1,8 +1,9 @@
 class_name SetsScreen
 extends Control
-## Choix des 2 ou 3 sets de la campagne ou du Marathon. Les sets verrouillés montrent leur niveau de déblocage.
+## Choix des sets de la partie, de 1 à 3, dans tous les modes. Les sets verrouillés montrent
+## leur niveau de déblocage. Un seul set : ses cartes se trouvent plus facilement.
 
-const MIN := 2
+const MIN := 1
 const MAX := 3
 
 var _picked: Array = []
@@ -42,6 +43,9 @@ func _ready() -> void:
 	_count = UiKit.game_label("", 21)
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(_count)
+	var dice := UiKit.NeonButton.make("Au hasard", "cycle", 20, Vector2(200, 66)).paint("blue")
+	dice.pressed.connect(_random)
+	bar.add_child(dice)
 	_go = UiKit.NeonButton.make("Choisir un héros", "play", 22, Vector2(280, 66)).paint("green")
 	_go.pressed.connect(func() -> void:
 		Main.I.next_sets = _picked.duplicate()
@@ -49,10 +53,22 @@ func _ready() -> void:
 		Profile.save_file()
 		Main.I.go("heroes"))
 	bar.add_child(_go)
-	UiKit.header(self, "Choisissez 2 ou 3 sets", func() -> void: Main.I.go("marathon" if Main.I.next_mode == "marathon" else "campaign"))
-	for s: Variant in Profile.last_sets:
-		if Sets.LIST.has(s) and Profile.unlocked("set", s) and _picked.size() < MAX:
+	UiKit.header(self, "Choisissez 1, 2 ou 3 sets", back)
+	for s: Variant in Sets.clean(Profile.last_sets):
+		if Profile.unlocked("set", s) and _picked.size() < MAX:
 			_picked.append(s)
+	_update()
+
+
+static func back() -> void:
+	Main.I.go({"marathon": "marathon", "campagne": "campaign"}.get(Main.I.next_mode, "menu"))
+
+
+func _random() -> void:
+	var all := Profile.sets()
+	all.shuffle()
+	_picked = all.slice(0, MAX)
+	Sfx.play("click")
 	_update()
 
 
@@ -85,7 +101,7 @@ func _tile(id: String) -> Control:
 	_para(col, s["power"], 17, UiKit.NEON_BRIGHT)
 	var values: Array = s["values"]
 	_para(col, (s["synergy"] as String).replace("{v}", "%d/%d/%d" % values).replace("+%d/%d/%d/+%d/%d/%d" % (values + values), "+%d/%d/%d" % values), 15, UiKit.TEXT)
-	var see := UiKit.NeonButton.make("%d cartes" % s["cards"].size(), "eye", 15, Vector2(162, 46)).paint("gray")
+	var see := UiKit.NeonButton.make("%d cartes" % (Sets.cards(id).size() + Sets.spells(id).size()), "eye", 15, Vector2(162, 46)).paint("gray")
 	see.pressed.connect(show_cards.bind(id))
 	see.position = Vector2(19, 466)
 	see.size = Vector2(162, 46)
@@ -131,7 +147,7 @@ func _update() -> void:
 	var ok := _picked.size() >= MIN
 	_go.enable(ok)
 	_go.disabled = not ok
-	_count.text = "Encore %d set%s à choisir" % [MIN - _picked.size(), "s" if MIN - _picked.size() > 1 else ""] if not ok else "%d sets, plus les cartes neutres" % _picked.size()
+	_count.text = "Choisissez au moins un set" if not ok else "%d set%s, plus les cartes neutres" % [_picked.size(), "s" if _picked.size() > 1 else ""]
 
 
 ## Toutes les cartes d'un set, dans une fenêtre.
@@ -140,13 +156,17 @@ static func show_cards(id: String) -> void:
 	v.add_theme_constant_override("separation", 14)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiKit.title(Sets.LIST[id]["name"], 40, Sets.LIST[id]["color"]))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1150, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 12
+	v.add_child(scroll)
 	var flow := HFlowContainer.new()
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	flow.custom_minimum_size.x = 1130
 	flow.add_theme_constant_override("h_separation", 12)
 	flow.add_theme_constant_override("v_separation", 14)
-	v.add_child(flow)
-	for c: String in Sets.LIST[id]["cards"]:
+	scroll.add_child(flow)
+	for c: String in Sets.cards(id) + Sets.spells(id):
 		flow.add_child(CollectionScreen.holder(c, 146.0))
 	Main.I.open(v)

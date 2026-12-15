@@ -27,19 +27,23 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 	var v: VBoxContainer = pv[1]
 	pv[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	v.add_child(UiKit.label(card.title(), 32, UiKit.GOLD, true))
-	var kind := "Sort" if card.is_spell() else ("Créature ennemie" if Cards.TOKENS.has(card.id) else "Serviteur")
-	if not Cards.TOKENS.has(card.id):
+	var kind := "Sort" if card.is_spell() else ("Boss" if Bosses.LIST.has(card.id) else "Créature ennemie" if Cards.is_token(card.id) else "Serviteur")
+	if not Cards.is_token(card.id):
 		kind += " de niveau %d" % Cards.tier(card.id)
 	if card.stars > 1:
-		kind += " · %d étoiles" % card.stars
+		kind += " · fusion niveau %d" % card.stars
 	var genre := Sets.of(card.id)
 	v.add_child(UiKit.label(kind + (" · %s" % Sets.LIST[genre]["name"] if genre != "" else "" if card.is_spell() else " · Neutre"), 17, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
-	v.add_child(UiKit.paragraph(Cards.describe(card.id, card.stars, Game.spell_atk, Game.spell_hp), 430, 22))
+	v.add_child(UiKit.paragraph(_text(card), 430, 22))
 	var words := Cards.tags(card.id).duplicate()
 	if card.shield and not "bouclier" in words:
 		words.append("bouclier")
 	if card.reborn and not "renaissance" in words:
 		words.append("renaissance")
+	if card.taunt and not "provocation" in words:
+		words.append("provocation")
+	if card.focus != "":
+		v.add_child(UiKit.paragraph("Vise toujours l'ennemi qui a %s." % ("le moins de PV" if card.focus == "faible" else "le plus d'ATQ"), 430, 18, UiKit.BAD))
 	for t: String in words:
 		v.add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 430, 16, UiKit.MUTED))
 	row.add_child(pv[0])
@@ -60,13 +64,20 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 	view.create_tween().tween_property(view, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Texte d'une carte avec ses vrais nombres. Les ennemis ne profitent pas de votre Puissance.
+static func _text(card: CardInst) -> String:
+	if card.foe or Cards.is_token(card.id):
+		return Cards.describe(card.id, card.stars)
+	return Cards.describe(card.id, card.stars, Game.power_atk, Game.power_hp)
+
+
 ## Petite fiche affichée tant que le doigt reste posé sur une carte.
 static func tip(card: CardInst, atk: int, hp: int) -> Control:
 	var pv := _panel(6)
 	pv[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pv[1].add_child(UiKit.label(card.title(), 25, UiKit.GOLD, true))
 	pv[1].add_child(UiKit.label("%d d'attaque · %d points de vie" % [atk, hp], 16, UiKit.MUTED))
-	pv[1].add_child(UiKit.paragraph(Cards.describe(card.id, card.stars, Game.spell_atk, Game.spell_hp), 320, 19))
+	pv[1].add_child(UiKit.paragraph(_text(card), 320, 19))
 	for t: String in Cards.tags(card.id):
 		pv[1].add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 320, 15, UiKit.MUTED))
 	return pv[0]
@@ -395,8 +406,7 @@ static func finish(victory: bool) -> void:
 			Main.I.go("campaign" if campaign else "marathon")
 			return
 		Main.I.next_mode = "survie"
-		Main.I.next_sets = Profile.random_sets()
-		Main.I.go("heroes"))
+		Main.I.go("sets"))
 	h.add_child(next)
 
 

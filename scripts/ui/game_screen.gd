@@ -194,7 +194,8 @@ func _build_side() -> void:
 			_show_hero())
 	add_child(_power)
 	_bonus = UiKit.game_label("", 15, Color("e0a8ff"))
-	_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_bonus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bonus)
 	_chip_box = VBoxContainer.new()
 	_chip_box.add_theme_constant_override("separation", 6)
@@ -379,8 +380,7 @@ func _refresh_all() -> void:
 	_refresh.enable(Game.can_refresh())
 	_freeze.caption("Dégeler" if Game.frozen else "Geler")
 	_power.enable(Game.can_power())
-	_bonus.text = "Sorts +%s/+%s" % [UiKit.short(Game.spell_atk), UiKit.short(Game.spell_hp)] if Game.spell_atk + Game.spell_hp > 0 else ""
-	UiKit.fit(_bonus, 108, 15)
+	_bonus.text = _counters()
 	_update_chips()
 	_layout_side()
 	_layout_cards()
@@ -394,6 +394,18 @@ func _refresh_all() -> void:
 
 
 ## Le compteur d'or défile et la pièce rebondit.
+## Compteurs de la partie, toujours visibles : Puissance, et Forêt ou Fléau quand ils servent.
+func _counters() -> String:
+	var lines := ["Puissance +%s/+%s" % [UiKit.short(Game.power_atk), UiKit.short(Game.power_hp)]]
+	if "nature" in Game.sets or Game.forest_atk + Game.forest_hp > 0:
+		lines.append("Forêt +%s/+%s" % [UiKit.short(Game.forest_atk), UiKit.short(Game.forest_hp)])
+	if "mort" in Game.sets or Game.plague > 0:
+		lines.append("Fléau +%s ATQ" % UiKit.short(Game.plague))
+	if Game.free_rerolls > 0:
+		lines.append("Relances gratuites : %d" % Game.free_rerolls)
+	return "\n".join(lines)
+
+
 func _count_gold() -> void:
 	if _gold_shown == Game.gold:
 		return
@@ -475,8 +487,9 @@ func _layout_side() -> void:
 	_hero_card.position = Vector2(14 + _margin.x, size.y - hw * 1.5 - 8)
 	_power.size = Vector2(112, 108)
 	_power.position = Vector2(_hero_card.position.x + hw + 8, size.y - 122)
-	_bonus.position = Vector2(_power.position.x, _power.position.y - 30)
-	_bonus.size = Vector2(112, 24)
+	_bonus.size = Vector2(200, 0)
+	_bonus.reset_size()
+	_bonus.position = Vector2(_power.position.x, _power.position.y - _bonus.size.y - 4)
 	_chip_box.size = Vector2(176, 0)
 	_chip_box.position = Vector2(size.x - 186 - _margin.y, size.y - 12 - 58 * _chips.size())
 	_hint.size = Vector2(_play_right() - _play_left(), 26)
@@ -484,6 +497,11 @@ func _layout_side() -> void:
 
 
 func _update_hint() -> void:
+	var cry := Game.pending_card()
+	if cry:
+		_hint.text = "%s : touchez la cible de son cri de guerre" % cry.title()
+		_hint.add_theme_color_override("font_color", UiKit.GOLD)
+		return
 	if _targeting:
 		_hint.text = "%s : touchez un serviteur du plateau, ou ailleurs pour annuler" % _targeting.title()
 		_hint.add_theme_color_override("font_color", Color("e0a8ff"))
@@ -566,7 +584,11 @@ func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, rot := 0.0,
 	elif absf(v.size.x - width) > 0.5:
 		v.resize_to(width)
 	v.show_cost = false
-	v.highlight = UiKit.SPELL if _targeting and c in Game.board else Color.TRANSPARENT
+	var cry := Game.pending_card()
+	if cry:
+		v.highlight = UiKit.GOLD if c == cry else UiKit.SPELL if c in Game.valid_targets(cry) else Color.TRANSPARENT
+	else:
+		v.highlight = UiKit.SPELL if _targeting and c in Game.spell_targets(_targeting) else Color.TRANSPARENT
 	if v.card != c:
 		v.bind(c)
 	else:
@@ -856,6 +878,11 @@ func _drop(c: CardInst, p: Vector2) -> void:
 
 
 func _tap(c: CardInst) -> void:
+	var cry := Game.pending_card()
+	if cry and c in Game.board:
+		if not Game.pick_target(c):
+			Game.toast.emit("Cette cible n'est pas valide", false)
+		return
 	if _targeting:
 		var spell := _targeting
 		_set_targeting(null)
@@ -885,16 +912,17 @@ func _sell(c: CardInst) -> void:
 		return
 	var at := v.center()
 	v.set_meta("sold", true)
+	var value := Game.sell_value(c)
 	if Game.sell(c):
-		_fx.coins(at, _purse(), Game.sell_value() + 2)
+		_fx.coins(at, _purse(), value + 2)
 		_fx.sparks(at, UiKit.GOLD, 26, 460)
-		_fx.number(at, "+%d" % Game.sell_value(), UiKit.GOLD, 48)
+		_fx.number(at, "+%d" % value, UiKit.GOLD, 48)
 
 
 func _set_targeting(c: CardInst) -> void:
 	_targeting = c
 	for v: CardView in _views.values():
-		v.highlight = UiKit.SPELL if c and v.card in Game.board else Color.TRANSPARENT
+		v.highlight = UiKit.SPELL if c and v.card in Game.spell_targets(c) else Color.TRANSPARENT
 		if c and v.card == c:
 			v.highlight = UiKit.GOLD
 		v.redraw()
@@ -906,10 +934,11 @@ func _mark_spell_target() -> void:
 	if not Cards.needs_target(c.id):
 		return
 	var on: CardInst = Game.board[_slot_at(_drag_pos)] if _zone(_drag_pos) == "board" else null
+	var ok := Game.spell_targets(c)
 	for b in Game.minions_on_board():
 		var v: CardView = _views.get(b.uid)
 		if v:
-			v.highlight = UiKit.GOLD if b == on else UiKit.SPELL
+			v.highlight = UiKit.GOLD if b == on else UiKit.SPELL if b in ok else Color.TRANSPARENT
 			v.redraw()
 
 
@@ -922,7 +951,7 @@ func _details(c: CardInst) -> void:
 		if c in Game.hand:
 			actions.append(["Utiliser" if c.is_spell() else "Poser", "", -1, func() -> void: _tap(c)])
 		if Game.mode != "tuto":
-			actions.append(["Vendre +%d" % Game.sell_value(), "coin", -1, func() -> void: _sell(c)])
+			actions.append(["Vendre +%d" % Game.sell_value(c), "coin", -1, func() -> void: _sell(c)])
 	Overlays.card_info(c, actions)
 
 

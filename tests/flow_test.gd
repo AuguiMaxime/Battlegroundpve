@@ -51,7 +51,7 @@ func _survival_end() -> void:
 	Game.turn = 22
 	Game.won = true
 	Game.save()
-	_expect(Game.resume() and Game.turn == 15 and Game.enemy_team().any(func(c: CardInst) -> bool: return c.id == "satan"), "une ancienne partie revient à Satan")
+	_expect(Game.resume() and Game.turn == 15 and Game.enemy_team().any(func(c: CardInst) -> bool: return c.id == "boss_satan"), "une ancienne partie revient à Satan")
 	var xp := Profile.xp
 	Game.last_outcome = "win"
 	_expect(Game.end_combat() == "victory" and Profile.xp == xp + Progress.WIN_XP + Progress.BOSS_XP, "pas de double récompense")
@@ -199,12 +199,17 @@ func _campaign() -> void:
 	await _pause(1.0)
 	await _snap("30b_sets_verrouilles")
 	Profile.xp = 900
-	_main.screen._toggle("mythe")
-	_expect(not "mythe" in _main.screen._picked, "un set verrouillé ne se choisit pas")
+	_main.screen._toggle("sorcier")
+	_expect(not "sorcier" in _main.screen._picked, "un set verrouillé ne se choisit pas")
 	_main.go("sets")
 	await _pause(1.0)
 	var picker: SetsScreen = _main.screen
-	_expect(picker._go.disabled, "il faut au moins deux sets")
+	picker._picked.clear()
+	picker._update()
+	_expect(picker._go.disabled, "il faut au moins un set")
+	picker._toggle("bete")
+	_expect(not picker._go.disabled, "un seul set suffit")
+	picker._toggle("bete")
 	for s in ["humain", "mort", "meca", "bete"]:
 		picker._toggle(s)
 	_expect(picker._picked == ["humain", "mort", "meca"], "trois sets au maximum")
@@ -320,7 +325,7 @@ func _campaign() -> void:
 
 ## Gestes tactiles difficiles : second doigt, lâcher hors zone, retour à l'accueil.
 func _touch() -> void:
-	Game.new_run("raph", "survie", "moyen", ["nature", "bete", "mythe"])
+	Game.new_run("raph", "survie", "moyen", ["nature", "bete", "sorcier"])
 	_main.go("game")
 	await _pause(1.6)
 	var gs: GameScreen = _main.screen
@@ -382,8 +387,8 @@ func _numbers() -> void:
 		c.hp = big[6 - i]
 		Game.board[i] = c
 	Game.gold = 1234
-	Game.spell_atk = 1500
-	Game.spell_hp = 1500
+	Game.power_atk = 1500
+	Game.power_hp = 1500
 	Game.changed.emit()
 	await _pause(0.8)
 	await _snap("50_grands_nombres")

@@ -38,7 +38,7 @@ func _ready() -> void:
 	_info.alignment = BoxContainer.ALIGNMENT_CENTER
 	_info.add_theme_constant_override("separation", 8)
 	p.add_child(_info)
-	UiKit.header(self, "Choisissez votre héros", func() -> void: Main.I.go("sets" if Main.I.next_mode in ["campagne", "marathon"] else "menu"))
+	UiKit.header(self, "Choisissez votre héros", func() -> void: Main.I.go("sets"))
 	_build_sets()
 	var last := Profile.last_hero
 	_show(last if Heroes.LIST.has(last) and Profile.unlocked("hero", last) else "raph")

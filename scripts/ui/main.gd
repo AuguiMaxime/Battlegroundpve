@@ -195,9 +195,9 @@ func _back() -> void:
 		get_tree().quit()
 	elif screen is GameScreen:
 		Overlays.pause()
-	elif screen is HeroScreen and next_mode in ["campagne", "marathon"]:
+	elif screen is HeroScreen:
 		go("sets")
 	elif screen is SetsScreen:
-		go("marathon" if next_mode == "marathon" else "campaign")
+		SetsScreen.back()
 	elif not screen is CombatScreen:
 		go("menu")

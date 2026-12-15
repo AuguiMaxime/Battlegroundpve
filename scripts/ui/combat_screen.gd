@@ -47,9 +47,15 @@ var _skip := false
 var _speed := 1.0
 var _slow := 1.0
 var _card_w := 140.0
+## Ordre des cartes de chaque camp (uid), de gauche à droite, et leur largeur : plus il y a
+## d'unités, plus elles rétrécissent, pour que toutes restent visibles.
+var _lines := [[], []]
+var _w := [140.0, 140.0]
+## Dernière place connue d'une carte, pour les effets qui suivent sa mort.
+var _last_at := {}
+## Les combats très longs se jouent plus vite.
+var _boost := 1.0
 var _shake := 0.0
-## Équipe ennemie en nombre pair : sa rangée est décalée d'une demi-case pour rester centrée.
-var _even := false
 var _margin := Vector2.ZERO
 var _attacker: CardView
 var _hit_from := Vector2.ZERO
@@ -129,10 +135,10 @@ func _set_speed(i: int) -> void:
 
 
 func _draw_ground() -> void:
-	var cell := Vector2(_card_w, _card_w * 1.5)
 	for side in 2:
-		for slot in 7:
-			_ground.draw_texture_rect(UiKit.tex("slot"), Rect2(_pos(side, slot), cell).grow(4), false,
+		var cell := Vector2(_w[side], _w[side] * 1.5)
+		for i in _lines[side].size():
+			_ground.draw_texture_rect(UiKit.tex("slot"), Rect2(_pos(side, i), cell).grow(4), false,
 				Color(1.0, 0.55, 0.45, 0.5) if side == 1 else Color(0.65, 0.85, 1.0, 0.5))
 
 
@@ -145,20 +151,52 @@ func _process(delta: float) -> void:
 		_arena.position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 
 
-func _pos(side: int, slot: int) -> Vector2:
-	var gap := 12.0
-	var total := _card_w * 7 + gap * 6
+## Place de la carte numéro index d'un camp : la ligne est centrée.
+func _pos(side: int, index: int) -> Vector2:
+	var w: float = _w[side]
+	var gap := clampf(w * 0.09, 3.0, 12.0)
+	var n: int = maxi(1, _lines[side].size())
+	var total := w * n + gap * (n - 1)
 	var h := _card_w * 1.5
 	var mid := size.y * 0.5
 	var spread := (size.y * 0.5 - 62.0 - h) * 0.6
 	var y := mid - spread - h if side == 1 else mid + spread
-	var shift := (_card_w + gap) * 0.5 if side == 1 and _even else 0.0
-	return Vector2((size.x - total) * 0.5 + shift + slot * (_card_w + gap), y)
+	y += (h - w * 1.5) * 0.5
+	return Vector2((size.x - total) * 0.5 + index * (w + gap), y)
 
 
-func _spawn(card: CardInst, side: int, slot: int) -> CardView:
-	var v := CardView.make(card, _card_w)
-	v.home = _pos(side, slot)
+## Largeur des cartes d'un camp selon leur nombre.
+func _width_for(n: int) -> float:
+	var room := size.x - 40.0 - _margin.x - _margin.y
+	if n <= 7:
+		return _card_w
+	return minf(_card_w, (room - 4.0 * (n - 1)) / n)
+
+
+## Recalcule la ligne d'un camp : taille et place de chaque carte.
+func _relayout(side: int, time := 0.25) -> void:
+	var w := _width_for(_lines[side].size())
+	var resized: bool = absf(w - _w[side]) > 0.5
+	_w[side] = w
+	for i in _lines[side].size():
+		var v: CardView = _views.get(_lines[side][i])
+		if v == null:
+			continue
+		if resized or absf(v.size.x - w) > 0.5:
+			v.resize_to(w)
+		if v != _attacker:
+			v.glide(_pos(side, i), time / _rate())
+		else:
+			v.home = _pos(side, i)
+	_ground.queue_redraw()
+
+
+func _spawn(card: CardInst, side: int, index: int) -> CardView:
+	index = clampi(index, 0, _lines[side].size())
+	_lines[side].insert(index, card.uid)
+	_w[side] = _width_for(_lines[side].size())
+	var v := CardView.make(card, _w[side])
+	v.home = _pos(side, index)
 	v.position = v.home
 	_cards.add_child(v)
 	_views[card.uid] = v
@@ -166,7 +204,7 @@ func _spawn(card: CardInst, side: int, slot: int) -> CardView:
 
 
 func _rate() -> float:
-	return _speed * _slow
+	return _speed * _slow * _boost
 
 
 func _wait(t: float) -> void:
@@ -236,7 +274,8 @@ func _screen_flash(color: Color, time := 0.25) -> void:
 
 func _play(player: Array, enemies: Array, boss: bool) -> void:
 	_card_w = minf((size.x - 40.0 - _margin.x - _margin.y) / 7.0 - 14.0, (size.y * 0.5 - 92.0) / 1.5)
-	_even = enemies.size() % 2 == 0 and enemies.size() <= 4
+	_w = [_card_w, _card_w]
+	_boost = clampf(_sim.events.size() / 700.0, 1.0, 3.0)
 	_ground.queue_redraw()
 	var lead: CardInst = enemies[0]
 	for e: CardInst in enemies:
@@ -246,14 +285,16 @@ func _play(player: Array, enemies: Array, boss: bool) -> void:
 	await _versus(lead, boss)
 	if not is_inside_tree():
 		return
-	var off := floori((7 - enemies.size()) / 2.0)
 	var order := 0
+	var mine := player.filter(func(c: Variant) -> bool: return c != null)
 	for i in enemies.size():
-		_drop_in(_spawn(enemies[i].battle_copy(1, i + off), 1, i + off), order)
-		order += 1
-	for i in player.size():
-		if player[i]:
-			_drop_in(_spawn(player[i].battle_copy(0, i), 0, i), order)
+		_spawn(enemies[i].battle_copy(1, i), 1, i)
+	for i in mine.size():
+		_spawn(mine[i].battle_copy(0, i), 0, i)
+	for side in 2:
+		_relayout(side, 0.0)
+		for uid: int in _lines[side]:
+			_drop_in(_views[uid], order)
 			order += 1
 	await _wait(0.45 + order * 0.05)
 
@@ -436,7 +477,7 @@ func _event(e: Dictionary) -> void:
 				_fx.ring(a.center(), Color.WHITE, 460, 0.6)
 			await _wait(0.22)
 		"blast":
-			var at := _pos(e["side"], e["slot"]) + Vector2(_card_w, _card_w * 1.5) * 0.5
+			var at: Vector2 = _views[e["u"]].center() if _views.has(e["u"]) else _last_at.get(e["u"], size * 0.5)
 			_hit_from = at
 			Sfx.play("explosion")
 			Sfx.vibrate(30)
@@ -516,11 +557,18 @@ func _event(e: Dictionary) -> void:
 		"death":
 			await _wait(0.12)
 			if v:
+				_last_at[e["u"]] = v.center()
 				_die(v)
 				_views.erase(e["u"])
+			for side in 2:
+				if e["u"] in _lines[side]:
+					_lines[side].erase(e["u"])
+					_relayout(side)
 			await _wait(0.2)
 		"summon", "revive":
-			var n := _spawn(e["card"], e["side"], e["slot"])
+			var n := _spawn(e["card"], e["side"], e["index"])
+			_relayout(e["side"], 0.2)
+			n.position = n.home
 			n.hp = e["card"].hp
 			n.redraw()
 			n.pop(0.2)
@@ -634,11 +682,15 @@ func _jump_to_end() -> void:
 	for c in _cards.get_children():
 		c.queue_free()
 	_views.clear()
+	_lines = [[], []]
 	for side in 2:
 		for u: CardInst in _sim.sides[side]:
-			if u and not u.dead and u.hp > 0:
-				var v := _spawn(u, side, u.slot)
-				v.pop(1.08)
+			if not u.dead and u.hp > 0:
+				_spawn(u, side, _lines[side].size())
+		_relayout(side, 0.0)
+		for uid: int in _lines[side]:
+			_views[uid].position = _views[uid].home
+			_views[uid].pop(1.08)
 	_update_bars()
 
 
