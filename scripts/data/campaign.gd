@@ -5,13 +5,13 @@ extends RefCounted
 
 const ROUNDS := 20
 
-## hearts : cœurs de départ. power : force des ennemis. gold : or bonus à chaque manche.
+## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin. gold : or bonus à chaque manche.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "power": 0.9, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.9, "power": 1.6, "gold": 1,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "power": 1.1, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 2.6, "gold": 0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "power": 1.35, "gold": 0,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.2, "power": 4.5, "gold": 0,
 		"desc": "Trois cœurs, des ennemis enragés. Aucune erreur permise."},
 }
 
@@ -88,11 +88,16 @@ static func lead(turn: int, seed_value := 0) -> String:
 static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
-	var power: float = DIFFICULTIES[difficulty]["power"]
+	var d: Dictionary = DIFFICULTIES[difficulty]
+	var ramp := pow(t / float(ROUNDS - 1), 1.5)
+	# La difficulté monte avec les manches, et les fusions font grimper vos stats très vite en
+	# fin de partie : les ennemis suivent.
+	var power: float = lerpf(d["early"], d["power"], ramp)
+	var late := 1.0 + 1.5 * pow(t / float(ROUNDS - 1), 2.0)
 	for raw: String in LIST[t][1]:
 		var big := raw.begins_with("!")
 		var id := boss(turn, seed_value) if big else raw
-		var atk: float = ATK[t] * power * (1.25 if big else 1.0)
-		var hp: float = HP[t] * power * (3.4 if big else 1.0)
+		var atk: float = ATK[t] * power * late * (1.8 if big else 1.0)
+		var hp: float = HP[t] * power * late * (4.5 if big else 1.0)
 		out.append(Waves._enemy(id, maxi(1, roundi(atk)), maxi(1, roundi(hp))))
 	return out
