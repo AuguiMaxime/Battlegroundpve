@@ -152,9 +152,14 @@ func _process(delta: float) -> void:
 
 
 ## Place de la carte numéro index d'un camp : la ligne est centrée.
+## Espace entre deux cartes d'une même ligne.
+static func _gap(w: float) -> float:
+	return clampf(w * 0.09, 3.0, 12.0)
+
+
 func _pos(side: int, index: int) -> Vector2:
 	var w: float = _w[side]
-	var gap := clampf(w * 0.09, 3.0, 12.0)
+	var gap := _gap(w)
 	var n: int = maxi(1, _lines[side].size())
 	var total := w * n + gap * (n - 1)
 	var h := _card_w * 1.5
@@ -165,12 +170,16 @@ func _pos(side: int, index: int) -> Vector2:
 	return Vector2((size.x - total) * 0.5 + index * (w + gap), y)
 
 
-## Largeur des cartes d'un camp selon leur nombre.
+## Largeur des cartes d'un camp selon leur nombre. Une marge reste toujours libre de chaque
+## côté de l'écran, même avec 14 cartes.
+const SIDE_MARGIN := 36.0
+
 func _width_for(n: int) -> float:
-	var room := size.x - 40.0 - _margin.x - _margin.y
-	if n <= 7:
-		return _card_w
-	return minf(_card_w, (room - 4.0 * (n - 1)) / n)
+	var room := size.x - SIDE_MARGIN * 2.0 - _margin.x - _margin.y
+	var w := _card_w
+	for i in 3:
+		w = minf(_card_w, (room - _gap(w) * (n - 1)) / n)
+	return w
 
 
 ## Recalcule la ligne d'un camp : taille et place de chaque carte.

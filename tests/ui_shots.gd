@@ -155,6 +155,25 @@ func _ready() -> void:
 	_expect(_main.screen is GameScreen and Game.turn == turn_before + 1, "le combat revient à la taverne au tour suivant")
 	await _pause(0.6)
 	await _snap("30_apres_combat")
+	# Plateau plein : 14 cartes de chaque côté, qui ne doivent jamais toucher le bord.
+	_main.go("combat")
+	await _pause(3.0)
+	var cs: CombatScreen = _main.screen
+	for side in 2:
+		while cs._lines[side].size() < 14:
+			cs._spawn(CardInst.make("chat").battle_copy(side, 0), side, cs._lines[side].size())
+		cs._relayout(side, 0.0)
+	for v: CardView in cs._views.values():
+		v.modulate.a = 1.0
+	await _pause(0.3)
+	var edge := cs.size.x
+	var right := 0.0
+	for v: CardView in cs._views.values():
+		edge = minf(edge, v.position.x)
+		right = maxf(right, v.position.x + v.size.x)
+	_expect(edge >= 20.0 and right <= cs.size.x - 20.0, "avec 14 cartes, une marge reste de chaque côté")
+	await _snap("26_combat_plein")
+	await _pause(0.2)
 	# Défaite : une équipe faible face à Satan, en vitesse maximale, pour voir la fin complète.
 	Game.turn = 15
 	for i in Game.BOARD:
