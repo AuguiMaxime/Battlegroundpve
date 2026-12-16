@@ -299,6 +299,20 @@ func _pack_and_discover() -> void:
 	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
 	_expect(Sets.step(6, "bete") == 2 and Sets.step(7, "bete") == 3 and Sets.step(6, "nature") == 3, "les Bêtes ont leurs paliers à 2, 4 et 7 cartes")
 	_expect(wolves.size() == floori(sim._deaths / 5.0) and (wolves[0]["card"] as CardInst).atk == 6, "Loi de la meute : un Loup 6/6 (niveau 3) arrive toutes les 5 morts")
+	# Cartes de set : elles ajoutent ou invoquent des serviteurs de leur set.
+	_fresh(["bete", "mort"])
+	Game.level = 3
+	Game.hand.clear()
+	_put("b_maitre", 0)
+	Game._cry(Game.board[0])
+	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return c.genre() == "bete" and Cards.tier(c.id) <= 3), "le Maître des Bêtes ajoute 2 Bêtes de niveau 3 ou moins")
+	Game.hand.clear()
+	Game._spell(CardInst.make("m_reveil"), null)
+	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "mort").size() == 2, "Réveil des Morts invoque 2 Morts-vivants")
+	_fresh()
+	_put("ours", 0)
+	_put("h_medecin", 1)
+	_expect(Game.board[0] in Game.valid_targets(Game.board[1]), "le Médecin peut viser une Bête")
 	# Découverte : deux serviteurs du bon niveau, le joueur en garde un.
 	_fresh()
 	Game.choices.clear()

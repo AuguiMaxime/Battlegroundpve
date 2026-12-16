@@ -464,7 +464,7 @@ func _start_of_combat() -> void:
 					var pct := mini(10 * u.stars, 100) / 100.0
 					var sa := 0
 					var sh := 0
-					for a in _kin(side, "meca"):
+					for a in _alive(side):
 						if a != u:
 							sa += a.atk
 							sh += a.max_hp
@@ -653,7 +653,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				_heal(a, u.atk * Cards.mult(u.stars, u.id))
 		"mecaange":
 			var worst: CardInst = null
-			for a in _kin(u.side, "meca"):
+			for a in _alive(u.side):
 				if a != u and (worst == null or float(a.hp) / a.max_hp < float(worst.hp) / worst.max_hp):
 					worst = a
 			if worst:
@@ -699,7 +699,7 @@ func _on_shield_lost(u: CardInst) -> void:
 	if u.genre() == "meca":
 		for a in _alive(u.side):
 			if a.id == "alien":
-				_give(_pick(_kin(u.side, "meca")), a, 2, 2)
+				_give(_pick(_alive(u.side)), a, 2, 2)
 			elif a.id == "mecafeu":
 				_give(a, a, 3, 3)
 
@@ -708,7 +708,7 @@ func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
 	if reflect:
 		return
 	if u.id == "porkipic":
-		for a in _kin(u.side, "bete"):
+		for a in _alive(u.side):
 			_give(a, u, 1, 1)
 	if u != _boss:
 		return
@@ -827,7 +827,7 @@ func _watchers(u: CardInst) -> void:
 					"croco":
 						_give(a, a, 1, 1)
 					"loup_garou":
-						for b in _kin(side, "bete"):
+						for b in _alive(side):
 							_give(b, a, 1, 0)
 						_give(a, a, 1, 1)
 					"dragon":
@@ -953,7 +953,7 @@ func _on_death(u: CardInst) -> void:
 	match u.id:
 		# Humains
 		"martyr":
-			for a in _kin(side, "humain"):
+			for a in _alive(side):
 				_give(a, u, 1, 1)
 			if side == 0 and u.stars >= 5:
 				gold_max_gain += 1
@@ -972,7 +972,7 @@ func _on_death(u: CardInst) -> void:
 				_damage(t, u.atk * m, u)
 		# Bêtes
 		"chat":
-			for a in _kin(side, "bete"):
+			for a in _alive(side):
 				_give(a, u, 1, 0)
 		"b_louve":
 			for i in Cards.count(2, u.stars):
@@ -980,7 +980,7 @@ func _on_death(u: CardInst) -> void:
 		"b_hyene":
 			_loot(u, "bete|rale", m)
 		"gorille":
-			for a in _kin(side, "bete"):
+			for a in _alive(side):
 				_give(a, u, 3, 0)
 		"b_serpent":
 			for i in Cards.count(2, u.stars):
@@ -992,7 +992,7 @@ func _on_death(u: CardInst) -> void:
 		"ours_alpha":
 			_loot(u, "bete|", m)
 		"b_mammouth":
-			for a in _kin(side, "bete"):
+			for a in _alive(side):
 				_give(a, u, 3, 3)
 		# Nature
 		"n_graine":
@@ -1064,7 +1064,7 @@ func _on_death(u: CardInst) -> void:
 			var c := _summon("robot", side, at, 2 * m, 2 * m, u)
 			_give_shield(c)
 		"k_drone":
-			var t := _pick(_kin(side, "meca"))
+			var t := _pick(_alive(side))
 			if t:
 				_give(t, u, 2, 2)
 				_heal(t, u.atk * m)

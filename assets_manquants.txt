@@ -5,10 +5,21 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (56)
+SERVITEURS SANS IMAGE (64)
+
+Humains
+- Sergent Recruteur (code : h_sergent)
+
+Bêtes
+- Dresseuse (code : b_dresseuse)
+- Maître des Bêtes (code : b_maitre)
 
 Nature
 - Esprit du Marais (code : n_marais)
+- Semeuse (code : n_semeuse)
+
+Morts-vivants
+- Gardien de Crypte (code : m_crypte)
 
 Mécas
 - Mine (code : k_mine)
@@ -19,6 +30,7 @@ Mécas
 - Tank (code : k_tank)
 - Réacteur Vivant (code : k_reacteur)
 - Titan Oméga (code : k_titan) : un robot géant fait de pièces des autres Mécas
+- Contremaître (code : k_contremaitre)
 
 Sorciers
 - Apprentie (code : w_apprentie) : on peut reprendre celle de l'héroïne Gingerina
@@ -32,6 +44,8 @@ Sorciers
 - Enchanteresse (code : w_enchanteresse)
 - Fantôme Érudit (code : w_erudit)
 - Archimage (code : w_archimage) : on peut reprendre celle du héros Mortis
+- Conjurateur (code : w_conjurateur)
+- Mage Convocateur (code : w_convocateur)
 
 Neutres
 - Mineur (code : x_mineur)
@@ -72,9 +86,10 @@ Neutres
 - Dragon d'Or (code : x_dragon_or)
 
 
-SORTS SANS IMAGE (42)
+SORTS SANS IMAGE (50)
 
 Humains
+- Renforts (code : h_renforts)
 - Lame Laser (code : t_lame)
 - Gilet Pare-balles (code : t_gilet)
 - Exosquelette (code : t_exo)
@@ -84,6 +99,7 @@ Humains
 - Protocole Oméga (code : t_omega)
 
 Bêtes
+- Ruée Sauvage (code : b_ruee)
 - Os à Ronger (code : b_os)
 - Traque (code : b_traque)
 - Œuf Mystérieux (code : b_oeuf)
@@ -94,6 +110,7 @@ Bêtes
 - Appel de la Jungle (code : b_jungle)
 
 Nature
+- Bourgeonnement (code : n_bourgeon)
 - Engrais (code : n_engrais)
 - Graine (code : n_graine_s)
 - Rosée (code : n_rosee)
@@ -103,6 +120,8 @@ Nature
 - Reboisement (code : n_reboise)
 
 Morts-vivants
+- Exhumation (code : m_exhume)
+- Réveil des Morts (code : m_reveil)
 - Offrande (code : m_offrande)
 - Profanation (code : m_profanation)
 - Fosse Commune (code : m_fosse)
@@ -112,6 +131,7 @@ Morts-vivants
 - Nuit Éternelle (code : m_nuit)
 
 Mécas
+- Ligne d'Assemblage (code : k_ligne)
 - Huile de Moteur (code : k_huile)
 - Pièce Détachée (code : k_piece)
 - Plan de Montage (code : k_plan)
@@ -121,6 +141,8 @@ Mécas
 - Réacteur (code : k_reacteur_s)
 
 Sorciers
+- Appel Arcanique (code : w_appel)
+- Portail Arcanique (code : w_portail)
 - Inversion (code : w_inversion)
 - Pacte Arcanique (code : w_pacte)
 - Écho (code : w_echo)
