@@ -6,12 +6,12 @@ C'est la recréation de `mini-battleground-rn`, la version React Native d'origin
 Recrutez des créatures à la taverne, fusionnez-les par trois, puis regardez-les se battre.
 
 - **Sets** : Humains, Bêtes, Nature, Morts-vivants, Mécas, Sorciers et des cartes neutres. Chaque partie se joue avec 1, 2 ou 3 sets au choix (ou au hasard). Poser 2, 4 ou 6 cartes du même set active sa synergie.
-- **Cartes** : 172 serviteurs, 67 sorts et 21 boss, la liste complète est dans `cartes.txt`. Trois stratégies communes à tous les sets : Pose (doublé par Brann), Mort (Titus) et Fin du tour (l'Horloger). Fusionnés, ces trois-là triplent les effets.
+- **Cartes** : 172 serviteurs, 67 sorts et 24 boss, la liste complète est dans `cartes.txt`. Trois stratégies communes à tous les sets : « Une fois posé » (doublé par Brann), « À sa mort » (Titus) et Fin du tour (l'Horloger). Fusionnés, ces trois-là triplent les effets.
 - **Fusion** : trois copies donnent le niveau 2, puis chaque copie ajoute un niveau. Les compteurs Puissance, Forêt et Fléau grandissent pendant toute la partie.
 - **Progression** : chaque partie rapporte de l'expérience et des pièces. Les niveaux donnent des pièces et des plateaux.
 - **Boutique** : on commence avec 2 sets et 2 héros, le reste s'achète avec les pièces. Dans la version de test, tout est débloqué (`Progress.TEST_UNLOCK`).
 - **14 héros**, chacun avec son pouvoir.
-- **Campagne** : 20 manches en quatre chapitres, un boss tiré au hasard toutes les cinq manches, Satan à la fin, des rencontres entre les manches, trois difficultés.
+- **Campagne** : 20 manches en quatre chapitres et quatre difficultés (Facile, Moyen, Difficile, Titanesque). Les vagues commencent petites et grossissent jusqu'à 7 ennemis ; chacune a un thème et, plus tard, un Chef dont l'aura renforce son camp tant qu'il vit. Un boss tiré au hasard toutes les cinq manches, chacun avec un pouvoir qui contre certains jeux, et Satan à la fin. Une campagne gagnée peut continuer en mode infini.
 - **Marathon** : des étapes sans fin, un boss toutes les cinq, une mutation des ennemis toutes les dix, et un classement des cinq meilleures courses.
 - **Tutoriel** : deux tours guidés, proposés à la première partie.
 - **Images manquantes** : la liste est dans `assets_manquants.txt` (régénérée par `tools/list_assets.gd`).

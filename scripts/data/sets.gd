@@ -16,9 +16,9 @@ const LIST := {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",
 		"desc": "Faibles seules, redoutables ensemble : chaque mort renforce la meute.", "power": "Loi de la meute",
 		"synergy": "Des Bêtes qui reviennent et grandissent à chaque mort.", "values": [1, 2, 3],
-		"texts": ["Début du combat : une Bête au hasard gagne « Mort : réinvoque ce serviteur ».",
+		"texts": ["Début du combat : une Bête au hasard gagne « À sa mort : réinvoque ce serviteur ».",
 			"En plus : chaque Bête qui meurt donne +1/+1 à toutes vos autres Bêtes, pour toute la partie.",
-			"En plus : une autre Bête au hasard gagne « Mort : invoque 2 Ours »."],
+			"En plus : une autre Bête au hasard gagne « À sa mort : invoque 2 Ours »."],
 	},
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
@@ -27,12 +27,12 @@ const LIST := {
 	},
 	"mort": {
 		"name": "Morts-vivants", "icon": "skull", "color": Color("b7a2e8"), "art": "liche",
-		"desc": "Des effets Mort, des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
+		"desc": "Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
 		"synergy": "En combat, vos Morts-vivants gagnent +{v} % d'ATQ.", "values": [20, 40, 80],
 	},
 	"meca": {
 		"name": "Mécas", "icon": "chip", "color": Color("7fc8ff"), "art": "mecafeu",
-		"desc": "Un peu de tout : de bonnes stats, des Boucliers et des effets Mort.", "power": "Assemblage",
+		"desc": "Un peu de tout : de bonnes stats, des Boucliers et des effets « À sa mort ».", "power": "Assemblage",
 		"synergy": "Début du combat : vos Mécas gagnent +{v} % d'ATQ et de PV.", "values": [10, 20, 40],
 	},
 	"sorcier": {

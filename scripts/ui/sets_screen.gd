@@ -54,14 +54,10 @@ func _ready() -> void:
 	var dice := UiKit.NeonButton.make("Au hasard", "cycle", 20, Vector2(200, 66)).paint("blue")
 	dice.pressed.connect(_random)
 	bar.add_child(dice)
-	_go = UiKit.NeonButton.make("Choisir un héros", "play", 22, Vector2(280, 66)).paint("green")
-	_go.pressed.connect(func() -> void:
-		Main.I.next_sets = _picked.duplicate()
-		Profile.last_sets = _picked.duplicate()
-		Profile.save_file()
-		Main.I.go("heroes"))
+	_go = UiKit.NeonButton.make("Valider", "play", 22, Vector2(280, 66)).paint("green")
+	_go.pressed.connect(_confirm)
 	bar.add_child(_go)
-	UiKit.header(self, "Choisissez 1, 2 ou 3 sets", back)
+	UiKit.header(self, "Touchez 1, 2 ou 3 sets pour les jouer", back)
 	for s: Variant in Sets.clean(Profile.last_sets):
 		if Profile.unlocked("set", s) and _picked.size() < MAX:
 			_picked.append(s)
@@ -117,11 +113,24 @@ func _tile(id: String) -> Control:
 	see.position = Vector2(19, 466)
 	see.size = Vector2(162, 46)
 	b.add_child(see)
-	var tick := UiKit.Icon.make("check", 44, UiKit.GOOD)
-	tick.position = Vector2(142, 18)
-	tick.size = Vector2(44, 44)
+	# Set choisi : tout le cadre s'allume en vert, avec une coche.
+	var tick := Control.new()
+	tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tick.visible = false
 	b.add_child(tick)
+	tick.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tick.draw.connect(func() -> void:
+		var g := StyleBoxFlat.new()
+		g.bg_color = Color(0.35, 1.0, 0.45, 0.12)
+		g.border_color = Color("6dff7a")
+		g.set_border_width_all(6)
+		g.set_corner_radius_all(16)
+		g.shadow_color = Color(0.35, 1.0, 0.45, 0.55)
+		g.shadow_size = 18
+		tick.draw_style_box(g, Rect2(Vector2.ZERO, tick.size).grow(4))
+		tick.draw_circle(Vector2(tick.size.x - 26, 26), 22, Color("1f8a2e"), true, -1, true)
+		tick.draw_circle(Vector2(tick.size.x - 26, 26), 22, Color("6dff7a"), false, 3, true)
+		UiKit.draw_icon(tick, "check", Vector2(tick.size.x - 26, 26), 15, Color.WHITE))
 	_tiles[id] = [b, tick]
 	return b
 
@@ -154,7 +163,7 @@ func _update() -> void:
 	for id: String in _tiles:
 		var on: bool = id in _picked
 		_tiles[id][1].visible = on
-		_tiles[id][0].self_modulate = (Sets.LIST[id]["color"] as Color).lightened(0.2) * 1.5 if on else Color.WHITE
+		_tiles[id][0].modulate = Color.WHITE if on or _picked.is_empty() else Color(0.72, 0.72, 0.72)
 	var ok := _picked.size() >= MIN
 	_go.enable(ok)
 	_go.disabled = not ok
@@ -163,7 +172,23 @@ func _update() -> void:
 	if _picked.size() > 1:
 		var n := DeckScreen.pool(_picked).size() - Profile.removed_for(_picked).size()
 		_deck.caption("Deck : %d" % n)
-	_count.text = "Choisissez au moins un set" if not ok else "%d set%s, plus les cartes neutres" % [_picked.size(), "s" if _picked.size() > 1 else ""]
+	_count.text = "Aucun set choisi" if not ok else " + ".join(_picked.map(func(id: String) -> String: return Sets.LIST[id]["name"]))
+
+
+## Validation : on rappelle les sets choisis avant de passer au héros.
+func _confirm() -> void:
+	var names := _picked.map(func(id: String) -> String: return Sets.LIST[id]["name"])
+	var text := "Vous allez jouer avec %s, plus les cartes neutres." % (" et ".join(names) if names.size() <= 2 else "%s, %s et %s" % names)
+	if _picked.size() > 1:
+		text += "\nDeck : %d cartes de set." % (DeckScreen.pool(_picked).size() - Profile.removed_for(_picked).size())
+	Overlays.confirm(text, "C'est parti", _start, "green")
+
+
+func _start() -> void:
+	Main.I.next_sets = _picked.duplicate()
+	Profile.last_sets = _picked.duplicate()
+	Profile.save_file()
+	Main.I.go("heroes")
 
 
 ## Toutes les cartes d'un set, dans une fenêtre.

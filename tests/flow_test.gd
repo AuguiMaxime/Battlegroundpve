@@ -221,6 +221,10 @@ func _campaign() -> void:
 	await _snap("30d_cartes_du_set")
 	_main.close_all()
 	picker._go.pressed.emit()
+	await _pause(0.5)
+	await _snap("30e_validation_sets")
+	_main.close_all()
+	picker._start()
 	await _pause(1.0)
 	await _snap("31_heros")
 	_main.screen._show("shen")
@@ -291,6 +295,10 @@ func _campaign() -> void:
 	await _pause(2.6)
 	var cs: CombatScreen = _main.screen
 	var v: CardView = cs._views.values()[0]
+	# La carte la plus solide : elle ne mourra pas pendant l'appui.
+	for w: CardView in cs._views.values():
+		if w.is_inside_tree() and w.visible and w.hp > v.hp:
+			v = w
 	var at := v.center()
 	_finger(at, true)
 	await _pause(0.7)

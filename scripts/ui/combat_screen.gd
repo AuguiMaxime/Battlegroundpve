@@ -506,7 +506,7 @@ func _event(e: Dictionary) -> void:
 			if v:
 				v.shield = true
 				v.redraw()
-				_fx.ring(v.center(), Color("bfe6ff"), v.size.x, 0.3)
+				_fx.ring(v.center(), Color("ffd96a"), v.size.x, 0.3)
 				Sfx.play("buff", -6.0, 1.2)
 			await _wait(0.1)
 		"synergy":
@@ -517,9 +517,9 @@ func _event(e: Dictionary) -> void:
 			if v:
 				v.shield = false
 				v.redraw()
-				v.flash(UiKit.ICE, 0.8)
-				_fx.ring(v.center(), Color("bfe6ff"), v.size.x * 1.1, 0.35)
-				_fx.sparks(v.center(), Color("bfe6ff"), 34, 560)
+				v.flash(UiKit.GOLD, 0.8)
+				_fx.ring(v.center(), Color("ffd96a"), v.size.x * 1.1, 0.35)
+				_fx.sparks(v.center(), Color("ffd96a"), 34, 560)
 				Sfx.play("shield")
 			await _wait(0.1)
 		"heal":

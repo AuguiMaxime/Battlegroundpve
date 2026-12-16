@@ -43,6 +43,8 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 		words.append("renaissance")
 	if card.taunt and not "provocation" in words:
 		words.append("provocation")
+	if card.chief != "":
+		v.add_child(UiKit.paragraph("Chef de vague. " + Campaign.aura_text(card.chief, card.aura), 430, 18, UiKit.GOLD))
 	if card.focus != "":
 		v.add_child(UiKit.paragraph("Vise toujours l'ennemi qui a %s." % ("le moins de PV" if card.focus == "faible" else "le plus d'ATQ"), 430, 18, UiKit.BAD))
 	for t: String in words:
@@ -346,7 +348,7 @@ static func help() -> void:
 	Profile.save_file()
 
 
-static func confirm(text: String, yes: String, action: Callable) -> void:
+static func confirm(text: String, yes: String, action: Callable, color := "red") -> void:
 	var pv := _panel(18)
 	pv[1].add_child(UiKit.paragraph(text, 460, 22))
 	var h := HBoxContainer.new()
@@ -355,7 +357,7 @@ static func confirm(text: String, yes: String, action: Callable) -> void:
 	var no := UiKit.NeonButton.make("Annuler", "", 20, Vector2(0, 56)).paint("gray")
 	no.pressed.connect(func() -> void: Main.I.close())
 	h.add_child(no)
-	var ok := UiKit.NeonButton.make(yes, "", 20, Vector2(0, 56)).paint("red")
+	var ok := UiKit.NeonButton.make(yes, "", 20, Vector2(0, 56)).paint(color)
 	ok.pressed.connect(func() -> void:
 		Main.I.close()
 		action.call())
@@ -415,6 +417,13 @@ static func finish(victory: bool) -> void:
 	var menu := UiKit.NeonButton.make("Menu", "home", 22, Vector2(170, 60)).paint("gray")
 	menu.pressed.connect(func() -> void: Main.I.go("menu"))
 	h.add_child(menu)
+	if campaign and victory:
+		# On peut pousser son jeu plus loin : la partie continue en mode infini.
+		var more := UiKit.NeonButton.make("Continuer en infini", "infinite", 22, Vector2(260, 60)).paint("purple")
+		more.pressed.connect(func() -> void:
+			Game.continue_endless()
+			Main.I.go("game"))
+		h.add_child(more)
 	var next := UiKit.NeonButton.make("Campagne" if campaign else "Rejouer", "play" if campaign and victory else "replay", 22, Vector2(200, 60)).paint("green")
 	next.pressed.connect(func() -> void:
 		if campaign or marathon:

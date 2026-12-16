@@ -285,10 +285,49 @@ func _bosses() -> void:
 				ok = false
 				print("  boss en défaut : ", id, " ", sim.events.size(), " ", _orphans(sim, mine + foes))
 				break
-	_expect(ok, "les 21 boss se battent sans blocage")
+	_expect(ok, "les %d boss se battent sans blocage" % Bosses.LIST.size())
 	var sim := CombatSim.new()
 	sim.run([_unit("chope", 100, 1000)], [_unit("boss_phenix", 1, 10)], 1)
 	_expect(_count(sim, "revive") == 2, "le Phénix Éternel renaît deux fois")
+	# Le Briseur traverse les Boucliers.
+	var wall := _unit("robot", 1, 30)
+	wall.shield = true
+	sim = CombatSim.new()
+	sim.run([wall], [_unit("boss_briseur", 10, 1000)], 1)
+	var cut := sim.events.slice(0, sim.events.find(sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack_end")[0]))
+	_expect(cut.any(func(e: Dictionary) -> bool: return e["t"] == "shield") and cut.any(func(e: Dictionary) -> bool: return e["t"] == "dmg" and e["u"] == wall.uid), "le Briseur frappe malgré le Bouclier")
+	# Le Pilleur de Tombes vole les effets « À sa mort ».
+	sim = CombatSim.new()
+	sim.run([_unit("dogmeca", 1, 1)], [_unit("boss_pilleur", 5, 1000)], 1)
+	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "summon" and e["side"] == 1), "le Pilleur invoque le Robot du Dogméca pour lui")
+	# Le Charognard grandit à chaque mort.
+	var crow := _unit("boss_charognard", 10, 1000)
+	sim = CombatSim.new()
+	sim.run([_unit("zombie3", 1, 1), _unit("zombie3", 1, 1), _unit("zombie3", 1, 1)], [crow], 1)
+	_expect(sim.sides[1][0].atk >= 13, "le Charognard gagne +10 % par mort")
+	# Chefs de vague
+	var necro := _unit("necromancien", 1, 5000)
+	necro.chief = "morts"
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 50, 5000)], [_unit("zombie3", 1, 10), necro], 1)
+	_expect(_count(sim, "revive") >= 1, "le Chef des morts relève ses troupes une fois")
+	var vamp := _unit("vampire", 1, 5000)
+	vamp.chief = "ombres"
+	var tiny := _unit("chope", 1, 3)
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 1, 5000), tiny, _unit("chope", 1, 5000)], [vamp], 2)
+	var first: Array = sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack" and e["a"] == vamp.uid)
+	_expect(not first.is_empty() and first[0]["d"] == tiny.uid, "le Chef des Ombres fait viser le plus faible")
+	var angel := _unit("mecaange", 1, 5000)
+	angel.chief = "mecas"
+	var bot := _unit("zombie3", 1, 10)
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 1, 5000)], [bot, angel], 1)
+	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
+	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
+	_expect(sizes == [1, 5, 1, 7] and Campaign.size(1, "moyen") == 1, "les vagues grossissent avec les manches et la difficulté")
+	var t12 := Campaign.team(12, "difficile", 3)
+	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 
 
 func _modes() -> void:
@@ -299,9 +338,9 @@ func _modes() -> void:
 		seen[Campaign.boss(5, s)] = true
 	_expect(seen.size() >= 4, "les boss changent d'une partie à l'autre (%d différents)" % seen.size())
 	var all := {}
-	for i in 21:
+	for i in Bosses.LIST.size():
 		all[Bosses.endless(i, 3)] = true
-	_expect(all.size() == 21, "au Marathon, tous les boss passent avant qu'un revienne")
+	_expect(all.size() == Bosses.LIST.size(), "au Marathon, tous les boss passent avant qu'un revienne")
 	var ok := true
 	for step in range(1, 80):
 		var t := Marathon.team(step, 42)

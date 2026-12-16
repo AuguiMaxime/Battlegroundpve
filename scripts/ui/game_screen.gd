@@ -27,7 +27,7 @@ var _sign: PanelContainer
 var _level: Label
 var _level_shown := 0
 var _turn: Label
-var _bonus: Label
+var _bonus: RunHud
 var _up: UiKit.NeonButton
 var _refresh: UiKit.NeonButton
 var _freeze: UiKit.NeonButton
@@ -200,9 +200,7 @@ func _build_side() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
 			_show_hero())
 	add_child(_power)
-	_bonus = UiKit.game_label("", 15, Color("e0a8ff"))
-	_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_bonus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bonus = RunHud.make()
 	add_child(_bonus)
 	_chip_box = VBoxContainer.new()
 	_chip_box.add_theme_constant_override("separation", 6)
@@ -387,7 +385,7 @@ func _refresh_all() -> void:
 	_refresh.enable(Game.can_refresh())
 	_freeze.caption("Dégeler" if Game.frozen else "Geler")
 	_power.enable(Game.can_power())
-	_bonus.text = _counters()
+	_bonus.refresh()
 	_update_chips()
 	_layout_side()
 	_layout_cards()
@@ -402,19 +400,6 @@ func _refresh_all() -> void:
 
 ## Le compteur d'or défile et la pièce rebondit.
 ## Compteurs de la partie, toujours visibles : Puissance, et Forêt ou Fléau quand ils servent.
-func _counters() -> String:
-	var lines := ["Puissance +%s/+%s" % [UiKit.short(Game.power_atk), UiKit.short(Game.power_hp)]]
-	if "nature" in Game.sets or Game.forest_atk + Game.forest_hp > 0:
-		lines.append("Forêt +%s/+%s" % [UiKit.short(Game.forest_atk), UiKit.short(Game.forest_hp)])
-	if "mort" in Game.sets or Game.plague > 0:
-		lines.append("Fléau +%s ATQ" % UiKit.short(Game.plague))
-	if Game.free_rerolls > 0:
-		lines.append("Relances gratuites : %d" % Game.free_rerolls)
-	if not Game.waiting.is_empty():
-		lines.append("En attente : %d carte%s" % [Game.waiting.size(), "s" if Game.waiting.size() > 1 else ""])
-	return "\n".join(lines)
-
-
 func _count_gold() -> void:
 	if _gold_shown == Game.gold:
 		return
@@ -496,7 +481,7 @@ func _layout_side() -> void:
 	_hero_card.position = Vector2(14 + _margin.x, size.y - hw * 1.5 - 8)
 	_power.size = Vector2(112, 108)
 	_power.position = Vector2(_hero_card.position.x + hw + 8, size.y - 122)
-	_bonus.size = Vector2(200, 0)
+	_bonus.size = Vector2.ZERO
 	_bonus.reset_size()
 	_bonus.position = Vector2(_power.position.x, _power.position.y - _bonus.size.y - 4)
 	_chip_box.size = Vector2(176, 0)
@@ -508,7 +493,7 @@ func _layout_side() -> void:
 func _update_hint() -> void:
 	var cry := Game.pending_card()
 	if cry:
-		_hint.text = "%s : touchez la cible de son effet Pose" % cry.title()
+		_hint.text = "%s : touchez la cible de son effet « Une fois posé »" % cry.title()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 		return
 	if _targeting:

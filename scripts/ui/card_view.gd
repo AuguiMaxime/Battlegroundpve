@@ -350,8 +350,12 @@ func _draw_under() -> void:
 	if card == null:
 		return
 	var k := size.x / BASE_W
+	if card.chief != "":
+		_glow(Color("ff4a2a"), 16 * k, 4.5 * k)
+	if reborn:
+		_glow(Color("9fe6ff"), 13 * k, 3.5 * k)
 	if shield:
-		_glow(Color("8fd8ff"), 13 * k, 3.5 * k)
+		_glow(Color("ffd25a"), 13 * k, 2.0 * k if reborn else 3.5 * k)
 	if highlight.a > 0.0:
 		_glow(highlight, 15 * k, 4 * k)
 	# Épaisseur du carton, visible sous la carte
@@ -370,13 +374,13 @@ func _draw_over() -> void:
 	var w := size.x
 	var h := size.y
 	var spell := card.is_spell()
+	# Voiles : doré pour le Bouclier, bleu clair pour la Renaissance ; les deux se cumulent.
+	if reborn:
+		_veil(Color("8fe0ff"), Color("d8f6ff"), 2.5 * k, k)
 	if shield:
-		var s := StyleBoxFlat.new()
-		s.bg_color = Color(UiKit.ICE, 0.16)
-		s.border_color = Color("c9efff", 0.9)
-		s.set_border_width_all(maxi(2, int(2.5 * k)))
-		s.set_corner_radius_all(int(w * 0.11))
-		_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(2.5 * k))
+		_veil(Color("ffc93a"), Color("fff0b0"), 0.5 * k if reborn else 2.5 * k, k)
+	if card.chief != "":
+		_crown(Vector2(w * 0.5, 4 * k), k)
 	if frozen:
 		_frost(k)
 	_arc_text(card.title(), Vector2(w * 0.5, h * 0.7275), int(15.5 * k), UiKit.TEXT, w * 0.78, h * 0.015)
@@ -426,6 +430,31 @@ func _draw_over() -> void:
 		UiKit.draw_icon(_over, icons[i][0], at, 7.5 * k, icons[i][1])
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
+
+
+func _veil(tint: Color, rim: Color, grow: float, k: float) -> void:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(tint, 0.09)
+	s.border_color = Color(rim, 0.95)
+	s.set_border_width_all(maxi(2, int(2.5 * k)))
+	s.set_corner_radius_all(int(size.x * 0.11))
+	_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(grow))
+
+
+## Couronne du Chef de vague, posée sur le haut de la carte.
+func _crown(at: Vector2, k: float) -> void:
+	var w := 34.0 * k
+	var hh := 20.0 * k
+	var pts := PackedVector2Array([
+		at + Vector2(-w * 0.5, hh * 0.5), at + Vector2(-w * 0.5, -hh * 0.3), at + Vector2(-w * 0.25, hh * 0.05),
+		at + Vector2(0, -hh * 0.5), at + Vector2(w * 0.25, hh * 0.05), at + Vector2(w * 0.5, -hh * 0.3), at + Vector2(w * 0.5, hh * 0.5)])
+	var rim := PackedVector2Array()
+	for q in pts:
+		rim.append(at + (q - at) * 1.18)
+	_over.draw_colored_polygon(rim, Color("3a1200"))
+	_over.draw_colored_polygon(pts, UiKit.GOLD)
+	for x in [-0.5, 0.0, 0.5]:
+		_over.draw_circle(at + Vector2(w * x, -hh * (0.3 if x != 0.0 else 0.5)), 2.6 * k, Color("ff4a2a"), true, -1, true)
 
 
 ## Givre : voile blanc bleuté, bord glacé, stalactites en haut et petits cristaux.

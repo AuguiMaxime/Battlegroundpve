@@ -208,6 +208,34 @@ func _ready() -> void:
 	Overlays.finish(false)
 	await _pause(0.5)
 	await _snap("32_fin")
+	_main.close_all()
+	_main.go("campaign")
+	await _pause(0.9)
+	await _snap("50_difficultes")
+	Game.new_run("raph", "campagne", "titan", ["humain", "meca"])
+	Game.turn = 12
+	_main.go("map")
+	await _pause(1.2)
+	_main.close_all()
+	_main.screen._show(12)
+	await _pause(0.5)
+	await _snap("51_carte_chef")
+	for i in 5:
+		var c := CardInst.make(["robot", "swat", "zombie", "phenix", "chope"][i])
+		c.buff(40, 60)
+		c.shield = i % 2 == 0
+		c.reborn = i >= 2
+		Game.board[i] = c
+	_main.go("combat")
+	await _pause(1.6)
+	await _snap("52_combat_chef")
+	_main.go("menu")
+	await _pause(0.5)
+	Game.mode = "campagne"
+	Game.difficulty = "titan"
+	Overlays.finish(true)
+	await _pause(0.6)
+	await _snap("53_victoire_infini")
 	DirAccess.remove_absolute(Profile.path)
 	print("Captures : ", ProjectSettings.globalize_path(_out))
 	get_tree().quit()

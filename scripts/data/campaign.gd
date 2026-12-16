@@ -1,18 +1,29 @@
 class_name Campaign
 extends RefCounted
-## Le mode campagne : 20 manches en quatre chapitres, chacun fermé par un boss, en trois
-## difficultés. Équipes et réglages provisoires : tout se change ici, sans toucher aux écrans.
+## Le mode campagne : 20 manches en quatre chapitres, chacun fermé par un boss, en quatre
+## difficultés. Les premières manches laissent le temps de monter son jeu, puis tout se corse.
+## Chaque vague a un thème : des créatures qui vont ensemble et un Chef dont l'aura les
+## renforce tant qu'il est en vie (appliquée dans core/combat_sim.gd).
 
 const ROUNDS := 20
 
-## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin. gold : or bonus à chaque manche.
+## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin.
+## size : nombre d'ennemis en début et en fin de campagne. gold : or bonus à chaque manche.
+## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
+## Cible protège le Chef. aura : force des auras de Chef.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 1.4, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.5, "power": 1.15, "gold": 1,
+		"size": [1, 5], "chief": 4, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.85, "power": 2.0, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.5, "power": 1.75, "gold": 0,
+		"size": [1, 6], "chief": 4, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.0, "power": 3.4, "gold": 0,
-		"desc": "Trois cœurs, des ennemis enragés. Aucune erreur permise."},
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.55, "power": 2.5, "gold": 0,
+		"size": [1, 7], "chief": 3, "guard": 8, "aura": 1.3,
+		"desc": "Trois cœurs, des vagues plus nombreuses. Peu d'erreurs permises."},
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.6, "power": 3.6, "gold": 0,
+		"size": [1, 7], "chief": 3, "guard": 5, "aura": 1.6,
+		"desc": "Des armées complètes, des Chefs enragés et des boss sans pitié. Bonne chance."},
 }
 
 const CHAPTERS := [
@@ -31,28 +42,51 @@ const ENDING := "Satan pose sa hache et vous tend les clés de la taverne. « Pr
 ## Manche: moment de la partie d'où vient son boss. Satan ferme toujours la campagne.
 const BOSS_TURNS := {5: "debut", 10: "milieu", 15: "fin", 20: "dernier"}
 
-## [nom, équipe]. Dans les manches de boss, la créature marquée "!" est le boss.
+## Thèmes de vague : le Chef, les troupes (des plus faibles aux plus fortes), le garde qui
+## protège le Chef, et l'aura du Chef.
+const THEMES := {
+	"morts": {"name": "Armée des morts", "chief": "necromancien", "guard": "zombie",
+		"troops": ["zombie3", "zombie2", "squelette", "spectre", "zombie", "liche"],
+		"aura": "Tant que le Chef vit, chaque ennemi qui meurt revient une fois avec la moitié de ses PV."},
+	"meute": {"name": "La Meute", "chief": "ours_alpha", "guard": "b_serpent",
+		"troops": ["b_louve", "croco", "loup_garou", "b_serpent", "loup_garou"],
+		"aura": "Tant que le Chef vit, chaque ennemi qui meurt donne +{p} % d'ATQ et de PV aux autres."},
+	"ombres": {"name": "Les Ombres", "chief": "vampire", "guard": "zombie",
+		"troops": ["spectre", "croque", "vampire", "assassin", "vlad"],
+		"aura": "Tant que le Chef vit, les ennemis visent toujours votre serviteur qui a le moins de PV."},
+	"mecas": {"name": "La Forge", "chief": "mecaange", "guard": "dino",
+		"troops": ["robot", "dogmeca", "bombe", "dino", "mecagodzilla"],
+		"aura": "Les ennemis commencent avec un Bouclier. Tant que le Chef vit, un ennemi sans Bouclier en reçoit un toutes les 2 attaques."},
+	"feu": {"name": "Les Brasiers", "chief": "baron", "guard": "mecafeu",
+		"troops": ["clown", "phenix", "mecafeu", "demon", "dino"],
+		"aura": "Tant que le Chef vit, chaque attaque ennemie brûle aussi un autre de vos serviteurs pour {p} % de son ATQ."},
+	"demons": {"name": "La Légion", "chief": "vlad", "guard": "mecagodzilla",
+		"troops": ["demon", "vampire", "necromancien", "phenix", "leviathan"],
+		"aura": "Début du combat : +{p} % d'ATQ et de PV à tous les ennemis. Tant que le Chef vit, encore +{q} % toutes les 3 attaques ennemies."},
+}
+
+## [nom, thème]. Les manches de boss gardent le thème de leur chapitre pour l'escorte.
 const LIST := [
-	["Les Rampants", ["zombie3", "zombie3"]],
-	["Tombes ouvertes", ["zombie2", "squelette"]],
-	["Les Fossoyeurs", ["zombie2", "zombie3", "zombie2"]],
-	["La Crypte", ["spectre", "squelette", "spectre"]],
-	["Le Gardien du Cimetière", ["clown", "!", "zombie2"]],
-	["La Meute", ["loup_garou", "loup_garou", "spectre"]],
-	["Pleine Lune", ["loup_garou", "loup_garou", "loup_garou", "clown"]],
-	["Nuit sans Fin", ["vampire", "spectre", "loup_garou", "vampire"]],
-	["Le Blizzard", ["vampire", "liche", "loup_garou", "spectre"]],
-	["Le Seigneur du Nord", ["vampire", "!", "loup_garou"]],
-	["Cendres", ["phenix", "baron", "phenix", "clown"]],
-	["Invasion", ["baron", "mecagodzilla", "clown", "dino"]],
-	["Rites funéraires", ["zombie", "necromancien", "zombie", "liche"]],
-	["Le Tonnerre", ["k_tank", "phenix", "leviathan", "vampire"]],
-	["Le Portier de la Forge", ["demon", "!", "demon", "phenix"]],
-	["Les Damnés", ["demon", "zombie", "vampire", "demon", "clown"]],
-	["La Cour des Ombres", ["vlad", "spectre", "baron", "vampire", "vlad"]],
-	["Légion", ["demon", "necromancien", "demon", "mecagodzilla", "demon"]],
-	["L'Avant-garde", ["demon", "vlad", "dino", "leviathan", "liche", "demon"]],
-	["Satan", ["demon", "vlad", "!", "necromancien", "demon"]],
+	["Les Rampants", "morts"],
+	["Tombes ouvertes", "morts"],
+	["Les Fossoyeurs", "morts"],
+	["La Crypte", "ombres"],
+	["Le Gardien du Cimetière", "morts"],
+	["La Meute", "meute"],
+	["Pleine Lune", "meute"],
+	["Nuit sans Fin", "ombres"],
+	["Le Blizzard", "meute"],
+	["Le Seigneur du Nord", "ombres"],
+	["Cendres", "feu"],
+	["Invasion", "mecas"],
+	["Les Enclumes", "mecas"],
+	["Le Tonnerre", "feu"],
+	["Le Portier de la Forge", "mecas"],
+	["Les Damnés", "demons"],
+	["La Cour des Ombres", "ombres"],
+	["Légion", "demons"],
+	["L'Avant-garde", "feu"],
+	["Satan", "demons"],
 ]
 
 ## Force d'une créature ordinaire à chaque manche.
@@ -78,26 +112,74 @@ static func round_name(turn: int, seed_value := -1) -> String:
 	return LIST[clampi(turn, 1, ROUNDS) - 1][0]
 
 
-## Créature mise en avant : le boss, sinon la première de l'équipe.
-static func lead(turn: int, seed_value := 0) -> String:
+static func theme(turn: int) -> String:
+	return LIST[clampi(turn, 1, ROUNDS) - 1][1]
+
+
+## Texte de l'aura d'un thème, avec ses vrais pourcentages pour une force d'aura.
+static func aura_text(theme_id: String, k: float) -> String:
+	var p := aura_value(theme_id, k)
+	return (THEMES[theme_id]["aura"] as String).replace("{p}", str(p)).replace("{q}", str(maxi(1, roundi(p * 0.4))))
+
+
+## Pourcentage d'une aura, selon sa force.
+static func aura_value(theme_id: String, k: float) -> int:
+	return roundi(float({"meute": 12.0, "feu": 30.0, "demons": 20.0}.get(theme_id, 0.0)) * k)
+
+
+## Le Chef n'arrive qu'à partir d'une manche selon la difficulté, et jamais avec un boss.
+static func has_chief(turn: int, difficulty: String) -> bool:
+	return turn >= int(DIFFICULTIES[difficulty]["chief"]) and not is_boss(turn)
+
+
+## Créature mise en avant : le boss, sinon le Chef, sinon la première troupe.
+static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 	if is_boss(turn):
 		return boss(turn, seed_value)
-	return LIST[clampi(turn, 1, ROUNDS) - 1][1][0]
+	var th: Dictionary = THEMES[theme(turn)]
+	return th["chief"] if has_chief(turn, difficulty) else th["troops"][0]
+
+
+## Nombre d'ennemis : peu au début, une armée à la fin.
+static func size(turn: int, difficulty: String) -> int:
+	var s: Array = DIFFICULTIES[difficulty]["size"]
+	var t := (clampi(turn, 1, ROUNDS) - 1) / float(ROUNDS - 1)
+	return clampi(roundi(lerpf(s[0], s[1], pow(t, 1.3))), 1, 7)
 
 
 static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
-	var ramp := pow(t / float(ROUNDS - 1), 1.5)
-	# La difficulté monte avec les manches, et les fusions font grimper vos stats très vite en
-	# fin de partie : les ennemis suivent.
+	# Doux au début pour laisser le temps de monter son jeu, puis de plus en plus dur.
+	var ramp := pow(t / float(ROUNDS - 1), 1.7)
 	var power: float = lerpf(d["early"], d["power"], ramp)
 	var late := 1.0 + 1.5 * pow(t / float(ROUNDS - 1), 2.0)
-	for raw: String in LIST[t][1]:
-		var big := raw.begins_with("!")
-		var id := boss(turn, seed_value) if big else raw
-		var atk: float = ATK[t] * power * late * (1.8 if big else 1.0)
-		var hp: float = HP[t] * power * late * (4.5 if big else 1.0)
-		out.append(Waves._enemy(id, maxi(1, roundi(atk)), maxi(1, roundi(hp))))
+	var atk: float = ATK[t] * power * late
+	var hp: float = HP[t] * power * late
+	var th_id := theme(turn)
+	var th: Dictionary = THEMES[th_id]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, turn, difficulty, "vague"])
+	var n := size(turn, difficulty)
+	# Les troupes du début de la liste sont les plus faibles : on les quitte peu à peu.
+	var troops: Array = th["troops"]
+	var lo := mini(floori(t / 6.0), troops.size() - 2)
+	for i in n:
+		var id: String = troops[rng.randi_range(lo, troops.size() - 1)]
+		var v := rng.randf_range(0.85, 1.15)
+		out.append(Waves._enemy(id, maxi(1, roundi(atk * v)), maxi(1, roundi(hp * v))))
+	var at := floori(n / 2.0)
+	if is_boss(turn):
+		out[at] = Waves._enemy(boss(turn, seed_value), maxi(1, roundi(atk * 1.8)), maxi(1, roundi(hp * 4.5)))
+	elif has_chief(turn, difficulty):
+		var c := Waves._enemy(th["chief"], maxi(1, roundi(atk * 1.3)), maxi(1, roundi(hp)))
+		c.chief = th_id
+		c.aura = d["aura"]
+		out[at] = c
+		# Un garde avec Cible devant le Chef : il faut le percer pour atteindre le Chef.
+		if turn >= int(d["guard"]) and n >= 3:
+			var g := Waves._enemy(th["guard"], maxi(1, roundi(atk * 0.8)), maxi(1, roundi(hp * 1.6)))
+			g.taunt = true
+			out[at - 1] = g
 	return out

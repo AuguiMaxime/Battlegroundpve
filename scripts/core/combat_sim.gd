@@ -51,6 +51,12 @@ var power_gain := Vector2i.ZERO
 var _plague_now := [0, 0]
 var _grave: Array = [[], []]
 var _boss: CardInst = null
+## Stats du boss au début du combat (Charognard).
+var _boss_base := Vector2i.ZERO
+## Ennemis déjà relevés par un Chef des morts.
+var _risen := {}
+## Attaques ennemies depuis le début du combat, pour les auras de Chef.
+var _foe_swings := 0
 var _poison := false
 var _beast_seen := false
 var _reaper_used := [false, false]
@@ -188,7 +194,8 @@ func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 		u.shield = false
 		_ev("shield", {"u": u.uid})
 		_on_shield_lost(u)
-		return
+		if not (source and source.id == "boss_briseur"):
+			return
 	var dealt := mini(n, u.hp)
 	u.hp -= n
 	_ev("dmg", {"u": u.uid, "n": n, "hp": u.hp})
@@ -333,8 +340,10 @@ func _boss_opening() -> void:
 	for u in _alive(1):
 		if u.id.begins_with("boss_"):
 			_boss = u
+	_chief_opening()
 	if _boss == null:
 		return
+	_boss_base = Vector2i(_boss.atk, _boss.max_hp)
 	var mine := _alive(0)
 	match _boss.id:
 		"boss_boucher":
@@ -366,6 +375,51 @@ func _boss_opening() -> void:
 		"boss_titan":
 			for u in _alive(1):
 				_give_shield(u)
+
+
+## Chef de vague en vie avec ce thème, ou null.
+func _chief(theme: String) -> CardInst:
+	for u in _alive(1):
+		if u.chief == theme:
+			return u
+	return null
+
+
+## Auras de début de combat : Boucliers de la Forge, renfort de la Légion.
+func _chief_opening() -> void:
+	for c in _alive(1):
+		match c.chief:
+			"mecas":
+				_say(c, "Boucliers levés !")
+				for u in _alive(1):
+					_give_shield(u)
+			"demons":
+				var p := Campaign.aura_value("demons", c.aura) / 100.0
+				_say(c, "Pour la Légion !")
+				_ev("wave", {"a": c.uid, "targets": _uids(_alive(1))})
+				for u in _alive(1):
+					_buff(u, ceili(u.atk * p), ceili(u.max_hp * p), false)
+
+
+## Auras de Chef après chaque attaque ennemie.
+func _chief_after_attack(u: CardInst, target: CardInst) -> void:
+	if u.side != 1:
+		return
+	_foe_swings += 1
+	var c := _chief("feu")
+	if c and u.hp > 0:
+		var other := _pick(_alive(0).filter(func(f: CardInst) -> bool: return f != target))
+		if other:
+			_ev("bolt", {"a": c.uid, "targets": [other.uid]})
+			_damage(other, ceili(u.atk * Campaign.aura_value("feu", c.aura) / 100.0), c)
+	c = _chief("mecas")
+	if c and _foe_swings % 2 == 0:
+		_give_shield(_pick(_alive(1).filter(func(f: CardInst) -> bool: return not f.shield)))
+	c = _chief("demons")
+	if c and _foe_swings % 3 == 0:
+		var p := maxi(1, roundi(Campaign.aura_value("demons", c.aura) * 0.4)) / 100.0
+		for a in _alive(1):
+			_buff(a, ceili(a.atk * p), ceili(a.max_hp * p), false)
 
 
 # --- Déroulement ----------------------------------------------------------------------------
@@ -436,7 +490,9 @@ func _side_attack(side: int) -> void:
 	while times > 0 and u.hp > 0 and not u.dead and not _alive(1 - side).is_empty():
 		times -= 1
 		u.stored = 0
-		_attack(u, _target(u))
+		var aim := _target(u)
+		_attack(u, aim)
+		_chief_after_attack(u, aim)
 		_resolve_deaths()
 		# Léviathan et Bête des Abysses : chaque victime leur offre une nouvelle attaque.
 		if u.stored > 0 and u.hp > 0 and not u.dead and (u.id == "leviathan" or u.id == "boss_abysses"):
@@ -463,6 +519,8 @@ func _target(u: CardInst) -> CardInst:
 	if not taunts.is_empty():
 		return _pick(taunts)
 	var focus := u.focus
+	if u.side == 1 and _chief("ombres"):
+		focus = "faible"
 	if focus == "":
 		if u.id == "trex" or u.id == "assassin":
 			focus = "faible"
@@ -572,6 +630,10 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				_damage(f, n, u)
 		"boss_satan":
 			_splash(u, target, ceili(u.atk * 0.3))
+		"boss_briseur":
+			target.reborn = false
+			for f in _neighbours(target):
+				_damage(f, ceili(u.atk * 0.5), u)
 		"boss_thor":
 			_stun(target)
 			for f in _neighbours(target):
@@ -700,8 +762,16 @@ func _resolve_deaths() -> void:
 				_on_kill(k, u)
 			u.killer = null
 			var times := 1 + u.extra_rale + _amplifier(u.side, "titus")
-			for i in (times if "rale" in Cards.tags(u.id) else 1):
-				_on_death(u)
+			if u.side == 0 and "rale" in Cards.tags(u.id) and _boss and _boss.id == "boss_pilleur" and _boss.hp > 0 and not _boss.dead:
+				# Le Pilleur de Tombes déclenche l'effet pour son camp.
+				var ghost := u.battle_copy(1, _boss.slot + 1)
+				ghost.foe = true
+				_say(_boss, "C'est à moi, maintenant.")
+				for i in times:
+					_on_death(ghost)
+			else:
+				for i in (times if "rale" in Cards.tags(u.id) else 1):
+					_on_death(u)
 			_pack_death(u)
 			_watchers(u)
 			_bring_back(u)
@@ -768,6 +838,14 @@ func _watchers(u: CardInst) -> void:
 				_give(a, a, 1, 0)
 			elif a.id == "vlad":
 				a.counter += 1
+	if side == 1 and u.chief == "":
+		var c := _chief("meute")
+		if c:
+			var p := Campaign.aura_value("meute", c.aura) / 100.0
+			for a in _alive(1):
+				_buff(a, ceili(a.atk * p), ceili(a.max_hp * p))
+	if _boss and _boss.hp > 0 and not _boss.dead and _boss.id == "boss_charognard" and u != _boss:
+		_buff(_boss, ceili(_boss_base.x * 0.1), ceili(_boss_base.y * 0.1))
 	if _boss and _boss.hp > 0 and not _boss.dead:
 		if _boss.id == "boss_titan" and side == _boss.side:
 			_give_shield(_pick(_alive(side).filter(func(a: CardInst) -> bool: return not a.shield)))
@@ -784,6 +862,12 @@ func _watchers(u: CardInst) -> void:
 
 ## Renaissance, Nécromancien, Phénix géant : qui revient à la vie.
 func _bring_back(u: CardInst) -> void:
+	if u.side == 1 and u.chief == "" and not _risen.has(u.uid) and not u.reborn and _chief("morts"):
+		_risen[u.uid] = true
+		var up := _revive(u, ceili(u.max_hp / 2.0))
+		if up:
+			_say(up, "Pas encore !")
+		return
 	if u.id == "boss_phenix" and u.counter < 2:
 		u.counter += 1
 		var again := _revive(u, u.max_hp, true)

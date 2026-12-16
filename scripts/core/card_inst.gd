@@ -30,6 +30,9 @@ var slot := 0
 var dead := false
 ## Carte du camp ennemi : cadre rouge et pas de niveau affiché.
 var foe := false
+## Chef de vague ennemi : le thème de son aura (voir Campaign.THEMES), et sa force.
+var chief := ""
+var aura := 1.0
 var stunned := false
 var counter := 0
 var stored := 0
@@ -74,6 +77,8 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.side = on_side
 	c.slot = at_slot
 	c.foe = foe
+	c.chief = chief
+	c.aura = aura
 	c.origin = uid if on_side == 0 else 0
 	return c
 

@@ -62,7 +62,7 @@ static func mutation_text(id: String, rank: int) -> String:
 
 
 ## Même équipe pour une même étape et une même graine : l'aperçu montre le vrai combat.
-static func team(step: int, seed_value: int) -> Array[CardInst]:
+static func team(step: int, seed_value: int, boost := 1.0) -> Array[CardInst]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([step, seed_value, "marathon"])
 	var pool: Array = []
@@ -72,7 +72,7 @@ static func team(step: int, seed_value: int) -> Array[CardInst]:
 			break
 	var i := mini(step, Campaign.ROUNDS) - 1
 	var mut := mutations(step, seed_value)
-	var k := scale(step) * START_POWER
+	var k := scale(step) * START_POWER * boost
 	var atk: float = Campaign.ATK[i] * k * (1.0 + 0.15 * int(mut.get("feroce", 0)))
 	var hp: float = Campaign.HP[i] * k * (1.0 + 0.20 * int(mut.get("colosse", 0)))
 	var n := clampi(2 + floori(step / 4.0), 2, 6 if step < 30 else 7)

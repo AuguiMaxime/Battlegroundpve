@@ -72,6 +72,10 @@ var forest_hp := 0
 var plague := 0
 var sell_bonus := 0
 var won := false
+## Force du Marathon qui suit une campagne gagnée : il reprend là où la difficulté s'est arrêtée.
+var endless_k := 1.0
+## Bonus et souhaits choisis pendant la partie, pour l'affichage.
+var perks: Array = []
 var over := false
 var run_seed := 0
 ## File des choix à faire : [{"kind": "bonus"|"wish", "options": [ids]}]
@@ -135,6 +139,8 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	mode = run_mode
 	difficulty = run_difficulty
 	results = []
+	endless_k = 1.0
+	perks = []
 	sets = Sets.clean(run_sets)
 	removed = run_removed.duplicate() if sets.size() > 1 else []
 	run_xp = 0
@@ -192,7 +198,7 @@ func max_gold() -> int:
 
 func enemy_team() -> Array[CardInst]:
 	if mode == "marathon":
-		return Marathon.team(turn, run_seed)
+		return Marathon.team(turn, run_seed, endless_k)
 	return Campaign.team(turn, difficulty, run_seed) if mode == "campagne" else Waves.team(turn, run_seed)
 
 
@@ -1305,6 +1311,8 @@ func choose(id: String) -> void:
 	if choices.is_empty() or not id in choices[0]["options"]:
 		return
 	choices.pop_front()
+	if Bonuses.LIST.has(id) or Bonuses.WISHES.has(id):
+		perks.append(id)
 	var all := minions_on_board()
 	match id:
 		"gold_cap":
@@ -1704,6 +1712,20 @@ func _start_of_turn() -> void:
 				toast.emit("L : « %s »" % _rnd(L_QUOTES), true)
 
 
+## Campagne gagnée : la même partie continue en mode infini, avec tout son jeu.
+## Les ennemis repartent de la force du dernier boss de la difficulté, puis grandissent sans fin.
+func continue_endless() -> void:
+	var d: Dictionary = Campaign.DIFFICULTIES[difficulty]
+	endless_k = float(d["power"]) * 2.5 / Marathon.START_POWER / Marathon.GROWTH
+	mode = "marathon"
+	over = false
+	score = 0
+	score_to_beat = int(Profile.marathon[0]["score"]) if not Profile.marathon.is_empty() else 0
+	hp = maxi(hp, 1)
+	_next_turn(true)
+	save()
+
+
 func _finish(victory: bool) -> void:
 	if not autosave:
 		return
@@ -1770,7 +1792,7 @@ func save() -> void:
 	var pack := func(arr: Array) -> Array:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
 	var d := {
-		"version": 2, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
+		"version": 2, "endless_k": endless_k, "perks": perks, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
 		"sets": sets, "removed": removed, "run_xp": run_xp, "start_level": start_level, "told": told,
 		"score": score, "score_to_beat": score_to_beat, "hero": hero, "choices": choices, "seeds": seeds, "waiting": waiting, "last_fallen": last_fallen,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
@@ -1799,6 +1821,8 @@ func resume(which := "survie") -> bool:
 	results = d.get("results", [])
 	max_hearts = int(d.get("max_hearts", START_HP))
 	sets = Sets.clean(d.get("sets", []))
+	endless_k = float(d.get("endless_k", 1.0))
+	perks = d.get("perks", [])
 	removed = d.get("removed", [])
 	run_xp = int(d.get("run_xp", 0))
 	start_level = int(d.get("start_level", Profile.level()))
