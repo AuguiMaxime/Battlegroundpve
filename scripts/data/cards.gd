@@ -435,11 +435,15 @@ static func stat_text(a: int, h: int) -> String:
 ## dépasse jamais 1 + son niveau de taverne : ×2 pour une carte de taverne 1, ×7 pour une de
 ## taverne 6. Monter la taverne reste le vrai moyen de devenir fort.
 ## Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras) ou qui créent des cartes
-## montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3...
+## montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3... Les effets « Une fois posé » sont doublés à la
+## première fusion et ne montent plus ensuite.
 static func mult(stars: int, id := "") -> int:
 	var s := clampi(stars, 1, 10)
 	if id == "" or not exists(id):
 		return s
+	# « Une fois posé » : doublé une fois fusionné, puis plus rien.
+	if "cri" in tags(id):
+		return mini(s, 2)
 	var m := (1 + (s - 1) / 2) if is_steady(id) else s
 	return mini(m, 1 + tier(id))
 

@@ -20,15 +20,15 @@ const LIST := {
 		"desc": "Ajoute un Ours à votre main.",
 	},
 	"leo": {
-		"name": "Léo", "title": "Le Roi des bêtes", "cost": 1, "power": "Rugissement", "art": "lion",
+		"name": "Léo", "title": "Le Roi des bêtes", "cost": 1, "power": "Rugissement",
 		"desc": "Vos serviteurs des deux extrémités gagnent +{a}/+{a}. Augmente tous les 4 tours.",
 	},
 	"lucky": {
-		"name": "Lucky", "title": "Le Gobelin verni", "cost": 0, "power": "Pile ou or", "art": "gobelin",
+		"name": "Lucky", "title": "Le Gobelin verni", "cost": 0, "power": "Pile ou or",
 		"desc": "Gagnez 1 or, ou 2 avec de la chance.",
 	},
 	"kaito": {
-		"name": "Kaito", "title": "L'Ombre", "cost": 1, "power": "Lame cachée", "art": "assassin",
+		"name": "Kaito", "title": "L'Ombre", "cost": 1, "power": "Lame cachée",
 		"desc": "Votre serviteur le plus à gauche gagne +{b} ATQ. Augmente tous les 2 tours.",
 	},
 	"sylva": {
@@ -36,11 +36,11 @@ const LIST := {
 		"desc": "Tous vos serviteurs gagnent +{c} PV. Augmente tous les 4 tours.",
 	},
 	"mira": {
-		"name": "Mira", "title": "La Marchande", "cost": 2, "power": "Double commande", "art": "marchande",
+		"name": "Mira", "title": "La Marchande", "cost": 2, "power": "Double commande",
 		"desc": "Ajoute à votre main une copie d'un serviteur de l'étal, au hasard.",
 	},
 	"tek": {
-		"name": "Tek", "title": "L'Armurier", "cost": 1, "power": "Plaque d'acier", "art": "forgeron",
+		"name": "Tek", "title": "L'Armurier", "cost": 1, "power": "Plaque d'acier",
 		"desc": "Donne un Bouclier à un serviteur qui n'en a pas.",
 	},
 	"morgane": {
@@ -52,11 +52,11 @@ const LIST := {
 		"desc": "Donne Renaissance à un serviteur qui ne l'a pas.",
 	},
 	"djinn": {
-		"name": "Djinn", "title": "Le Maître des sorts", "cost": 2, "power": "Savoir ancien", "art": "genie",
+		"name": "Djinn", "title": "Le Maître des sorts", "cost": 2, "power": "Savoir ancien",
 		"desc": "Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.",
 	},
 	"shen": {
-		"name": "Shen", "title": "Le Moine patient", "cost": 6, "power": "Méditation", "art": "moine",
+		"name": "Shen", "title": "Le Moine patient", "cost": 6, "power": "Méditation",
 		"desc": "Récupérez 1 cœur. S'il ne vous en manque aucun, tous vos serviteurs gagnent +1/+1.",
 	},
 }

@@ -163,6 +163,8 @@ func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 3, 5, 10], "la fusion multiplie les effets par son niveau")
 	_expect(Cards.mult(25) == 10 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
 	_expect(Cards.mult(10, "main") == 2 and Cards.mult(10, "baron") == 9 and Cards.mult(5, "moine") == 3 and Cards.mult(10, "moine") == 5, "une carte ne dépasse pas 1 + son niveau de taverne, et les effets de chaque tour montent moins vite")
+	var cri_id: String = Cards.MINIONS.keys().filter(func(k: String) -> bool: return "cri" in Cards.tags(k) and Cards.tier(k) >= 3)[0]
+	_expect(Cards.mult(2, cri_id) == 2 and Cards.mult(10, cri_id) == 2, "un effet Une fois posé est doublé à la fusion, puis ne monte plus")
 	# Deck d'un mélange : les cartes retirées ne sortent jamais à la taverne.
 	var mixed := ["humain", "bete"]
 	var gone: Array = DeckScreen.pool(mixed).filter(func(id: String) -> bool: return not Cards.is_spell(id) and Cards.tier(id) == 1).slice(1)
@@ -334,7 +336,7 @@ func _bosses() -> void:
 	sim.run([_unit("chope", 1, 5000)], [bot, angel], 1)
 	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
 	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
-	_expect(sizes == [1, 5, 1, 7] and Campaign.size(1, "moyen") == 1, "les vagues grossissent avec les manches et la difficulté")
+	_expect(sizes == [1, 5, 2, 12] and Campaign.size(1, "moyen") == 1, "les vagues grossissent avec les manches et la difficulté")
 	var t12 := Campaign.team(12, "difficile", 3)
 	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 

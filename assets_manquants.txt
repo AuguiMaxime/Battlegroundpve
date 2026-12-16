@@ -167,11 +167,4 @@ Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 
 HÉROS QUI EMPRUNTENT UNE IMAGE DE CARTE
 
-- Léo (code : leo) : à déposer dans assets/heroes/leo.webp
-- Lucky (code : lucky) : à déposer dans assets/heroes/lucky.webp
-- Kaito (code : kaito) : à déposer dans assets/heroes/kaito.webp
 - Sylva (code : sylva) : à déposer dans assets/heroes/sylva.webp
-- Mira (code : mira) : à déposer dans assets/heroes/mira.webp
-- Tek (code : tek) : à déposer dans assets/heroes/tek.webp
-- Djinn (code : djinn) : à déposer dans assets/heroes/djinn.webp
-- Shen (code : shen) : à déposer dans assets/heroes/shen.webp

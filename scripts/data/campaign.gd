@@ -16,15 +16,15 @@ const DIFFICULTIES := {
 	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.5, "power": 0.7, "gold": 1,
 		"size": [1, 5], "chief": 4, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.6, "power": 0.95, "gold": 0,
-		"size": [1, 6], "chief": 4, "guard": 12, "aura": 1.0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.65, "power": 1.1, "gold": 0,
+		"size": [1, 8], "chief": 4, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.7, "power": 1.15, "gold": 0,
-		"size": [1, 7], "chief": 3, "guard": 8, "aura": 1.3,
-		"desc": "Trois cœurs, des vagues plus nombreuses. Peu d'erreurs permises."},
-	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.8, "power": 1.4, "gold": 0,
-		"size": [1, 7], "chief": 3, "guard": 5, "aura": 1.6,
-		"desc": "Des armées complètes, des Chefs enragés et des boss sans pitié. Bonne chance."},
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.75, "power": 1.5, "gold": 0,
+		"size": [1, 10], "chief": 3, "guard": 8, "aura": 1.3,
+		"desc": "Trois cœurs, jusqu'à 10 ennemis par vague. Peu d'erreurs permises."},
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.9, "power": 2.2, "gold": 0,
+		"size": [2, 12], "chief": 3, "guard": 5, "aura": 1.6,
+		"desc": "Des armées de 12 ennemis, des Chefs enragés et des boss sans pitié. Bonne chance."},
 }
 
 const CHAPTERS := [
@@ -149,7 +149,7 @@ static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 static func size(turn: int, difficulty: String) -> int:
 	var s: Array = DIFFICULTIES[difficulty]["size"]
 	var t := (clampi(turn, 1, ROUNDS) - 1) / float(ROUNDS - 1)
-	return clampi(roundi(lerpf(s[0], s[1], pow(t, 1.3))), 1, 7)
+	return clampi(roundi(lerpf(s[0], s[1], pow(t, 1.3))), 1, CombatSim.MAX_UNITS)
 
 
 ## Force de toute l'équipe ennemie à une manche : les stats d'un joueur, multipliées par la difficulté.
