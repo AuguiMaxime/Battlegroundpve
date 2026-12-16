@@ -29,15 +29,15 @@ func _ready() -> void:
 	var camp := "20 manches, 4 boss, 3 difficultés"
 	if Game.has_save("campagne"):
 		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
-	_tile(row, "satan", "Campagne", camp, "flag", _campaign)
-	_tile(row, "marchande", "Boutique", "%s pièces" % UiKit.short(Profile.coins), "coin", func() -> void: Main.I.go("shop"))
+	_tile(row, "campagne", "Campagne", camp, "flag", _campaign)
+	_tile(row, "boutique", "Boutique", "%s pièces" % UiKit.short(Profile.coins), "coin", func() -> void: Main.I.go("shop"))
 	var mara := "Sans fin, toujours plus dur"
 	if Game.has_save("marathon"):
 		mara = "En cours : étape %d" % int(Profile.marathon_run["turn"])
 	elif not Profile.marathon.is_empty():
 		mara = "Record : %s points" % UiKit.short(int(Profile.marathon[0]["score"]))
-	_tile(row, "mort", "Marathon", mara, "infinite", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
-	_tile(row, "ours_alpha", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size() + Bosses.LIST.size()), "book",
+	_tile(row, "marathon", "Marathon", mara, "infinite", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
+	_tile(row, "collection", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size() + Bosses.LIST.size()), "book",
 		func() -> void: Main.I.go("collection"))
 
 	var bar := HBoxContainer.new()
@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 func _tile(row: Control, art: String, title: String, sub: String, icon: String, action: Callable) -> void:
-	var b := UiKit.tile(Cards.art(art), Vector2(TILE, 448), Vector2(TILE - 34, 412))
+	var b := UiKit.tile(load("res://assets/menu/%s.webp" % art), Vector2(TILE, 448), Vector2(TILE - 34, 412))
 	b.pressed.connect(func() -> void:
 		Sfx.play("click")
 		Sfx.vibrate(10)
