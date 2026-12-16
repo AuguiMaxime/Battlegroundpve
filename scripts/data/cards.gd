@@ -253,7 +253,7 @@ const SPELLS := {
 	"n_rosee": ["Rosée", 2, 1, "", "Forêt {0/2}.", "nature"],
 	"n_seve": ["Sève Ancienne", 3, 2, "", "Ajoute à votre main une carte Nature au hasard, de votre niveau de taverne ou moins.", "nature"],
 	"n_pousse": ["Pousse Sauvage", 4, 3, "", "Au prochain combat, chaque allié qui meurt a une chance sur deux de vous donner une carte Nature.", "nature"],
-	"n_pluies": ["Saison des Pluies", 5, 4, "", "Forêt +1/+1 pour chaque carte Nature posée pendant ce tour, plus la Puissance.", "nature"],
+	"n_pluies": ["Saison des Pluies", 5, 4, "", "Forêt +1/+1 pour chaque carte Nature posée pendant ce tour.", "nature"],
 	"n_reboise": ["Reboisement", 6, 4, "", "Remplit vos cases vides avec des Arbres.", "nature"],
 	# Morts-vivants
 	"m_offrande": ["Offrande", 1, 1, "mort", "Détruit un de vos Morts-vivants : Fléau +1 et +2 or.", "mort"],

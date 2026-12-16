@@ -694,9 +694,10 @@ func _strongest() -> CardInst:
 
 
 ## Forêt : tous vos Arbres, partout, gagnent le bonus (selon leur fusion, voir Cards.tree_mult).
+## La Puissance des sorts ne s'y ajoute pas : la Forêt ne monte qu'avec les cartes Nature.
 func _forest_add(src: CardInst, a: int, h: int) -> void:
-	var v := bonus(src.id, src.stars, a, h)
-	add_forest(v.x, v.y)
+	var m := Cards.mult(src.stars, src.id)
+	add_forest(a * m, h * m)
 
 
 func add_forest(a: int, h: int) -> void:
@@ -1090,7 +1091,7 @@ func _spell(card: CardInst, t: CardInst) -> void:
 		"n_pousse": sprout = true
 		"n_pluies":
 			var n := nature_turn
-			add_forest(n + power_atk, n + power_hp)
+			add_forest(n, n)
 		"n_reboise":
 			for i in BOARD:
 				if board[i] == null:

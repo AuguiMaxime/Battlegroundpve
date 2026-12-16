@@ -13,7 +13,7 @@ LES RÈGLES GÉNÉRALES
 - Un nombre entre crochets, comme [2], grandit avec le niveau de fusion : ×1, ×2, ×3... jusqu'à ×10 au niveau 10. Mais une carte ne dépasse jamais 1 + son niveau de taverne : ×2 pour une carte de taverne 1, ×4 pour une de taverne 3, ×7 pour une de taverne 6. Les effets « Une fois posé » sont doublés à la première fusion, puis ne montent plus. Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras), ceux qui créent des cartes, le Nécromancien, le Vampire et Thor montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3...
 - Main pleine : les cartes gagnées attendent une place et entrent dans la main dès qu'une case se libère.
 - PUISSANCE (NOUVEAU) : un compteur affiché en permanence pendant la partie, par exemple « Puissance +2/+3 ». Il s'ajoute à chaque bonus de stats donné ou gagné grâce à une carte ou à un sort. Avec une Puissance de +0/+3, un sort qui donne +1 ATQ donne donc +1/+3.
-- La Puissance compte aussi pour la Forêt, les synergies des Bêtes et les bonus gagnés en combat. Elle ne compte pas pour le Fléau des Morts-vivants, les pourcentages, les copies et les échanges de stats.
+- La Puissance compte aussi pour les synergies des Bêtes et les bonus gagnés en combat. Elle ne compte pas pour la Forêt, le Fléau des Morts-vivants, les pourcentages, les copies et les échanges de stats.
 - Les textes des cartes en jeu montrent le vrai nombre, Puissance comprise.
 - Chaque case de l'étal a 60 % de chances de montrer une carte de vos sets, sinon une carte neutre.
 - Au début de chaque partie, dans tous les modes, vous choisissez 1, 2 ou 3 sets. Avec un seul set, ses cartes reviennent plus souvent et les fusions sont plus faciles.
@@ -982,7 +982,7 @@ Set : Nature
 Niveau : 5
 Coût : 4
 Cible : aucune
-Effet : Forêt +1/+1 pour chaque carte Nature posée pendant ce tour, plus la Puissance.
+Effet : Forêt +1/+1 pour chaque carte Nature posée pendant ce tour.
 
 Nom : Reboisement
 Code : n_reboise

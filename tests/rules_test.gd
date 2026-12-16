@@ -118,6 +118,12 @@ func _cries() -> void:
 
 func _turns() -> void:
 	_fresh()
+	# La Puissance des sorts ne monte pas la Forêt.
+	Game.power_atk = 5
+	Game.power_hp = 5
+	Game._forest_add(CardInst.make("n_engrais"), 1, 1)
+	_expect(Game.forest_atk == 1 and Game.forest_hp == 1, "la Puissance des sorts ne s'ajoute pas à la Forêt")
+	_fresh()
 	# Gel : les cartes gelées restent, les places achetées reçoivent de nouvelles cartes.
 	Game.gold = 50
 	Game._roll_shop()
