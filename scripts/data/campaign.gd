@@ -13,17 +13,17 @@ const ROUNDS := 20
 ## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
 ## Cible protège le Chef. aura : force des auras de Chef.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.5, "power": 0.7, "gold": 1,
-		"size": [1, 5], "chief": 4, "guard": 99, "aura": 0.6,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 0.8, "gold": 1,
+		"size": [2, 5], "chief": 5, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.65, "power": 1.1, "gold": 0,
-		"size": [1, 8], "chief": 4, "guard": 12, "aura": 1.0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 1.15, "gold": 0,
+		"size": [2, 8], "chief": 4, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.75, "power": 1.5, "gold": 0,
-		"size": [1, 10], "chief": 3, "guard": 8, "aura": 1.3,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.1, "power": 1.5, "gold": 0,
+		"size": [3, 10], "chief": 4, "guard": 8, "aura": 1.3,
 		"desc": "Trois cœurs, jusqu'à 10 ennemis par vague. Peu d'erreurs permises."},
-	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.9, "power": 2.2, "gold": 0,
-		"size": [2, 12], "chief": 3, "guard": 5, "aura": 1.6,
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 1.2, "power": 2.2, "gold": 0,
+		"size": [3, 12], "chief": 4, "guard": 5, "aura": 1.6,
 		"desc": "Des armées de 12 ennemis, des Chefs enragés et des boss sans pitié. Bonne chance."},
 }
 
@@ -92,7 +92,7 @@ const LIST := [
 
 ## Stats totales (ATQ + PV de tout le plateau) d'un joueur qui joue bien, à chaque manche, mesurées
 ## par le robot (tests/scale_test). Les vagues ennemies sont calées dessus.
-const PLAYER := [5, 6, 13, 30, 47, 66, 75, 140, 170, 250, 320, 400, 550, 700, 900, 1100, 1350, 1600, 2000, 2500]
+const PLAYER := [4, 4, 10, 30, 47, 66, 75, 140, 170, 250, 320, 400, 550, 700, 900, 1100, 1350, 1600, 2000, 2500]
 
 ## Force d'une créature ordinaire à chaque manche (utilisée par le Marathon).
 const ATK := [1.0, 1.4, 1.7, 2.3, 2.6, 3.8, 5.0, 6.0, 7.0, 8.5, 10.0, 11.5, 13.0, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0, 28.0]
@@ -147,8 +147,10 @@ static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 
 ## Nombre d'ennemis : peu au début, une armée à la fin.
 static func size(turn: int, difficulty: String) -> int:
+	if turn <= EVEN:
+		return EVEN_SIZE[maxi(turn, 1) - 1]
 	var s: Array = DIFFICULTIES[difficulty]["size"]
-	var t := (clampi(turn, 1, ROUNDS) - 1) / float(ROUNDS - 1)
+	var t := _ramp(turn)
 	return clampi(roundi(lerpf(s[0], s[1], pow(t, 1.3))), 1, CombatSim.MAX_UNITS)
 
 
@@ -156,7 +158,20 @@ static func size(turn: int, difficulty: String) -> int:
 static func budget(turn: int, difficulty: String) -> float:
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
-	return PLAYER[t] * lerpf(d["early"], d["power"], pow(t / float(ROUNDS - 1), 1.2))
+	if turn <= EVEN:
+		return PLAYER[t] * minf(0.9, d["early"])
+	return PLAYER[t] * lerpf(d["early"], d["power"], pow(_ramp(turn), 1.2))
+
+
+## Les premières manches sont à égalité avec le joueur, qui n'a qu'une ou deux cartes : autant
+## d'ennemis que lui et les mêmes stats. La difficulté monte seulement ensuite.
+const EVEN := 3
+const EVEN_SIZE := [1, 1, 2]
+
+
+## Avancée de 0 à 1 entre la fin des manches à égalité et la dernière manche.
+static func _ramp(turn: int) -> float:
+	return clampf((turn - EVEN - 1) / float(ROUNDS - EVEN - 1), 0.0, 1.0)
 
 
 ## Une créature : sa part du total, puis l'ATQ et les PV selon son rôle.

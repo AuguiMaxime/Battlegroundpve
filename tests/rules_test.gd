@@ -336,7 +336,7 @@ func _bosses() -> void:
 	sim.run([_unit("chope", 1, 5000)], [bot, angel], 1)
 	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
 	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
-	_expect(sizes == [1, 5, 2, 12] and Campaign.size(1, "moyen") == 1, "les vagues grossissent avec les manches et la difficulté")
+	_expect(sizes == [1, 5, 1, 12] and Campaign.size(3, "titan") == 2 and Campaign.size(4, "titan") == 3, "à égalité les 3 premières manches, puis les vagues grossissent avec la difficulté")
 	var t12 := Campaign.team(12, "difficile", 3)
 	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 
