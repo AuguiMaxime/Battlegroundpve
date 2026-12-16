@@ -217,13 +217,35 @@ static func choice() -> void:
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.add_child(t)
 		top.add_child(words)
+	elif c["kind"] == "discover":
+		v.add_child(UiKit.title("Découverte : gardez un serviteur", 46, UiKit.GOLD))
 	else:
 		v.add_child(UiKit.title("Exaucez un souhait" if c["kind"] == "wish" else "Choisissez un bonus", 46, UiKit.GOLD))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 16 if c["kind"] != "discover" else 40)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
+	if c["kind"] == "discover":
+		for id: String in c["options"]:
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(230, 345)
+			b.flat = true
+			var card := CardView.make(CardInst.make(id), 230)
+			b.add_child(card)
+			b.pressed.connect(func() -> void:
+				if dim.has_meta("closing"):
+					return
+				Sfx.play("click")
+				Main.I.close(dim)
+				Game.choose(id))
+			row.add_child(b)
+			b.pivot_offset = b.custom_minimum_size * 0.5
+			b.scale = Vector2(0.02, 1.0)
+			var tw := b.create_tween()
+			tw.tween_interval(0.15 + 0.12 * row.get_child_count())
+			tw.tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
 	for id: String in c["options"]:
 		var info := Bonuses.info(id)
 		var tint: Color = [UiKit.NEON, UiKit.ICE, UiKit.GOLD][info[3] - 1]

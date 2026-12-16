@@ -61,9 +61,11 @@ var _poison := false
 var _beast_seen := false
 var _reaper_used := [false, false]
 var _necro_left := {}
-## Loi de la meute : uid de la Bête qui revient, ou qui invoque deux Ours, à sa mort.
-var _pack_back := {}
-var _pack_bears := {}
+## Niveau de taverne du joueur (Loups de la meute).
+var tier := 1
+## Loi de la meute : morts du combat, des deux côtés, et Loups qui attaquent dès leur arrivée.
+var _deaths := 0
+var _rush: Array[CardInst] = []
 
 
 ## Renvoie "win", "lose" ou "draw".
@@ -84,6 +86,9 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 		if _alive(0).is_empty() or _alive(1).is_empty():
 			break
 		if not _can_fight(0) and not _can_fight(1):
+			break
+		_wolves()
+		if _alive(0).is_empty() or _alive(1).is_empty():
 			break
 		if _can_fight(turn):
 			_side_attack(turn)
@@ -318,17 +323,8 @@ func _apply_synergies() -> void:
 		_ev("synergy", {"set": "meca"})
 		for u in _kin(0, "meca"):
 			_buff(u, ceili(u.atk * v / 100.0), ceili(u.max_hp * v / 100.0), false)
-	var pack := int(synergies.get("bete", 0))
-	var beasts := _kin(0, "bete")
-	beasts.shuffle()
-	if pack >= 1 and not beasts.is_empty():
+	if int(synergies.get("bete", 0)) >= 1 and not _kin(0, "bete").is_empty():
 		_ev("synergy", {"set": "bete"})
-		var b: CardInst = beasts[0]
-		_pack_back[b.uid] = [b.atk, b.max_hp]
-		_say(b, "La meute me ramènera.")
-	if pack >= 3 and beasts.size() >= 2:
-		_pack_bears[beasts[1].uid] = true
-		_say(beasts[1], "Les ours arrivent !")
 	v = Sets.value("mort", int(synergies.get("mort", 0)))
 	if v > 0 and not _kin(0, "mort").is_empty():
 		_ev("synergy", {"set": "mort"})
@@ -772,24 +768,39 @@ func _resolve_deaths() -> void:
 			else:
 				for i in (times if "rale" in Cards.tags(u.id) else 1):
 					_on_death(u)
-			_pack_death(u)
 			_watchers(u)
 			_bring_back(u)
 
 
-## Loi de la meute : la Bête marquée revient, une autre invoque deux Ours.
-func _pack_death(u: CardInst) -> void:
-	if _pack_back.has(u.uid):
-		var st: Array = _pack_back[u.uid]
-		_pack_back.erase(u.uid)
-		var c := _summon(u.id, u.side, u.slot, st[0], st[1], u)
-		if c:
-			c.stars = u.stars
-			_say(c, "La meute ne meurt jamais !")
-	if _pack_bears.has(u.uid):
-		_pack_bears.erase(u.uid)
-		for i in 2:
-			_summon("ours", u.side, u.slot, 2, 4, u)
+## Loi de la meute : chaque mort du combat compte. Toutes les 3 : +1/+1 à vos serviteurs ;
+## toutes les 5 : un Loup qui attaque aussitôt ; toutes les 7 : une Bête en main.
+func _pack_law(count: int) -> void:
+	var pack := int(synergies.get("bete", 0))
+	if pack <= 0:
+		return
+	for i in count:
+		_deaths += 1
+		if _deaths % 3 == 0:
+			var n := 2 if jungle else 1
+			for a in _alive(0):
+				_buff(a, n, n)
+		if pack >= 2 and _deaths % 5 == 0:
+			var w := _summon("b_loup", 0, _alive(0).size(), 2 * tier, 2 * tier)
+			if w:
+				_say(w, "La meute attaque !")
+				_rush.append(w)
+		if pack >= 3 and _deaths % 7 == 0:
+			loot.append("bete|")
+
+
+## Les Loups de la meute attaquent dès leur arrivée, avant le prochain tour normal.
+func _wolves() -> void:
+	while not _rush.is_empty():
+		var w: CardInst = _rush.pop_front()
+		if w.dead or w.hp <= 0 or _alive(1).is_empty():
+			continue
+		_attack(w, _target(w))
+		_resolve_deaths()
 
 
 ## Brann, Titus : un effet de plus par fusion, deux au maximum.
@@ -810,7 +821,6 @@ func _watchers(u: CardInst) -> void:
 			if chief and not _beast_seen:
 				count = 2
 			_beast_seen = true
-		var law := (2 if jungle else 1) if side == 0 and int(synergies.get("bete", 0)) >= 2 else 0
 		for i in count:
 			for a in _alive(side):
 				match a.id:
@@ -822,9 +832,9 @@ func _watchers(u: CardInst) -> void:
 						_give(a, a, 1, 1)
 					"dragon":
 						_give(a, a, 2, 2)
-			if law > 0:
-				for b in _kin(side, "bete"):
-					_buff(b, law, law)
+		_pack_law(count)
+	else:
+		_pack_law(1)
 	if side == 0 and sprout and not u.id.begins_with("boss_") and rng.randf() < 0.5:
 		_loot(u, "nature|", 1)
 	if u.genre() == "mort":

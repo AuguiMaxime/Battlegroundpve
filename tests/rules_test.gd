@@ -14,6 +14,7 @@ func _ready() -> void:
 	_economy()
 	_combat()
 	_bosses()
+	_pack_and_discover()
 	_modes()
 	_every_card()
 	_synergy_fuzz()
@@ -280,6 +281,32 @@ func _combat() -> void:
 	sim = CombatSim.new()
 	sim.run([_unit("demon", 1, 1)], [_unit("zombie3", 5, 50)], 1)
 	_expect(sim.plague_gain == 2, "le Démon donne Fléau +2 en mourant")
+
+
+func _pack_and_discover() -> void:
+	# Loi de la meute au palier 3 : 8 ennemis tombent un par un.
+	var sim := CombatSim.new()
+	sim.synergies = {"bete": 3}
+	sim.tier = 3
+	var foes: Array = []
+	for i in 8:
+		foes.append(_unit("zombie", 1, 1))
+	sim.run([_unit("lion", 50, 500)], foes, 1)
+	var wolves := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and (e["card"] as CardInst).id == "b_loup")
+	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
+	_expect(Sets.step(6, "bete") == 2 and Sets.step(7, "bete") == 3 and Sets.step(6, "nature") == 3, "les Bêtes ont leurs paliers à 2, 4 et 7 cartes")
+	_expect(wolves.size() == floori(sim._deaths / 5.0) and (wolves[0]["card"] as CardInst).atk == 6, "Loi de la meute : un Loup 6/6 (niveau 3) arrive toutes les 5 morts")
+	# Découverte : deux serviteurs du bon niveau, le joueur en garde un.
+	_fresh()
+	Game.choices.clear()
+	Game.hand.clear()
+	_put("x_decouv4", 0)
+	Game._cry(Game.board[0])
+	var opts: Array = Game.choices[0]["options"] if not Game.choices.is_empty() else []
+	_expect(opts.size() == 2 and opts.all(func(id: String) -> bool: return Cards.tier(id) == 4), "Découverte : deux serviteurs de niveau 4 proposés")
+	if opts.size() == 2:
+		Game.choose(opts[1])
+		_expect(Game.hand.size() == 1 and Game.hand[0].id == opts[1] and Game.choices.is_empty(), "Découverte : le serviteur choisi rejoint la main")
 
 
 func _bosses() -> void:

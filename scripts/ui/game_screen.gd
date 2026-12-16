@@ -18,6 +18,8 @@ var _table: Control
 var _veil: Control
 var _cards: Control
 var _fx: Fx
+## Flèches qui montrent les cibles quand une carte attend qu'on choisisse un serviteur.
+var _aim: Control
 
 var _hearts: HBoxContainer
 var _gold: Label
@@ -78,6 +80,11 @@ func _ready() -> void:
 	_fx = Fx.new()
 	_full(_fx)
 	_fx.z_index = 20
+	_aim = Control.new()
+	_aim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aim.draw.connect(_draw_aim)
+	_full(_aim)
+	_aim.z_index = 19
 	Game.changed.connect(_refresh_all)
 	Game.fx.connect(_on_fx)
 	Game.fused.connect(_on_fused)
@@ -222,13 +229,16 @@ func _build_chip(id: String) -> void:
 		b.add_theme_stylebox_override(st, UiKit.box(Color(0.08, 0.035, 0.015, 0.92), Color("6b4a2a"), 2, 10, 0))
 	b.draw.connect(func() -> void:
 		var n := Game.count_set(id)
-		var step := Sets.step(n)
+		var step := Sets.step(n, id)
 		var c: Color = s["color"] if step > 0 else Color(s["color"], 0.45)
 		if step > 0:
 			b.draw_style_box(UiKit.box(Color(s["color"], 0.16), s["color"], 2, 10, 0), Rect2(Vector2.ZERO, b.size))
 		UiKit.draw_icon(b, s["icon"], Vector2(26, b.size.y * 0.5), 15, c)
-		for i in 6:
-			var r := Rect2(50 + i * 14 + floori(i / 2.0) * 6, b.size.y * 0.5 - 9, 11, 18)
+		var marks: Array = Sets.steps(id)
+		var pitch := 14 if marks.back() <= 6 else 12
+		for i in int(marks.back()):
+			var groups := marks.filter(func(m: int) -> bool: return m <= i).size()
+			var r := Rect2(50 + i * pitch + groups * 6, b.size.y * 0.5 - 9, pitch - 3, 18)
 			b.draw_rect(r, s["color"] if i < n else Color(1, 1, 1, 0.13))
 		b.draw_string(UiKit.bold(), Vector2(148, b.size.y * 0.5 + 7), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiKit.TEXT if n > 0 else UiKit.MUTED))
 	b.pressed.connect(_show_set.bind(id))
@@ -243,8 +253,8 @@ func _show_set(id: String) -> void:
 	pv[1].add_child(UiKit.label("%s · %s" % [s["name"], s["power"]], 29, s["color"], true))
 	pv[1].add_child(UiKit.label("%d sur votre plateau" % n, 18, UiKit.MUTED))
 	for i in 3:
-		var on := Sets.step(n) == i + 1
-		pv[1].add_child(UiKit.paragraph("%d cartes : %s" % [Sets.STEPS[i], Sets.text(id, i + 1)], 620, 19, UiKit.GOLD if on else UiKit.TEXT))
+		var on := Sets.step(n, id) == i + 1
+		pv[1].add_child(UiKit.paragraph("%d cartes : %s" % [Sets.steps(id)[i], Sets.text(id, i + 1)], 620, 19, UiKit.GOLD if on else UiKit.TEXT))
 	var see := UiKit.NeonButton.make("Voir les cartes", "eye", 19, Vector2(0, 54)).paint("blue")
 	see.pressed.connect(SetsScreen.show_cards.bind(id))
 	pv[1].add_child(see)
@@ -256,7 +266,7 @@ func _update_chips() -> void:
 	for id: String in _chips:
 		var b: Button = _chips[id][0]
 		b.queue_redraw()
-		var step := Sets.step(Game.count_set(id))
+		var step := Sets.step(Game.count_set(id), id)
 		if step > _chips[id][1] and not _first:
 			b.pivot_offset = b.size * 0.5
 			b.scale = Vector2.ONE * 1.25
@@ -745,6 +755,14 @@ func _gui_input(e: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var aiming := _aim_card() != null
+	if aiming or _aim.has_meta("on"):
+		_aim.queue_redraw()
+		_hint.modulate.a = 0.65 + 0.35 * sin(_time * 6.0) if aiming else 1.0
+		if aiming:
+			_aim.set_meta("on", true)
+		else:
+			_aim.remove_meta("on")
 	if not _leaving:
 		# Les cartes de l'étal se balancent doucement, le bouton de combat respire.
 		var mine := {}
@@ -911,6 +929,50 @@ func _sell(c: CardInst) -> void:
 		_fx.coins(at, _purse(), value + 2)
 		_fx.sparks(at, UiKit.GOLD, 26, 460)
 		_fx.number(at, "+%d" % value, UiKit.GOLD, 48)
+
+
+## Carte qui attend une cible : un effet « Une fois posé », sinon un sort.
+func _aim_card() -> CardInst:
+	var cry := Game.pending_card()
+	return cry if cry else _targeting
+
+
+func _aim_targets() -> Array:
+	var cry := Game.pending_card()
+	if cry:
+		return Game.valid_targets(cry)
+	return Game.spell_targets(_targeting) if _targeting else []
+
+
+## Une flèche dorée qui rebondit au-dessus de chaque cible possible, un halo qui pulse autour,
+## et un trait pointillé depuis la carte qui attend.
+func _draw_aim() -> void:
+	var src := _aim_card()
+	if src == null:
+		return
+	var bounce := absf(sin(_time * 5.0)) * 12.0
+	var pulse := 0.5 + 0.5 * sin(_time * 6.0)
+	var from: CardView = _views.get(src.uid)
+	for t: CardInst in _aim_targets():
+		var v: CardView = _views.get(t.uid)
+		if v == null or v.card == src:
+			continue
+		var r := Rect2(v.position, v.size).grow(4.0 + pulse * 6.0)
+		_aim.draw_rect(r, Color(UiKit.GOLD, 0.25 + 0.45 * pulse), false, 3.0)
+		var tip := Vector2(v.center().x, v.position.y - 8.0 - bounce)
+		var w := 15.0
+		var pts := PackedVector2Array([tip, tip + Vector2(-w, -w * 1.2), tip + Vector2(-w * 0.4, -w * 1.2),
+			tip + Vector2(-w * 0.4, -w * 2.2), tip + Vector2(w * 0.4, -w * 2.2), tip + Vector2(w * 0.4, -w * 1.2), tip + Vector2(w, -w * 1.2)])
+		_aim.draw_colored_polygon(pts, UiKit.GOLD)
+		pts.append(tip)
+		_aim.draw_polyline(pts, Color(0.2, 0.08, 0.0), 2.0)
+		if from:
+			var a := from.center()
+			var b := v.center()
+			var n := int(a.distance_to(b) / 18.0)
+			for i in n:
+				var k := fmod(i / float(maxi(n, 1)) + _time * 0.6, 1.0)
+				_aim.draw_circle(a.lerp(b, k), 3.0, Color(UiKit.GOLD, 0.6))
 
 
 func _set_targeting(c: CardInst) -> void:

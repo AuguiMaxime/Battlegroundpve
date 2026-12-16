@@ -15,10 +15,10 @@ const LIST := {
 	"bete": {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",
 		"desc": "Faibles seules, redoutables ensemble : chaque mort renforce la meute.", "power": "Loi de la meute",
-		"synergy": "Des Bêtes qui reviennent et grandissent à chaque mort.", "values": [1, 2, 3],
-		"texts": ["Début du combat : une Bête au hasard gagne « À sa mort : réinvoque ce serviteur ».",
-			"En plus : chaque Bête qui meurt donne +1/+1 à toutes vos autres Bêtes, pour toute la partie.",
-			"En plus : une autre Bête au hasard gagne « À sa mort : invoque 2 Ours »."],
+		"synergy": "Chaque mort en combat, des deux côtés, nourrit la meute.", "values": [1, 2, 3], "steps": [2, 4, 7],
+		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.",
+			"En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.",
+			"En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins."],
 	},
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
@@ -77,9 +77,14 @@ static func clean(list: Array) -> Array:
 
 
 ## Palier atteint avec n serviteurs : 0 (aucun) à 3.
-static func step(n: int) -> int:
+## Nombre de cartes à poser pour chaque palier d'un set.
+static func steps(id := "") -> Array:
+	return LIST[id].get("steps", STEPS) if LIST.has(id) else STEPS
+
+
+static func step(n: int, id := "") -> int:
 	var s := 0
-	for need: int in STEPS:
+	for need: int in steps(id):
 		s += int(n >= need)
 	return s
 

@@ -339,7 +339,7 @@ func count_set(id: String) -> int:
 func synergies() -> Dictionary:
 	var out := {}
 	for s: String in (sets if not sets.is_empty() else Sets.LIST.keys()):
-		var step := Sets.step(count_set(s))
+		var step := Sets.step(count_set(s), s)
 		if step > 0:
 			out[s] = step
 	return out
@@ -826,6 +826,10 @@ func _aimed(card: CardInst, t: CardInst) -> void:
 
 func _cry(card: CardInst) -> void:
 	var m := Cards.mult(card.stars, card.id)
+	if card.id.begins_with("x_decouv"):
+		for i in m:
+			discover(Cards.tier(card.id))
+		return
 	match card.id:
 		"h_recruteur":
 			for i in m:
@@ -1315,7 +1319,15 @@ func use_power() -> bool:
 	return true
 
 
-# --- Choix (bonus de tour, souhaits du Génie) -----------------------------------------------
+# --- Choix (bonus de tour, souhaits du Génie, Découvertes) ----------------------------------
+
+## Découverte : deux serviteurs d'un niveau sont proposés, le joueur en garde un.
+func discover(t: int) -> void:
+	var pool := _pool(t, t).filter(func(id: String) -> bool: return not id in Cards.MAKERS and not id.begins_with("x_decouv"))
+	pool.shuffle()
+	if pool.size() >= 1:
+		_offer("discover", pool.slice(0, 2))
+
 
 func _offer(kind: String, options: Array) -> void:
 	choices.append({"kind": kind, "options": options})
@@ -1325,7 +1337,15 @@ func _offer(kind: String, options: Array) -> void:
 func choose(id: String) -> void:
 	if choices.is_empty() or not id in choices[0]["options"]:
 		return
-	choices.pop_front()
+	var kind: String = choices.pop_front()["kind"]
+	if kind == "discover":
+		_add(id)
+		Sfx.play("buy")
+		save()
+		changed.emit()
+		if not choices.is_empty():
+			choice_needed.emit()
+		return
 	if Bonuses.LIST.has(id) or Bonuses.WISHES.has(id):
 		perks.append(id)
 	var all := minions_on_board()
@@ -1555,6 +1575,7 @@ func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
 	sim.forest = Vector2i(forest_atk, forest_hp)
 	sim.chief = chief
 	sim.jungle = jungle
+	sim.tier = level
 	sim.rite = rite
 	sim.sprout = sprout
 	last_outcome = sim.run(board, enemies, rng.randi() % 1000000000)

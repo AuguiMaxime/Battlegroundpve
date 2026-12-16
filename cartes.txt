@@ -385,9 +385,9 @@ SET : BÊTES (23 cartes, 8 sorts)
 Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
 Synergie « Loi de la meute » : Faibles seules, redoutables ensemble : chaque mort renforce la meute.
-- 2 Bêtes sur le plateau : Début du combat : une Bête au hasard gagne « À sa mort : réinvoque ce serviteur ».
-- 4 Bêtes sur le plateau : En plus : chaque Bête qui meurt donne +1/+1 à toutes vos autres Bêtes, pour toute la partie.
-- 6 Bêtes sur le plateau : En plus : une autre Bête au hasard gagne « À sa mort : invoque 2 Ours ».
+- 2 Bêtes sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.
+- 4 Bêtes sur le plateau : En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.
+- 6 Bêtes sur le plateau : En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins.
 
 Nom : Chat
 Code : chat
@@ -675,7 +675,7 @@ Set : Bêtes
 Niveau : 5
 Coût : 4
 Cible : aucune
-Effet : Au prochain combat, la première Bête qui meurt compte comme deux.
+Effet : Au prochain combat, la première Bête qui meurt compte comme deux morts.
 
 Nom : Appel de la Jungle
 Code : b_jungle
@@ -683,7 +683,7 @@ Set : Bêtes
 Niveau : 6
 Coût : 5
 Cible : aucune
-Effet : Au prochain combat, les bonus de « Loi de la meute » sont doublés.
+Effet : Au prochain combat, la Loi de la meute donne +2/+2 au lieu de +1/+1.
 
 
 ============================================================
@@ -1835,7 +1835,7 @@ Effet : +[5]/+[5] à tous vos Sorciers.
 
 
 ============================================================
-CARTES NEUTRES (43 cartes, 19 sorts)
+CARTES NEUTRES (50 cartes, 19 sorts)
 ============================================================
 Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
@@ -1869,6 +1869,16 @@ Attaque : 2
 Vie : 2
 Type : À sa mort
 Effet : À sa mort : +[1] or au prochain tour.
+
+Nom : Fouineur
+Code : x_decouv1
+Set : Neutre
+Niveau : 1
+Coût : 3
+Attaque : 1
+Vie : 2
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Reroll II
 Code : reroll2
@@ -1970,6 +1980,16 @@ Vie : 3
 Type : Fin du tour
 Effet : Fin du tour : +[1]/+[1] à votre serviteur le plus à droite.
 
+Nom : Pisteur
+Code : x_decouv2
+Set : Neutre
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 2
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main. Fusionné : deux fois.
+
 Nom : Reroll III
 Code : reroll3
 Set : Neutre
@@ -2029,6 +2049,16 @@ Attaque : 2
 Vie : 5
 Type : Fin du tour
 Effet : Fin du tour : +[1] or au prochain tour, et +[1]/+[1] à un allié au hasard.
+
+Nom : Cartographe
+Code : x_decouv3
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 3 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Tavernier
 Code : x_tavernier
@@ -2110,6 +2140,16 @@ Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] carte avec « Une fois posé » au hasard à votre main.
 
+Nom : Explorateur
+Code : x_decouv4
+Set : Neutre
+Niveau : 4
+Coût : 4
+Attaque : 3
+Vie : 5
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main. Fusionné : deux fois.
+
 Nom : Reroll V
 Code : reroll5
 Set : Neutre
@@ -2159,6 +2199,16 @@ Attaque : 4
 Vie : 4
 Type : Fin du tour
 Effet : Fin du tour : ajoute [1] carte avec « Une fois posé » au hasard à votre main.
+
+Nom : Aventurière
+Code : x_decouv5
+Set : Neutre
+Niveau : 5
+Coût : 5
+Attaque : 4
+Vie : 6
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 5 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Reroll VI
 Code : reroll6
@@ -2210,6 +2260,16 @@ Vie : 7
 Type : Aura
 Effet : Aura : vos ventes rapportent +[1] or.
 
+Nom : Chasseur de Trésors
+Code : x_decouv6
+Set : Neutre
+Niveau : 6
+Coût : 5
+Attaque : 5
+Vie : 7
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 6 parmi 2, il rejoint votre main. Fusionné : deux fois.
+
 Nom : Reroll VII
 Code : reroll7
 Set : Neutre
@@ -2239,6 +2299,16 @@ Attaque : 5
 Vie : 9
 Type : Fin du tour
 Effet : Fin du tour : Puissance +[1]/+[1] si vous avez dépensé tout votre or.
+
+Nom : Archéologue
+Code : x_decouv7
+Set : Neutre
+Niveau : 7
+Coût : 5
+Attaque : 6
+Vie : 9
+Type : Une fois posé
+Effet : Une fois posé : choisissez un serviteur de niveau 7 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Reroll VIII
 Code : reroll8
@@ -2426,7 +2496,7 @@ Effet : Débloque la taverne de niveau 8 et ses créatures légendaires. Rare.
 
 
 ============================================================
-INVOCATIONS (8 cartes)
+INVOCATIONS (9 cartes)
 ============================================================
 Jamais vendues à la taverne.
 
@@ -2469,6 +2539,14 @@ Attaque : 4
 Vie : 4
 Type : Renaissance
 Effet : Le cheval du Cavalier Sans Tête.
+
+Nom : Loup
+Code : b_loup
+Set : Bêtes
+Attaque : 2
+Vie : 2
+Type : aucun
+Effet : Appelé par la meute : il attaque dès son arrivée.
 
 Nom : Louveteau
 Code : b_louveteau

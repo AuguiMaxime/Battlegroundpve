@@ -193,6 +193,13 @@ const MINIONS := {
 	"x_mecene": ["Mécène", 5, 9, 7, 5, ["fin"], "Fin du tour : Puissance +[1]/+[1] si vous avez dépensé tout votre or.", ""],
 	"reroll8": ["Reroll VIII", 8, 8, 8, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 8 à votre main.", ""],
 	"l": ["L", 3, 8, 8, 3, ["tour"], "Début du tour : +[2] or, et un commentaire désobligeant.", ""],
+	"x_decouv1": ["Fouineur", 1, 2, 1, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv2": ["Pisteur", 2, 2, 2, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv3": ["Cartographe", 2, 4, 3, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 3 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv4": ["Explorateur", 3, 5, 4, 4, ["cri"], "Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv5": ["Aventurière", 4, 6, 5, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 5 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv6": ["Chasseur de Trésors", 5, 7, 6, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 6 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv7": ["Archéologue", 6, 9, 7, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 7 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
 	"x_dragon_or": ["Dragon d'Or", 8, 12, 8, 6, ["fin"], "Fin du tour : +[3] or au prochain tour, et {2/2} à tous vos alliés.", ""],
 }
 
@@ -220,6 +227,7 @@ const TOKENS := {
 	"zombie2": ["Petit Zombie", 1, 1, 1, 1, ["rale"], "À sa mort : laisse un Rampant 1/1.", "mort"],
 	"zombie3": ["Rampant", 1, 1, 1, 1, [], "Il rampe. C'est tout.", "mort"],
 	"m_destrier": ["Destrier", 4, 4, 1, 1, ["renaissance"], "Le cheval du Cavalier Sans Tête.", "mort"],
+	"b_loup": ["Loup", 2, 2, 1, 1, [], "Appelé par la meute : il attaque dès son arrivée.", "bete"],
 	"b_louveteau": ["Louveteau", 1, 1, 1, 1, [], "Le petit de la Louve.", "bete"],
 	"b_serpenteau": ["Serpent", 3, 3, 1, 1, [], "Une des têtes du Serpent.", "bete"],
 	"n_racine": ["Racine Maudite", 1, 1, 1, 1, ["provocation"], "Protège l'Arbre Maudit.", ""],
@@ -244,8 +252,8 @@ const SPELLS := {
 	"b_instinct": ["Instinct de Meute", 3, 2, "bete", "{2/2} à une Bête, et +1/+1 de plus par autre Bête posée.", "bete"],
 	"b_rage": ["Rage Sauvage", 4, 3, "", "{2/2} à toutes vos Bêtes.", "bete"],
 	"b_sang": ["Lien du Sang", 4, 3, "bete", "+1/+1 à une Bête pour chaque Bête morte au dernier combat, plus la Puissance.", "bete"],
-	"b_cri_chef": ["Cri du Chef", 5, 4, "", "Au prochain combat, la première Bête qui meurt compte comme deux.", "bete"],
-	"b_jungle": ["Appel de la Jungle", 6, 5, "", "Au prochain combat, les bonus de « Loi de la meute » sont doublés.", "bete"],
+	"b_cri_chef": ["Cri du Chef", 5, 4, "", "Au prochain combat, la première Bête qui meurt compte comme deux morts.", "bete"],
+	"b_jungle": ["Appel de la Jungle", 6, 5, "", "Au prochain combat, la Loi de la meute donne +2/+2 au lieu de +1/+1.", "bete"],
 	# Nature
 	"n_engrais": ["Engrais", 1, 1, "", "Forêt {1/1}.", "nature"],
 	"n_graine_s": ["Graine", 1, 1, "", "Ajoute 2 Arbres à votre main dans 2 tours.", "nature"],
@@ -391,10 +399,14 @@ static func is_token(id: String) -> bool:
 static var _art := {}
 
 
+## Cartes qui empruntent l'image d'une autre.
+const ART_ALIAS := {"b_loup": "loup_garou"}
+
 static func art(id: String) -> Texture2D:
 	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.
 	if Bosses.LIST.has(id) and not ResourceLoader.exists("res://assets/cards/%s.webp" % id):
 		id = Bosses.LIST[id]["art"]
+	id = ART_ALIAS.get(id, id)
 	if not _art.has(id):
 		var path := "res://assets/cards/%s.webp" % id
 		_art[id] = load(path) if ResourceLoader.exists(path) else load("res://assets/cards/reroll1.webp")

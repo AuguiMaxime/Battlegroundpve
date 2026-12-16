@@ -5,7 +5,7 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (49)
+SERVITEURS SANS IMAGE (56)
 
 Nature
 - Esprit du Marais (code : n_marais)
@@ -62,6 +62,13 @@ Neutres
 - Trésorier Royal (code : x_tresorier) : un intendant couvert de clés et de pièces
 - Mécène (code : x_mecene)
 - Reroll VIII (code : reroll8) : même dessin que les autres Reroll, d'une autre couleur
+- Fouineur (code : x_decouv1)
+- Pisteur (code : x_decouv2)
+- Cartographe (code : x_decouv3)
+- Explorateur (code : x_decouv4)
+- Aventurière (code : x_decouv5)
+- Chasseur de Trésors (code : x_decouv6)
+- Archéologue (code : x_decouv7)
 - Dragon d'Or (code : x_dragon_or)
 
 
@@ -124,9 +131,10 @@ Neutres
 - Ordre de Tir (code : x_ordre)
 
 
-INVOCATIONS SANS IMAGE (4)
+INVOCATIONS SANS IMAGE (5)
 
 Bêtes
+- Loup (code : b_loup)
 - Louveteau (code : b_louveteau)
 - Serpent (code : b_serpenteau)
 
