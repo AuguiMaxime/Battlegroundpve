@@ -879,14 +879,14 @@ func _bring_back(u: CardInst) -> void:
 		if back and u.id == "phenix":
 			_say(back, "Renaissance !")
 			var dead_beasts: Array = _grave[u.side].filter(func(d: CardInst) -> bool: return d.genre() == "bete" and d != u)
-			for d: CardInst in dead_beasts.slice(maxi(0, dead_beasts.size() - u.stars)):
+			for d: CardInst in dead_beasts.slice(maxi(0, dead_beasts.size() - Cards.mult(u.stars, u.id))):
 				_grave[u.side].erase(d)
 				_revive(d, maxi(1, ceili(d.max_hp / 2.0)))
 		return
 	if u.genre() == "mort":
 		for a in _alive(u.side):
 			if a.id == "necromancien":
-				var left: int = _necro_left.get(a.uid, 2 * a.stars)
+				var left: int = _necro_left.get(a.uid, Cards.mult(a.stars, a.id))
 				if left > 0:
 					_necro_left[a.uid] = left - 1
 					_say(a, "Relève-toi !")
@@ -911,7 +911,7 @@ func _revive(u: CardInst, hp: int, keep_reborn := false) -> CardInst:
 	if c.genre() == "mort":
 		for a in _alive(u.side):
 			if a.id == "vampire":
-				_add_plague(u.side, a.stars)
+				_add_plague(u.side, Cards.mult(a.stars, a.id))
 	return c
 
 

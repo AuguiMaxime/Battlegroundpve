@@ -380,6 +380,20 @@ func _roll_shop() -> void:
 	_price_shop()
 
 
+## Étal gelé : on garde les cartes gelées, et les places vidées par un achat reçoivent de
+## nouvelles cartes.
+func _refill_shop() -> void:
+	var old := shop.duplicate()
+	var spell := shop_spell
+	_roll_shop()
+	for i in mini(old.size(), shop.size()):
+		if old[i] != null:
+			shop[i] = old[i]
+	if spell != null:
+		shop_spell = spell
+	_price_shop()
+
+
 func can_refresh() -> bool:
 	return gold >= 1 or free_rerolls > 0
 
@@ -1627,8 +1641,8 @@ func _next_turn(advance: bool) -> void:
 		upgrade_cost = maxi(0, upgrade_cost - 1)
 	if not frozen:
 		_roll_shop()
-	elif shop_spell == null:
-		shop_spell = _new_card(_random_spell(level))
+	else:
+		_refill_shop()
 	frozen = false
 	_start_of_turn()
 	if advance and (turn % 5 == 1 if mode == "marathon" else turn in Bonuses.ROUNDS):
@@ -1715,8 +1729,9 @@ func _start_of_turn() -> void:
 ## Campagne gagnée : la même partie continue en mode infini, avec tout son jeu.
 ## Les ennemis repartent de la force du dernier boss de la difficulté, puis grandissent sans fin.
 func continue_endless() -> void:
-	var d: Dictionary = Campaign.DIFFICULTIES[difficulty]
-	endless_k = float(d["power"]) * 2.5 / Marathon.START_POWER / Marathon.GROWTH
+	# Une créature de la dernière manche, rapportée à celle du Marathon.
+	var unit := Campaign.budget(Campaign.ROUNDS, difficulty) / Campaign.size(Campaign.ROUNDS, difficulty)
+	endless_k = unit / ((Campaign.ATK[Campaign.ROUNDS - 1] + Campaign.HP[Campaign.ROUNDS - 1]) * Marathon.START_POWER * Marathon.GROWTH)
 	mode = "marathon"
 	over = false
 	score = 0

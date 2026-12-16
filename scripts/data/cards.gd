@@ -101,7 +101,7 @@ const MINIONS := {
 	"demon": ["Démon", 6, 3, 5, 4, ["rale"], "À sa mort : Fléau +[2].", "mort"],
 	"vampire": ["Vampire", 5, 4, 5, 4, [], "Chaque fois qu'un de vos Morts-vivants revient à la vie : Fléau +[1].", "mort"],
 	"m_banshee": ["Banshee", 4, 3, 5, 4, ["rale"], "À sa mort : ajoute [1] Mort-vivant au hasard à votre main.", "mort"],
-	"necromancien": ["Nécromancien", 4, 5, 6, 5, [], "En combat, réanime avec 1 PV vos [2] premiers Morts-vivants tombés.", "mort"],
+	"necromancien": ["Nécromancien", 4, 5, 6, 5, [], "En combat, réanime avec 1 PV vos [1] premiers Morts-vivants tombés.", "mort"],
 	"m_cavalier": ["Cavalier Sans Tête", 6, 4, 6, 5, ["rale"], "À sa mort : invoque un Destrier [4]/[4] avec Renaissance.", "mort"],
 	"vlad": ["Vlad", 8, 6, 7, 6, ["renaissance", "rale"], "À sa mort : Fléau +[1] tous les 3 Morts-vivants morts pendant ce combat.", "mort"],
 	"m_faucheuse": ["La Faucheuse", 10, 2, 8, 6, ["rale"], "À sa mort : Fléau +[2], et réanime vos autres Morts-vivants tombés avec 1 PV, une fois par combat.", "mort"],
@@ -431,21 +431,21 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
-## Multiplicateur d'un niveau de fusion : 1, 2, 4, 6, 9, 12, 16, 20, 25, 30...
-## Monter une carte haut en étoiles rapporte toujours un peu plus que la copie d'avant.
-## Plafonné au niveau 10 (×30) : au-delà, une copie ajoute seulement ses stats.
-##
+## Multiplicateur d'un niveau de fusion : il suit le niveau (×1, ×2, ×3...), mais une carte ne
+## dépasse jamais 1 + son niveau de taverne : ×2 pour une carte de taverne 1, ×7 pour une de
+## taverne 6. Monter la taverne reste le vrai moyen de devenir fort.
 ## Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras) ou qui créent des cartes
-## montent plus doucement : 1, 2, 2, 3, 3... 6 au niveau 10. Sinon ils s'emballent dès le niveau 5.
+## montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3...
 static func mult(stars: int, id := "") -> int:
-	var s := mini(stars, 10)
-	if id != "" and is_steady(id):
-		return 1 + s / 2
-	return floori((s + 1) * (s + 1) / 4.0)
+	var s := clampi(stars, 1, 10)
+	if id == "" or not exists(id):
+		return s
+	var m := (1 + (s - 1) / 2) if is_steady(id) else s
+	return mini(m, 1 + tier(id))
 
 
 ## Effets qui reviennent souvent sans en avoir le mot-clé.
-const STEADY := ["thor"]
+const STEADY := ["thor", "necromancien", "vampire"]
 static var _steady := {}
 
 ## Effet qui revient à chaque tour ou qui crée des cartes : sa fusion monte plus doucement.

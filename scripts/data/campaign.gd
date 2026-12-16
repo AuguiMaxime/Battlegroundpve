@@ -7,21 +7,22 @@ extends RefCounted
 
 const ROUNDS := 20
 
-## hearts : cœurs de départ. early, power : force des ennemis au début et à la fin.
+## hearts : cœurs de départ. early, power : force de l'équipe ennemie par rapport à celle d'un
+## joueur au début et à la fin (1.0 = autant de stats que lui).
 ## size : nombre d'ennemis en début et en fin de campagne. gold : or bonus à chaque manche.
 ## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
 ## Cible protège le Chef. aura : force des auras de Chef.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.5, "power": 1.15, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.5, "power": 0.7, "gold": 1,
 		"size": [1, 5], "chief": 4, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.5, "power": 1.75, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.6, "power": 0.95, "gold": 0,
 		"size": [1, 6], "chief": 4, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.55, "power": 2.5, "gold": 0,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.7, "power": 1.15, "gold": 0,
 		"size": [1, 7], "chief": 3, "guard": 8, "aura": 1.3,
 		"desc": "Trois cœurs, des vagues plus nombreuses. Peu d'erreurs permises."},
-	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.6, "power": 3.6, "gold": 0,
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 0.8, "power": 1.4, "gold": 0,
 		"size": [1, 7], "chief": 3, "guard": 5, "aura": 1.6,
 		"desc": "Des armées complètes, des Chefs enragés et des boss sans pitié. Bonne chance."},
 }
@@ -89,7 +90,11 @@ const LIST := [
 	["Satan", "demons"],
 ]
 
-## Force d'une créature ordinaire à chaque manche.
+## Stats totales (ATQ + PV de tout le plateau) d'un joueur qui joue bien, à chaque manche, mesurées
+## par le robot (tests/scale_test). Les vagues ennemies sont calées dessus.
+const PLAYER := [5, 6, 13, 30, 47, 66, 75, 140, 170, 250, 320, 400, 550, 700, 900, 1100, 1350, 1600, 2000, 2500]
+
+## Force d'une créature ordinaire à chaque manche (utilisée par le Marathon).
 const ATK := [1.0, 1.4, 1.7, 2.3, 2.6, 3.8, 5.0, 6.0, 7.0, 8.5, 10.0, 11.5, 13.0, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0, 28.0]
 const HP := [1.0, 2.0, 2.4, 3.6, 4.2, 6.3, 8.0, 10.0, 12.0, 15.0, 18.0, 21.0, 25.0, 29.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0]
 
@@ -147,39 +152,60 @@ static func size(turn: int, difficulty: String) -> int:
 	return clampi(roundi(lerpf(s[0], s[1], pow(t, 1.3))), 1, 7)
 
 
+## Force de toute l'équipe ennemie à une manche : les stats d'un joueur, multipliées par la difficulté.
+static func budget(turn: int, difficulty: String) -> float:
+	var t := clampi(turn, 1, ROUNDS) - 1
+	var d: Dictionary = DIFFICULTIES[difficulty]
+	return PLAYER[t] * lerpf(d["early"], d["power"], pow(t / float(ROUNDS - 1), 1.2))
+
+
+## Une créature : sa part du total, puis l'ATQ et les PV selon son rôle.
+static func _unit(id: String, share: float, atk_part: float) -> CardInst:
+	return Waves._enemy(id, maxi(1, roundi(share * atk_part)), maxi(1, roundi(share * (1.0 - atk_part))))
+
+
 static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
-	# Doux au début pour laisser le temps de monter son jeu, puis de plus en plus dur.
-	var ramp := pow(t / float(ROUNDS - 1), 1.7)
-	var power: float = lerpf(d["early"], d["power"], ramp)
-	var late := 1.0 + 1.5 * pow(t / float(ROUNDS - 1), 2.0)
-	var atk: float = ATK[t] * power * late
-	var hp: float = HP[t] * power * late
 	var th_id := theme(turn)
 	var th: Dictionary = THEMES[th_id]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, turn, difficulty, "vague"])
 	var n := size(turn, difficulty)
+	var at := floori(n / 2.0)
+	var boss_here := is_boss(turn)
+	var chief := has_chief(turn, difficulty)
+	var guard := chief and turn >= int(d["guard"]) and n >= 3
+	# Parts : un boss vaut trois créatures, un Chef et son garde un peu plus d'une.
+	var weights: Array[float] = []
+	for i in n:
+		weights.append(rng.randf_range(0.85, 1.15))
+	if boss_here:
+		weights[at] = 3.0
+	elif chief:
+		weights[at] = 1.4
+		if guard:
+			weights[at - 1] = 1.4
+	var total := 0.0
+	for w in weights:
+		total += w
+	var each := budget(turn, difficulty) / total
 	# Les troupes du début de la liste sont les plus faibles : on les quitte peu à peu.
 	var troops: Array = th["troops"]
 	var lo := mini(floori(t / 6.0), troops.size() - 2)
 	for i in n:
-		var id: String = troops[rng.randi_range(lo, troops.size() - 1)]
-		var v := rng.randf_range(0.85, 1.15)
-		out.append(Waves._enemy(id, maxi(1, roundi(atk * v)), maxi(1, roundi(hp * v))))
-	var at := floori(n / 2.0)
-	if is_boss(turn):
-		out[at] = Waves._enemy(boss(turn, seed_value), maxi(1, roundi(atk * 1.8)), maxi(1, roundi(hp * 4.5)))
-	elif has_chief(turn, difficulty):
-		var c := Waves._enemy(th["chief"], maxi(1, roundi(atk * 1.3)), maxi(1, roundi(hp)))
+		out.append(_unit(troops[rng.randi_range(lo, troops.size() - 1)], each * weights[i], 0.4))
+	if boss_here:
+		out[at] = _unit(boss(turn, seed_value), each * weights[at], 0.35)
+	elif chief:
+		var c := _unit(th["chief"], each * weights[at], 0.45)
 		c.chief = th_id
 		c.aura = d["aura"]
 		out[at] = c
 		# Un garde avec Cible devant le Chef : il faut le percer pour atteindre le Chef.
-		if turn >= int(d["guard"]) and n >= 3:
-			var g := Waves._enemy(th["guard"], maxi(1, roundi(atk * 0.8)), maxi(1, roundi(hp * 1.6)))
+		if guard:
+			var g := _unit(th["guard"], each * weights[at - 1], 0.25)
 			g.taunt = true
 			out[at - 1] = g
 	return out

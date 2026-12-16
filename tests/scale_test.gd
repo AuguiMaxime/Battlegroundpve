@@ -10,7 +10,7 @@ extends Node
 ##                            regarde ce qu'il est devenu à la manche 16, lui et le plateau
 
 const ROUNDS := 20
-const SHOW := [3, 5, 8, 10, 12, 15, 18, 20]
+const SHOW := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20]
 
 var _sets_of_run: Array = []
 ## Carte étudiée en mode --cartes : le robot ne la vend jamais.

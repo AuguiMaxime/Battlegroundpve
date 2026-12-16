@@ -118,6 +118,15 @@ func _cries() -> void:
 
 func _turns() -> void:
 	_fresh()
+	# Gel : les cartes gelées restent, les places achetées reçoivent de nouvelles cartes.
+	Game.gold = 50
+	Game._roll_shop()
+	var kept: CardInst = Game.shop[1]
+	Game.buy(Game.shop[0])
+	Game.toggle_freeze()
+	Game._next_turn(true)
+	_expect(Game.shop[1] == kept and Game.shop[0] != null, "après un gel, la place achetée reçoit une nouvelle carte")
+	_fresh()
 	_put("x_aubergiste", 0)
 	Game.end_of_turn()
 	_expect(Game.gold_next == 1, "Fin du tour : l'Aubergiste prépare 1 or")
@@ -151,9 +160,9 @@ func _turns() -> void:
 
 
 func _economy() -> void:
-	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 4, 9, 30], "la fusion multiplie les effets par 1, 2, 4, 9... 30")
-	_expect(Cards.mult(25) == 30 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
-	_expect(Cards.mult(5, "moine") == 3 and Cards.mult(10, "moine") == 6 and Cards.mult(5, "aigle") == 9, "les effets de chaque tour montent plus doucement en fusion")
+	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 3, 5, 10], "la fusion multiplie les effets par son niveau")
+	_expect(Cards.mult(25) == 10 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
+	_expect(Cards.mult(10, "main") == 2 and Cards.mult(10, "baron") == 9 and Cards.mult(5, "moine") == 3 and Cards.mult(10, "moine") == 5, "une carte ne dépasse pas 1 + son niveau de taverne, et les effets de chaque tour montent moins vite")
 	# Deck d'un mélange : les cartes retirées ne sortent jamais à la taverne.
 	var mixed := ["humain", "bete"]
 	var gone: Array = DeckScreen.pool(mixed).filter(func(id: String) -> bool: return not Cards.is_spell(id) and Cards.tier(id) == 1).slice(1)
