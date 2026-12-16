@@ -169,7 +169,10 @@ func _turns() -> void:
 func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 3, 5, 10], "la fusion multiplie les effets par son niveau")
 	_expect(Cards.mult(25) == 10 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
-	_expect(Cards.mult(10, "main") == 2 and Cards.mult(10, "baron") == 9 and Cards.mult(5, "moine") == 3 and Cards.mult(10, "moine") == 5, "une carte ne dépasse pas 1 + son niveau de taverne, et les effets de chaque tour montent moins vite")
+	_expect(Cards.mult(10, "main") == 3 and Cards.mult(2, "croco") == 2 and Cards.mult(10, "croco") == 5, "la fusion progresse à chaque niveau, sans excès pour la Main Maudite")
+	var grows := Cards.MINIONS.keys().filter(func(id: String) -> bool: return not "cri" in Cards.tags(id)).all(func(id: String) -> bool: return Cards.mult(10, id) > Cards.mult(4, id) and Cards.mult(4, id) > Cards.mult(1, id))
+	_expect(grows, "chaque carte gagne encore en puissance entre les niveaux 4 et 10")
+	_expect(Cards.count(2, 1) == 2 and Cards.count(2, 9) == 4 and Cards.describe("b_serpent", 9).contains("invoque 4 Serpents"), "le Serpent à deux têtes invoque plus de serpents en fusionnant")
 	var cri_id: String = Cards.MINIONS.keys().filter(func(k: String) -> bool: return "cri" in Cards.tags(k) and Cards.tier(k) >= 3)[0]
 	_expect(Cards.mult(2, cri_id) == 2 and Cards.mult(10, cri_id) == 2, "un effet Une fois posé est doublé à la fusion, puis ne monte plus")
 	# Deck d'un mélange : les cartes retirées ne sortent jamais à la taverne.

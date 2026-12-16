@@ -10,7 +10,7 @@ COMMENT S'EN SERVIR
 LES RÈGLES GÉNÉRALES
 - Niveau de fusion : 3 cartes identiques donnent une carte de niveau 2, qui arrive dans la main avec 3 or. Ensuite, chaque nouvelle copie ajoute 1 niveau. Il faut donc 6 copies pour le niveau 5 et 11 pour le niveau 10, moins avec le Maître des Étoiles ou le sort Fusion.
 - Les 3 or de récompense ne sont donnés que pour la première fusion d'une carte.
-- Un nombre entre crochets, comme [2], grandit avec le niveau de fusion : ×1, ×2, ×3... jusqu'à ×10 au niveau 10. Mais une carte ne dépasse jamais 1 + son niveau de taverne : ×2 pour une carte de taverne 1, ×4 pour une de taverne 3, ×7 pour une de taverne 6. Les effets « Une fois posé » sont doublés à la première fusion, puis ne montent plus. Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras), ceux qui créent des cartes, le Nécromancien, le Vampire et Thor montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3...
+- Un nombre entre crochets, comme [2], grandit avec le niveau de fusion. Chaque niveau ajoute un pas, plus grand pour les cartes chères : au niveau 10, une carte de taverne 1 fait ×5, une de taverne 3 ×8, une de taverne 6 ×12. Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras), ceux qui créent des cartes, le Nécromancien, le Vampire, Thor et la Main Maudite avancent à demi-pas. Les effets « Une fois posé » sont doublés à la première fusion, puis ne montent plus. Un nombre entre chevrons, comme <2>, est un nombre d'unités : +1 tous les 3 niveaux de fusion (niveaux 4, 7 et 10).
 - Main pleine : les cartes gagnées attendent une place et entrent dans la main dès qu'une case se libère.
 - PUISSANCE (NOUVEAU) : un compteur affiché en permanence pendant la partie, par exemple « Puissance +2/+3 ». Il s'ajoute à chaque bonus de stats donné ou gagné grâce à une carte ou à un sort. Avec une Puissance de +0/+3, un sort qui donne +1 ATQ donne donc +1/+3.
 - La Puissance compte aussi pour les synergies des Bêtes et les bonus gagnés en combat. Elle ne compte pas pour la Forêt, le Fléau des Morts-vivants, les pourcentages, les copies et les échanges de stats.
@@ -437,7 +437,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : À sa mort
-Effet : À sa mort : invoque 2 Louveteaux [1]/[1].
+Effet : À sa mort : invoque <2> Louveteaux [1]/[1].
 
 Nom : Hyène
 Code : b_hyene
@@ -487,7 +487,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : À sa mort
-Effet : À sa mort : invoque 2 Chats avec +[1]/+[1].
+Effet : À sa mort : invoque <2> Chats avec +[1]/+[1].
 
 Nom : Chef de Meute
 Code : b_chef
@@ -537,7 +537,7 @@ Coût : 4
 Attaque : 4
 Vie : 6
 Type : À sa mort
-Effet : À sa mort : invoque 2 Serpents [3]/[3].
+Effet : À sa mort : invoque <2> Serpents [3]/[3].
 
 Nom : Loup-Garou
 Code : loup_garou
@@ -1111,7 +1111,7 @@ Coût : 4
 Attaque : 3
 Vie : 3
 Type : À sa mort
-Effet : À sa mort : invoque 2 Spectres [2]/[2].
+Effet : À sa mort : invoque <2> Spectres [2]/[2].
 
 Nom : Le Boucher
 Code : boucher
@@ -1458,7 +1458,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : À sa mort
-Effet : À sa mort : invoque 2 Robots [3]/[3] avec Bouclier.
+Effet : À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.
 
 Nom : Méca Brasier
 Code : mecafeu

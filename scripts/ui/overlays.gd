@@ -69,9 +69,17 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 
 ## Texte d'une carte avec ses vrais nombres. Les ennemis ne profitent pas de votre Puissance.
 static func _text(card: CardInst, evolutions := true) -> String:
-	if card.foe or Cards.is_token(card.id):
-		return Cards.describe(card.id, card.stars, 0, 0, evolutions)
-	return Cards.describe(card.id, card.stars, Game.power_atk, Game.power_hp, evolutions)
+	var t := Cards.describe(card.id, card.stars, 0, 0, evolutions) if card.foe or Cards.is_token(card.id) \
+		else Cards.describe(card.id, card.stars, Game.power_atk, Game.power_hp, evolutions)
+	# Ce que la carte possède en ce moment : Bouclier, Renaissance.
+	var has := []
+	if card.shield:
+		has.append("Bouclier")
+	if card.reborn:
+		has.append("Renaissance")
+	if not has.is_empty():
+		t = "Possède : %s.\n%s" % [" et ".join(has), t]
+	return t
 
 
 ## Évolutions : en or si la carte est assez fusionnée, grisées tant que le niveau n'est pas atteint.

@@ -352,10 +352,8 @@ func _draw_under() -> void:
 	var k := size.x / BASE_W
 	if card.chief != "":
 		_glow(Color("ff4a2a"), 16 * k, 4.5 * k)
-	if reborn:
-		_glow(Color("9fe6ff"), 13 * k, 3.5 * k)
 	if shield:
-		_glow(Color("ffd25a"), 13 * k, 2.0 * k if reborn else 3.5 * k)
+		_glow(Color("ffd25a"), 13 * k, 3.5 * k)
 	if highlight.a > 0.0:
 		_glow(highlight, 15 * k, 4 * k)
 	# Épaisseur du carton, visible sous la carte
@@ -374,11 +372,9 @@ func _draw_over() -> void:
 	var w := size.x
 	var h := size.y
 	var spell := card.is_spell()
-	# Voiles : doré pour le Bouclier, bleu clair pour la Renaissance ; les deux se cumulent.
-	if reborn:
-		_veil(Color("8fe0ff"), Color("d8f6ff"), 2.5 * k, k)
+	# Voile doré pour le Bouclier. La Renaissance se voit seulement à son icône.
 	if shield:
-		_veil(Color("ffc93a"), Color("fff0b0"), 0.5 * k if reborn else 2.5 * k, k)
+		_veil(Color("ffc93a"), Color("fff0b0"), 2.5 * k, k)
 	if card.chief != "":
 		_crown(Vector2(w * 0.5, 4 * k), k)
 	if frozen:

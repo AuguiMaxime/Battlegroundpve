@@ -975,7 +975,7 @@ func _on_death(u: CardInst) -> void:
 			for a in _kin(side, "bete"):
 				_give(a, u, 1, 0)
 		"b_louve":
-			for i in 2:
+			for i in Cards.count(2, u.stars):
 				_summon("b_louveteau", side, at, m, m, u)
 		"b_hyene":
 			_loot(u, "bete|rale", m)
@@ -983,11 +983,11 @@ func _on_death(u: CardInst) -> void:
 			for a in _kin(side, "bete"):
 				_give(a, u, 3, 0)
 		"b_serpent":
-			for i in 2:
+			for i in Cards.count(2, u.stars):
 				_summon("b_serpenteau", side, at, 3 * m, 3 * m, u)
 		"ours":
 			var v := amount(u, 1, 1)
-			for i in 2:
+			for i in Cards.count(2, u.stars):
 				_summon("chat", side, at, 1 + v.x, 1 + v.y, u)
 		"ours_alpha":
 			_loot(u, "bete|", m)
@@ -1028,7 +1028,7 @@ func _on_death(u: CardInst) -> void:
 			for f in foes:
 				_damage(f, 2 * m, u)
 		"liche":
-			for i in 2:
+			for i in Cards.count(2, u.stars):
 				_summon("spectre", side, at, 2 * m, 2 * m, u)
 		"boucher":
 			var t := _pick(foes)
@@ -1074,7 +1074,7 @@ func _on_death(u: CardInst) -> void:
 				_ev("shot", {"a": u.uid, "d": t.uid})
 				_damage(t, 6 * m, u)
 		"k_tank":
-			for i in 2:
+			for i in Cards.count(2, u.stars):
 				_give_shield(_summon("robot", side, at, 3 * m, 3 * m, u))
 		# Sorciers et neutres
 		"w_familier", "x_colporteur":

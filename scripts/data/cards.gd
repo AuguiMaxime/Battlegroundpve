@@ -38,11 +38,11 @@ const MINIONS := {
 	"croco": ["Croco", 2, 2, 1, 3, [], "Gagne {1/1} chaque fois qu'une autre de vos Bêtes meurt.", "bete"],
 	"b_corbeau": ["Corbeau", 2, 1, 1, 3, ["cri"], "Une fois posé : {1/1} à une autre Bête de votre choix.", "bete"],
 	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : {1/1} à vos Bêtes.", "bete"],
-	"b_louve": ["Louve", 2, 2, 2, 3, ["rale"], "À sa mort : invoque 2 Louveteaux [1]/[1].", "bete"],
+	"b_louve": ["Louve", 2, 2, 2, 3, ["rale"], "À sa mort : invoque <2> Louveteaux [1]/[1].", "bete"],
 	"b_hyene": ["Hyène", 3, 2, 2, 3, ["rale"], "À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.", "bete"],
 	"lion": ["Lion", 3, 3, 3, 3, ["combat"], "Début du combat : ses voisins Bêtes gagnent {2/2}.", "bete"],
 	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : devient une copie de votre serviteur le plus à gauche, en gardant les stats du Caméléon.", "bete"],
-	"ours": ["Ours", 2, 4, 3, 3, ["rale"], "À sa mort : invoque 2 Chats avec {1/1}.", "bete"],
+	"ours": ["Ours", 2, 4, 3, 3, ["rale"], "À sa mort : invoque <2> Chats avec {1/1}.", "bete"],
 	"b_chef": ["Chef de Meute", 3, 4, 3, 3, ["fin"], "Fin du tour : {1/1} à vos Bêtes qui ont un effet « À sa mort ».", "bete"],
 	"b_berger": ["Berger", 2, 4, 2, 3, ["fin"], "Fin du tour : {1/1} à vos 2 Bêtes les plus à droite.", "bete"],
 	"b_hurleur": ["Hurleur", 5, 5, 5, 4, ["fin"], "Fin du tour : {1/1} à vos Bêtes pour chaque Bête morte au dernier combat (5 au maximum).", "bete"],
@@ -51,7 +51,7 @@ const MINIONS := {
 	"b_sanglier": ["Sanglier", 4, 4, 4, 4, ["cri"], "Une fois posé : {2/2} à toutes vos autres Bêtes.", "bete"],
 	"trex": ["T-Rex", 5, 5, 5, 4, [], "Vise l'ennemi qui a le moins de PV. Chaque ennemi tué lui donne {2/2}, puis 1 de plus à chaque fois.", "bete"],
 	"loup_garou": ["Loup-Garou", 4, 5, 5, 4, [], "Chaque fois qu'une de vos Bêtes meurt, toutes vos Bêtes gagnent {1/0}, et lui {1/1} de plus.", "bete"],
-	"b_serpent": ["Serpent à Deux Têtes", 4, 6, 5, 4, ["rale"], "À sa mort : invoque 2 Serpents [3]/[3].", "bete"],
+	"b_serpent": ["Serpent à Deux Têtes", 4, 6, 5, 4, ["rale"], "À sa mort : invoque <2> Serpents [3]/[3].", "bete"],
 	"ours_alpha": ["Ours Alpha", 4, 8, 6, 5, ["cri", "rale"], "Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"phenix": ["Phénix", 5, 5, 6, 5, ["renaissance"], "Quand il renaît, réanime aussi vos [1] dernières Bêtes mortes avec la moitié de leurs PV.", "bete"],
 	"b_mammouth": ["Mammouth", 6, 9, 6, 5, ["rale"], "À sa mort : {3/3} à toutes vos Bêtes.", "bete"],
@@ -95,7 +95,7 @@ const MINIONS := {
 	"m_goule": ["Goule", 3, 3, 3, 3, ["fin"], "Fin du tour : Fléau +[1] si un de vos Morts-vivants est mort au dernier combat.", "mort"],
 	"m_croque": ["Croque-mort", 2, 2, 2, 3, ["fin"], "Fin du tour : Fléau +[1] si vous avez 4 Morts-vivants posés ou plus.", "mort"],
 	"m_glas": ["Sonneur de Glas", 5, 4, 5, 4, ["fin"], "Fin du tour : {0/1} à vos Morts-vivants pour chaque point de Fléau (10 au maximum).", "mort"],
-	"liche": ["Liche", 3, 3, 4, 4, ["rale"], "À sa mort : invoque 2 Spectres [2]/[2].", "mort"],
+	"liche": ["Liche", 3, 3, 4, 4, ["rale"], "À sa mort : invoque <2> Spectres [2]/[2].", "mort"],
 	"boucher": ["Le Boucher", 5, 3, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.", "mort"],
 	"m_pretre": ["Prêtre Noir", 3, 4, 4, 4, ["cri"], "Une fois posé : donne Renaissance à un autre Mort-vivant de votre choix, pour toute la partie.", "mort"],
 	"demon": ["Démon", 6, 3, 5, 4, ["rale"], "À sa mort : Fléau +[2].", "mort"],
@@ -123,7 +123,7 @@ const MINIONS := {
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : {1/1} à vos Mécas pour chaque Méca posé (5 au maximum).", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'un de vos Mécas perd son Bouclier, un Méca au hasard gagne {2/2}.", "meca"],
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 5, 4, [], "Inflige [10] % de son ATQ à tous les autres ennemis à chaque attaque.", "meca"],
-	"k_tank": ["Tank", 5, 8, 5, 4, ["rale"], "À sa mort : invoque 2 Robots [3]/[3] avec Bouclier.", "meca"],
+	"k_tank": ["Tank", 5, 8, 5, 4, ["rale"], "À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.", "meca"],
 	"mecafeu": ["Méca Brasier", 8, 10, 6, 5, ["bouclier"], "Bouclier. Gagne {3/3} chaque fois qu'un de vos Mécas perd son Bouclier.", "meca"],
 	"k_reacteur": ["Réacteur Vivant", 5, 9, 6, 5, ["cri"], "Une fois posé : Bouclier et {2/2} à tous vos autres Mécas.", "meca"],
 	"mecaange": ["MécaAnge", 7, 12, 7, 6, ["bouclier", "renaissance"], "Après son attaque, donne un Bouclier et {2/2} à votre Méca le plus blessé.", "meca"],
@@ -443,25 +443,30 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
-## Multiplicateur d'un niveau de fusion : il suit le niveau (×1, ×2, ×3...), mais une carte ne
-## dépasse jamais 1 + son niveau de taverne : ×2 pour une carte de taverne 1, ×7 pour une de
-## taverne 6. Monter la taverne reste le vrai moyen de devenir fort.
-## Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras) ou qui créent des cartes
-## montent deux fois moins vite : ×1, ×1, ×2, ×2, ×3... Les effets « Une fois posé » sont doublés à la
-## première fusion et ne montent plus ensuite.
+## Multiplicateur d'un niveau de fusion : chaque niveau ajoute un pas, plus grand pour les cartes
+## chères. Pas = 0,3 + 0,14 × niveau de taverne : au niveau 10, une carte de taverne 1 fait ×5,
+## une de taverne 3 ×8, une de taverne 6 ×12. Les effets qui reviennent chaque tour (Fin du tour,
+## Début du tour, auras) ou qui créent des cartes avancent à demi-pas. Les effets « Une fois posé »
+## sont doublés à la première fusion et ne montent plus ensuite.
 static func mult(stars: int, id := "") -> int:
 	var s := clampi(stars, 1, 10)
 	if id == "" or not exists(id):
 		return s
-	# « Une fois posé » : doublé une fois fusionné, puis plus rien.
 	if "cri" in tags(id):
 		return mini(s, 2)
-	var m := (1 + (s - 1) / 2) if is_steady(id) else s
-	return mini(m, 1 + tier(id))
+	var step := 0.3 + 0.14 * tier(id)
+	if is_steady(id):
+		step *= 0.5
+	return ceili(1.0 + (s - 1) * step - 0.001)
+
+
+## Nombre d'unités d'un effet (<2> dans les textes) : +1 tous les 3 niveaux de fusion.
+static func count(base: int, stars: int) -> int:
+	return base + (clampi(stars, 1, 10) - 1) / 3
 
 
 ## Effets qui reviennent souvent sans en avoir le mot-clé.
-const STEADY := ["thor", "necromancien", "vampire"]
+const STEADY := ["thor", "necromancien", "vampire", "main"]
 static var _steady := {}
 
 ## Effet qui revient à chaque tour ou qui crée des cartes : sa fusion monte plus doucement.
@@ -507,4 +512,6 @@ static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "")
 		s = s.replace(m.get_string(), stat_text(a, h))
 	for m in RegEx.create_from_string("\\[(\\d+)\\]").search_all(s):
 		s = s.replace(m.get_string(), str(int(m.get_string(1)) * mult(stars, id)))
+	for m in RegEx.create_from_string("<(\\d+)>").search_all(s):
+		s = s.replace(m.get_string(), str(count(int(m.get_string(1)), stars)))
 	return s
