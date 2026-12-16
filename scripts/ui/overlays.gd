@@ -84,8 +84,8 @@ static func _evolutions(box: Control, card: CardInst, width: float, fs: int) -> 
 
 static func _fill(card: CardInst, s: String) -> String:
 	if card.foe or Cards.is_token(card.id):
-		return Cards.fill(s, card.stars)
-	return Cards.fill(s, card.stars, Game.power_atk, Game.power_hp)
+		return Cards.fill(s, card.stars, 0, 0, card.id)
+	return Cards.fill(s, card.stars, Game.power_atk, Game.power_hp, card.id)
 
 
 ## Petite fiche affichée tant que le doigt reste posé sur une carte.

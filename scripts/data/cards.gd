@@ -24,10 +24,10 @@ const MINIONS := {
 	"h_capitaine": ["Capitaine", 5, 6, 5, 4, ["fin"], "Fin du tour : {2/2} à vos Humains de niveau de fusion 2 ou plus.", "humain"],
 	"kamikaz": ["Kamikaz", 7, 3, 4, 3, ["rale"], "Mort : inflige [1] fois son ATQ à un ennemi au hasard.", "humain"],
 	"jason": ["Jason", 6, 7, 4, 4, [], "Gagne {2/2} chaque fois que vous lancez un sort Technologie.", "humain"],
-	"h_scientifique": ["Scientifique", 3, 6, 4, 4, ["tour"], "Début du tour : ajoute [1] sort Technologie à votre main.", "humain"],
+	"h_scientifique": ["Scientifique", 3, 6, 4, 4, ["tour"], "Début du tour : ajoute [1] sort Technologie à votre main (2 au maximum).", "humain"],
 	"h_general": ["Général", 5, 6, 5, 4, ["cri"], "Pose : {2/2} à tous vos autres Humains.", "humain"],
 	"clone": ["Clone", 5, 5, 5, 4, ["cri"], "Pose : devient une copie d'un autre Humain posé de votre choix, en gardant les stats du Clone.", "humain"],
-	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : {2/2} à tous vos Humains.", "humain"],
+	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : {1/1} à tous vos Humains.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fusion que vous faites donne {3/3} à tous vos Humains.", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 8, 6, 5, ["fin"], "Fin du tour : {1/1} à vos Humains pour chaque sort Technologie lancé ce tour.", "humain"],
 	"paladin": ["Paladin", 10, 14, 7, 5, ["bouclier", "aura"], "Aura : vos sorts Technologie ont leur effet une fois de plus.", "humain"],
@@ -108,7 +108,7 @@ const MINIONS := {
 
 	# --- Mécas : la classe équilibrée ---
 	"robot": ["Robot", 2, 2, 1, 3, ["bouclier"], "Bouclier. Quand il le perd, gagne {1/1}.", "meca"],
-	"aigle": ["Aigle Méca", 3, 2, 1, 3, ["distance"], "Attaque sans riposte et inflige [2] dégâts de plus.", "meca"],
+	"aigle": ["Aigle Méca", 3, 2, 1, 3, ["distance"], "Attaque sans riposte et inflige [3] dégâts de plus.", "meca"],
 	"k_boulon": ["Boulon", 2, 2, 1, 3, ["cri"], "Pose : {1/1} à un autre Méca de votre choix.", "meca"],
 	"bombe": ["Bombe", 1, 2, 2, 3, ["rale"], "Mort : [3] dégâts à tous les ennemis.", "meca"],
 	"dogmeca": ["Dogméca", 3, 3, 2, 3, ["rale"], "Mort : invoque un Robot [2]/[2] avec Bouclier.", "meca"],
@@ -116,7 +116,7 @@ const MINIONS := {
 	"demolisseur": ["Démolisseur", 4, 5, 3, 3, ["combat"], "Début du combat : donne un Bouclier et {1/1} à ses voisins.", "meca"],
 	"k_drone": ["Drone Réparateur", 2, 5, 3, 3, ["rale"], "Mort : {2/2} à un autre Méca au hasard, qu'il soigne de [1] fois son ATQ.", "meca"],
 	"k_mine": ["Mine", 1, 4, 3, 3, ["rale"], "Mort : inflige [6] dégâts à l'ennemi le plus fort.", "meca"],
-	"dino": ["Dino Méca", 5, 7, 4, 4, [], "Son souffle inflige [30] % de son ATQ aux voisins de sa cible.", "meca"],
+	"dino": ["Dino Méca", 7, 9, 4, 4, [], "Son souffle inflige [30] % de son ATQ aux voisins de sa cible.", "meca"],
 	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : {1/1} à tous vos serviteurs.", "meca"],
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : {1/1} à vos Mécas qui ont un Bouclier.", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] Méca au hasard qui n'en a pas.", "meca"],
@@ -136,7 +136,7 @@ const MINIONS := {
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Pose : ajoute [1] sort à votre main.", "sorcier"],
 	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} chaque fois que vous lancez un sort.", "sorcier"],
 	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Pose : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne {3/3}.", "sorcier"],
-	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV, plus {2/2}, à un Sorcier de votre choix.", "sorcier"],
+	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV, plus {3/3}, à un Sorcier de votre choix.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Pose : ajoute [1] Sorcier avec Pose au hasard à votre main.", "sorcier"],
 	"genie": ["Génie", 2, 5, 4, 5, ["cri"], "Pose : choisissez [1] souhait (or, or maximum, stats ou carte).", "sorcier"],
 	"w_sorciere": ["Sorcière", 3, 5, 4, 4, [], "Chaque fois que vous relancez l'étal : {1/1} à un Sorcier au hasard.", "sorcier"],
@@ -147,7 +147,7 @@ const MINIONS := {
 	"w_enchanteresse": ["Enchanteresse", 4, 7, 5, 4, ["cri"], "Pose : {3/3} à tous vos autres Sorciers.", "sorcier"],
 	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Chaque sort lancé donne {1/1} à tous vos Sorciers.", "sorcier"],
 	"w_erudit": ["Fantôme Érudit", 5, 6, 6, 5, ["rale"], "Mort : ajoute [2] sorts au hasard à votre main.", "sorcier"],
-	"zeus": ["Zeus", 7, 10, 7, 6, ["tour"], "Début du tour : {3/3} à tous vos Sorciers, et +1/+1 de plus par sort lancé au tour d'avant.", "sorcier"],
+	"zeus": ["Zeus", 7, 10, 7, 6, ["tour"], "Début du tour : {2/2} à tous vos Sorciers, et +1/+1 de plus par sort lancé au tour d'avant.", "sorcier"],
 	"w_archimage": ["Archimage", 8, 12, 8, 6, ["aura"], "Aura : vos sorts qui donnent des stats ont leur effet [1] fois de plus (3 au maximum).", "sorcier"],
 
 	# --- Neutres : économie, stats, cartes en plus, Puissance et soutien ---
@@ -186,7 +186,7 @@ const MINIONS := {
 	"reroll6": ["Reroll VI", 6, 6, 6, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 6 à votre main.", ""],
 	"titus": ["Titus", 5, 7, 6, 5, ["aura"], "Aura : vos effets Mort se déclenchent [1] fois de plus (2 au maximum).", ""],
 	"x_ange": ["Ange Gardien", 5, 8, 6, 5, ["vente"], "Vente : donne Renaissance pour toute la partie, et {4/4}, à votre serviteur le plus à gauche.", ""],
-	"x_oracle": ["Oracle", 3, 9, 6, 5, ["tour"], "Début du tour : Puissance +[1]/+[1].", ""],
+	"x_oracle": ["Oracle", 3, 9, 6, 5, ["tour"], "Début du tour : Puissance +[1]/+0.", ""],
 	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos ventes rapportent +[1] or.", ""],
 	"reroll7": ["Reroll VII", 7, 7, 7, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 7 à votre main.", ""],
 	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["fin"], "Fin du tour : +[1] or maximum.", ""],
@@ -434,9 +434,28 @@ static func stat_text(a: int, h: int) -> String:
 ## Multiplicateur d'un niveau de fusion : 1, 2, 4, 6, 9, 12, 16, 20, 25, 30...
 ## Monter une carte haut en étoiles rapporte toujours un peu plus que la copie d'avant.
 ## Plafonné au niveau 10 (×30) : au-delà, une copie ajoute seulement ses stats.
-static func mult(stars: int) -> int:
+##
+## Les effets qui reviennent chaque tour (Fin du tour, Début du tour, auras) ou qui créent des cartes
+## montent plus doucement : 1, 2, 2, 3, 3... 6 au niveau 10. Sinon ils s'emballent dès le niveau 5.
+static func mult(stars: int, id := "") -> int:
 	var s := mini(stars, 10)
+	if id != "" and is_steady(id):
+		return 1 + s / 2
 	return floori((s + 1) * (s + 1) / 4.0)
+
+
+## Effets qui reviennent souvent sans en avoir le mot-clé.
+const STEADY := ["thor"]
+static var _steady := {}
+
+## Effet qui revient à chaque tour ou qui crée des cartes : sa fusion monte plus doucement.
+static func is_steady(id: String) -> bool:
+	if not _steady.has(id):
+		var t: Array = tags(id)
+		var txt: String = row(id)[4] if is_spell(id) else row(id)[6]
+		_steady[id] = id in STEADY or "fin" in t or "tour" in t or "aura" in t \
+			or txt.contains("ajoute [") or txt.contains("Puissance +[")
+	return _steady[id]
 
 
 ## Part de la Forêt que reçoit un Arbre selon sa fusion : 1 jusqu'au niveau 4, 2 jusqu'au 8, 3 ensuite.
@@ -455,7 +474,7 @@ static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0, evol
 	if EVOLUTIONS.has(id) and evolutions:
 		for i in 2:
 			s += "\n" + evolution(id, i)
-	return fill(s, stars, power_atk, power_hp)
+	return fill(s, stars, power_atk, power_hp, id)
 
 
 ## Texte d'une évolution (0 : niveau 5, 1 : niveau 10), nombres non remplacés.
@@ -465,11 +484,11 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Remplace {a/h} et [n] par les vrais nombres selon les étoiles et la Puissance.
-static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0) -> String:
+static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "") -> String:
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
-		var a := int(m.get_string(1)) * mult(stars) + power_atk
-		var h := int(m.get_string(2)) * mult(stars) + power_hp
+		var a := int(m.get_string(1)) * mult(stars, id) + power_atk
+		var h := int(m.get_string(2)) * mult(stars, id) + power_hp
 		s = s.replace(m.get_string(), stat_text(a, h))
 	for m in RegEx.create_from_string("\\[(\\d+)\\]").search_all(s):
-		s = s.replace(m.get_string(), str(int(m.get_string(1)) * mult(stars)))
+		s = s.replace(m.get_string(), str(int(m.get_string(1)) * mult(stars, id)))
 	return s

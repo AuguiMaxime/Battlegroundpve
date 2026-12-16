@@ -170,7 +170,7 @@ func _give(target: CardInst, src: CardInst, a: int, h: int) -> void:
 
 func amount(src: CardInst, a: int, h: int) -> Vector2i:
 	var p := power if src.side == 0 else Vector2i.ZERO
-	return Vector2i(a * Cards.mult(src.stars) + p.x, h * Cards.mult(src.stars) + p.y)
+	return Vector2i(a * Cards.mult(src.stars, src.id) + p.x, h * Cards.mult(src.stars, src.id) + p.y)
 
 
 func _heal(u: CardInst, n: int) -> void:
@@ -395,7 +395,7 @@ func _start_of_combat() -> void:
 					if not foes.is_empty():
 						var t: CardInst = foes[mini(u.slot, foes.size() - 1)]
 						_say(u, "Charge !")
-						_strike(u, t, u.atk * Cards.mult(u.stars))
+						_strike(u, t, u.atk * Cards.mult(u.stars, u.id))
 						_resolve_deaths()
 				"demolisseur":
 					for a in _neighbours(u):
@@ -406,7 +406,7 @@ func _start_of_combat() -> void:
 						for a in _neighbours(u):
 							_give_shield(a)
 				"n_yggdrasil":
-					var k := 4 * Cards.mult(u.stars)
+					var k := 4 * Cards.mult(u.stars, u.id)
 					var tree := Vector2i(1, 1) + (forest if side == 0 else Vector2i.ZERO)
 					_say(u, "Les racines du monde !")
 					_buff(u, tree.x * k, tree.y * k, false)
@@ -495,12 +495,12 @@ func _attack(u: CardInst, target: CardInst) -> void:
 		"sniper":
 			_shoot(u, target, u.atk)
 		"aigle":
-			_shoot(u, target, u.atk + 2 * Cards.mult(u.stars))
+			_shoot(u, target, u.atk + 3 * Cards.mult(u.stars, u.id))
 		"baron":
 			for i in 2 + int(u.stars >= 5) + int(u.stars >= 10):
 				var t := _pick(_alive(1 - u.side))
 				if t:
-					_shoot(u, t, ceili(u.atk * mini(50 * Cards.mult(u.stars), 100) / 100.0))
+					_shoot(u, t, ceili(u.atk * mini(50 * Cards.mult(u.stars, u.id), 100) / 100.0))
 		"assassin":
 			var double := u.stars >= 5 and rng.randf() < 0.5
 			if double:
@@ -555,9 +555,9 @@ func _shoot(u: CardInst, target: CardInst, n: int) -> void:
 func _after_attack(u: CardInst, target: CardInst) -> void:
 	match u.id:
 		"mecagodzilla":
-			_splash(u, target, ceili(u.atk * mini(10 * Cards.mult(u.stars), 100) / 100.0))
+			_splash(u, target, ceili(u.atk * mini(10 * Cards.mult(u.stars, u.id), 100) / 100.0))
 		"dragon":
-			var n := ceili(u.atk * mini(50 * Cards.mult(u.stars), 100) / 100.0)
+			var n := ceili(u.atk * mini(50 * Cards.mult(u.stars, u.id), 100) / 100.0)
 			var near := _neighbours(target)
 			if not near.is_empty():
 				_ev("wave", {"a": u.uid, "targets": _uids(near)})
@@ -592,7 +592,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			var hurt := _alive(u.side).filter(func(a: CardInst) -> bool: return a.hp < a.max_hp)
 			hurt.shuffle()
 			for a: CardInst in hurt.slice(0, 2):
-				_heal(a, u.atk * Cards.mult(u.stars))
+				_heal(a, u.atk * Cards.mult(u.stars, u.id))
 		"mecaange":
 			var worst: CardInst = null
 			for a in _kin(u.side, "meca"):
@@ -852,7 +852,7 @@ func _on_kill(u: CardInst, victim: CardInst) -> void:
 
 
 func _on_death(u: CardInst) -> void:
-	var m := Cards.mult(u.stars)
+	var m := Cards.mult(u.stars, u.id)
 	var side := u.side
 	var at := u.slot
 	var foes := _alive(1 - side)

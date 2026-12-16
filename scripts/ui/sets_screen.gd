@@ -10,6 +10,7 @@ var _picked: Array = []
 var _tiles := {}
 var _go: UiKit.NeonButton
 var _count: Label
+var _deck: UiKit.NeonButton
 
 
 func _ready() -> void:
@@ -43,6 +44,13 @@ func _ready() -> void:
 	_count = UiKit.game_label("", 21)
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(_count)
+	_deck = UiKit.NeonButton.make("Deck", "book", 20, Vector2(170, 66)).paint("purple")
+	_deck.pressed.connect(func() -> void:
+		Main.I.next_sets = _picked.duplicate()
+		Profile.last_sets = _picked.duplicate()
+		Profile.save_file()
+		Main.I.go("deck"))
+	bar.add_child(_deck)
 	var dice := UiKit.NeonButton.make("Au hasard", "cycle", 20, Vector2(200, 66)).paint("blue")
 	dice.pressed.connect(_random)
 	bar.add_child(dice)
@@ -150,6 +158,11 @@ func _update() -> void:
 	var ok := _picked.size() >= MIN
 	_go.enable(ok)
 	_go.disabled = not ok
+	# Le deck se règle seulement quand on mélange des sets.
+	_deck.visible = _picked.size() > 1
+	if _picked.size() > 1:
+		var n := DeckScreen.pool(_picked).size() - Profile.removed_for(_picked).size()
+		_deck.caption("Deck : %d" % n)
 	_count.text = "Choisissez au moins un set" if not ok else "%d set%s, plus les cartes neutres" % [_picked.size(), "s" if _picked.size() > 1 else ""]
 
 

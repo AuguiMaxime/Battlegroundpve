@@ -37,6 +37,8 @@ var results: Array = []
 var max_hearts := START_HP
 ## Genres de la partie (1 à 3). Vide : toutes les cartes.
 var sets: Array = []
+## Cartes retirées du deck par le joueur (sets mélangés) : la taverne ne les propose jamais.
+var removed: Array = []
 ## Expérience gagnée depuis le début de la partie, et niveau du joueur au départ.
 var run_xp := 0
 var start_level := 1
@@ -128,12 +130,13 @@ func _clear() -> void:
 	last_fallen = []
 
 
-func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", run_sets: Array = []) -> void:
+func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", run_sets: Array = [], run_removed: Array = []) -> void:
 	_clear()
 	mode = run_mode
 	difficulty = run_difficulty
 	results = []
 	sets = Sets.clean(run_sets)
+	removed = run_removed.duplicate() if sets.size() > 1 else []
 	run_xp = 0
 	told = 0
 	score = 0
@@ -267,17 +270,25 @@ func _pool(from: int, to: int, neutral: Variant = null) -> Array[String]:
 			out = Cards.minions(from, to, ["-"], true)
 		else:
 			out = Cards.minions(from, to, sets, false)
+		out = out.filter(func(id: String) -> bool: return not id in removed)
 		if not out.is_empty():
 			return out
 		from -= 1
-	return Cards.minions(1, to, sets)
+	# Rien dans ces niveaux : on prend tout le deck, et seulement si le deck est vide, tout le set.
+	var all := Cards.minions(1, to, sets).filter(func(id: String) -> bool: return not id in removed)
+	if all.is_empty() and neutral != null:
+		all = _pool(1, to)
+	return all if not all.is_empty() else Cards.minions(1, to, sets)
 
 
 func _random_spell(max_tier: int) -> String:
-	var id: String = _rnd(Cards.spells(maxi(1, max_tier), sets))
+	var all := Cards.spells(maxi(1, max_tier), sets)
+	var kept := all.filter(func(id: String) -> bool: return not id in removed)
+	var list: Array = kept if not kept.is_empty() else all
+	var id: String = _rnd(list)
 	# Le Temple est rare : trois fois sur quatre, on tire un autre sort.
 	if id == "s_temple" and rng.randf() < 0.75:
-		id = _rnd(Cards.spells(maxi(1, max_tier), sets))
+		id = _rnd(list)
 	return id
 
 
@@ -472,7 +483,7 @@ func sell(card: CardInst) -> bool:
 		return false
 	gold += sell_value(card)
 	Sfx.play("sell")
-	var m := Cards.mult(card.stars)
+	var m := Cards.mult(card.stars, card.id)
 	match card.id:
 		"nuage":
 			_forest_add(card, 1, 1)
@@ -480,7 +491,7 @@ func sell(card: CardInst) -> bool:
 			var best := _best(_kin("sorcier"))
 			if best:
 				_buff(best, card.atk, card.max_hp)
-				_give(best, card, 2, 2)
+				_give(best, card, 3, 3)
 		"x_banquier":
 			gold_next += 5 * m
 			toast.emit("+%d or au prochain tour" % (5 * m), true)
@@ -590,7 +601,7 @@ func _price_shop() -> void:
 	var off := 0
 	for c in minions_on_board():
 		if c.id == "n_mere":
-			off += Cards.mult(c.stars)
+			off += Cards.mult(c.stars, c.id)
 	for c: CardInst in shop:
 		if c and not c.is_spell():
 			c.cost = maxi(0, Cards.cost(c.id) - (off if c.genre() == "nature" else 0))
@@ -625,7 +636,7 @@ func _buff(c: CardInst, a: int, h: int) -> void:
 
 ## Bonus {a/h} donné par une carte ou un sort : fusion, Puissance, Arcanes et Discipline.
 func bonus(src_id: String, stars: int, a: int, h: int, target: CardInst = null) -> Vector2i:
-	var v := Vector2(a * Cards.mult(stars) + power_atk, h * Cards.mult(stars) + power_hp)
+	var v := Vector2(a * Cards.mult(stars, src_id) + power_atk, h * Cards.mult(stars, src_id) + power_hp)
 	if Cards.genre(src_id) == "sorcier":
 		v *= 1.0 + _syn("sorcier") / 100.0
 	if target and target.genre() == "humain":
@@ -793,7 +804,7 @@ func _aimed(card: CardInst, t: CardInst) -> void:
 
 
 func _cry(card: CardInst) -> void:
-	var m := Cards.mult(card.stars)
+	var m := Cards.mult(card.stars, card.id)
 	match card.id:
 		"h_recruteur":
 			for i in m:
@@ -1412,7 +1423,7 @@ func end_of_turn() -> void:
 
 
 func _finale(c: CardInst) -> void:
-	var m := Cards.mult(c.stars)
+	var m := Cards.mult(c.stars, c.id)
 	match c.id:
 		"h_sentinelle":
 			_give_all(_kin("humain").slice(0, 2), c, 1, 1)
@@ -1454,7 +1465,7 @@ func _finale(c: CardInst) -> void:
 				_give_all(_kin("humain"), c, 0, 1, c)
 		"moine":
 			for i in 1 + int(c.stars >= 5) + int(c.stars >= 10):
-				_give_all(_kin("humain"), c, 2, 2)
+				_give_all(_kin("humain"), c, 1, 1)
 		"h_scientifique":
 			_add(random_card("spell|humain"))
 		"k_usine":
@@ -1665,10 +1676,10 @@ func _start_of_turn() -> void:
 				_add("arbre")
 	for c in minions_on_board():
 		c.turns += 1
-		var m := Cards.mult(c.stars)
+		var m := Cards.mult(c.stars, c.id)
 		match c.id:
 			"h_scientifique":
-				for i in m:
+				for i in mini(m, 2):
 					_add(random_card("spell|humain"))
 			"bonzai":
 				_forest_add(c, 1, 1)
@@ -1680,14 +1691,14 @@ func _start_of_turn() -> void:
 					fx.emit(a.uid, "buff")
 			"zeus":
 				for s in _kin("sorcier"):
-					_give(s, c, 3, 3)
+					_give(s, c, 2, 2)
 					_buff(s, spells_last_turn, spells_last_turn)
 			"gobelin":
 				gold += m
 			"x_contrebandier":
 				free_rerolls += m
 			"x_oracle":
-				add_power(m, m)
+				add_power(m, 0)
 			"l":
 				gold += 2 * m
 				toast.emit("L : « %s »" % _rnd(L_QUOTES), true)
@@ -1760,7 +1771,7 @@ func save() -> void:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
 	var d := {
 		"version": 2, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
-		"sets": sets, "run_xp": run_xp, "start_level": start_level, "told": told,
+		"sets": sets, "removed": removed, "run_xp": run_xp, "start_level": start_level, "told": told,
 		"score": score, "score_to_beat": score_to_beat, "hero": hero, "choices": choices, "seeds": seeds, "waiting": waiting, "last_fallen": last_fallen,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
 		"shop_spell": null if shop_spell == null else shop_spell.to_dict(),
@@ -1788,6 +1799,7 @@ func resume(which := "survie") -> bool:
 	results = d.get("results", [])
 	max_hearts = int(d.get("max_hearts", START_HP))
 	sets = Sets.clean(d.get("sets", []))
+	removed = d.get("removed", [])
 	run_xp = int(d.get("run_xp", 0))
 	start_level = int(d.get("start_level", Profile.level()))
 	told = int(d.get("told", 9))

@@ -153,6 +153,20 @@ func _turns() -> void:
 func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 4, 9, 30], "la fusion multiplie les effets par 1, 2, 4, 9... 30")
 	_expect(Cards.mult(25) == 30 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
+	_expect(Cards.mult(5, "moine") == 3 and Cards.mult(10, "moine") == 6 and Cards.mult(5, "aigle") == 9, "les effets de chaque tour montent plus doucement en fusion")
+	# Deck d'un mélange : les cartes retirées ne sortent jamais à la taverne.
+	var mixed := ["humain", "bete"]
+	var gone: Array = DeckScreen.pool(mixed).filter(func(id: String) -> bool: return not Cards.is_spell(id) and Cards.tier(id) == 1).slice(1)
+	Game.new_run("raph", "campagne", "moyen", mixed, gone)
+	var seen := false
+	for i in 40:
+		Game._roll_shop()
+		for c: CardInst in Game.shop:
+			if c and c.id in gone:
+				seen = true
+	_expect(not seen and DeckScreen.pool(mixed).size() - gone.size() >= 1, "une carte retirée du deck ne sort plus à la taverne")
+	Game.new_run("raph", "campagne", "moyen", ["humain"], gone)
+	_expect(Game.removed.is_empty(), "avec un seul set, le deck est complet")
 	# Boutique : les pièces viennent de l'expérience et des niveaux, un achat se fait une fois.
 	var real_path := Profile.path
 	Profile.path = "user://rules_profile.json"

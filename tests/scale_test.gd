@@ -6,14 +6,22 @@ extends Node
 ##   --campagne=moyen       : joue la vraie campagne et donne les victoires par set
 ##   (sans --campagne)      : immortel, il joue les 20 manches pour mesurer la force du plateau
 ##   --sets=humain          : un seul groupe de sets (sinon chaque set seul, puis des mélanges)
+##   --cartes[=5]           : chaque serviteur est posé au niveau 5 (ou autre) à la manche 6, et on
+##                            regarde ce qu'il est devenu à la manche 16, lui et le plateau
 
 const ROUNDS := 20
 const SHOW := [3, 5, 8, 10, 12, 15, 18, 20]
 
 var _sets_of_run: Array = []
+## Carte étudiée en mode --cartes : le robot ne la vend jamais.
+var _kept: CardInst = null
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cartes"):
+			_cards_mode(int(a.trim_prefix("--cartes=")) if a.contains("=") else 5)
+			return
 	var runs := 20
 	var difficulty := ""
 	var groups: Array = []
@@ -94,6 +102,62 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+func _cards_mode(stars: int) -> void:
+	Game.autosave = false
+	Game.auto_aim = true
+	var runs := 4
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--runs="):
+			runs = int(a.trim_prefix("--runs="))
+	var rows := []
+	var heroes: Array = Heroes.LIST.keys()
+	for id: String in Cards.MINIONS:
+		var own := []
+		var board := []
+		for r in runs:
+			Game.rng.seed = r * 7717 + id.hash() % 1000
+			var g := Cards.genre(id)
+			var pick: Array = [g] if g != "" else [Sets.LIST.keys()[r % Sets.LIST.size()]]
+			_sets_of_run = pick
+			Game.new_run(heroes[r % heroes.size()], "campagne", "moyen", pick)
+			_kept = null
+			while Game.turn <= 16 and not Game.over:
+				Game.hp = 99
+				if Game.turn == 6:
+					_plant(id, stars)
+				_play_turn()
+				if Game.turn == 16:
+					if _kept in Game.board:
+						own.append(_kept.atk + _kept.hp)
+					var sum := 0
+					for c: CardInst in Game.minions_on_board():
+						sum += c.atk + c.hp
+					board.append(sum)
+				Game.fight()
+				Game.end_combat()
+				while not Game.choices.is_empty():
+					_choose()
+		rows.append([id, _median(own) if not own.is_empty() else 0, _median(board)])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
+	print("carte (niveau %d posée manche 6) : ses stats / le plateau, manche 16" % stars)
+	for row: Array in rows:
+		print("%-18s %-22s %7d %8d" % [row[0], Cards.card_name(row[0]), row[1], row[2]])
+	get_tree().quit()
+
+
+## Pose la carte étudiée, déjà fusionnée, à la place de la plus faible.
+func _plant(id: String, stars: int) -> void:
+	var c := CardInst.make(id)
+	c.buff(c.atk * (stars - 1), c.max_hp * (stars - 1))
+	Game._level_up(c, stars - 1)
+	Game._dress(c)
+	var slot := Game.board.find(null)
+	if slot < 0:
+		slot = Game.board.find(_weakest())
+	Game.board[slot] = c
+	_kept = c
+
+
 func _median(a: Array) -> int:
 	var b := a.duplicate()
 	b.sort()
@@ -172,6 +236,8 @@ func _play_turn() -> void:
 func _weakest() -> CardInst:
 	var w: CardInst = null
 	for c in Game.minions_on_board():
+		if c == _kept:
+			continue
 		if w == null or _value(c) < _value(w):
 			w = c
 	return w

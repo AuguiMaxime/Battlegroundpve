@@ -33,6 +33,16 @@ func _ready() -> void:
 	_main.go("shop")
 	await _pause(0.9)
 	await _snap("03b_boutique")
+	_main.next_sets = ["humain", "meca"]
+	Profile.last_sets = ["humain", "meca"]
+	Profile.decks[Profile.deck_key(["humain", "meca"])] = ["sniper", "h_medecin", "k_mine"]
+	_main.go("sets")
+	await _pause(0.9)
+	await _snap("03c_sets_melanges")
+	_main.go("deck")
+	await _pause(0.9)
+	await _snap("03d_deck")
+	Profile.decks.erase(Profile.deck_key(["humain", "meca"]))
 
 	Game.new_run("raph")
 	_main.go("game")

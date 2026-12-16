@@ -65,6 +65,7 @@ godot --headless --path . res://tests/balance_test.tscn -- --runs=100 --campagne
 godot --headless --path . res://tests/balance_test.tscn -- --runs=100 --campagne=moyen --sets=humain,meca
 godot --headless --path . res://tests/scale_test.tscn -- --runs=24                  # robot malin : force du plateau par set et par manche
 godot --headless --path . res://tests/scale_test.tscn -- --runs=16 --campagne=moyen # ses victoires par set
+godot --headless --path . res://tests/scale_test.tscn -- --cartes=5 --runs=4         # chaque carte posée niveau 5 : qui s'emballe, qui est trop faible
 godot --headless --path . res://tests/balance_test.tscn -- --runs=50 --marathon
 godot --path . --resolution 1280x720 res://tests/ui_shots.tscn -- --out=captures
 godot --path . --resolution 1280x720 res://tests/flow_test.tscn -- --out=captures
