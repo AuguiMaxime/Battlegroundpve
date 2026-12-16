@@ -346,6 +346,10 @@ func _touch() -> void:
 		await _swipe(gs._views[c.uid].center(), gs._slot_pos(2) + Vector2(50, 80))
 		await _pause(0.5)
 	_expect(c in Game.board, "la carte arrive sur le plateau")
+	# Une carte Découverte ouvre son choix : on le ferme pour la suite des gestes.
+	Game.choices.clear()
+	_main.close_all()
+	await _pause(0.3)
 	var slot := Game.board.find(c)
 	# Lâcher dans le vide
 	await _swipe(gs._views[c.uid].center(), Vector2(gs._play_left() + 4, gs.size.y - 6))
