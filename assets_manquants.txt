@@ -5,36 +5,12 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (71)
+SERVITEURS SANS IMAGE (49)
 
 Nature
-- Graine Volante (code : n_graine)
-- Fée des Bois (code : n_fee)
-- Écureuil (code : n_ecureuil)
-- Jardinier (code : n_jardinier)
-- Goutte de Rosée (code : n_goutte)
-- Druide de Lune (code : n_druide_lune)
-- Dryade (code : n_dryade)
 - Esprit du Marais (code : n_marais)
-- Mère Forêt (code : n_mere) : un esprit féminin fait de branches et de fleurs
-- Cerf Ancien (code : n_cerf)
-- Yggdrasil (code : n_yggdrasil) : un arbre géant dont les racines portent un monde
-
-Morts-vivants
-- Rat Pestiféré (code : m_rat)
-- Fossoyeur (code : m_fossoyeur)
-- Goule (code : m_goule)
-- Croque-mort (code : m_croque)
-- Sonneur de Glas (code : m_glas)
-- Prêtre Noir (code : m_pretre)
-- Banshee (code : m_banshee)
-- Cavalier Sans Tête (code : m_cavalier)
-- La Faucheuse (code : m_faucheuse) : on peut reprendre celle du boss La Mort
 
 Mécas
-- Boulon (code : k_boulon)
-- Assembleur (code : k_assembleur)
-- Drone Réparateur (code : k_drone) : un petit drone volant avec des pinces et une clé
 - Mine (code : k_mine)
 - Usine (code : k_usine) : une petite usine vivante avec des bras mécaniques
 - Grue (code : k_grue)
@@ -161,7 +137,7 @@ Neutres
 - Racine Maudite (code : n_racine)
 
 
-BOSS QUI EMPRUNTENT UNE IMAGE (20)
+BOSS QUI EMPRUNTENT UNE IMAGE (23)
 Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 
 - Le Grand Boucher (code : boss_boucher) : utilise l'image de Le Boucher
@@ -177,6 +153,9 @@ Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 - Dragon Ancestral (code : boss_dragon) : utilise l'image de Dragon
 - Comte Sanglant (code : boss_vampire) : utilise l'image de Vampire
 - Le Reflet (code : boss_reflet) : utilise l'image de Photocopieuse
+- Le Pilleur de Tombes (code : boss_pilleur) : utilise l'image de Croque-mitaine
+- Le Charognard (code : boss_charognard) : utilise l'image de Corbeau
+- Le Briseur (code : boss_briseur) : utilise l'image de Rhyno
 - Méca-Titan (code : boss_titan) : utilise l'image de Mécagodzilla
 - Le Dieu du Tonnerre (code : boss_thor) : utilise l'image de Thor
 - La Bête des Abysses (code : boss_abysses) : utilise l'image de Léviathan
