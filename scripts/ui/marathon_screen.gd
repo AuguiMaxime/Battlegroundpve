@@ -42,11 +42,31 @@ func _ready() -> void:
 		v.add_child(UiKit.label("Aucune course pour l'instant. La première fera un record !", 18, UiKit.MUTED))
 	for i in Profile.marathon.size():
 		v.add_child(_line(i, Profile.marathon[i]))
-	var saved := Game.has_save("marathon")
-	var play := UiKit.NeonButton.make("Reprendre · étape %d" % int(Profile.marathon_run["turn"]) if saved else "Jouer", "play", 24, Vector2(420, 68)).paint("green")
-	play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play.pressed.connect(_play)
-	v.add_child(play)
+	# Une course en cours : la reprendre, ou en commencer une nouvelle.
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 18)
+	v.add_child(buttons)
+	if Game.has_save("marathon"):
+		var r := Profile.marathon_run
+		var name: String = Heroes.LIST[r["hero"]]["name"] if Heroes.LIST.has(r.get("hero", "")) else "?"
+		var go_on := UiKit.NeonButton.make("Reprendre · étape %d (%s)" % [int(r["turn"]), name], "play", 22, Vector2(390, 66)).paint("green")
+		go_on.pressed.connect(func() -> void:
+			Sfx.play("click")
+			if Game.resume("marathon"):
+				Main.I.go("game"))
+		buttons.add_child(go_on)
+		var fresh := UiKit.NeonButton.make("Nouvelle course", "replay", 22, Vector2(300, 66)).paint("orange")
+		fresh.pressed.connect(func() -> void:
+			Sfx.play("click")
+			Overlays.confirm("Commencer une nouvelle course ? La course en cours (étape %d) sera abandonnée." % int(r["turn"]), "Recommencer", _new))
+		buttons.add_child(fresh)
+	else:
+		var play := UiKit.NeonButton.make("Jouer", "play", 24, Vector2(420, 68)).paint("green")
+		play.pressed.connect(func() -> void:
+			Sfx.play("click")
+			_new())
+		buttons.add_child(play)
 	UiKit.header(self, "Marathon", func() -> void: Main.I.go("menu"))
 
 
@@ -65,17 +85,12 @@ func _line(rank: int, r: Dictionary) -> Control:
 	return h
 
 
+## Jouer : reprend la course en cours s'il y en a une, sinon en commence une.
 func _play() -> void:
-	Sfx.play("click")
-	if not Game.has_save("marathon"):
+	if Game.has_save("marathon") and Game.resume("marathon"):
+		Main.I.go("game")
+	else:
 		_new()
-		return
-	var r := Profile.marathon_run
-	Overlays.resume_or_new("Marathon en cours : étape %d avec %s." % [int(r["turn"]), Heroes.LIST[r["hero"]]["name"]],
-		func() -> void:
-			if Game.resume("marathon"):
-				Main.I.go("game"),
-		_new)
 
 
 func _new() -> void:
