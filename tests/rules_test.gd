@@ -75,7 +75,44 @@ func _boulon() -> void:
 	print("Boulon : ", Cards.describe("k_boulon", 1), " / ", Cards.describe("k_boulon", 3))
 
 
+func _scaling() -> void:
+	# Humains : la fusion les fait grandir en pourcentage.
+	_fresh(["humain"])
+	var h := _put("sniper", 0)
+	h.buff(2000 - h.atk, 2000 - h.max_hp)
+	Game._level_up(h, 1)
+	_expect(absi(h.atk - 2700) < 2 and absi(h.max_hp - 2700) < 2, "un Humain gagne 35 %% par niveau de fusion (%d)" % h.atk)
+	# Mécas : Boucliers sans limite, les autres s'arrêtent à 3.
+	_fresh(["meca"])
+	var bot := _put("robot", 0)
+	var man := _put("chope", 1)
+	for i in 6:
+		Game._shield_up(bot)
+		man.add_shields()
+	_expect(bot.shields == 7 and man.shields == 3, "les Mécas cumulent les Boucliers (%d et %d)" % [bot.shields, man.shields])
+	Game.play_minion(_hand("k_condensateur"))
+	_expect(bot.shields == 8 and man.shields == 3, "Condensateur : un Bouclier de plus aux autres Mécas")
+	Game.board.fill(null)
+	var g := _put("k_generateur", 0)
+	Game.end_of_turn()
+	_expect(g.shields == 1 and g.atk == 5 + 1 and g.max_hp == 8 + 1, "Générateur : une charge, puis +1/+1 par charge (%d/%d)" % [g.atk, g.max_hp])
+	var arena := CombatSim.new()
+	arena.run([bot], [_unit("chope", 1, 5000)], 1)
+	_expect(arena.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shield" and e["u"] == bot.uid).size() == 8, "chaque charge de Bouclier annule un coup")
+	# Forêt : jamais de Puissance, même en combat, et une fusion qui compte.
+	_fresh(["nature"])
+	Game.add_power(50, 50)
+	_expect(Cards.forest_mult(1, "champi") == 1 and Cards.forest_mult(5, "champi") > 2 and Cards.forest_mult(10, "bonzai") > Cards.mult(10, "bonzai"), "la Forêt monte à chaque niveau de fusion")
+	_expect("+1/+1" in Cards.describe("champi", 1, 50, 50), "le texte de la Forêt ignore la Puissance")
+	var seed_card := _put("n_cerf", 0)
+	seed_card.hp = 1
+	seed_card.max_hp = 1
+	var fight := Game.fight([_unit("chope", 5, 5000)] as Array[CardInst])
+	_expect(fight.forest_gain == Vector2i(3, 3), "la Forêt gagnée en combat ignore la Puissance %s" % fight.forest_gain)
+
+
 func _fusion() -> void:
+	_scaling()
 	_boulon()
 	_fresh()
 	for i in 3:
@@ -1442,6 +1479,8 @@ func _tavern_gain(id: String, amp: String, stars: int) -> Array:
 		_put("w_familier", 0)
 		_put("robot", 1)
 	_put(amp, 3).stars = stars
+	if id == "k_condensateur":
+		_put("robot", 1)
 	if id == "k_grue":
 		Game.board[0].shield = true
 	var c: CardInst

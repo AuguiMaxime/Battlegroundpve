@@ -164,9 +164,14 @@ func add_lives(n := 1) -> bool:
 	return lives > before
 
 
+## Les Mécas cumulent les charges de Bouclier sans limite.
+func stacks_shields() -> bool:
+	return not is_spell() and genre() == "meca"
+
+
 func add_shields(n := 1) -> bool:
 	var before := shields
-	shields = maxi(shields, mini(shields + n, MAX_SHIELDS))
+	shields = shields + n if stacks_shields() else maxi(shields, mini(shields + n, MAX_SHIELDS))
 	return shields > before
 
 

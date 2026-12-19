@@ -120,6 +120,8 @@ const MINIONS := {
 	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, § fois (jusqu'à 4 en fusionnant). Ceux qui ont un Bouclier reçoivent le double.", "meca"],
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à vos serviteurs qui ont un Bouclier, § fois (jusqu'à 3 en fusionnant).", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.", "meca"],
+	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne [1] charge de Bouclier à tous vos autres Mécas.", "meca"],
+	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne [1] charge de Bouclier à un de vos Mécas au hasard. Puis chacun de vos Mécas gagne +1/+1 par charge de Bouclier qu'il possède, sans la Puissance.", "meca"],
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +[1]/+[1].", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].", "meca"],
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 7, 4, [], "À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.", "meca"],
@@ -367,7 +369,7 @@ const KEYWORDS := {
 	"fin": ["Fin du tour", "Se déclenche quand vous lancez le combat."],
 	"combat": ["Début du combat", "Se déclenche avant la première attaque."],
 	"provocation": ["Cible", "Les ennemis doivent attaquer ce serviteur en premier."],
-	"bouclier": ["Bouclier", "Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum)."],
+	"bouclier": ["Bouclier", "Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, sans limite pour les Mécas)."],
 	"renaissance": ["Renaissance", "À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, sans limite pour les Morts-vivants)."],
 	"distance": ["Distance", "Attaque sans subir de riposte."],
 	"vente": ["Vente", "Se déclenche quand vous vendez la carte."],
@@ -457,7 +459,7 @@ static var _art := {}
 ## Cartes qui empruntent l'image d'une autre.
 const ART_ALIAS := {"b_loup": "loup_garou", "sp_midas": "gobelin", "sp_bourreau": "boucher", "sp_ravisseur": "mort",
 	"sp_maitre": "photocopieuse", "sp_scribe": "necromancien", "sp_double": "cameleon", "sp_echo": "liche",
-	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann"}
+	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann", "k_condensateur": "k_blindage", "k_generateur": "k_drone"}
 
 static func art(id: String) -> Texture2D:
 	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.
@@ -523,6 +525,12 @@ static func mult(stars: int, id := "") -> int:
 	if is_steady(id):
 		step *= 0.5
 	return ceili(1.0 + (s - 1) * step - 0.001)
+
+
+## Multiplicateur des bonus de Forêt. Ils ne reçoivent jamais la Puissance : c'est la fusion qui les
+## fait monter, à chaque niveau, même pour « Une fois posé » et « Fin du tour ».
+static func forest_mult(stars: int, id: String) -> int:
+	return ceili(1.0 + (clampi(stars, 1, 10) - 1) * (1.0 + 0.5 * tier(id)) - 0.001)
 
 
 ## Nombre de cibles d'un effet « Une fois posé » ciblé.
@@ -702,8 +710,10 @@ static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "")
 	if exists(id) and is_tree(id) and tree_mult(stars) > 1:
 		s = s.replace("bonus de Forêt", "bonus de Forêt (×%d)" % tree_mult(stars))
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
-		var a := int(m.get_string(1)) * mult(stars, id) + power_atk
-		var h := int(m.get_string(2)) * mult(stars, id) + power_hp
+		var forest := "Forêt gagne " + m.get_string() in s
+		var k := forest_mult(stars, id) if forest else mult(stars, id)
+		var a := int(m.get_string(1)) * k + (0 if forest else power_atk)
+		var h := int(m.get_string(2)) * k + (0 if forest else power_hp)
 		s = s.replace(m.get_string(), stat_text(a, h))
 	for pair: Array in [["\\[(\\d+)\\]", amount, CAPS], ["<(\\d+)>", units, COUNT_CAPS]]:
 		var re := RegEx.create_from_string(pair[0])

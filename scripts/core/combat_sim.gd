@@ -246,9 +246,10 @@ func _drilled(u: CardInst, step: int) -> bool:
 	return u.side == 0 and int(synergies.get("humain", 0)) >= step and u.genre() == "humain" and rng.randf() < 0.25
 
 
-## Donne un Bouclier. `stack` : ajoute une charge même s'il en a déjà un.
+## Donne un Bouclier. `stack` : ajoute une charge même s'il en a déjà un. Les Mécas du joueur
+## cumulent toujours.
 func _give_shield(u: CardInst, stack := false) -> void:
-	if u == null or (u.shield and not stack) or not u.add_shields():
+	if u == null or (u.shield and not stack and not (u.side == 0 and u.stacks_shields())) or not u.add_shields():
 		return
 	_ev("shield_up", {"u": u.uid, "left": u.shields})
 	_shield_moved(u.side)
@@ -423,7 +424,9 @@ func _add_plague(side: int, n: int) -> void:
 func _add_forest(src: CardInst, a: int, h: int) -> void:
 	if src.side != 0:
 		return
-	var v := amount(src, a, h)
+	# La Puissance des sorts ne s'y ajoute pas, comme en taverne (Game._forest_add).
+	var m := Cards.forest_mult(src.stars, src.id)
+	var v := Vector2i(a * m, h * m)
 	forest_gain += v
 	for u in _alive(0):
 		if Cards.is_tree(u.id):
@@ -594,7 +597,7 @@ func _start_of_combat() -> void:
 					_buff(u, u.atk * k, u.max_hp * k, false)
 				"n_yggdrasil":
 					var k := 4 * Cards.mult(u.stars, u.id)
-					var tree := Vector2i(1, 1) + (forest if side == 0 else Vector2i.ZERO)
+					var tree := Vector2i(Cards.row("arbre")[1], Cards.row("arbre")[2]) + (forest if side == 0 else Vector2i.ZERO)
 					_say(u, "Les racines du monde !")
 					_buff(u, tree.x * k, tree.y * k, false)
 				"k_titan":

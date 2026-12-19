@@ -41,7 +41,7 @@ const LIST := {
 	},
 	"tek": {
 		"name": "Tek", "title": "L'Armurier", "cost": 1, "power": "Plaque d'acier",
-		"desc": "Donne un Bouclier à un serviteur qui n'en a pas.",
+		"desc": "Donne un Bouclier à un serviteur qui n'en a pas, ou une charge de plus à un Méca.",
 	},
 	"morgane": {
 		"name": "Morgane", "title": "La Reine des flammes", "cost": 1, "power": "Brasier",

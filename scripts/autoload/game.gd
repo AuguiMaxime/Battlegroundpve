@@ -23,6 +23,8 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
+## ATQ et PV gagnés par un Humain à chaque niveau de fusion.
+const HUMAN_FUSION := 0.35
 const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 2], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
 const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
@@ -649,9 +651,9 @@ func _settle_in(c: CardInst, counted := false) -> CardInst:
 
 ## Donne un Bouclier pour toute la partie. Les Démolisseurs le remarquent.
 func _shield_up(c: CardInst) -> void:
-	if c == null or c.shield:
+	if c == null or (c.shield and not c.stacks_shields()):
 		return
-	c.shield = true
+	c.add_shields()
 	fx.emit(c.uid, "buff")
 	for a in minions_on_board():
 		if a.id == "demolisseur":
@@ -825,7 +827,7 @@ func _best(list: Array) -> CardInst:
 ## Forêt : tous vos Arbres, partout, gagnent le bonus (selon leur fusion, voir Cards.tree_mult).
 ## La Puissance des sorts ne s'y ajoute pas : la Forêt ne monte qu'avec les cartes Nature.
 func _forest_add(src: CardInst, a: int, h: int) -> void:
-	var m := Cards.mult(src.stars, src.id)
+	var m := Cards.forest_mult(src.stars, src.id)
 	add_forest(a * m, h * m)
 
 
@@ -1063,6 +1065,11 @@ func _cry(card: CardInst) -> void:
 			if not small.is_empty():
 				for i in Cards.mult(card.stars, card.id):
 					_add(small[rng.randi() % small.size()])
+		"k_condensateur":
+			for c in _kin("meca"):
+				if c != card:
+					for i in m:
+						_shield_up(c)
 		"k_assembleur":
 			for i in m:
 				_add(random_card("meca|"))
@@ -1139,7 +1146,8 @@ func _level_up(c: CardInst, n: int) -> void:
 		if c.id == "h_capitaine" and c.stars == 5:
 			_life(c)
 		if c.genre() == "humain":
-			var k := 1.1 * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
+			# Passif des Humains, volontairement absent des descriptions : la fusion est leur force.
+			var k := (1.0 + HUMAN_FUSION) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
 			var a := ceili(c.atk * (k - 1.0))
 			var h := ceili(c.max_hp * (k - 1.0))
 			c.buff(a, h)
@@ -1578,7 +1586,8 @@ func use_power() -> bool:
 				for c in all:
 					_buff(c, turn, 0)
 			"tek":
-				all = all.filter(func(c: CardInst) -> bool: return not c.shield)
+				var open := all.filter(func(c: CardInst) -> bool: return not c.shield)
+				all = open if not open.is_empty() else all.filter(func(c: CardInst) -> bool: return c.stacks_shields())
 				if all.is_empty():
 					return _fail("Tous vos serviteurs ont un Bouclier")
 				_shield_up(_rnd(all))
@@ -1895,6 +1904,12 @@ func _finale(c: CardInst) -> void:
 				if bare.is_empty():
 					break
 				_shield_up(_rnd(bare))
+		"k_generateur":
+			var lucky: CardInst = _rnd(_kin("meca"))
+			for i in m:
+				_shield_up(lucky)
+			for a in _kin("meca"):
+				_buff(a, a.shields, a.shields)
 		"k_turbine":
 			for i in m:
 				# Les copies peuvent fusionner et quitter le plateau pendant la boucle.
