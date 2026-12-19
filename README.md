@@ -5,7 +5,7 @@ C'est la recréation de `mini-battleground-rn`, la version React Native d'origin
 
 Recrutez des créatures à la taverne, fusionnez-les par trois, puis regardez-les se battre.
 
-- **Sets** : Humains, Bêtes, Nature, Morts-vivants, Mécas, Sorciers et des cartes neutres. Chaque partie se joue avec 1, 2 ou 3 sets au choix (ou au hasard). Poser 2, 4 ou 6 cartes du même set active sa synergie.
+- **Sets** : Humains, Bêtes, Nature, Morts-vivants, Mécas, Sorciers et des cartes neutres. Chaque partie se joue avec 1, 2 ou 3 sets au choix (ou au hasard). Poser plusieurs cartes du même set active sa synergie, en trois paliers.
 - **Cartes** : 187 serviteurs, 76 sorts, 10 cartes spéciales et 24 boss, la liste complète est dans `cartes.txt`. Trois stratégies communes à tous les sets : « Une fois posé » (doublé par Brann), « À sa mort » (Titus) et Fin du tour (l'Horloger). Fusionnés, ces trois-là triplent les effets.
 - **Fusion** : trois copies donnent le niveau 2, puis chaque copie ajoute un niveau. Les compteurs Puissance, Forêt et Fléau grandissent pendant toute la partie.
 - **Progression** : chaque partie rapporte de l'expérience et des pièces. Les niveaux donnent des pièces et des plateaux.

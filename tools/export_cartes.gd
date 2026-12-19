@@ -31,7 +31,7 @@ func _init() -> void:
 		t += _title(title) + _principle("SET : %s " % (info["name"] as String).to_upper())
 		t += "Synergie « %s » : %s\n" % [info["power"], info["desc"]]
 		for i in 3:
-			t += "- %d %s sur le plateau : %s\n" % [Sets.STEPS[i], info["name"], Sets.text(s, i + 1)]
+			t += "- %d %s sur le plateau : %s\n" % [Sets.steps(s)[i], info["name"], Sets.text(s, i + 1)]
 		t += _minions(ids) + "\n--- %s ---\n" % SPELL_TITLES[s] + _spells(spells)
 	var neutral := Cards.MINIONS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")
 	var nspells := Cards.SPELLS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")

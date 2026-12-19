@@ -385,7 +385,7 @@ static func help() -> void:
 		["star", "Trois serviteurs identiques fusionnent : puissance additionnée, effets renforcés et +3 or."],
 		["bolt", "Les sorts s'utilisent depuis la main. Glissez-les sur un serviteur s'ils ont besoin d'une cible."],
 		["sell", "Glissez un serviteur vers l'étal pour le vendre."],
-		["paw", "Posez 2, 4 ou 6 serviteurs du même genre : leur synergie s'active. Touchez les jauges à droite pour la lire."],
+		["paw", "Posez plusieurs serviteurs du même genre : leur synergie s'active. Touchez les jauges à droite pour la lire."],
 		["eye", "Appui long (ou clic droit) sur une carte : tous ses détails."],
 		["sword", "Le combat est automatique. Chaque défaite coûte un cœur. À zéro, la partie est finie."],
 	]:

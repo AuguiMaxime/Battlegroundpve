@@ -415,7 +415,7 @@ Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui me
 Synergie « Loi de la meute » : Faibles seules, redoutables ensemble : chaque mort renforce la meute.
 - 2 Bêtes sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.
 - 4 Bêtes sur le plateau : En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.
-- 6 Bêtes sur le plateau : En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins.
+- 7 Bêtes sur le plateau : En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins.
 
 Nom : Chat
 Code : chat
@@ -1073,9 +1073,9 @@ SET : MORTS-VIVANTS (22 cartes, 10 sorts)
 Principe : Peu de PV, beaucoup d'effets Mort et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
 
 Synergie « Armée éternelle » : Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.
-- 2 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +20 % d'ATQ.
-- 4 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +40 % d'ATQ.
-- 6 Morts-vivants sur le plateau : En combat, vos Morts-vivants gagnent +80 % d'ATQ.
+- 1 Morts-vivants sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : Fléau +1.
+- 4 Morts-vivants sur le plateau : En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.
+- 6 Morts-vivants sur le plateau : En plus : toutes les 5 morts d'alliés, Fléau +1.
 
 Nom : Tombe
 Code : tombe

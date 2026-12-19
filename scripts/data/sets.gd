@@ -28,7 +28,10 @@ const LIST := {
 	"mort": {
 		"name": "Morts-vivants", "icon": "undead", "color": Color("b7a2e8"), "art": "liche",
 		"desc": "Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
-		"synergy": "En combat, vos Morts-vivants gagnent +{v} % d'ATQ.", "values": [20, 40, 80],
+		"synergy": "Chaque mort en combat nourrit le Fléau.", "values": [1, 2, 3], "steps": [1, 4, 6],
+		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : Fléau +1.",
+			"En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.",
+			"En plus : toutes les 5 morts d'alliés, Fléau +1."],
 	},
 	"meca": {
 		"name": "Mécas", "icon": "chip", "color": Color("7fc8ff"), "art": "mecafeu",

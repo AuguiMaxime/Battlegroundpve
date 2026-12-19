@@ -308,6 +308,24 @@ func _pack_and_discover() -> void:
 	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
 	_expect(Sets.step(6, "bete") == 2 and Sets.step(7, "bete") == 3 and Sets.step(6, "nature") == 3, "les Bêtes ont leurs paliers à 2, 4 et 7 cartes")
 	_expect(wolves.size() == floori(sim._deaths / 5.0) and (wolves[0]["card"] as CardInst).atk == 6, "Loi de la meute : un Loup 6/6 (niveau 3) arrive toutes les 5 morts")
+	# Armée éternelle : 8 ennemis tombent, puis 5 alliés.
+	_expect(Sets.step(1, "mort") == 1 and Sets.step(4, "mort") == 2 and Sets.step(6, "mort") == 3, "les Morts-vivants ont leurs paliers à 1, 4 et 6 cartes")
+	for army in [0, 1, 2, 3]:
+		sim = CombatSim.new()
+		sim.synergies = {"mort": army}
+		var dead_foes: Array = []
+		for i in 8:
+			dead_foes.append(_unit("chope", 1, 1))
+		var fodder: Array = []
+		for i in 5:
+			fodder.append(_unit("chope", 1, 1))
+		sim._place(fodder, 0)
+		sim._place(dead_foes, 1)
+		for s in [1, 0]:
+			for u in sim.sides[s]:
+				u.hp = 0
+			sim._resolve_deaths()
+		_expect(sim._all_deaths == 13 and sim.plague_gain == [0, 4, 4, 5][army] and sim.loot.count("mort|") == [0, 0, 1, 1][army], "Armée éternelle, palier %d : Fléau +%d" % [army, sim.plague_gain])
 	# Cartes de set : elles ajoutent ou invoquent des serviteurs de leur set.
 	_fresh(["bete", "mort"])
 	Game.level = 3
@@ -580,7 +598,7 @@ func _specials() -> void:
 	_put("sp_peste", 0)
 	Game.add_power(6, 0)
 	sim = Game.fight([_unit("chope", 1, 500)] as Array[CardInst])
-	_expect(z.atk == 2 and sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == z.uid and e["a"] == 6), "le Roi des Pestes ajoute la Puissance au Fléau, en combat seulement")
+	_expect(z.atk == 2 + sim.plague_gain and sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == z.uid and e["a"] == 6), "le Roi des Pestes ajoute la Puissance au Fléau, en combat seulement")
 	_fresh()
 	var a := _put("chope", 0)
 	_put("sp_merlin", 1)

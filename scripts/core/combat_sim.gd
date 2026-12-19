@@ -380,9 +380,6 @@ func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = 
 		_dress(c)
 	elif c.genre() == "mort":
 		c.atk += _plague_now[1]
-	var v := Sets.value("mort", int(synergies.get("mort", 0)))
-	if side == 0 and v > 0 and c.genre() == "mort":
-		c.atk += ceili(c.atk * v / 100.0)
 	if not _enter(c, side, index, "summon"):
 		return null
 	if id == "arbre" and side == 0:
@@ -430,11 +427,8 @@ func _apply_synergies() -> void:
 			_buff(u, ceili(u.atk * v / 100.0), ceili(u.max_hp * v / 100.0), false)
 	if int(synergies.get("bete", 0)) >= 1 and not _kin(0, "bete").is_empty():
 		_ev("synergy", {"set": "bete"})
-	v = Sets.value("mort", int(synergies.get("mort", 0)))
-	if v > 0 and not _kin(0, "mort").is_empty():
+	if int(synergies.get("mort", 0)) >= 1 and not _kin(0, "mort").is_empty():
 		_ev("synergy", {"set": "mort"})
-		for u in _kin(0, "mort"):
-			_buff(u, ceili(u.atk * v / 100.0), 0, false)
 
 
 func _boss_opening() -> void:
@@ -1005,6 +999,15 @@ func _watchers(u: CardInst) -> void:
 			_add_plague(0, rite)
 	if _all_deaths % 3 == 0:
 		_add_plague(0, profane)
+	# Armée éternelle : toutes les 3 morts, Fléau +1 ; toutes les 7, un Mort-vivant en main ;
+	# toutes les 5 morts d'alliés, encore Fléau +1.
+	var army := int(synergies.get("mort", 0))
+	if army >= 1 and _all_deaths % 3 == 0:
+		_add_plague(0, 1)
+	if army >= 2 and _all_deaths % 7 == 0:
+		loot.append("mort|")
+	if army >= 3 and side == 0 and ally_deaths % 5 == 0:
+		_add_plague(0, 1)
 	for a in _alive(side):
 		var m := Cards.mult(a.stars, a.id)
 		match a.id:
