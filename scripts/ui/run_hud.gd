@@ -56,8 +56,8 @@ static func lines() -> Array:
 	var out := [["sword", UiKit.SPELL, "+%s/+%s" % [UiKit.short(Game.power_atk), UiKit.short(Game.power_hp)], "Puissance"]]
 	if "nature" in Game.sets or Game.forest_atk + Game.forest_hp > 0:
 		out.append(["leaf", Sets.LIST["nature"]["color"], "+%s/+%s" % [UiKit.short(Game.forest_atk), UiKit.short(Game.forest_hp)], "Forêt"])
-	if "mort" in Game.sets or Game.plague > 0:
-		out.append(["undead", Sets.LIST["mort"]["color"], "+%s" % UiKit.short(Game.plague), "Fléau"])
+	if "mort" in Game.sets or Game.plague + Game.plague_hp > 0:
+		out.append(["undead", Sets.LIST["mort"]["color"], "+%s/+%s" % [UiKit.short(Game.plague), UiKit.short(Game.plague_hp)], "Fléau"])
 	if Game.free_rerolls > 0:
 		out.append(["refresh", UiKit.ICE, str(Game.free_rerolls), "Relances"])
 	if not Game.waiting.is_empty():
@@ -117,7 +117,7 @@ static func details() -> void:
 	var explain := {
 		"Puissance": "Ajoutée à chaque bonus de stats donné par vos cartes et vos sorts.",
 		"Forêt": "Tous vos Arbres la reçoivent, même ceux à venir.",
-		"Fléau": "ATQ en plus pour tous vos Morts-vivants.",
+		"Fléau": "ATQ et PV en plus pour tous vos Morts-vivants.",
 		"Relances": "Relances de la taverne qui ne coûtent rien.",
 		"En attente": "Cartes qui arriveront dans votre main.",
 	}

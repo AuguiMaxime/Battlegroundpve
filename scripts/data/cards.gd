@@ -637,7 +637,7 @@ const REPEATS := {"k_usine": [2, 4], "k_grue": [2, 3], "x_mecene": [3, 5], "bran
 const GLOSSARY := [
 	["Puissance", "Puissance", "S'ajoute à chaque bonus d'ATQ et de PV que vos cartes donnent ou gagnent."],
 	["Forêt", "Forêt", "Bonus reçu par tous vos Arbres, même ceux à venir, pour toute la partie."],
-	["Fléau", "Fléau", "ATQ en plus pour tous vos Morts-vivants, même ceux à venir, pour toute la partie."],
+	["Fléau", "Fléau", "ATQ et PV en plus pour tous vos Morts-vivants, même ceux à venir, pour toute la partie."],
 	["or maximum", "Or maximum", "L'or que vous recevez à chaque tour, pour toute la partie."],
 	["de fusion", "Niveau de fusion", "Monte quand vous réunissez des copies d'une carte. Son effet devient plus fort."],
 	["écouvrez", "Découvrir", "Choisissez une des cartes proposées : elle rejoint votre main."],

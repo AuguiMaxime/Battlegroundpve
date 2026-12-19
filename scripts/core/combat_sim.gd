@@ -24,6 +24,7 @@ var power := Vector2i.ZERO
 var blade := false
 ## Fléau et Forêt de la partie, au début du combat.
 var plague := 0
+var plague_hp := 0
 var forest := Vector2i.ZERO
 ## Cri du Chef : la première Bête morte compte double. Appel de la Jungle : la Loi de la meute donne autant de plus.
 var chief := false
@@ -45,6 +46,7 @@ var sprout := false
 ## uid de la carte du plateau : [ATQ, PV] gagnés pendant le combat.
 var gains := {}
 var plague_gain := 0
+var plague_hp_gain := 0
 var forest_gain := Vector2i.ZERO
 ## Cartes à ajouter à la main : des descriptions comprises par Game.random_card().
 var loot: Array[String] = []
@@ -144,6 +146,8 @@ func _place(cards: Array, side: int) -> void:
 func _dress(u: CardInst) -> void:
 	if u.genre() == "mort":
 		u.atk += _plague_now[u.side]
+		if u.side == 0:
+			u.buff(0, plague_hp + plague_hp_gain)
 	if Cards.is_tree(u.id) and u.side == 0:
 		u.buff(forest.x * Cards.tree_mult(u.stars), forest.y * Cards.tree_mult(u.stars))
 		u.hp = u.max_hp
@@ -410,15 +414,16 @@ func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = 
 	return c
 
 
-## Ajoute au Fléau d'un camp : tous ses Morts-vivants gagnent tout de suite cette ATQ.
-func _add_plague(side: int, n: int) -> void:
+## Ajoute au Fléau d'un camp : tous ses Morts-vivants gagnent tout de suite cette ATQ et ces PV.
+func _add_plague(side: int, n: int, h := 0) -> void:
 	if n <= 0:
 		return
 	_plague_now[side] += n
 	if side == 0:
 		plague_gain += n
+		plague_hp_gain += h
 	for u in _kin(side, "mort"):
-		_buff(u, n, 0, false)
+		_buff(u, n, h, false)
 
 
 func _add_forest(src: CardInst, a: int, h: int) -> void:
@@ -1063,11 +1068,11 @@ func _watchers(u: CardInst) -> void:
 			_add_plague(0, rite)
 	if _all_deaths % 3 == 0:
 		_add_plague(0, profane)
-	# Armée éternelle : toutes les 3 morts, Fléau +1 ; toutes les 7, un Mort-vivant en main ;
+	# Armée éternelle : toutes les 3 morts, Fléau +2/+2 ; toutes les 7, un Mort-vivant en main ;
 	# toutes les 5 morts d'alliés, encore Fléau +1.
 	var army := int(synergies.get("mort", 0))
 	if army >= 1 and _all_deaths % 3 == 0:
-		_add_plague(0, 1)
+		_add_plague(0, 2, 2)
 	if army >= 2 and _all_deaths % 7 == 0:
 		loot.append("mort|")
 	if army >= 3 and side == 0 and ally_deaths % 5 == 0:

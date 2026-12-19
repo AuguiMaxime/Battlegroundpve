@@ -169,7 +169,9 @@ func _power() -> void:
 	_expect(Game.forest_atk == 1 and tree.atk == 2, "la Forêt fait grandir les Arbres de la main")
 	_expect(Game._new_card("arbre").atk == 2, "un nouvel Arbre reçoit la Forêt")
 	var zombie := _hand("zombie")
-	Game.add_plague(1)
+	var zhp := zombie.max_hp
+	Game.add_plague(1, 2)
+	_expect(zombie.max_hp == zhp + 2 and Game._new_card("main").max_hp == int(Cards.row("main")[2]) + 2, "le Fléau donne aussi des PV")
 	_expect(Game.plague == 1 and zombie.atk == 3 and Game._new_card("main").atk == 3, "le Fléau donne de l'ATQ à tous les Morts-vivants")
 
 
@@ -411,7 +413,7 @@ func _pack_and_discover() -> void:
 			for u in sim.sides[s]:
 				u.hp = 0
 			sim._resolve_deaths()
-		_expect(sim._all_deaths == 13 and sim.plague_gain == [0, 4, 4, 5][army] and sim.loot.count("mort|") == [0, 0, 1, 1][army], "Armée éternelle, palier %d : Fléau +%d" % [army, sim.plague_gain])
+		_expect(sim._all_deaths == 13 and sim.plague_gain == [0, 8, 8, 9][army] and sim.plague_hp_gain == [0, 8, 8, 8][army] and sim.loot.count("mort|") == [0, 0, 1, 1][army], "Armée éternelle, palier %d : Fléau +%d" % [army, sim.plague_gain])
 	# Cartes de set : elles ajoutent ou invoquent des serviteurs de leur set.
 	_fresh(["bete", "mort"])
 	Game.level = 3

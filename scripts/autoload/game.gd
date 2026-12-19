@@ -70,10 +70,11 @@ const SOLD_FOR := 5
 ## Puissance : ajoutée à chaque bonus de stats donné par vos cartes et sorts.
 var power_atk := 0
 var power_hp := 0
-## Forêt : bonus de tous vos Arbres. Fléau : ATQ en plus de tous vos Morts-vivants.
+## Forêt : bonus de tous vos Arbres. Fléau : ATQ et PV en plus de tous vos Morts-vivants.
 var forest_atk := 0
 var forest_hp := 0
 var plague := 0
+var plague_hp := 0
 var sell_bonus := 0
 var won := false
 ## Force du Marathon qui suit une campagne gagnée : il reprend là où la difficulté s'est arrêtée.
@@ -194,6 +195,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	forest_hp = 0
 	_fusions_held = false
 	plague = 0
+	plague_hp = 0
 	sell_bonus = 0
 	won = false
 	over = false
@@ -298,7 +300,7 @@ func _dress(c: CardInst) -> void:
 	if Cards.is_tree(c.id):
 		c.buff(forest_atk * Cards.tree_mult(c.stars), forest_hp * Cards.tree_mult(c.stars))
 	elif c.genre() == "mort" and not c.is_spell():
-		c.atk += plague
+		c.buff(plague, plague_hp)
 	if c.id == "mecafeu":
 		c.buff(int(tally["shields"]), int(tally["shields"]))
 
@@ -845,14 +847,15 @@ func add_forest(a: int, h: int) -> void:
 			_buff(c, a * Cards.tree_mult(c.stars), h * Cards.tree_mult(c.stars))
 
 
-## Fléau : tous vos Morts-vivants, partout, gagnent cette ATQ pour toute la partie.
-func add_plague(n: int) -> void:
-	if n <= 0:
+## Fléau : tous vos Morts-vivants, partout, gagnent cette ATQ et ces PV pour toute la partie.
+func add_plague(n: int, h := 0) -> void:
+	if n <= 0 and h <= 0:
 		return
 	plague += n
+	plague_hp += h
 	for c: CardInst in minions_on_board() + hand + shop:
 		if c != null and not c.is_spell() and c.genre() == "mort":
-			_buff(c, n, 0)
+			_buff(c, n, h)
 
 
 func add_power(a: int, h: int) -> void:
@@ -1974,6 +1977,7 @@ func _new_sim() -> CombatSim:
 	sim.power = Vector2i(power_atk, power_hp)
 	sim.blade = hero == "kaito"
 	sim.plague = plague
+	sim.plague_hp = plague_hp
 	sim.forest = Vector2i(forest_atk, forest_hp)
 	sim.jungle = jungle
 	sim.tier = level
@@ -2010,7 +2014,7 @@ func _collect(sim: CombatSim) -> void:
 			c.atk = maxi(0, c.atk)
 			c.max_hp = maxi(1, c.max_hp)
 			c.hp = c.max_hp
-	add_plague(sim.plague_gain)
+	add_plague(sim.plague_gain, sim.plague_hp_gain)
 	add_forest(sim.forest_gain.x, sim.forest_gain.y)
 	gold_next += sim.gold_next
 	for what in sim.loot:
@@ -2258,7 +2262,7 @@ func abandon() -> void:
 # --- Sauvegarde -----------------------------------------------------------------------------
 
 const SAVED_INTS := ["turn", "hp", "gold", "gold_bonus", "gold_next", "free_rerolls", "level", "upgrade_cost",
-	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "sell_bonus", "run_seed", "spells_turn",
+	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "sell_bonus", "run_seed", "spells_turn",
 	"spells_last_turn", "tech_turn", "tech_total", "spent", "echo", "last_beasts", "last_dead", "nature_turn",
 	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn"]
 const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried"]

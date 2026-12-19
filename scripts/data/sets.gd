@@ -33,9 +33,9 @@ const LIST := {
 	},
 	"mort": {
 		"name": "Morts-vivants", "icon": "undead", "color": Color("b7a2e8"), "art": "liche",
-		"desc": "Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
+		"desc": "Des effets « À sa mort », des retours à la vie, et des stats qui montent pour toujours.", "power": "Armée éternelle",
 		"synergy": "Chaque mort en combat nourrit le Fléau.", "values": [1, 2, 3], "steps": [1, 3, 5],
-		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : le Fléau gagne +1 ATQ.",
+		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : le Fléau gagne +2/+2.",
 			"En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.",
 			"En plus : toutes les 5 morts d'alliés, le Fléau gagne encore +1 ATQ."],
 	},
