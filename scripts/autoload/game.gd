@@ -986,6 +986,8 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			_give(t, card, 0, 2)
 		"m_pretre":
 			_life(t)
+		"k_condensateur":
+			_shield_up(t)
 		"m_rat":
 			_rattle(t)
 		"heraut":
@@ -1073,11 +1075,6 @@ func _cry(card: CardInst) -> void:
 			if not small.is_empty():
 				for i in Cards.mult(card.stars, card.id):
 					_add(small[rng.randi() % small.size()])
-		"k_condensateur":
-			for c in _kin("meca"):
-				if c != card:
-					for i in m:
-						_shield_up(c)
 		"k_assembleur":
 			for i in m:
 				_add(random_card("meca|"))

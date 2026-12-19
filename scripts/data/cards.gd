@@ -121,7 +121,7 @@ const MINIONS := {
 	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, § fois (jusqu'à 4 en fusionnant). Ceux qui ont un Bouclier reçoivent le double.", "meca"],
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à vos serviteurs qui ont un Bouclier, § fois (jusqu'à 3 en fusionnant).", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.", "meca"],
-	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne [1] charge de Bouclier à tous vos autres Mécas.", "meca"],
+	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne 1 charge de Bouclier ‹à un autre Méca de votre choix (2 en fusionnant)|à 2 autres Mécas de votre choix›.", "meca"],
 	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne [1] charge de Bouclier à un de vos Mécas au hasard. Puis chacun de vos Mécas gagne +1/+1 par charge de Bouclier qu'il possède, sans la Puissance.", "meca"],
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +[1]/+[1].", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].", "meca"],
@@ -220,7 +220,7 @@ const MINIONS := {
 const AIMED := {
 	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
 	"clone": "humain", "m_pretre": "", "w_alchimiste": "", "m_rat": "", "heraut": "", "sp_double": "",
-	"h_garde_nuit": "", "x_sacrificateur": "",
+	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca",
 }
 ## Visées facultatives : le joueur peut passer en jouant autre chose.
 const OPTIONAL := ["heraut", "h_garde_nuit", "x_sacrificateur"]

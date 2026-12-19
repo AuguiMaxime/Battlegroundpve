@@ -1744,7 +1744,8 @@ Coût : 3
 Attaque : 3
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : donne [1] charge de Bouclier à tous vos autres Mécas.
+Effet : Une fois posé : donne 1 charge de Bouclier à un autre Méca de votre choix (2 en fusionnant).
+Effet fusionné : Une fois posé : donne 1 charge de Bouclier à 2 autres Mécas de votre choix.
 
 Nom : Contremaître
 Code : k_contremaitre
