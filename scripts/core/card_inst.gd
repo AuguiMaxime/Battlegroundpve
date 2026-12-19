@@ -34,6 +34,8 @@ var temp_lives := 0
 var wolves := 0
 ## Compteur propre à la carte : victimes de Midas, bonus du Mammouth, tours du Veilleur...
 var memo := 0
+## Compteur affiché sur la carte : [où elle en est, combien il en faut] (voir Cards.progress).
+var count := Vector2i.ZERO
 var taunt := false
 ## Cible préférée : "" (au hasard), "faible" (le moins de PV) ou "fort" (le plus d'ATQ).
 var focus := ""
@@ -102,6 +104,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.eternal = eternal
 	c.wolves = wolves
 	c.memo = memo
+	c.count = count
 	c.born = born
 	c.echoes = echoes
 	c.taunt = taunt

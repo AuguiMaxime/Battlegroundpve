@@ -517,6 +517,13 @@ func _event(e: Dictionary) -> void:
 				_fx.sparks(v.center(), UiKit.GOOD, 16, 320)
 				Sfx.play("buff", -6.0, 1.1)
 			await _wait(0.1)
+		"count":
+			if v:
+				var moved: bool = v.card.count != e["n"]
+				v.card.count = e["n"]
+				if moved:
+					v.pulse("count")
+				v.redraw()
 		"level":
 			if v:
 				v.card.stars = e["stars"]

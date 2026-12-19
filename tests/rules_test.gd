@@ -500,9 +500,24 @@ func _new_rules() -> void:
 	_expect(Game.gold_bonus == 1, "Gobelin : +1 or maximum au 20e ennemi mort")
 	_fresh()
 	_put("main", 0)
-	Game.tally["mains"] = 4
+	Game.tally["mains"] = 9
 	Game.fight([_unit("chope", 50, 500)] as Array[CardInst])
-	_expect(Game.gold_bonus == 1, "Main Maudite : +1 or maximum à la 5e mort")
+	_expect(Game.gold_bonus == 2, "Main Maudite : +2 or maximum à la 10e mort")
+	# Compteurs affichés sur les cartes.
+	_fresh()
+	var seen_counts := {}
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor"]:
+		var need: Vector2i = Game.progress(CardInst.make(id))
+		var said := Cards.describe(id, 1, 0, 0)
+		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
+	_expect(seen_counts.values().all(func(ok: bool) -> bool: return ok), "chaque compteur suit le nombre écrit sur sa carte %s" % seen_counts)
+	_expect(Game.progress(CardInst.make("chope")) == Vector2i.ZERO, "pas de compteur sur les autres cartes")
+	var gob := _put("gobelin", 0)
+	gob.buff(50, 9999)
+	Game.tally["foes"] = 18
+	sim = Game.fight([_unit("chope", 1, 1), _unit("chope", 1, 1), _unit("chope", 1, 1)] as Array[CardInst])
+	var steps := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "count" and e["u"] == gob.uid).map(func(e: Dictionary) -> int: return e["n"].x)
+	_expect(steps == [18, 19, 0, 1] and Game.progress(gob) == Vector2i(1, 20), "le compteur avance pendant le combat et repart à 0 %s" % [steps])
 	_fresh()
 	var watch := _put("x_veilleur", 0)
 	for i in 6:

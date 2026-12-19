@@ -1095,7 +1095,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : toutes les 5 fois qu'une de vos Mains Maudites meurt, +[1] or maximum.
+Effet : À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +[2] or maximum.
 
 Nom : Rat Pestiféré
 Code : m_rat

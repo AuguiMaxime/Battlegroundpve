@@ -276,6 +276,22 @@ func _ready() -> void:
 	await _pause(0.7)
 	await _snap("58_charges")
 	_main.close_all()
+	mix = ["main", "x_veilleur", "gobelin", "vlad", "m_faucheuse", "sp_midas", "x_ange"]
+	for i in 7:
+		Game.board[i] = Game._new_card(mix[i])
+		Game.board[i].buff(3, 40)
+	Game.board[1].memo = 2
+	Game.tally = {"allies": 4, "foes": 12, "mains": 9, "shields": 0, "summons": 3}
+	Game.changed.emit()
+	await _pause(0.6)
+	await _snap("60_compteurs")
+	Overlays.card_info(Game.board[1], [])
+	await _pause(0.6)
+	await _snap("61_compteur_fiche")
+	_main.close_all()
+	_main.go("combat")
+	await _pause(2.2)
+	await _snap("62_compteurs_combat")
 	_main.go("collection")
 	await _pause(0.8)
 	_main.screen._tabs["Spéciales"].pressed.emit()

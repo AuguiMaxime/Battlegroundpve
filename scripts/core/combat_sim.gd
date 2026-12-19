@@ -82,6 +82,8 @@ var _blessed := {}
 ## Ennemis tués par chaque Ravisseur d'Âmes.
 var _victims := {}
 var _all_deaths := 0
+## Dernier compteur annoncé pour chaque carte : {uid: [où elle en est, X]}.
+var _shown := {}
 var _necro_left := {}
 ## Titus n'annonce sa répétition qu'une fois par combat.
 var _titus_spoke := [false, false]
@@ -101,6 +103,7 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 	_plague_now = [plague, 0]
 	_place(player, 0)
 	_place(enemies, 1)
+	_show_counts()
 	_apply_synergies()
 	_boss_opening()
 	_start_of_combat()
@@ -269,6 +272,15 @@ func _counts(side: int) -> Dictionary:
 	return tally if side == 0 else _foe_tally
 
 
+## Annonce les compteurs qui ont changé sur les cartes du joueur.
+func _show_counts() -> void:
+	for u in _alive(0):
+		var n := Cards.progress(u, tally)
+		if n != _shown.get(u.uid, Vector2i.ZERO):
+			_shown[u.uid] = n
+			_ev("count", {"u": u.uid, "n": n})
+
+
 func _set_memo(u: CardInst, n: int) -> void:
 	u.memo = n
 	if u.origin > 0:
@@ -343,6 +355,8 @@ func _enter(c: CardInst, side: int, index: int, kind: String) -> bool:
 	snap.hp = c.hp
 	snap.atk = c.atk
 	_ev(kind, {"u": c.uid, "side": side, "index": index, "card": snap})
+	_shown.erase(c.uid)
+	_show_counts()
 	if kind == "summon":
 		for a in _alive(side):
 			if a.id == "vampire" and a != c:
@@ -902,6 +916,7 @@ func _resolve_deaths() -> void:
 					_on_death(u)
 			_watchers(u)
 			_bring_back(u)
+			_show_counts()
 
 
 ## Cartes qui comptent leurs victimes, même en mourant du même coup.
@@ -1220,8 +1235,8 @@ func _on_death(u: CardInst) -> void:
 			_summon("squelette", side, at, 2 * m, m, u)
 		"main":
 			_counts(side)["mains"] += 1
-			if side == 0 and int(tally["mains"]) % 5 == 0:
-				gold_max_gain += m
+			if side == 0 and int(tally["mains"]) % 10 == 0:
+				gold_max_gain += 2 * m
 		"box":
 			_summon("clown", side, at, 2 * m, 2 * m, u)
 		"zombie":

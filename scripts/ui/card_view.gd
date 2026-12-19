@@ -44,7 +44,8 @@ var _over: Control
 ## dessinent groupées, ce qui compte sur téléphone.
 var _mat: ShaderMaterial
 var _flash := 0.0
-var _pulse := {"atk": 1.0, "hp": 1.0}
+var _pulse := {"atk": 1.0, "hp": 1.0, "count": 1.0}
+var _count := Vector2i.ZERO
 var _move: Tween
 var _pop: Tween
 ## Retournement à part : un zoom ou un rebond ne doit jamais l'interrompre (carte restée de dos).
@@ -120,6 +121,9 @@ func sync() -> void:
 		pulse("atk")
 	if hp != card.hp and hp > 0:
 		pulse("hp")
+	if _count != card.count and _count.y > 0:
+		pulse("count")
+	_count = card.count
 	atk = card.atk
 	hp = card.hp
 	max_hp = card.max_hp
@@ -400,6 +404,8 @@ func _draw_over() -> void:
 			# Elles suivent la courbe du bandeau du nom, sans le toucher.
 			var off := i - (card.stars - 1) * 0.5
 			UiKit.draw_icon(_over, "star", Vector2(w * 0.5 + off * 21 * k, h * 0.62 - off * off * 0.8 * k), 11.5 * k, UiKit.GOLD)
+	if card.count.y > 0:
+		_counter(k)
 	if show_cost:
 		_price_tag(k)
 	var foot := h - 25 * k
@@ -487,6 +493,24 @@ func _frost(k: float) -> void:
 		for a in 3:
 			var d := Vector2.from_angle(a * PI / 3.0) * 7.0 * k
 			_over.draw_line(at - d, at + d, Color(1, 1, 1, 0.85), maxf(1.0, 1.6 * k), true)
+
+
+## Compteur des cartes qui se déclenchent toutes les X fois, en haut : « 2/3 ».
+## Il s'allume quand il ne manque plus qu'une fois.
+func _counter(k: float) -> void:
+	var near := card.count.x == card.count.y - 1
+	var p: float = _pulse["count"]
+	var s := "%d/%d" % [card.count.x, card.count.y]
+	var fs := int(19 * k * p)
+	var w := UiKit.bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14 * k
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color("a8480c") if near else Color(0.09, 0.04, 0.02, 0.95)
+	pill.border_color = UiKit.GOLD if near else Color("d9a441")
+	pill.set_border_width_all(maxi(1, int(2 * k)))
+	pill.set_corner_radius_all(int(12 * k))
+	var at := Vector2(size.x * 0.5, 15 * k)
+	_over.draw_style_box(pill, Rect2(at - Vector2(w * 0.5, 13 * k * p), Vector2(w, 26 * k * p)))
+	_text(s, at, fs, Color.WHITE if near else UiKit.GOLD)
 
 
 ## Étiquette de prix accrochée sous la carte, posée sur l'étagère.

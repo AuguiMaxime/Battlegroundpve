@@ -85,7 +85,7 @@ const MINIONS := {
 
 	# --- Morts-vivants : peu de PV, beaucoup d'effets « À sa mort », et le Fléau ---
 	"tombe": ["Tombe", 1, 3, 1, 3, ["rale"], "À sa mort : invoque un Squelette [2]/[1].", "mort"],
-	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : toutes les 5 fois qu'une de vos Mains Maudites meurt, +[1] or maximum.", "mort"],
+	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +[2] or maximum.", "mort"],
 	"m_rat": ["Rat Pestiféré", 1, 2, 2, 3, ["cri"], "Une fois posé : déclenche tout de suite l'effet « À sa mort » d'un autre serviteur de votre choix. Fusionné : 2 cibles.", "mort"],
 	"box": ["Boîte à Clown", 1, 2, 2, 3, ["rale"], "À sa mort : libère un Clown [2]/[2].", "mort"],
 	"zombie": ["Zombie", 2, 2, 2, 3, ["renaissance", "rale"], "À sa mort : invoque un Petit Zombie [1]/[1].", "mort"],
@@ -524,6 +524,48 @@ static func mult(stars: int, id := "") -> int:
 ## Nombre de cibles d'un effet « Une fois posé » ciblé.
 static func targets(stars: int) -> int:
 	return 2 if stars >= 2 else 1
+
+
+## Compteur d'une carte qui se déclenche toutes les X fois : [où elle en est, X], ou (0, 0).
+## tally : compteurs de la partie (voir CombatSim.tally), avec l'or dépensé et les Technologies.
+static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
+	var n := 0
+	var every := 0
+	match c.id:
+		"main":
+			n = int(tally.get("mains", 0))
+			every = 10
+		"vlad":
+			n = int(tally.get("summons", 0))
+			every = 5
+		"m_faucheuse":
+			n = int(tally.get("allies", 0))
+			every = 5
+		"x_ange":
+			n = int(tally.get("allies", 0))
+			every = 3
+		"b_instinct":
+			n = int(tally.get("allies", 0))
+			every = 4
+		"gobelin":
+			n = int(tally.get("foes", 0))
+			every = 20
+		"sp_scribe":
+			n = int(tally.get("allies", 0)) + int(tally.get("foes", 0))
+			every = 3
+		"x_veilleur", "sp_midas", "sp_bourreau":
+			n = c.memo
+			every = 3
+		"h_garde_nuit":
+			n = c.memo
+			every = 2 if c.stars >= 10 else 0
+		"thor":
+			n = int(tally.get("spent", 0))
+			every = 5
+		"t_omega":
+			n = int(tally.get("tech", 0))
+			every = 5
+	return Vector2i(n % every, every) if every > 0 else Vector2i.ZERO
 
 
 ## Nombre d'unités d'un effet (<2> dans les textes) : +1 tous les 3 niveaux de fusion.

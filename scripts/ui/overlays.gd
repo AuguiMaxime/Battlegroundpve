@@ -83,6 +83,8 @@ static func _text(card: CardInst, evolutions := true) -> String:
 		has.append("« À sa mort : invoque %d Loup%s »" % [card.wolves, "s" if card.wolves > 1 else ""])
 	if not has.is_empty():
 		t = "Possède : %s.\n%s" % [", ".join(has), t]
+	if card.count.y > 0:
+		t = "Compteur : %d / %d.\n%s" % [card.count.x, card.count.y, t]
 	return t
 
 

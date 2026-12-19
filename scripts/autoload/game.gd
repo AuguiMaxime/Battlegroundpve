@@ -466,6 +466,14 @@ func toggle_freeze() -> void:
 	changed.emit()
 
 
+## Compteur d'une carte en taverne (voir Cards.progress).
+func progress(c: CardInst) -> Vector2i:
+	var all := tally.duplicate()
+	all["spent"] = spent
+	all["tech"] = tech_total
+	return Cards.progress(c, all)
+
+
 ## Dépense de l'or : Thor compte chaque tranche de 5.
 func _spend(n: int) -> void:
 	gold -= n
@@ -1785,6 +1793,7 @@ func _new_sim() -> CombatSim:
 	sim.tier = level
 	sim.sets = sets
 	sim.tally = tally.duplicate()
+	sim.tally["spent"] = spent
 	return sim
 
 
