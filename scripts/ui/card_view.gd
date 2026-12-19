@@ -431,14 +431,14 @@ func _draw_over() -> void:
 			# Elles suivent la courbe du bandeau du nom, sans le toucher.
 			var off := i - (card.stars - 1) * 0.5
 			UiKit.draw_icon(_over, "star", Vector2(w * 0.5 + off * 21 * k, h * 0.62 - off * off * 0.8 * k), 11.5 * k, UiKit.GOLD)
-	if card.count.y > 0:
-		_counter(k)
 	if show_cost:
 		_price_tag(k)
 	var foot := h - 25 * k
 	if spell:
 		_gem("tier", Vector2(w * 0.5, foot), 19 * k)
 		UiKit.draw_icon(_over, "target" if Cards.needs_target(card.id) else "bolt", Vector2(w * 0.5, foot), 11 * k, Color.WHITE)
+		if card.count.y > 0:
+			_counter(k, 15 * k)
 		return
 	_stat(Vector2(19 * k, foot), atk, "atk", k)
 	_stat(Vector2(w - 19 * k, foot), hp, "hp", k)
@@ -459,14 +459,20 @@ func _draw_over() -> void:
 		icons.append(["swords" if card.area == "fente" else "flame", Color("ff8a4a")])
 	if card.focus != "":
 		icons.append(["target", UiKit.BAD])
+	# En haut, entre le niveau et le type : plus il y a d'effets, plus les icônes rapetissent.
+	var big := k * minf(1.0, 68.0 / (20.0 * maxi(1, icons.size())))
+	# La couronne d'un Chef occupe déjà le haut de sa carte.
+	var row_y := (28.0 if card.chief != "" else 15.0) * k
 	for i in icons.size():
-		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * k, h * 0.862)
-		_over.draw_circle(at, 10 * k, Color(0.06, 0.02, 0, 0.82), true, -1, true)
-		UiKit.draw_icon(_over, icons[i][0], at, 8.8 * k, icons[i][1])
+		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * big, row_y)
+		_over.draw_circle(at, 10 * big, Color(0.06, 0.02, 0, 0.82), true, -1, true)
+		UiKit.draw_icon(_over, icons[i][0], at, 8.8 * big, icons[i][1])
 		# Nombre de charges, quand il y en a plusieurs.
 		if icons[i].size() > 2 and icons[i][2] > 1:
-			_over.draw_circle(at + Vector2(7, 7) * k, 6.5 * k, Color(0.06, 0.02, 0, 0.95), true, -1, true)
-			_text(str(icons[i][2]), at + Vector2(7, 7) * k, int(11 * k), Color.WHITE)
+			_over.draw_circle(at + Vector2(6, 9) * big, 6.5 * big, Color(0.06, 0.02, 0, 0.95), true, -1, true)
+			_text(str(icons[i][2]), at + Vector2(6, 9) * big, int(11 * big), Color.WHITE)
+	if card.count.y > 0:
+		_counter(k)
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
 
@@ -517,18 +523,19 @@ func _frost(k: float) -> void:
 
 ## Compteur des cartes qui se déclenchent toutes les X fois, en haut : « 2/3 ».
 ## Il s'allume quand il ne manque plus qu'une fois.
-func _counter(k: float) -> void:
+func _counter(k: float, y := 0.0) -> void:
 	var near := card.count.x == card.count.y - 1
 	var p: float = _pulse["count"]
 	var s := "%d/%d" % [card.count.x, card.count.y]
-	var fs := int(19 * k * p)
-	var w := UiKit.bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14 * k
+	var fs := int(16 * k * p)
+	var w := UiKit.bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * k
 	var pill := StyleBoxFlat.new()
 	pill.bg_color = Color("a8480c") if near else Color(0.09, 0.04, 0.02, 0.95)
 	pill.border_color = UiKit.GOLD if near else Color("d9a441")
 	pill.set_border_width_all(maxi(1, int(2 * k)))
 	pill.set_corner_radius_all(int(12 * k))
-	var at := Vector2(size.x * 0.5, 15 * k)
+	# En bas, entre l'ATQ et les PV.
+	var at := Vector2(size.x * 0.5, y if y > 0.0 else size.y - 25 * k)
 	_over.draw_style_box(pill, Rect2(at - Vector2(w * 0.5, 13 * k * p), Vector2(w, 26 * k * p)))
 	_text(s, at, fs, Color.WHITE if near else UiKit.GOLD)
 

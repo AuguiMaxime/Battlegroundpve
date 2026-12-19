@@ -805,6 +805,8 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 		_damage(u, ceili(u.max_hp * 0.1), null, true)
 	if u.hp <= 0:
 		return
+	if u == _boss:
+		_rage()
 	match u.id:
 		"chene":
 			var hurt := _alive(u.side).filter(func(a: CardInst) -> bool: return a.hp < a.max_hp)
@@ -836,6 +838,13 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				var s := _summon("spectre", u.side, u.slot + 1, ceili(u.atk * 0.2 * grow), ceili(u.max_hp * 0.1 * grow), u)
 				if s:
 					_say(u, "Relève-toi !")
+
+
+## Colère des boss de campagne : ils grandissent tant que le combat dure, et plus encore face aux
+## équipes qui invoquent sans arrêt.
+func _rage() -> void:
+	if _boss and _boss.rage > 0.0 and _boss.hp > 0 and not _boss.dead:
+		_buff(_boss, ceili(_boss_base.x * _boss.rage), ceili(_boss_base.y * _boss.rage))
 
 
 func _splash(u: CardInst, target: CardInst, n: int) -> void:
@@ -1035,6 +1044,7 @@ func _watchers(u: CardInst) -> void:
 	_all_deaths += 1
 	var fallen: int = count["allies"]
 	if side == 0:
+		_rage()
 		ally_deaths += 1
 		if ally_deaths == 1:
 			for i in mirror:

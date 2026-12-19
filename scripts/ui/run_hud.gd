@@ -1,11 +1,17 @@
 class_name RunHud
 extends PanelContainer
 ## Les compteurs de la partie, façon jeu vidéo : Puissance, Forêt, Fléau, relances, cartes en
-## attente. Toucher le panneau ouvre le détail. Les bonus choisis ont leur propre bouton (picks).
+## attente. Rangés sur deux lignes dans la barre du haut, à droite de la manche. Toucher le panneau ouvre le détail. Les bonus choisis ont leur propre bouton (picks).
 
-const W := 178.0
+const H := 24.0
 
-var _rows: VBoxContainer
+## Largeur d'une pastille : la taverne la réduit quand la barre du haut est pleine.
+var wide := 126.0:
+	set(v):
+		wide = v
+		for c: Control in _rows.get_children():
+			c.custom_minimum_size.x = v
+var _rows: GridContainer
 var _shown := ""
 
 
@@ -17,11 +23,11 @@ static func make() -> RunHud:
 	v.add_theme_constant_override("separation", 4)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(v)
-	h._rows = VBoxContainer.new()
-	h._rows.add_theme_constant_override("separation", 3)
+	h._rows = GridContainer.new()
+	h._rows.add_theme_constant_override("h_separation", 6)
+	h._rows.add_theme_constant_override("v_separation", 2)
 	h._rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(h._rows)
-	h.custom_minimum_size.x = W
 	h.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			Sfx.play("click")
@@ -40,8 +46,8 @@ func _frame() -> StyleBoxFlat:
 	s.shadow_size = 8
 	s.content_margin_left = 6
 	s.content_margin_right = 6
-	s.content_margin_top = 7
-	s.content_margin_bottom = 7
+	s.content_margin_top = 3
+	s.content_margin_bottom = 3
 	return s
 
 
@@ -69,6 +75,7 @@ func refresh() -> void:
 	for c in _rows.get_children():
 		_rows.remove_child(c)
 		c.free()
+	_rows.columns = ceili(data.size() / 2.0)
 	for l: Array in data:
 		_rows.add_child(_row(l))
 	if grew:
@@ -77,25 +84,28 @@ func refresh() -> void:
 		create_tween().tween_property(self, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Une ligne : un joyau avec l'icône, la valeur en gros, la légende à droite.
+## Une pastille : un joyau avec l'icône, et la valeur. Le nom se lit dans le détail.
 func _row(l: Array) -> Control:
 	var r := Control.new()
-	r.custom_minimum_size = Vector2(W - 12, 30)
+	r.custom_minimum_size = Vector2(wide, H)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.draw.connect(func() -> void:
 		var c: Color = l[1]
 		var band := StyleBoxFlat.new()
-		band.bg_color = Color(c, 0.16)
-		band.set_corner_radius_all(15)
-		r.draw_style_box(band, Rect2(Vector2(8, 3), Vector2(r.size.x - 8, 24)))
-		r.draw_circle(Vector2(15, 15), 15, Color("2a1406"), true, -1, true)
-		r.draw_circle(Vector2(15, 15), 13, c.darkened(0.35), true, -1, true)
-		r.draw_circle(Vector2(15, 15), 13, c.lightened(0.3), false, 2, true)
-		UiKit.draw_icon(r, l[0], Vector2(15, 15), 8.5, Color.WHITE)
+		band.bg_color = Color(c, 0.18)
+		band.set_corner_radius_all(12)
+		r.draw_style_box(band, Rect2(Vector2(6, 1), Vector2(r.size.x - 6, H - 2)))
+		var o := Vector2(H, H) * 0.5
+		r.draw_circle(o, 12, Color("2a1406"), true, -1, true)
+		r.draw_circle(o, 10.5, c.darkened(0.35), true, -1, true)
+		r.draw_circle(o, 10.5, c.lightened(0.3), false, 1.5, true)
+		UiKit.draw_icon(r, l[0], o, 7, Color.WHITE)
 		var f := UiKit.bold()
-		r.draw_string_outline(f, Vector2(36, 22), l[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 5, Color("1a0a02"))
-		r.draw_string(f, Vector2(36, 22), l[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, c.lightened(0.45))
-		r.draw_string(UiKit.body(), Vector2(0, 21), l[3], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 13, UiKit.MUTED))
+		var long := f.get_string_size(l[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var fs := int(18 * minf(1.0, (r.size.x - 34) / long))
+		var at := Vector2(28, H * 0.5 + fs * 0.36)
+		r.draw_string_outline(f, at, l[2], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color("1a0a02"))
+		r.draw_string(f, at, l[2], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c.lightened(0.45)))
 	return r
 
 

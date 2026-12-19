@@ -1212,10 +1212,19 @@ func _bosses() -> void:
 	sim.run([_unit("chope", 1, 5000)], [bot, angel], 1)
 	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
 	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
-	_expect(sizes == [1, 5, 1, 12] and Campaign.size(3, "titan") == 2 and Campaign.size(4, "titan") == 3, "à égalité les 3 premières manches, puis les vagues grossissent avec la difficulté")
+	_expect(sizes == [1, 6, 1, 13] and Campaign.size(3, "titan") == 2 and Campaign.size(4, "titan") == 3, "à égalité les 3 premières manches, puis les vagues grossissent avec la difficulté")
 	var powers: Array = Campaign.DIFFICULTIES.keys().map(func(d: String) -> float: return Campaign.budget(20, d))
 	_expect(powers.size() == 5 and range(1, 5).all(func(i: int) -> bool: return powers[i] > powers[i - 1]), "chaque difficulté est plus forte que la précédente, jusqu'au Cauchemar")
 	_expect(Campaign.size(20, "cauchemar") == CombatSim.MAX_UNITS and Campaign.DIFFICULTIES.keys().all(func(d: String) -> bool: return Campaign.AREA.has(d)), "le Cauchemar finit avec une ligne pleine")
+	for d: String in Campaign.DIFFICULTIES:
+		var satan: CardInst = Campaign.team(20, d, 3).filter(func(c: CardInst) -> bool: return c.id == "boss_satan")[0]
+		_expect(satan.atk + satan.hp > 1000 and satan.hp > satan.atk * 3 and satan.rage > 0.0, "Satan est un sac à PV en %s (%d/%d)" % [d, satan.atk, satan.hp])
+	var angry := _unit("boss_croco", 10, 5000)
+	angry.rage = 0.05
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 1, 1), _unit("chope", 1, 1)], [angry], 1)
+	var grown := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == angry.uid)
+	_expect(grown.size() >= 3 and grown[0]["h"] == 250, "Colère : le boss grandit à chaque attaque et à chaque serviteur mort (%d fois)" % grown.size())
 	var t12 := Campaign.team(12, "difficile", 3)
 	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 

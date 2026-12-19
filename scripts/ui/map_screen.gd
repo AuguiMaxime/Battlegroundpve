@@ -220,7 +220,7 @@ func _show(turn: int) -> void:
 	var chief := Campaign.has_chief(turn, Game.difficulty)
 	var th: Dictionary = Campaign.THEMES[Campaign.theme(turn)]
 	if boss:
-		_rule.text = Bosses.LIST[Campaign.boss(turn, Game.run_seed)]["power"]
+		_rule.text = "%s %s" % [Bosses.LIST[Campaign.boss(turn, Game.run_seed)]["power"], Campaign.rage_text(Game.difficulty)]
 	elif chief:
 		_rule.text = "Chef %s : %s" % [Cards.card_name(th["chief"]), Campaign.aura_text(Campaign.theme(turn), Campaign.DIFFICULTIES[Game.difficulty]["aura"])]
 	else:

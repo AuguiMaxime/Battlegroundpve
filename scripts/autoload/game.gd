@@ -259,7 +259,7 @@ func wave_name() -> String:
 ## Boss de ce tour : [id, nom, pouvoir], ou vide.
 func boss_rule() -> Array:
 	var b := boss_id()
-	return [] if b == "" else [b, Bosses.LIST[b]["name"], Bosses.LIST[b]["power"]]
+	return [] if b == "" else [b, Bosses.LIST[b]["name"], Bosses.LIST[b]["power"] + (" " + Campaign.rage_text(difficulty) if mode == "campagne" else "")]
 
 
 ## Dernier tour du mode, ou 0 s'il n'y en a pas.
@@ -472,7 +472,7 @@ func upgrade() -> bool:
 	_spend(upgrade_cost)
 	_set_level(level + 1)
 	Sfx.play("upgrade")
-	toast.emit("Taverne niveau %d" % level, true)
+	toast.emit("Shop niveau %d" % level, true)
 	changed.emit()
 	return true
 
@@ -1481,7 +1481,7 @@ func _spell(card: CardInst, t: CardInst) -> void:
 			if level < 8:
 				_set_level(8)
 				_roll_shop()
-				toast.emit("Taverne légendaire : niveau 8 !", true)
+				toast.emit("Shop légendaire : niveau 8 !", true)
 
 
 ## `into` : la carte voulue, ou "" pour une au hasard du niveau au-dessus.

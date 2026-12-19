@@ -46,7 +46,10 @@ var _preview: Control
 var _hint: Label
 ## Jauges de synergie : {genre: [jauge, icône, texte]}
 var _chips := {}
-var _chip_box: VBoxContainer
+var _chip_box: HBoxContainer
+## Les deux bouts de la barre du haut : les compteurs et les synergies se calent dessus.
+var _top_left: HBoxContainer
+var _top_right: HBoxContainer
 
 var _margin := Vector2.ZERO
 var _press_view: CardView
@@ -125,12 +128,13 @@ func _row(parent: Control, sep := 6) -> HBoxContainer:
 
 func _build_top() -> void:
 	var left := _row(self, 8)
+	_top_left = left
 	left.position = Vector2(12 + _margin.x, 3)
 	var p := UiKit.plate()
 	left.add_child(p)
 	_hearts = _row(p, 1)
 	for i in Game.max_hearts:
-		_hearts.add_child(UiKit.Icon.make("heart", 30, UiKit.HP))
+		_hearts.add_child(UiKit.Icon.make("heart", 30 if Game.max_hearts <= 5 else 24, UiKit.HP))
 	p = UiKit.plate()
 	left.add_child(p)
 	_turn = UiKit.game_label("", 22)
@@ -138,10 +142,11 @@ func _build_top() -> void:
 
 	_sign = UiKit.plate("panel")
 	add_child(_sign)
-	_level = UiKit.game_label("", 27, UiKit.GOLD)
+	_level = UiKit.game_label("", 23, UiKit.GOLD)
 	_sign.add_child(_level)
 
 	var right := _row(self, 8)
+	_top_right = right
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	right.offset_right = -12 - _margin.y
@@ -214,8 +219,8 @@ func _build_side() -> void:
 	add_child(_power)
 	_bonus = RunHud.make()
 	add_child(_bonus)
-	_chip_box = VBoxContainer.new()
-	_chip_box.add_theme_constant_override("separation", 6)
+	_chip_box = HBoxContainer.new()
+	_chip_box.add_theme_constant_override("separation", 5)
 	_chip_box.visible = Game.mode != "tuto"
 	add_child(_chip_box)
 	for s: String in Game.sets:
@@ -226,10 +231,12 @@ func _build_side() -> void:
 	add_child(_hint)
 
 
+## Une synergie dans la barre du haut : son icône, les cartes posées sur le prochain palier, et
+## un trait par palier atteint.
 func _build_chip(id: String) -> void:
 	var s: Dictionary = Sets.LIST[id]
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(176, 52)
+	b.custom_minimum_size = Vector2(92, 48)
 	for st: String in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, UiKit.box(Color(0.08, 0.035, 0.015, 0.92), Color("6b4a2a"), 2, 10, 0))
 	b.draw.connect(func() -> void:
@@ -238,14 +245,15 @@ func _build_chip(id: String) -> void:
 		var c: Color = s["color"] if step > 0 else Color(s["color"], 0.45)
 		if step > 0:
 			b.draw_style_box(UiKit.box(Color(s["color"], 0.16), s["color"], 2, 10, 0), Rect2(Vector2.ZERO, b.size))
-		UiKit.draw_icon(b, s["icon"], Vector2(26, b.size.y * 0.5), 15, c)
+		# Icône plus petite quand la barre manque de place.
+		var edge := clampf(b.size.x * 0.43, 30, 40)
+		UiKit.draw_icon(b, s["icon"], Vector2(edge * 0.55, b.size.y * 0.5), edge * 0.35, c)
 		var marks: Array = Sets.steps(id)
-		var pitch := 14 if marks.back() <= 6 else 12
-		for i in int(marks.back()):
-			var groups := marks.filter(func(m: int) -> bool: return m <= i).size()
-			var r := Rect2(50 + i * pitch + groups * 6, b.size.y * 0.5 - 9, pitch - 3, 18)
-			b.draw_rect(r, s["color"] if i < n else Color(1, 1, 1, 0.13))
-		b.draw_string(UiKit.bold(), Vector2(148, b.size.y * 0.5 + 7), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiKit.TEXT if n > 0 else UiKit.MUTED))
+		var goal: int = marks[mini(step, marks.size() - 1)]
+		b.draw_string(UiKit.bold(), Vector2(edge - 2, 24), "%d/%d" % [n, goal], HORIZONTAL_ALIGNMENT_CENTER, b.size.x - edge - 2, 20 if b.size.x > 80 else 17, UiKit.TEXT if n > 0 else UiKit.MUTED)
+		var bar := (b.size.x - edge - 9) / marks.size()
+		for i in marks.size():
+			b.draw_rect(Rect2(edge + 1 + i * bar, 32, bar - 3, 7), s["color"] if i < step else Color(1, 1, 1, 0.16)))
 	b.pressed.connect(_show_set.bind(id))
 	_chip_box.add_child(b)
 	_chips[id] = [b, 0]
@@ -313,16 +321,28 @@ func _show_wave() -> void:
 			h.add_child(UiKit.label("%s %d · %s" % [Marathon.MUTATIONS[id][0], mut[id], Marathon.mutation_text(id, mut[id])], 17))
 			box.add_child(h)
 		v.add_child(box)
-	var row := _row(v, 12)
-	for c in Game.enemy_team():
+	# Les grandes armées tiennent sur deux rangées, en cartes plus petites.
+	var team := Game.enemy_team()
+	var rows := 1 if team.size() <= 7 else 2
+	var per_row := ceili(team.size() / float(rows))
+	var w := 150.0 if rows == 1 else 112.0
+	v.add_theme_constant_override("separation", 20 if rows == 1 else 8)
+	var row: HBoxContainer
+	for i in team.size():
+		if i % per_row == 0:
+			row = _row(v, 12 if rows == 1 else 22)
+		var c := team[i]
 		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
 		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(150, 235)
-		holder.add_child(CardView.make(c, 150))
+		holder.custom_minimum_size = Vector2(w, w * 1.5 + 8)
+		holder.add_child(CardView.make(c, w))
 		col.add_child(holder)
-		var d := UiKit.paragraph(Cards.describe(c.id), 150, 15, UiKit.MUTED)
-		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(d)
+		# Le pouvoir du boss est déjà écrit en haut.
+		if not c.id.begins_with("boss_"):
+			var d := UiKit.paragraph(Cards.describe(c.id), w + (0 if rows == 1 else 14), 15 if rows == 1 else 11, UiKit.MUTED)
+			d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			col.add_child(d)
 		row.add_child(col)
 	Main.I.open(v)
 
@@ -392,7 +412,7 @@ func _refresh_all() -> void:
 	for i in _hearts.get_child_count():
 		(_hearts.get_child(i) as UiKit.Icon).tint = UiKit.HP if i < Game.hp else Color("3a1a12")
 	_turn.text = Game.turn_text() + (" · %s pts" % UiKit.short(Game.score) if Game.mode == "marathon" else "")
-	_level.text = "Taverne %d" % Game.level
+	_level.text = "Shop Niveau %d" % Game.level
 	_count_gold()
 	_up.visible = Game.level < Game.MAX_LEVEL
 	_up.price(Game.upgrade_cost)
@@ -442,9 +462,32 @@ func _level_up() -> void:
 	Sfx.vibrate(30)
 
 
-func _layout_side() -> void:
+## Barre du haut, de gauche à droite : cœurs, manche, compteurs, niveau du shop, synergies, or.
+func _layout_top() -> void:
+	_top_left.reset_size()
 	_sign.reset_size()
-	_sign.position = Vector2((size.x - _sign.size.x) * 0.5, 2)
+	var gold_x := _top_right.position.x + _top_right.size.x - _top_right.get_combined_minimum_size().x
+	var from := 0.0
+	var to := 0.0
+	# Quand tout ne tient pas, les compteurs et les synergies se resserrent.
+	for fit: Array in [[126.0, 92.0], [106.0, 76.0], [90.0, 64.0]]:
+		_bonus.wide = fit[0]
+		_bonus.reset_size()
+		for id: String in _chips:
+			(_chips[id][0] as Button).custom_minimum_size.x = fit[1]
+		_chip_box.reset_size()
+		_bonus.position = Vector2(_top_left.position.x + _top_left.size.x + 8, 29 - _bonus.size.y * 0.5)
+		_chip_box.position = Vector2(gold_x - 8 - _chip_box.size.x, 4)
+		from = _bonus.position.x + _bonus.size.x + 5
+		to = (_chip_box.position.x if _chip_box.visible and not _chips.is_empty() else gold_x) - 5 - _sign.size.x
+		if from <= to:
+			break
+	# L'enseigne reste au centre de l'écran quand elle y tient, sinon au milieu de la place libre.
+	_sign.position = Vector2((from + to) * 0.5 if from > to else clampf((size.x - _sign.size.x) * 0.5, from, to), 2)
+
+
+func _layout_side() -> void:
+	_layout_top()
 	var sh := _card_w() * 1.5 + 20
 	var sy := _shop_y()
 	var rx := size.x - 140.0 - _margin.y
@@ -504,11 +547,6 @@ func _layout_side() -> void:
 	_hero_card.position = Vector2(14 + _margin.x, size.y - hw * 1.5 - 8)
 	_power.size = Vector2(112, 108)
 	_power.position = Vector2(_hero_card.position.x + hw + 8, size.y - 122)
-	_bonus.size = Vector2.ZERO
-	_bonus.reset_size()
-	_bonus.position = Vector2(_power.position.x, _power.position.y - _bonus.size.y - 4)
-	_chip_box.size = Vector2(176, 0)
-	_chip_box.position = Vector2(size.x - 186 - _margin.y, size.y - 12 - 58 * _chips.size())
 	_hint.size = Vector2(_play_right() - _play_left(), 26)
 	_hint.position = Vector2(_play_left(), _stall_bottom() - 13)
 

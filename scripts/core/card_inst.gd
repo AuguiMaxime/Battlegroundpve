@@ -63,6 +63,8 @@ var aura := 1.0
 ## ou "explosion" (à sa mort, touche 2 serviteurs au hasard), et sa force par rapport à l'ATQ.
 var area := ""
 var area_k := 0.0
+## Colère d'un boss de campagne : part de ses stats de départ gagnée à chaque fois.
+var rage := 0.0
 var stunned := false
 var counter := 0
 var stored := 0
@@ -127,6 +129,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.aura = aura
 	c.area = area
 	c.area_k = area_k
+	c.rage = rage
 	c.origin = uid if on_side == 0 else 0
 	return c
 
