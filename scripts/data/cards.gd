@@ -122,7 +122,7 @@ const MINIONS := {
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à vos serviteurs qui ont un Bouclier, § fois (jusqu'à 3 en fusionnant).", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.", "meca"],
 	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne 1 charge de Bouclier ‹à un autre Méca de votre choix (2 en fusionnant)|à 2 autres Mécas de votre choix›.", "meca"],
-	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne [1] charge de Bouclier à un de vos Mécas au hasard. Puis chacun de vos Mécas gagne +1/+1 par charge de Bouclier qu'il possède, sans la Puissance.", "meca"],
+	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +1/+1 par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.", "meca"],
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +[1]/+[1].", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].", "meca"],
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 7, 4, [], "À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.", "meca"],

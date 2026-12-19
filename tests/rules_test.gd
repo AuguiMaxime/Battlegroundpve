@@ -106,6 +106,11 @@ func _scaling() -> void:
 	var g := _put("k_generateur", 0)
 	Game.end_of_turn()
 	_expect(g.shields == 1 and g.atk == 5 + 1 and g.max_hp == 8 + 1, "Générateur : une charge, puis +1/+1 par charge (%d/%d)" % [g.atk, g.max_hp])
+	Game.end_of_turn()
+	_expect(g.shields == 2 and g.atk == 6 + 2 * 2 and g.max_hp == 9 + 2 * 2, "puis +2/+2 par charge au tour suivant (%d/%d)" % [g.atk, g.max_hp])
+	g.stars = 4
+	Game.end_of_turn()
+	_expect(g.shields == 3, "Générateur fusionné : toujours 1 seule charge")
 	var arena := CombatSim.new()
 	arena.run([bot], [_unit("chope", 1, 5000)], 1)
 	_expect(arena.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shield" and e["u"] == bot.uid).size() == 8, "chaque charge de Bouclier annule un coup")

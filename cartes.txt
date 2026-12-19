@@ -1805,7 +1805,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : Fin du tour
-Effet : Fin du tour : donne [1] charge de Bouclier à un de vos Mécas au hasard. Puis chacun de vos Mécas gagne +1/+1 par charge de Bouclier qu'il possède, sans la Puissance.
+Effet : Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +1/+1 par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.
 
 Nom : Turbine
 Code : k_turbine

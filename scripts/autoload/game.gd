@@ -1934,10 +1934,10 @@ func _finale(c: CardInst) -> void:
 				_shield_up(_rnd(bare))
 		"k_generateur":
 			var lucky: CardInst = _rnd(_kin("meca"))
-			for i in m:
-				_shield_up(lucky)
+			_shield_up(lucky)
 			for a in _kin("meca"):
-				_buff(a, a.shields, a.shields)
+				_buff(a, a.shields * (1 + c.memo), a.shields * (1 + c.memo))
+			c.memo += m
 		"k_turbine":
 			for i in m:
 				# Les copies peuvent fusionner et quitter le plateau pendant la boucle.
