@@ -1144,7 +1144,7 @@ func _rattle(t: CardInst) -> void:
 
 # --- Fusions --------------------------------------------------------------------------------
 
-## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi Cards.HUMAN_FUSION par niveau,
+## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi Cards.human_fusion par niveau,
 ## et 50 % de plus en évoluant aux niveaux 5 et 10.
 func _level_up(c: CardInst, n: int) -> void:
 	n = mini(n, Cards.max_stars(c.id) - c.stars)
@@ -1158,7 +1158,7 @@ func _level_up(c: CardInst, n: int) -> void:
 			_life(c)
 		if c.genre() == "humain":
 			# Passif des Humains, volontairement absent des descriptions : la fusion est leur force.
-			var k := (1.0 + Cards.HUMAN_FUSION) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
+			var k := (1.0 + Cards.human_fusion(c.stars)) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
 			var a := ceili(c.atk * (k - 1.0))
 			var h := ceili(c.max_hp * (k - 1.0))
 			c.buff(a, h)

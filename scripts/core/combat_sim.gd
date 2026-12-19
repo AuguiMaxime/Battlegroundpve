@@ -311,7 +311,10 @@ func _raise(u: CardInst, n: int) -> void:
 		u.add_lives(n)
 	_ev("level", {"u": u.uid, "stars": u.stars})
 	if u.genre() == "humain":
-		var k := pow(1.0 + Cards.HUMAN_FUSION, n) - 1.0
+		var k := 1.0
+		for i in n:
+			k *= 1.0 + Cards.human_fusion(u.stars - i)
+		k -= 1.0
 		_buff(u, ceili(u.atk * k), ceili(u.max_hp * k), false)
 
 

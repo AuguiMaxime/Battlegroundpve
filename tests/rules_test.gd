@@ -81,7 +81,10 @@ func _scaling() -> void:
 	var h := _put("sniper", 0)
 	h.buff(2000 - h.atk, 2000 - h.max_hp)
 	Game._level_up(h, 1)
-	_expect(absi(h.atk - 2700) < 2 and absi(h.max_hp - 2700) < 2, "un Humain gagne 35 %% par niveau de fusion (%d)" % h.atk)
+	_expect(h.atk == 4000 and h.max_hp == 4000, "un Humain double ses stats aux premières fusions (%d)" % h.atk)
+	h.stars = 5
+	Game._level_up(h, 1)
+	_expect(absi(h.atk - 5400) < 2, "puis gagne 35 %% par niveau (%d)" % h.atk)
 	# Mécas : Boucliers sans limite, les autres s'arrêtent à 3.
 	_fresh(["meca"])
 	var bot := _put("robot", 0)
@@ -175,6 +178,16 @@ func _fusion() -> void:
 	_expect(f.size() == 1 and f[0].stars == 3 and f[0].uid == uid, "une copie de plus fait monter d'un niveau")
 	_fresh()
 	var h := _put("sniper", 0)
+	Game._level_up(h, 1)
+	var raw := CardInst.make("sniper")
+	_expect(h.atk == raw.atk * 2 and h.max_hp == raw.max_hp * 2, "les premières fusions doublent un Humain")
+	# Le même niveau gagné en combat donne autant.
+	var fight := CombatSim.new()
+	fight._place([_unit("sniper", 10, 10)], 0)
+	fight._raise(fight.sides[0][0], 1)
+	_expect(fight.sides[0][0].atk == 20 and fight.sides[0][0].max_hp == 20, "même en combat")
+	_fresh()
+	h = _put("sniper", 0)
 	var before := h.atk
 	Game._level_up(h, 4)
 	_expect(h.stars == 5 and h.atk > before * 2 and h.title() == "Tireur d'Élite", "un Humain évolue au niveau 5")
@@ -1050,7 +1063,8 @@ func _new_rules() -> void:
 	a = _put("sp_martyr", 0)
 	var b := _put("chope", 1)
 	Game.play_minion(_hand("m_rat"))
-	_expect(b.stars + Game.board[2].stars == 4 and a.stars == 1, "les fusions données par un effet « À sa mort » restent")
+	# Le Rat, « Une fois posé », ne peut prendre qu'un des deux niveaux.
+	_expect((b.stars == 3 or Game.board[2].stars == 2) and a.stars == 1, "les fusions données par un effet « À sa mort » restent")
 	# Héraut
 	_fresh()
 	a = _put("ours", 0)

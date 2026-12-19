@@ -508,8 +508,10 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
-## ATQ et PV gagnés par un Humain à chaque niveau de fusion.
-const HUMAN_FUSION := 0.35
+## Part d'ATQ et de PV gagnée par un Humain qui atteint ce niveau de fusion : forte aux premiers
+## niveaux, plus douce ensuite car les pourcentages se multiplient.
+static func human_fusion(stars: int) -> float:
+	return 1.0 if stars <= 4 else 0.35
 
 
 ## Multiplicateur d'un niveau de fusion : chaque niveau ajoute un pas, plus grand pour les cartes
