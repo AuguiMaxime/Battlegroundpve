@@ -11,7 +11,7 @@ Recrutez des créatures à la taverne, fusionnez-les par trois, puis regardez-le
 - **Progression** : chaque partie rapporte de l'expérience et des pièces. Les niveaux donnent des pièces et des plateaux.
 - **Boutique** : on commence avec 2 sets et 2 héros, le reste s'achète avec les pièces. Dans la version de test, tout est débloqué (`Progress.TEST_UNLOCK`).
 - **14 héros**, chacun avec son pouvoir.
-- **Campagne** : 20 manches en quatre chapitres et quatre difficultés (Facile, Moyen, Difficile, Titanesque). Les vagues commencent petites et grossissent jusqu'à 7 ennemis ; chacune a un thème et, plus tard, un Chef dont l'aura renforce son camp tant qu'il vit. Un boss tiré au hasard toutes les cinq manches, chacun avec un pouvoir qui contre certains jeux, et Satan à la fin. Une campagne gagnée peut continuer en mode infini.
+- **Campagne** : 20 manches en quatre chapitres et cinq difficultés (Facile, Moyen, Difficile, Titanesque, Cauchemar). Les vagues commencent petites et grossissent jusqu'à 14 ennemis ; chacune a un thème et, plus tard, un Chef dont l'aura renforce son camp tant qu'il vit. Un boss tiré au hasard toutes les cinq manches, chacun avec un pouvoir qui contre certains jeux, et Satan à la fin. Une campagne gagnée peut continuer en mode infini.
 - **Marathon** : des étapes sans fin, un boss toutes les cinq, une mutation des ennemis toutes les dix, et un classement des cinq meilleures courses.
 - **Tutoriel** : deux tours guidés, proposés à la première partie.
 - **Images manquantes** : la liste est dans `assets_manquants.txt` (régénérée par `tools/list_assets.gd`).

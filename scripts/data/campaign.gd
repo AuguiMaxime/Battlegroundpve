@@ -1,6 +1,6 @@
 class_name Campaign
 extends RefCounted
-## Le mode campagne : 20 manches en quatre chapitres, chacun fermé par un boss, en quatre
+## Le mode campagne : 20 manches en quatre chapitres, chacun fermé par un boss, en cinq
 ## difficultés. Les premières manches laissent le temps de monter son jeu, puis tout se corse.
 ## Chaque vague a un thème : des créatures qui vont ensemble et un Chef dont l'aura les
 ## renforce tant qu'il est en vie (appliquée dans core/combat_sim.gd).
@@ -13,24 +13,27 @@ const ROUNDS := 20
 ## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
 ## Cible protège le Chef. aura : force des auras de Chef.
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 0.8, "gold": 1,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 1.1, "gold": 1,
 		"size": [2, 5], "chief": 5, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 1.15, "gold": 0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 2.4, "gold": 0,
 		"size": [2, 8], "chief": 4, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.1, "power": 1.5, "gold": 0,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.1, "power": 4.0, "gold": 0,
 		"size": [3, 10], "chief": 4, "guard": 8, "aura": 1.3,
 		"desc": "Trois cœurs, jusqu'à 10 ennemis par vague. Peu d'erreurs permises."},
-	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 1.2, "power": 2.2, "gold": 0,
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 1.2, "power": 6.0, "gold": 0,
 		"size": [3, 12], "chief": 4, "guard": 5, "aura": 1.6,
 		"desc": "Des armées de 12 ennemis, des Chefs enragés et des boss sans pitié. Bonne chance."},
+	"cauchemar": {"name": "Cauchemar", "art": "mort", "color": "gray", "hearts": 2, "early": 1.3, "power": 8.5, "gold": 0,
+		"size": [3, 14], "chief": 4, "guard": 4, "aura": 2.0,
+		"desc": "Deux cœurs, 14 ennemis par vague. Personne n'en est revenu."},
 }
 
 ## Petites attaques de zone des troupes, pour que le nombre ne suffise pas : première manche, et
 ## force par rapport à l'ATQ. Les trois premières manches, à égalité, n'en ont pas.
 const AREA_FROM := 4
-const AREA := {"facile": 0.25, "moyen": 0.35, "difficile": 0.45, "titan": 0.55}
+const AREA := {"facile": 0.25, "moyen": 0.35, "difficile": 0.45, "titan": 0.55, "cauchemar": 0.7}
 ## Façon de toucher de chaque thème, la première étant la plus fréquente.
 const AREA_KINDS := {"morts": ["explosion", "fente"], "meute": ["fente", "explosion"], "ombres": ["fente", "explosion"],
 	"mecas": ["explosion", "fente"], "feu": ["explosion", "fente"], "demons": ["fente", "explosion"]}
@@ -170,7 +173,7 @@ static func budget(turn: int, difficulty: String) -> float:
 	var d: Dictionary = DIFFICULTIES[difficulty]
 	if turn <= EVEN:
 		return PLAYER[t] * minf(0.9, d["early"])
-	return PLAYER[t] * lerpf(d["early"], d["power"], pow(_ramp(turn), 1.2))
+	return PLAYER[t] * lerpf(d["early"], d["power"], _ramp(turn))
 
 
 ## Les premières manches sont à égalité avec le joueur, qui n'a qu'une ou deux cartes : autant

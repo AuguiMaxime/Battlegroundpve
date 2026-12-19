@@ -1160,6 +1160,9 @@ func _bosses() -> void:
 	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
 	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
 	_expect(sizes == [1, 5, 1, 12] and Campaign.size(3, "titan") == 2 and Campaign.size(4, "titan") == 3, "à égalité les 3 premières manches, puis les vagues grossissent avec la difficulté")
+	var powers: Array = Campaign.DIFFICULTIES.keys().map(func(d: String) -> float: return Campaign.budget(20, d))
+	_expect(powers.size() == 5 and range(1, 5).all(func(i: int) -> bool: return powers[i] > powers[i - 1]), "chaque difficulté est plus forte que la précédente, jusqu'au Cauchemar")
+	_expect(Campaign.size(20, "cauchemar") == CombatSim.MAX_UNITS and Campaign.DIFFICULTIES.keys().all(func(d: String) -> bool: return Campaign.AREA.has(d)), "le Cauchemar finit avec une ligne pleine")
 	var t12 := Campaign.team(12, "difficile", 3)
 	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 

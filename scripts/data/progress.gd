@@ -47,7 +47,7 @@ const PERKS := {"bourse": ["Bourse pleine", "Vous commencez chaque partie avec 2
 const WIN_XP := 10
 const LOSE_XP := 4
 const BOSS_XP := 30
-const VICTORY_XP := {"facile": 100, "moyen": 200, "difficile": 350, "titan": 500}
+const VICTORY_XP := {"facile": 100, "moyen": 200, "difficile": 350, "titan": 500, "cauchemar": 800}
 const SURVIVAL_VICTORY_XP := 150
 const TUTO_XP := 60
 
