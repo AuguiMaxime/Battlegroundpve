@@ -259,7 +259,7 @@ func wave_name() -> String:
 ## Boss de ce tour : [id, nom, pouvoir], ou vide.
 func boss_rule() -> Array:
 	var b := boss_id()
-	return [] if b == "" else [b, Bosses.LIST[b]["name"], Bosses.LIST[b]["power"] + (" " + Campaign.rage_text(difficulty) if mode == "campagne" else "")]
+	return [] if b == "" else [b, Bosses.LIST[b]["name"], Bosses.LIST[b]["power"] + (" " + Campaign.rage_text(difficulty) if mode == "campagne" and Campaign.has_rage(turn) else "")]
 
 
 ## Dernier tour du mode, ou 0 s'il n'y en a pas.

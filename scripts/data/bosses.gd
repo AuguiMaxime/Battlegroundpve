@@ -52,7 +52,7 @@ const LIST := {
 	"boss_mort": {"name": "La Mort", "art": "mort", "when": "fin",
 		"power": "À chaque attaque, tue aussi un de vos serviteurs déjà blessés."},
 	"boss_satan": {"name": "Satan", "art": "satan", "when": "dernier",
-		"power": "Chaque attaque inflige aussi 30 % de son ATQ à tous vos autres serviteurs. Sous la moitié de ses PV, gagne 50 % d'ATQ et invoque 2 Démons."},
+		"power": "Chaque attaque inflige aussi 30 % de son ATQ à tous vos autres serviteurs. Chaque fois qu'il perd 10 % de ses PV de départ, gagne 15 % d'ATQ. Sous la moitié de ses PV, invoque 2 Démons."},
 }
 
 const MOMENTS := {"debut": "Début de partie", "milieu": "Milieu de partie", "fin": "Fin de partie", "dernier": "Dernier boss"}

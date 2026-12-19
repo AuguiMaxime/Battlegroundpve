@@ -879,10 +879,15 @@ func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
 		return
 	match u.id:
 		"boss_satan":
+			# Plus il encaisse, plus il frappe fort.
+			var before := floori(u.stored * 10.0 / _boss_base.y)
+			u.stored += n
+			var steps := mini(floori(u.stored * 10.0 / _boss_base.y) - before, 10)
+			if steps > 0 and u.hp > 0:
+				_buff(u, ceili(_boss_base.x * 0.15) * steps, 0)
 			if u.counter == 0 and u.hp > 0 and u.hp * 2 < u.max_hp:
 				u.counter = 1
 				_say(u, "ASSEZ !")
-				_buff(u, ceili(u.atk * 0.5), 0)
 				for i in 2:
 					_summon("demon", u.side, u.slot + 1, maxi(6, floori(u.atk / 3.0)), maxi(6, floori(u.max_hp / 8.0)), u)
 		"boss_clown":

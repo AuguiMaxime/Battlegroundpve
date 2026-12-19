@@ -12,28 +12,29 @@ const ROUNDS := 20
 ## size : nombre d'ennemis en début et en fin de campagne. gold : or bonus à chaque manche.
 ## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
 ## Cible protège le Chef. aura : force des auras de Chef.
+## satan : ATQ et PV de Satan.
 ## rage : Colère des boss, en % de leurs stats de départ (voir rage_text).
 const DIFFICULTIES := {
-	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.8, "power": 1.2, "rage": 2, "gold": 1,
-		"size": [2, 6], "chief": 5, "guard": 99, "aura": 0.6,
+	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.7, "power": 1.2, "rage": 2, "satan": [250, 3500], "gold": 1,
+		"size": [2, 6], "chief": 7, "guard": 99, "aura": 0.6,
 		"desc": "Pour découvrir les cartes et les combos, sans pression."},
-	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 1.0, "power": 2.8, "rage": 3, "gold": 0,
-		"size": [2, 10], "chief": 4, "guard": 12, "aura": 1.0,
+	"moyen": {"name": "Moyen", "art": "vampire", "color": "orange", "hearts": 5, "early": 0.8, "power": 2.8, "rage": 3, "satan": [400, 6500], "gold": 0,
+		"size": [2, 10], "chief": 7, "guard": 12, "aura": 1.0,
 		"desc": "L'aventure comme elle a été pensée. Chaque boss se prépare."},
-	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 1.1, "power": 6.5, "rage": 4, "gold": 0,
-		"size": [3, 12], "chief": 4, "guard": 8, "aura": 1.3,
+	"difficile": {"name": "Difficile", "art": "satan", "color": "red", "hearts": 3, "early": 0.9, "power": 6.5, "rage": 4, "satan": [600, 10000], "gold": 0,
+		"size": [3, 12], "chief": 6, "guard": 11, "aura": 1.3,
 		"desc": "Trois cœurs, jusqu'à 12 ennemis par vague. Peu d'erreurs permises."},
-	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 1.2, "power": 11.0, "rage": 5, "gold": 0,
-		"size": [3, 13], "chief": 4, "guard": 5, "aura": 1.6,
+	"titan": {"name": "Titanesque", "art": "dragon", "color": "purple", "hearts": 3, "early": 1.0, "power": 11.0, "rage": 5, "satan": [900, 15000], "gold": 0,
+		"size": [3, 13], "chief": 6, "guard": 9, "aura": 1.6,
 		"desc": "Des armées de 13 ennemis, des Chefs enragés et des boss sans pitié. Bonne chance."},
-	"cauchemar": {"name": "Cauchemar", "art": "mort", "color": "gray", "hearts": 2, "early": 1.3, "power": 16.0, "rage": 6, "gold": 0,
-		"size": [3, 14], "chief": 4, "guard": 4, "aura": 2.0,
+	"cauchemar": {"name": "Cauchemar", "art": "mort", "color": "gray", "hearts": 2, "early": 1.1, "power": 16.0, "rage": 6, "satan": [1300, 22000], "gold": 0,
+		"size": [3, 14], "chief": 6, "guard": 8, "aura": 2.0,
 		"desc": "Deux cœurs, 14 ennemis par vague. Personne n'en est revenu."},
 }
 
 ## Petites attaques de zone des troupes, pour que le nombre ne suffise pas : première manche, et
-## force par rapport à l'ATQ. Les trois premières manches, à égalité, n'en ont pas.
-const AREA_FROM := 4
+## force par rapport à l'ATQ. Les cinq premières manches n'en ont pas.
+const AREA_FROM := 6
 const AREA := {"facile": 0.25, "moyen": 0.35, "difficile": 0.45, "titan": 0.55, "cauchemar": 0.7}
 ## Façon de toucher de chaque thème, la première étant la plus fréquente.
 const AREA_KINDS := {"morts": ["explosion", "fente"], "meute": ["fente", "explosion"], "ombres": ["fente", "explosion"],
@@ -164,8 +165,7 @@ static func size(turn: int, difficulty: String) -> int:
 	if turn <= EVEN:
 		return EVEN_SIZE[maxi(turn, 1) - 1]
 	var s: Array = DIFFICULTIES[difficulty]["size"]
-	var t := _ramp(turn)
-	return clampi(roundi(lerpf(s[0], s[1], lerpf(pow(t, 1.3), pow(t, 0.8), minf(t * 3.0, 1.0)))), 1, CombatSim.MAX_UNITS)
+	return clampi(roundi(lerpf(s[0], s[1], _ramp(turn, 0.3))), 1, CombatSim.MAX_UNITS)
 
 
 ## Force de toute l'équipe ennemie à une manche : les stats d'un joueur, multipliées par la difficulté.
@@ -174,9 +174,9 @@ static func budget(turn: int, difficulty: String) -> float:
 	var d: Dictionary = DIFFICULTIES[difficulty]
 	if turn <= EVEN:
 		return PLAYER[t] * minf(0.9, d["early"])
-	# Douce jusqu'au premier boss, la pente se raidit au milieu de la campagne.
-	var r := _ramp(turn)
-	return PLAYER[t] * lerpf(d["early"], d["power"], lerpf(r, pow(r, 0.65), minf(r * 3.0, 1.0)))
+	# Un répit en plus juste après les manches à égalité, qui s'efface jusqu'à la manche 10.
+	var ease := lerpf(0.75, 1.0, clampf((turn - EVEN - 1) / float(SETUP - EVEN - 1), 0.0, 1.0))
+	return PLAYER[t] * ease * lerpf(d["early"], d["power"], _ramp(turn, 0.08))
 
 
 ## Les premières manches sont à égalité avec le joueur, qui n'a qu'une ou deux cartes : autant
@@ -185,19 +185,30 @@ const EVEN := 3
 const EVEN_SIZE := [1, 1, 2]
 
 
-## Avancée de 0 à 1 entre la fin des manches à égalité et la dernière manche.
-static func _ramp(turn: int) -> float:
-	return clampf((turn - EVEN - 1) / float(ROUNDS - EVEN - 1), 0.0, 1.0)
+## Le joueur a jusqu'au deuxième boss pour monter son jeu. Ensuite, la pente est raide.
+const SETUP := 10
 
 
-## PV en plus des ennemis : rien pendant les manches à égalité, puis de plus en plus jusqu'au
-## milieu de la campagne. Les boss en ont encore davantage.
+## Avancée de 0 (dernière manche à égalité) à 1 (Satan), qui vaut seulement `calm` à la fin de la
+## préparation.
+static func _ramp(turn: int, calm: float) -> float:
+	if turn <= SETUP:
+		return calm * clampf((turn - EVEN - 1) / float(SETUP - EVEN - 1), 0.0, 1.0)
+	return lerpf(calm, 1.0, pow((mini(turn, ROUNDS) - SETUP) / float(ROUNDS - SETUP), 0.85))
+
+
+## PV en plus des ennemis : rien pendant la préparation, puis de plus en plus. Les boss en ont encore davantage.
 const TOUGH := 1.5
 const BOSS_TOUGH := 1.6
 
 
 static func toughness(turn: int) -> float:
-	return lerpf(1.0, TOUGH, clampf((turn - EVEN - 1) / 6.0, 0.0, 1.0))
+	return lerpf(1.0, TOUGH, clampf((turn - SETUP) / 4.0, 0.0, 1.0))
+
+
+## Le premier boss n'a pas de Colère.
+static func has_rage(turn: int) -> bool:
+	return is_boss(turn) and turn > BOSS_TURNS.keys()[0]
 
 
 ## Ce que fait la Colère d'un boss de campagne, pour l'affichage.
@@ -223,12 +234,12 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 	var boss_here := is_boss(turn)
 	var chief := has_chief(turn, difficulty)
 	var guard := chief and turn >= int(d["guard"]) and n >= 3
-	# Parts : un boss vaut quatre créatures, un Chef et son garde un peu plus d'une.
+	# Parts : un boss vaut quatre créatures (deux et demie pendant la préparation), un Chef et son garde un peu plus d'une.
 	var weights: Array[float] = []
 	for i in n:
 		weights.append(rng.randf_range(0.85, 1.15))
 	if boss_here:
-		weights[at] = 4.0
+		weights[at] = 4.0 if turn > SETUP else 2.5
 	elif chief:
 		weights[at] = 1.4
 		if guard:
@@ -244,8 +255,13 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 	for i in n:
 		out.append(_unit(troops[rng.randi_range(lo, troops.size() - 1)], each * weights[i], 0.4, tough))
 	if boss_here:
-		out[at] = _unit(boss(turn, seed_value), each * weights[at], 0.35, tough * lerpf(1.0, BOSS_TOUGH, clampf((turn - 4) / 6.0, 0.0, 1.0)))
-		out[at].rage = float(d["rage"]) / 100.0
+		out[at] = _unit(boss(turn, seed_value), each * weights[at], 0.35, tough * (BOSS_TOUGH if turn > SETUP else 1.0))
+		if has_rage(turn):
+			out[at].rage = float(d["rage"]) / 100.0
+		if turn == ROUNDS:
+			out[at].atk = d["satan"][0]
+			out[at].hp = d["satan"][1]
+			out[at].max_hp = out[at].hp
 	elif chief:
 		var c := _unit(th["chief"], each * weights[at], 0.45, tough)
 		c.chief = th_id

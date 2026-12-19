@@ -130,7 +130,7 @@ func _cries() -> void:
 	Game.play_minion(_hand("forgeron"))
 	_expect(Game.pending_card() != null and Game.pending_card().id == "forgeron", "le Forgeron attend sa cible")
 	Game.pick_target(b)
-	_expect(b.atk >= 2 + 3 and a.atk == 4, "la cible choisie reçoit le bonus (Discipline comprise)")
+	_expect(b.atk >= (Cards.row("chope")[1] as int) + 3 and a.atk == Cards.row("sniper")[1], "la cible choisie reçoit le bonus (Discipline comprise)")
 	Game.play_minion(_hand("forgeron"))
 	Game.refresh()
 	_expect(Game.pending_card() == null, "une autre action vise toute seule")
@@ -988,11 +988,11 @@ func _new_rules() -> void:
 	_put("w_sorciere", 1)
 	Game.cast(_hand("s_benediction"), a)
 	Game.cast(_hand("s_benediction"), a)
-	_expect(a.atk == 2 + 3, "la Sorcière relance seulement le premier sort du tour")
+	_expect(a.atk == (Cards.row("chope")[1] as int) + 3, "la Sorcière relance seulement le premier sort du tour")
 	_put("x_roi_voleurs", 2)
 	Game.cast(_hand("s_benediction"), a)
 	Game.cast(_hand("s_canard"))
-	_expect(a.atk == 2 + 5 and Game.gold == 102, "le Roi des Voleurs relance les sorts ciblés seulement")
+	_expect(a.atk == (Cards.row("chope")[1] as int) + 5 and Game.gold == 102, "le Roi des Voleurs relance les sorts ciblés seulement")
 	# Sorts à retardement
 	_fresh()
 	Game.hand.clear()
@@ -1167,7 +1167,7 @@ func _specials() -> void:
 	_put("sp_merlin", 1)
 	for i in 4:
 		Game.cast(_hand("s_benediction"), a)
-	_expect(a.atk == 2 + 7, "Merlin relance les 3 premiers sorts")
+	_expect(a.atk == (Cards.row("chope")[1] as int) + 7, "Merlin relance les 3 premiers sorts")
 
 
 func _bosses() -> void:
@@ -1237,6 +1237,14 @@ func _bosses() -> void:
 	for d: String in Campaign.DIFFICULTIES:
 		var satan: CardInst = Campaign.team(20, d, 3).filter(func(c: CardInst) -> bool: return c.id == "boss_satan")[0]
 		_expect(satan.atk + satan.hp > 1000 and satan.hp > satan.atk * 3 and satan.rage > 0.0, "Satan est un sac à PV en %s (%d/%d)" % [d, satan.atk, satan.hp])
+	_expect(Campaign.team(20, "difficile", 3).any(func(c: CardInst) -> bool: return c.atk == 600 and c.max_hp == 10000), "Satan : 600/10000 en Difficile")
+	for d: String in Campaign.DIFFICULTIES:
+		_expect(Campaign.budget(5, d) <= Campaign.PLAYER[4] * 1.2 and Campaign.budget(10, d) <= Campaign.PLAYER[9] * 2.5, "préparation : pas de mur avant le 2e boss en %s" % d)
+	var devil := _unit("boss_satan", 100, 1000)
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 350, 5000)], [devil], 1)
+	var hits := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == devil.uid)
+	_expect(not hits.is_empty() and hits[0]["a"] == 45, "Satan : +15 %% d'ATQ tous les 10 %% de PV perdus (%s)" % [hits.slice(0, 2)])
 	var angry := _unit("boss_croco", 10, 5000)
 	angry.rage = 0.05
 	sim = CombatSim.new()
