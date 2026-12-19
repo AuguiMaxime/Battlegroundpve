@@ -571,6 +571,10 @@ func _event(e: Dictionary) -> void:
 		"morph":
 			if v:
 				v.card.id = e["id"]
+				v.card.stars = e["stars"]
+				v.card.shields = e["shields"]
+				v.card.lives = e["lives"]
+				v.card.taunt = e["taunt"]
 				v.bind(v.card)
 				v.flash(UiKit.GOLD, 0.6)
 			await _wait(0.2)

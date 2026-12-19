@@ -76,13 +76,19 @@ static func _text(card: CardInst, evolutions := true) -> String:
 	if card.shield:
 		has.append("Bouclier" + (" ×%d" % card.shields if card.shields > 1 else ""))
 	if card.reborn:
-		has.append("Renaissance" + (" ×%d" % card.lives if card.lives > 1 else "") + (" sans limite" if card.eternal else ""))
+		has.append("Renaissance" + (" ×%d" % card.lives if card.lives > 1 else "") + (", et une de plus par niveau de fusion" if card.eternal else ""))
 	if card.temp_lives > 0:
 		has.append("Renaissance au prochain combat")
 	if card.wolves > 0:
 		has.append("« À sa mort : invoque %d Loup%s »" % [card.wolves, "s" if card.wolves > 1 else ""])
+	if card.trees > 0:
+		has.append("« À sa mort : invoque %d Arbre%s »" % [card.trees, "s" if card.trees > 1 else ""])
 	if not has.is_empty():
 		t = "Possède : %s.\n%s" % [", ".join(has), t]
+	if card.area == "fente":
+		t = "Coup large : inflige aussi %d %% de son ATQ aux voisins de sa cible.\n%s" % [roundi(card.area_k * 100), t]
+	elif card.area == "explosion":
+		t = "Explosion : à sa mort, inflige %d %% de son ATQ à 2 adversaires au hasard.\n%s" % [roundi(card.area_k * 100), t]
 	if card.count.y > 0:
 		t = "Compteur : %d / %d.\n%s" % [card.count.x, card.count.y, t]
 	return t

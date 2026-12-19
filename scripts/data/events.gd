@@ -41,7 +41,7 @@ const OPTIONS := {
 	"ev_blood": ["Donner son sang", "Perdez 1 cœur : tous vos serviteurs gagnent beaucoup d'ATQ et de PV.", "heart", 3],
 	"ev_pray": ["Prier", "Vos sorts de bonus donnent +1/+1 de plus.", "star", 2],
 	"ev_chest": ["Tout ouvrir", "Une chance sur deux : 8 or. Sinon, rien du tout.", "coin", 3],
-	"ev_bag": ["Prendre la bourse", "+1 or maximum, pour toute la partie.", "up", 2],
+	"ev_bag": ["Prendre la bourse", "+4 or.", "coin", 2],
 	"ev_relic": ["Fouiller dessous", "Un serviteur du niveau de votre taverne.", "star", 1],
 	"ev_heal": ["Se reposer", "Récupérez 1 cœur.", "heart", 3],
 	"ev_train": ["S'entraîner", "Tous vos serviteurs gagnent +2/+3.", "sword", 2],

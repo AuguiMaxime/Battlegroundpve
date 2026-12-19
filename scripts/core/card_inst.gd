@@ -26,12 +26,14 @@ var shield: bool:
 var reborn: bool:
 	get: return lives > 0
 	set(v): lives = maxi(lives, 1) if v else 0
-## Nuit Éternelle : pas de limite de charges de Renaissance, et une de plus par niveau de fusion.
+## Nuit Éternelle : une charge de Renaissance de plus à chaque niveau de fusion.
 var eternal := false
 ## Charge de Renaissance du prochain combat seulement (Traque).
 var temp_lives := 0
 ## Loups invoqués à sa mort (Dragon d'Or).
 var wolves := 0
+## Arbres invoqués à sa mort (Germination).
+var trees := 0
 ## Compteur propre à la carte : victimes de Midas, bonus du Mammouth, tours du Veilleur...
 var memo := 0
 ## Compteur affiché sur la carte : [où elle en est, combien il en faut] (voir Cards.progress).
@@ -55,6 +57,10 @@ var foe := false
 ## Chef de vague ennemi : le thème de son aura (voir Campaign.THEMES), et sa force.
 var chief := ""
 var aura := 1.0
+## Petite attaque de zone des ennemis de campagne : "fente" (touche aussi les voisins de la cible)
+## ou "explosion" (à sa mort, touche 2 serviteurs au hasard), et sa force par rapport à l'ATQ.
+var area := ""
+var area_k := 0.0
 var stunned := false
 var counter := 0
 var stored := 0
@@ -103,6 +109,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.lives = lives + temp_lives
 	c.eternal = eternal
 	c.wolves = wolves
+	c.trees = trees
 	c.memo = memo
 	c.count = count
 	c.born = born
@@ -115,6 +122,8 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.foe = foe
 	c.chief = chief
 	c.aura = aura
+	c.area = area
+	c.area_k = area_k
 	c.origin = uid if on_side == 0 else 0
 	return c
 
@@ -137,10 +146,15 @@ func buff(a: int, h: int) -> void:
 	max_hp = mini(max_hp + h, MAX_STAT)
 
 
-## Ajoute des charges de Renaissance, 2 au maximum sauf Nuit Éternelle. Faux si rien n'a changé.
+## Les Morts-vivants cumulent les charges de Renaissance sans limite.
+func can_gain_life() -> bool:
+	return eternal or genre() == "mort" or lives < MAX_LIVES
+
+
+## Ajoute des charges de Renaissance, 2 au maximum sauf pour un Mort-vivant. Faux si rien n'a changé.
 func add_lives(n := 1) -> bool:
 	var before := lives
-	lives = lives + n if eternal else maxi(lives, mini(lives + n, MAX_LIVES))
+	lives = lives + n if eternal or genre() == "mort" else maxi(lives, mini(lives + n, MAX_LIVES))
 	return lives > before
 
 
@@ -151,7 +165,7 @@ func add_shields(n := 1) -> bool:
 
 
 func has_rale() -> bool:
-	return "rale" in Cards.tags(id) or wolves > 0
+	return "rale" in Cards.tags(id) or wolves > 0 or trees > 0
 
 
 func to_dict() -> Dictionary:
@@ -170,6 +184,8 @@ func to_dict() -> Dictionary:
 		d["temp_lives"] = temp_lives
 	if wolves > 0:
 		d["wolves"] = wolves
+	if trees > 0:
+		d["trees"] = trees
 	if memo > 0:
 		d["memo"] = memo
 	if made:
@@ -192,6 +208,7 @@ static func from_dict(d: Variant) -> CardInst:
 	c.eternal = bool(d.get("eternal", false))
 	c.temp_lives = int(d.get("temp_lives", 0))
 	c.wolves = int(d.get("wolves", 0))
+	c.trees = int(d.get("trees", 0))
 	c.memo = int(d.get("memo", 0))
 	c.taunt = bool(d.get("taunt", c.taunt))
 	c.focus = str(d.get("focus", ""))

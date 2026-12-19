@@ -20,8 +20,8 @@ var rng := RandomNumberGenerator.new()
 var synergies := {}
 ## Puissance : ajoutée à chaque bonus de stats {a/h} donné par une carte du joueur.
 var power := Vector2i.ZERO
-## Bonus en % reçu par les Humains du joueur (Discipline).
-var discipline := 0
+## Kaito : l'ATQ du serviteur le plus à gauche est doublée au début du combat.
+var blade := false
 ## Fléau et Forêt de la partie, au début du combat.
 var plague := 0
 var forest := Vector2i.ZERO
@@ -198,14 +198,11 @@ func _buff(u: CardInst, a: int, h: int, keep := true) -> void:
 	_ev("buff", {"u": u.uid, "a": a, "h": h, "atk": u.atk, "hp": u.hp, "max": u.max_hp})
 
 
-## Bonus {a/h} donné par la carte `src` : multiplié par sa fusion, plus la Puissance du joueur,
-## plus la Discipline si la cible est un Humain du joueur.
+## Bonus {a/h} donné par la carte `src` : multiplié par sa fusion, plus la Puissance du joueur.
 func _give(target: CardInst, src: CardInst, a: int, h: int) -> void:
 	if target == null:
 		return
 	var v := amount(src, a, h)
-	if target.side == 0 and discipline > 0 and target.genre() == "humain":
-		v = Vector2i(ceili(v.x * (1.0 + discipline / 100.0)), ceili(v.y * (1.0 + discipline / 100.0)))
 	_buff(target, v.x, v.y)
 
 
@@ -225,6 +222,9 @@ func _heal(u: CardInst, n: int) -> void:
 func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 	if u == null or u.dead or u.hp <= 0 or n <= 0:
 		return
+	if source and source.side == 1 and _drilled(u, 2):
+		_say(u, "Esquivé !")
+		return
 	if u.shield:
 		u.shields -= 1
 		_ev("shield", {"u": u.uid, "left": u.shields})
@@ -239,6 +239,11 @@ func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 	if _boss and _boss.id == "boss_vampire" and source and source.side == _boss.side and _boss.hp > 0 and not reflect:
 		_heal(_boss, ceili(dealt / 2.0))
 	_on_damaged(u, n, reflect)
+
+
+## Discipline : 1 chance sur 4 pour un Humain du joueur, à partir de ce palier.
+func _drilled(u: CardInst, step: int) -> bool:
+	return u.side == 0 and int(synergies.get("humain", 0)) >= step and u.genre() == "humain" and rng.randf() < 0.25
 
 
 ## Donne un Bouclier. `stack` : ajoute une charge même s'il en a déjà un.
@@ -537,6 +542,9 @@ func _start_of_combat() -> void:
 	for side in 2:
 		_remember(side)
 	var mine := _alive(0)
+	if blade and not mine.is_empty():
+		_say(mine[0], "Lame cachée !")
+		_buff(mine[0], mine[0].atk, 0, false)
 	for u in mine:
 		if u.id == "sp_peste" and power.x > 0:
 			var more := power.x * Cards.mult(u.stars, u.id)
@@ -562,8 +570,16 @@ func _start_of_combat() -> void:
 					if left:
 						_say(u, "Camouflage !")
 						u.id = left.id
+						u.stars = left.stars
 						u.focus = left.focus if u.focus == "" else u.focus
-						_ev("morph", {"u": u.uid, "id": left.id})
+						u.taunt = u.taunt or left.taunt
+						u.shields = maxi(u.shields, left.shields)
+						u.lives = maxi(u.lives, left.lives)
+						u.born = Vector2i(u.lives, u.shields)
+						u.wolves = maxi(u.wolves, left.wolves)
+						u.trees = maxi(u.trees, left.trees)
+						u.memo = left.memo
+						_ev("morph", {"u": u.uid, "id": left.id, "stars": u.stars, "shields": u.shields, "lives": u.lives, "taunt": u.taunt})
 				"rhyno":
 					var foes := _alive(1 - side)
 					if not foes.is_empty():
@@ -739,6 +755,19 @@ func _shoot(u: CardInst, target: CardInst, n: int) -> void:
 
 
 func _after_attack(u: CardInst, target: CardInst) -> void:
+	if _drilled(u, 3):
+		var others := _alive(1).filter(func(f: CardInst) -> bool: return f != target)
+		if not others.is_empty():
+			_say(u, "Feu à volonté !")
+			_ev("wave", {"a": u.uid, "targets": _uids(others)})
+			for f: CardInst in others:
+				_damage(f, u.atk, u)
+	if u.area == "fente":
+		var sides_of := _neighbours(target)
+		if not sides_of.is_empty():
+			_ev("wave", {"a": u.uid, "targets": _uids(sides_of)})
+			for f in sides_of:
+				_damage(f, ceili(u.atk * u.area_k), u)
 	match u.id:
 		"mecagodzilla":
 			_splash(u, target, ceili(u.atk * mini(10 * Cards.mult(u.stars, u.id), 100) / 100.0))
@@ -914,6 +943,9 @@ func _resolve_deaths() -> void:
 			else:
 				for i in (times if u.has_rale() else 0):
 					_on_death(u)
+			if u.area == "explosion":
+				_ev("blast", {"side": u.side, "u": u.uid})
+				_burst(u, 2, ceili(u.atk * u.area_k))
 			_watchers(u)
 			_bring_back(u)
 			_show_counts()
@@ -1041,8 +1073,10 @@ func _watchers(u: CardInst) -> void:
 					_loot(a, "mort|", m)
 	for a in _alive(0):
 		var m := Cards.mult(a.stars, a.id)
-		if a.id == "gobelin" and side == 1 and int(tally["foes"]) % 20 == 0:
-			gold_max_gain += m
+		if a.id == "gobelin" and side == 1:
+			_set_memo(a, a.memo + 1)
+			if a.memo % 20 == 0:
+				gold_max_gain += m
 		elif a.id == "sp_scribe" and (int(tally["allies"]) + int(tally["foes"])) % 3 == 0:
 			_loot(a, "spell|", m)
 	if u.genre() == "bete":
@@ -1134,6 +1168,9 @@ func _revive(u: CardInst, hp: int, keep := false, bonus := 0) -> CardInst:
 	c.lives = u.lives if keep else maxi(0, u.lives - 1) + bonus
 	c.shield = false
 	c.counter = u.counter
+	# Un ennemi qui revient n'explose pas une deuxième fois.
+	if c.area == "explosion":
+		c.area = ""
 	c.hp = mini(hp, c.max_hp)
 	if not _enter(c, u.side, u.slot, "revive"):
 		return null
@@ -1158,6 +1195,16 @@ func _on_kill(u: CardInst, victim: CardInst) -> void:
 		"boss_devoreur":
 			_say(u, "Dévoré !")
 			_buff(u, victim.atk, victim.max_hp)
+
+
+## Inflige n dégâts à plusieurs ennemis différents, au hasard.
+func _burst(u: CardInst, count: int, n: int) -> void:
+	var list := _alive(1 - u.side)
+	for i in mini(count, list.size()):
+		var t := _pick(list)
+		list.erase(t)
+		_ev("shot", {"a": u.uid, "d": t.uid})
+		_damage(t, n, u)
 
 
 func _on_death(u: CardInst) -> void:
@@ -1236,7 +1283,7 @@ func _on_death(u: CardInst) -> void:
 		"main":
 			_counts(side)["mains"] += 1
 			if side == 0 and int(tally["mains"]) % 10 == 0:
-				gold_max_gain += 2 * m
+				gold_max_gain += 1
 		"box":
 			_summon("clown", side, at, 2 * m, 2 * m, u)
 		"zombie":
@@ -1245,7 +1292,7 @@ func _on_death(u: CardInst) -> void:
 			_summon("zombie3", side, at, 1, 1, u)
 		"clown":
 			for i in m:
-				var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u and not _blessed.has(a.uid) and (a.eternal or a.lives < CardInst.MAX_LIVES)))
+				var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u and not _blessed.has(a.uid) and a.can_gain_life()))
 				if lucky:
 					_blessed[lucky.uid] = true
 					_give_life(lucky)
@@ -1253,10 +1300,7 @@ func _on_death(u: CardInst) -> void:
 			for i in Cards.count(2, u.stars):
 				_summon("spectre", side, at, 2 * m, 2 * m, u)
 		"boucher":
-			var t := _pick(foes)
-			if t:
-				_ev("shot", {"a": u.uid, "d": t.uid})
-				_damage(t, u.atk * m, u)
+			_burst(u, 2, u.atk * m)
 		"demon":
 			var first: Array = _fallen[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d.id != "demon")
 			for d: CardInst in first.slice(0, mini(m, 3)):
@@ -1309,9 +1353,12 @@ func _on_death(u: CardInst) -> void:
 				ghost.id = e[0]
 				ghost.stars = e[1]
 				ghost.wolves = 0
+				ghost.trees = 0
 				_on_death(ghost)
 	for i in u.wolves:
 		_summon("b_loup", side, at, 2 * tier, 2 * tier, u)
+	for i in u.trees:
+		_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 
 
 ## Un allié au hasard, de préférence une vraie carte du plateau : une invocation ne survit pas au combat.

@@ -106,9 +106,9 @@ func _show(id: String) -> void:
 	_info.add_child(holder)
 	var lines := [
 		[h["title"], 19, UiKit.MUTED],
-		["%s · %s" % [h["power"], "%d or" % h["cost"] if h["cost"] > 0 else "gratuit"], 23, UiKit.NEON_BRIGHT],
+		["%s · %s" % [h["power"], Heroes.price_text(id)], 23, UiKit.NEON_BRIGHT],
 		# Valeurs du premier tour
-		[(h["desc"] as String).replace("{a}", "1").replace("{b}", "3").replace("{c}", "1"), 19, UiKit.TEXT],
+		[Heroes.text(id), 19, UiKit.TEXT],
 	]
 	for line: Array in lines:
 		var l := UiKit.paragraph(line[0], 380, line[1], line[2])

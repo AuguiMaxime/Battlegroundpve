@@ -119,7 +119,7 @@ func _ready() -> void:
 	await _pause(0.5)
 	await _snap("11_vague")
 	_main.close()
-	Game._offer("bonus", ["gold_cap", "all_hp", "tavern_up", "gift"])
+	Game._offer("bonus", ["sell", "all_hp", "tavern_up", "gift"])
 	await _pause(0.5)
 	await _snap("12_bonus")
 	Game.choose("all_hp")

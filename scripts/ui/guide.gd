@@ -94,7 +94,7 @@ func _second_turn() -> Array:
 		["Améliorez la taverne pour y trouver des créatures plus puissantes.", func() -> Rect2: return _of(_game._up), func() -> bool: return Game.level > 1],
 		["Relancer change les cartes de l'étal pour 1 or. Geler les garde pour le tour suivant.",
 			func() -> Rect2: return _of(_game._refresh).merge(_of(_game._freeze)), none],
-		["Chaque héros a un pouvoir, utilisable une fois par tour. Et pour vendre une carte, glissez-la vers l'étal.",
+		["Chaque héros a un pouvoir. Celui de Raph agit tout seul : à chaque tour, il renforce un de vos serviteurs. Et pour vendre une carte, glissez-la vers l'étal.",
 			func() -> Rect2: return _of(_game._power).merge(_of(_game._hero_card)), none],
 		["À vous de jouer. Écrasez-les !", func() -> Rect2: return _of(_game._fight), func() -> bool: return _game._leaving],
 	]

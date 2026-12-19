@@ -10,12 +10,15 @@ const LIST := {
 	"humain": {
 		"name": "Humains", "icon": "person", "color": Color("f0c27a"), "art": "paladin",
 		"desc": "De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.", "power": "Discipline",
-		"synergy": "Les bonus d'ATQ et de PV reçus par vos Humains sont augmentés de {v} % par niveau de fusion de vos Humains posés.", "values": [3, 6, 10],
+		"synergy": "De la chance aux fusions comme au combat.", "values": [1, 2, 3],
+		"texts": ["À chaque fusion, 25 % de chances qu'elle soit doublée : 1 niveau de plus.",
+			"En plus : vos Humains ont 25 % de chances d'esquiver un coup.",
+			"En plus : vos Humains ont 25 % de chances de tirer sur tous les ennemis quand ils attaquent."],
 	},
 	"bete": {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",
 		"desc": "Faibles seules, redoutables ensemble : chaque mort renforce la meute.", "power": "Loi de la meute",
-		"synergy": "Chaque mort en combat, des deux côtés, nourrit la meute.", "values": [1, 2, 3], "steps": [2, 4, 7],
+		"synergy": "Chaque mort en combat, des deux côtés, nourrit la meute.", "values": [1, 2, 3], "steps": [1, 3, 5],
 		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.",
 			"En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.",
 			"En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins."],
@@ -23,12 +26,15 @@ const LIST := {
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
 		"desc": "Lente au début : la Forêt fait grandir tous vos Arbres.", "power": "Germination",
-		"synergy": "Début du tour : {v} % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.", "values": [25, 50, 100],
+		"synergy": "Chaque tour fait pousser la Forêt.", "values": [50, 50, 50], "steps": [1, 3, 5],
+		"texts": ["Début du tour : 50 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.",
+			"En plus : tous les bonus de Forêt que vous gagnez sont doublés.",
+			"En plus, au début du tour : un serviteur au hasard de votre plateau gagne « À sa mort : invoque un Arbre », pour toute la partie et sans limite de cumul."],
 	},
 	"mort": {
 		"name": "Morts-vivants", "icon": "undead", "color": Color("b7a2e8"), "art": "liche",
 		"desc": "Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
-		"synergy": "Chaque mort en combat nourrit le Fléau.", "values": [1, 2, 3], "steps": [1, 4, 6],
+		"synergy": "Chaque mort en combat nourrit le Fléau.", "values": [1, 2, 3], "steps": [1, 3, 5],
 		"texts": ["En combat, toutes les 3 morts (alliées ou ennemies) : Fléau +1.",
 			"En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.",
 			"En plus : toutes les 5 morts d'alliés, Fléau +1."],
@@ -36,12 +42,12 @@ const LIST := {
 	"meca": {
 		"name": "Mécas", "icon": "chip", "color": Color("7fc8ff"), "art": "mecafeu",
 		"desc": "Un peu de tout : de bonnes stats, des Boucliers et des effets « À sa mort ».", "power": "Assemblage",
-		"synergy": "Début du combat : vos Mécas gagnent +{v} % d'ATQ et de PV.", "values": [10, 20, 40],
+		"synergy": "Début du combat : vos Mécas gagnent +{v} % d'ATQ et de PV.", "values": [10, 20, 40], "steps": [1, 3, 5],
 	},
 	"sorcier": {
 		"name": "Sorciers", "icon": "spark", "color": Color("ffd75a"), "art": "zeus",
 		"desc": "Rien en combat : des sorts, de l'or et de très grosses stats.", "power": "Arcanes",
-		"synergy": "Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de {v} %.", "values": [20, 50, 100],
+		"synergy": "Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de {v} %.", "values": [20, 50, 100], "steps": [1, 3, 5],
 	},
 }
 

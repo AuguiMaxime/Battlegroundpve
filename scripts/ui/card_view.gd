@@ -428,6 +428,8 @@ func _draw_over() -> void:
 		icons.append(["shield", Color("ffd25a"), shields])
 	if card.taunt:
 		icons.append(["target", Color("ffcf6a")])
+	if card.area != "":
+		icons.append(["swords" if card.area == "fente" else "flame", Color("ff8a4a")])
 	if card.focus != "":
 		icons.append(["target", UiKit.BAD])
 	for i in icons.size():

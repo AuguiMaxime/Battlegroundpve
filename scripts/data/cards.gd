@@ -40,8 +40,8 @@ const MINIONS := {
 	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : {1/1} à vos serviteurs.", "bete"],
 	"b_louve": ["Louve", 2, 2, 2, 3, ["rale"], "À sa mort : invoque <2> Louveteaux [1]/[1].", "bete"],
 	"b_hyene": ["Hyène", 3, 2, 2, 3, ["rale"], "À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.", "bete"],
-	"lion": ["Lion", 3, 3, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard. S'ils l'ont tous, il gagne une 2e charge.", "bete"],
-	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : devient une copie de votre serviteur le plus à gauche, en gardant les stats du Caméléon.", "bete"],
+	"lion": ["Lion", 3, 3, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard. S'ils l'ont tous, il gagne une charge de plus.", "bete"],
+	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : devient une copie exacte de votre serviteur le plus à gauche, niveau de fusion compris, en gardant ses propres stats. Il redevient Caméléon après le combat.", "bete"],
 	"ours": ["Ours", 2, 4, 3, 3, ["rale"], "À sa mort : invoque <2> Chats avec {1/1}.", "bete"],
 	"b_chef": ["Chef de Meute", 3, 4, 3, 3, ["fin"], "Fin du tour : ajoute [1] sort au hasard à votre main, et Puissance +[1]/+[1].", "bete"],
 	"b_berger": ["Berger", 2, 4, 2, 3, ["fin"], "Fin du tour : ajoute [1] Bête au hasard à votre main, de votre niveau de taverne ou moins.", "bete"],
@@ -59,7 +59,7 @@ const MINIONS := {
 	"dragon": ["Dragon", 8, 10, 8, 6, [], "Son souffle inflige [50] % de son ATQ aux ennemis à côté de sa cible. Gagne {2/2} par Bête morte.", "bete"],
 
 	# --- Nature : tout fait grandir la Forêt, c'est-à-dire tous vos Arbres ---
-	"arbre": ["Arbre", 1, 1, 1, 3, [], "Profite de tous les bonus de Forêt (multipliés par [1]). Chaque Arbre posé ou invoqué en combat donne Forêt +1/+1.", "nature"],
+	"arbre": ["Arbre", 1, 1, 1, 3, [], "Profite de tous les bonus de Forêt (multipliés par [1]). Chaque Arbre posé ou invoqué en combat donne Forêt +1/+1. Ses copies ne fusionnent pas : posez-en le plus possible.", "nature"],
 	"champi": ["Champi", 1, 2, 1, 3, ["cri"], "Une fois posé : Forêt {1/1}.", "nature"],
 	"nuage": ["Nuage", 2, 3, 1, 3, ["vente"], "Vente : Forêt {1/1}.", "nature"],
 	"n_graine": ["Graine Volante", 1, 1, 1, 3, ["rale"], "À sa mort : Forêt {1/0}.", "nature"],
@@ -85,7 +85,7 @@ const MINIONS := {
 
 	# --- Morts-vivants : peu de PV, beaucoup d'effets « À sa mort », et le Fléau ---
 	"tombe": ["Tombe", 1, 3, 1, 3, ["rale"], "À sa mort : invoque un Squelette [2]/[1].", "mort"],
-	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +[2] or maximum.", "mort"],
+	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +1 or maximum.", "mort"],
 	"m_rat": ["Rat Pestiféré", 1, 2, 2, 3, ["cri"], "Une fois posé : déclenche tout de suite l'effet « À sa mort » d'un autre serviteur de votre choix. Fusionné : 2 cibles.", "mort"],
 	"box": ["Boîte à Clown", 1, 2, 2, 3, ["rale"], "À sa mort : libère un Clown [2]/[2].", "mort"],
 	"zombie": ["Zombie", 2, 2, 2, 3, ["renaissance", "rale"], "À sa mort : invoque un Petit Zombie [1]/[1].", "mort"],
@@ -96,7 +96,7 @@ const MINIONS := {
 	"m_croque": ["Croque-mort", 2, 2, 2, 3, ["fin"], "Fin du tour : ajoute [1] copie d'un autre serviteur posé au hasard à votre main (3 au maximum).", "mort"],
 	"m_glas": ["Sonneur de Glas", 5, 4, 5, 4, ["fin"], "Fin du tour : {1/1} à vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.", "mort"],
 	"liche": ["Liche", 3, 3, 4, 4, ["rale"], "À sa mort : invoque <2> Spectres [2]/[2].", "mort"],
-	"boucher": ["Le Boucher", 5, 3, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.", "mort"],
+	"boucher": ["Le Boucher", 5, 3, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à 2 ennemis au hasard.", "mort"],
 	"m_pretre": ["Prêtre Noir", 3, 4, 4, 4, ["cri"], "Une fois posé : donne Renaissance à un autre serviteur de votre choix, pour toute la partie. Fusionné : 2 cibles.", "mort"],
 	"demon": ["Démon", 6, 3, 5, 4, ["rale"], "À sa mort : invoque une copie de vos [1] premiers Morts-vivants morts pendant ce combat (3 au maximum, sauf un Démon).", "mort"],
 	"vampire": ["Vampire", 5, 4, 5, 4, [], "Gagne {1/1} chaque fois qu'un allié est invoqué.", "mort"],
@@ -164,7 +164,7 @@ const MINIONS := {
 	"x_tirelire": ["Tirelire", 0, 4, 2, 3, ["vente"], "Vente : rend [1] or de plus par tour passé sur le plateau.", ""],
 	"x_colporteur": ["Colporteur", 2, 2, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll3": ["Reroll III", 3, 3, 3, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 3 à votre main.", ""],
-	"gobelin": ["Gobelin", 2, 4, 3, 3, ["aura"], "Aura : tous les 20 ennemis morts, +[1] or maximum.", ""],
+	"gobelin": ["Gobelin", 2, 4, 3, 3, ["aura"], "Aura : tous les 20 ennemis morts depuis qu'il est posé, +[1] or maximum.", ""],
 	"x_eclaireur": ["Éclaireur", 3, 3, 3, 6, ["cri"], "Une fois posé : +[1] or maximum.", ""],
 	"x_medium": ["Médium", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_contrebandier": ["Contrebandier", 3, 3, 5, 3, ["fin"], "Fin du tour : Puissance +[3]/+[3].", ""],
@@ -193,10 +193,10 @@ const MINIONS := {
 	"x_mecene": ["Mécène", 5, 9, 7, 5, ["tour"], "Début du tour : découvrez 3 sorts de votre niveau de taverne ou moins, et 1 de plus par fusion (5 au maximum).", ""],
 	"reroll8": ["Reroll VIII", 8, 8, 8, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 8 à votre main.", ""],
 	"l": ["L", 3, 8, 8, 3, ["tour"], "Début du tour : +[1] or maximum, et un commentaire désobligeant.", ""],
-	"x_decouv1": ["Fouineur", 1, 2, 1, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main.", ""],
-	"x_decouv2": ["Pisteur", 2, 2, 2, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main.", ""],
+	"x_decouv1": ["Fouineur", 1, 2, 1, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
+	"x_decouv2": ["Pisteur", 2, 2, 2, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
 	"x_decouv3": ["Cartographe", 2, 4, 3, 3, ["cri"], "Une fois posé : choisissez un serviteur de niveau 3 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
-	"x_decouv4": ["Explorateur", 3, 5, 4, 4, ["cri"], "Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main.", ""],
+	"x_decouv4": ["Explorateur", 3, 5, 4, 4, ["cri"], "Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
 	"x_decouv5": ["Aventurière", 4, 6, 5, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 5 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
 	"x_decouv6": ["Chasseur de Trésors", 5, 7, 6, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 6 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
 	"x_decouv7": ["Archéologue", 6, 9, 7, 5, ["cri"], "Une fois posé : choisissez un serviteur de niveau 7 parmi 2, il rejoint votre main. Fusionné : deux fois.", ""],
@@ -314,7 +314,7 @@ const SPELLS := {
 	"m_linceul": ["Linceul", 4, 3, "", "Donne Renaissance à 1 de vos serviteurs au hasard, pour toute la partie.", "mort"],
 	"m_rituel": ["Rituel Noir", 5, 4, "", "Au prochain combat : Fléau +1 toutes les 3 morts d'alliés.", "mort"],
 	"m_festin": ["Festin des Vers", 5, 4, "", "Ajoute à votre main vos 2 derniers Morts-vivants morts au combat.", "mort"],
-	"m_nuit": ["Nuit Éternelle", 6, 5, "any", "Donne Renaissance à un serviteur. Il n'a plus de limite de charges, et en gagne une à chaque niveau de fusion.", "mort"],
+	"m_nuit": ["Nuit Éternelle", 6, 5, "mort", "Donne Renaissance à un Mort-vivant, qui en gagne aussi une charge à chaque niveau de fusion.", "mort"],
 	# Mécas
 	"k_huile": ["Huile de Moteur", 1, 1, "any", "Ajoute à votre main un serviteur au hasard du même set que le serviteur choisi.", "meca"],
 	"k_piece": ["Pièce Détachée", 1, 3, "any", "Donne Bouclier à un serviteur, pour toute la partie.", "meca"],
@@ -347,7 +347,7 @@ const SPELLS := {
 	"x_ordre": ["Ordre de Tir", 3, 3, "", "Puissance +2/+2.", ""],
 	"s_grimoire": ["Grimoire", 4, 3, "", "Ajoute 3 sorts de niveau 1 à 3 à votre main.", ""],
 	"s_buff_double": ["Sérum Double", 4, 4, "", "Puissance +3/+3.", ""],
-	"s_metamorphose": ["Métamorphose", 4, 2, "any", "Change un serviteur en un autre d'un niveau supérieur (8 au maximum). Il garde ses bonus.", ""],
+	"s_metamorphose": ["Métamorphose", 4, 2, "any", "Change un serviteur posé ou à vendre en un autre d'un niveau supérieur (8 au maximum). Il garde ses bonus.", ""],
 	"s_resurrection": ["Résurrection", 5, 4, "any", "Donne Renaissance à un serviteur, pour toute la partie.", ""],
 	"s_imprimante": ["Imprimante", 5, 4, "any", "Ajoute à votre main une copie neuve d'un serviteur.", ""],
 	"s_fusion": ["Fusion", 6, 3, "any", "+1 niveau de fusion à un serviteur.", ""],
@@ -364,7 +364,7 @@ const KEYWORDS := {
 	"combat": ["Début du combat", "Se déclenche avant la première attaque."],
 	"provocation": ["Cible", "Les ennemis doivent attaquer ce serviteur en premier."],
 	"bouclier": ["Bouclier", "Annule les dégâts du premier coup reçu. Chaque charge annule un coup."],
-	"renaissance": ["Renaissance", "Revient à la vie avec 1 PV. Chaque charge sert une fois par combat (2 charges au maximum)."],
+	"renaissance": ["Renaissance", "Revient à la vie avec 1 PV. Chaque charge sert une fois par combat (2 charges au maximum, sans limite pour les Morts-vivants)."],
 	"distance": ["Distance", "Attaque sans subir de riposte."],
 	"vente": ["Vente", "Se déclenche quand vous vendez la carte."],
 	"aura": ["Aura", "Actif tant que la carte est sur le plateau."],
@@ -548,7 +548,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 			n = int(tally.get("allies", 0))
 			every = 4
 		"gobelin":
-			n = int(tally.get("foes", 0))
+			n = c.memo
 			every = 20
 		"sp_scribe":
 			n = int(tally.get("allies", 0)) + int(tally.get("foes", 0))
@@ -585,6 +585,11 @@ static func is_steady(id: String) -> bool:
 		_steady[id] = id in STEADY or "fin" in t or "tour" in t or "aura" in t \
 			or txt.contains("ajoute [") or txt.contains("Puissance +[")
 	return _steady[id]
+
+
+## L'Arbre est le seul serviteur dont les copies ne fusionnent pas : il faut en poser beaucoup.
+static func can_fuse(id: String) -> bool:
+	return id != "arbre"
 
 
 ## Part de la Forêt que reçoit un Arbre selon sa fusion : 1 jusqu'au niveau 4, 2 jusqu'au 8, 3 ensuite.

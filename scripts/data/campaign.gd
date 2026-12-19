@@ -27,6 +27,16 @@ const DIFFICULTIES := {
 		"desc": "Des armées de 12 ennemis, des Chefs enragés et des boss sans pitié. Bonne chance."},
 }
 
+## Petites attaques de zone des troupes, pour que le nombre ne suffise pas : première manche, et
+## force par rapport à l'ATQ. Les trois premières manches, à égalité, n'en ont pas.
+const AREA_FROM := 4
+const AREA := {"facile": 0.25, "moyen": 0.35, "difficile": 0.45, "titan": 0.55}
+## Façon de toucher de chaque thème, la première étant la plus fréquente.
+const AREA_KINDS := {"morts": ["explosion", "fente"], "meute": ["fente", "explosion"], "ombres": ["fente", "explosion"],
+	"mecas": ["explosion", "fente"], "feu": ["explosion", "fente"], "demons": ["fente", "explosion"]}
+## Ces créatures frappent déjà plusieurs cibles.
+const AREA_OWN := ["dino", "mecagodzilla", "bombe", "dragon", "baron", "box"]
+
 const CHAPTERS := [
 	{"name": "Le Cimetière", "color": Color("6f9a4e"),
 		"intro": "Les tombes s'ouvrent une à une et la taverne est la dernière lumière du village. Quelque chose rôde derrière les grilles du cimetière. Il a faim, et il a entendu parler de votre équipe."},
@@ -223,4 +233,21 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 			var g := _unit(th["guard"], each * weights[at - 1], 0.25)
 			g.taunt = true
 			out[at - 1] = g
+	_add_area(out, turn, difficulty, th_id, seed_value)
 	return out
+
+
+## Nombre de troupes avec une attaque de zone : 1 au début, 3 dans les grandes armées.
+static func area_count(turn: int, n: int) -> int:
+	return 0 if turn < AREA_FROM else 1 + int(turn >= 9 and n >= 4) + int(turn >= 15 and n >= 7)
+
+
+static func _add_area(out: Array[CardInst], turn: int, difficulty: String, th_id: String, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, turn, "zone"])
+	var plain := out.filter(func(c: CardInst) -> bool: return c.chief == "" and not c.taunt and not c.id.begins_with("boss_") and not c.id in AREA_OWN)
+	for i in mini(area_count(turn, out.size()), plain.size()):
+		var c: CardInst = plain[rng.randi() % plain.size()]
+		plain.erase(c)
+		c.area = AREA_KINDS[th_id][i % 2]
+		c.area_k = AREA[difficulty]

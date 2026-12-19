@@ -256,7 +256,7 @@ func _campaign() -> void:
 	_main.go("game")
 	await _pause(1.6)
 	await _snap("34_taverne_campagne")
-	_expect(Game.synergies() == {"humain": 2, "meca": 1}, "les synergies comptent les genres du plateau")
+	_expect(Game.synergies() == {"humain": 2, "mort": 1, "meca": 1}, "les synergies comptent les genres du plateau")
 	_main.screen._show_set("humain")
 	await _pause(0.5)
 	await _snap("34b_synergie")

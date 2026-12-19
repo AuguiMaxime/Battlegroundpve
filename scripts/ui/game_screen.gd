@@ -201,7 +201,7 @@ func _build_side() -> void:
 	_fight.button_down.connect(func() -> void: Sfx.vibrate(20))
 	add_child(_fight)
 	_power = UiKit.NeonButton.make("Pouvoir", "bolt", 18, Vector2(112, 104), true).paint("purple")
-	_power.price(Heroes.LIST[Game.hero]["cost"])
+	_power.price(-1 if Heroes.is_auto(Game.hero) else int(Heroes.LIST[Game.hero]["cost"]))
 	_power.pressed.connect(_use_power)
 	_power.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
@@ -280,7 +280,7 @@ func _show_hero() -> void:
 	var h: Dictionary = Heroes.LIST[Game.hero]
 	var pv := Overlays._panel(10)
 	pv[1].add_child(UiKit.label(h["name"], 32, UiKit.GOLD, true))
-	pv[1].add_child(UiKit.label("%s · %d or · une fois par tour" % [h["power"], h["cost"]], 18, UiKit.NEON_BRIGHT))
+	pv[1].add_child(UiKit.label("%s · %s%s" % [h["power"], Heroes.price_text(Game.hero), "" if Heroes.is_auto(Game.hero) else " · une fois par tour"], 18, UiKit.NEON_BRIGHT))
 	pv[1].add_child(UiKit.paragraph(Game.power_text(), 460, 21))
 	Main.I.open(pv[0])
 
@@ -394,7 +394,9 @@ func _refresh_all() -> void:
 	_up.enable(Game.can_upgrade())
 	_refresh.enable(Game.can_refresh())
 	_freeze.caption("Dégeler" if Game.frozen else "Geler")
-	_power.enable(Game.can_power())
+	_power.enable(Game.can_power() or Heroes.is_auto(Game.hero))
+	if Heroes.is_auto(Game.hero):
+		_power.caption("%d/%d" % [Game.sold, Game.SOLD_FOR] if Game.hero == "leo" else "Auto")
 	_bonus.refresh()
 	_update_chips()
 	_layout_side()
@@ -689,7 +691,7 @@ func _draw_table() -> void:
 func _draw_veil() -> void:
 	var v := _veil
 	var stall := _stall_bottom()
-	if _dragging and _press_view and not _in_shop(_press_view.card):
+	if _dragging and _press_view and not _in_shop(_press_view.card) and _press_view.card.id != "s_metamorphose":
 		var on := _zone(_drag_pos) == "shop"
 		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING + 4), Color(0.08, 0.04, 0, 0.72 if on else 0.4))
 		var s := "Vendre  +%d or" % Game.sell_value()
@@ -830,7 +832,10 @@ func _begin_drag(p: Vector2) -> void:
 	# La carte vient se placer sous le doigt, là où on l'a attrapée.
 	_drag_offset = (_press_pos - v.position).clamp(v.size * 0.15, v.size * 0.85)
 	_drag_pos = p
-	if not _in_shop(v.card):
+	if v.card.id == "s_metamorphose" and not _in_shop(v.card):
+		_hint.text = "Glissez sur un serviteur posé ou à vendre"
+		_hint.add_theme_color_override("font_color", UiKit.GOLD)
+	elif not _in_shop(v.card):
 		_hint.text = "Glissez vers l'étal pour vendre (+%d or)" % Game.sell_value()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
@@ -877,7 +882,13 @@ func _drop(c: CardInst, p: Vector2) -> void:
 				Game.cast(c, Game.board[_slot_at(p)])
 		return
 	if zone == "shop":
-		if c.is_spell() and not Cards.needs_target(c.id):
+		var goods := _shop_target(c, p)
+		if goods:
+			Game.cast(c, goods)
+		elif c.id == "s_metamorphose":
+			# Lâchée à côté d'une carte à vendre : elle revient en main au lieu d'être vendue.
+			return
+		elif c.is_spell() and not Cards.needs_target(c.id):
 			Game.cast(c)
 		else:
 			_sell(c)
@@ -891,6 +902,17 @@ func _drop(c: CardInst, p: Vector2) -> void:
 			Game.play_minion(c, _slot_at(p))
 
 
+## Serviteur à vendre sous ce point, si ce sort peut le viser.
+func _shop_target(spell: CardInst, p: Vector2) -> CardInst:
+	if not spell.is_spell() or not Cards.needs_target(spell.id) or not spell in Game.hand:
+		return null
+	for c: CardInst in Game.spell_targets(spell):
+		var v: CardView = _views.get(c.uid)
+		if c in Game.shop and v and v.contains(p):
+			return c
+	return null
+
+
 func _tap(c: CardInst) -> void:
 	var cry := Game.pending_card()
 	if cry and c in Game.board:
@@ -900,7 +922,7 @@ func _tap(c: CardInst) -> void:
 	if _targeting:
 		var spell := _targeting
 		_set_targeting(null)
-		if c in Game.board:
+		if c in Game.spell_targets(spell) or c in Game.board:
 			Game.cast(spell, c)
 		return
 	if _in_shop(c):
@@ -911,7 +933,7 @@ func _tap(c: CardInst) -> void:
 	elif not c.is_spell():
 		Game.play_minion(c)
 	elif Cards.needs_target(c.id):
-		if Game.minions_on_board().is_empty():
+		if Game.spell_targets(c).is_empty():
 			Game.toast.emit("Aucun serviteur à cibler", false)
 		else:
 			Sfx.play("click")
@@ -993,7 +1015,9 @@ func _mark_spell_target() -> void:
 		return
 	var on: CardInst = Game.board[_slot_at(_drag_pos)] if _zone(_drag_pos) == "board" else null
 	var ok := Game.spell_targets(c)
-	for b in Game.minions_on_board():
+	if on == null:
+		on = _shop_target(c, _drag_pos)
+	for b: CardInst in Game.minions_on_board() + ok:
 		var v: CardView = _views.get(b.uid)
 		if v:
 			v.highlight = UiKit.GOLD if b == on else UiKit.SPELL if b in ok else Color.TRANSPARENT
@@ -1027,6 +1051,9 @@ func _toggle_freeze() -> void:
 
 
 func _use_power() -> void:
+	if Heroes.is_auto(Game.hero):
+		_show_hero()
+		return
 	if not Game.use_power():
 		return
 	var at := _hero_card.position + _hero_card.size * 0.5

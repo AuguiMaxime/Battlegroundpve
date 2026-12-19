@@ -4,40 +4,40 @@ extends RefCounted
 
 const LIST := {
 	"raph": {
-		"name": "Raph", "title": "Le Protecteur", "cost": 1, "power": "Galvaniser",
-		"desc": "Un allié au hasard gagne +2/+2. Le bonus augmente tous les 2 tours.",
+		"name": "Raph", "title": "Le Protecteur", "cost": 0, "power": "Galvaniser", "auto": "automatique",
+		"desc": "Début du tour : un allié au hasard gagne +{r}/+{r}. Le bonus augmente à chaque tour. Au tour 1, il arrive dès le premier serviteur posé.",
 	},
 	"sultan": {
 		"name": "Le Sultan", "title": "Maître des trésors", "cost": 3, "power": "Trésor royal",
-		"desc": "Ajoute un serviteur d'un niveau supérieur à votre taverne. Passif : +1 or au tour suivant une victoire.",
+		"desc": "Ajoute à votre main un serviteur d'un niveau supérieur à votre taverne.",
 	},
 	"gingerina": {
-		"name": "Gingerina", "title": "La Princesse rousse", "cost": 1, "power": "Enchantement",
-		"desc": "Ajoute un sort au hasard à votre main.",
+		"name": "Gingerina", "title": "La Princesse rousse", "cost": 0, "power": "Enchantement", "auto": "automatique",
+		"desc": "Début du tour : ajoute un sort au hasard à votre main.",
 	},
 	"vlady": {
 		"name": "Vlady", "title": "Le Dompteur d'ours", "cost": 3, "power": "Appel de l'Ours",
 		"desc": "Ajoute un Ours à votre main.",
 	},
 	"leo": {
-		"name": "Léo", "title": "Le Roi des bêtes", "cost": 1, "power": "Rugissement",
-		"desc": "Vos serviteurs des deux extrémités gagnent +{a}/+{a}. Augmente tous les 4 tours.",
+		"name": "Léo", "title": "Le Roi des bêtes", "cost": 0, "power": "Rugissement", "auto": "passif",
+		"desc": "Tous les 5 serviteurs vendus, vous gagnez un serviteur au hasard de votre niveau de taverne ou moins.",
 	},
 	"lucky": {
 		"name": "Lucky", "title": "Le Gobelin verni", "cost": 0, "power": "Pile ou or",
 		"desc": "Gagnez 1 or, ou 2 avec de la chance.",
 	},
 	"kaito": {
-		"name": "Kaito", "title": "L'Ombre", "cost": 1, "power": "Lame cachée",
-		"desc": "Votre serviteur le plus à gauche gagne +{b} ATQ. Augmente tous les 2 tours.",
+		"name": "Kaito", "title": "L'Ombre", "cost": 0, "power": "Lame cachée", "auto": "automatique",
+		"desc": "Début du combat : double l'ATQ de votre serviteur le plus à gauche, pour ce combat.",
 	},
 	"sylva": {
-		"name": "Sylva", "title": "La Guérisseuse", "cost": 1, "power": "Sève", "art": "chamane",
-		"desc": "Tous vos serviteurs gagnent +{c} PV. Augmente tous les 4 tours.",
+		"name": "Sylva", "title": "La Guérisseuse", "cost": 0, "power": "Sève", "art": "chamane",
+		"desc": "Tous vos serviteurs gagnent +{n} PV. Augmente à chaque tour.",
 	},
 	"mira": {
 		"name": "Mira", "title": "La Marchande", "cost": 2, "power": "Double commande",
-		"desc": "Ajoute à votre main une copie d'un serviteur de l'étal, au hasard.",
+		"desc": "Ajoute à votre main un serviteur au hasard de votre niveau de taverne, de n'importe quel set.",
 	},
 	"tek": {
 		"name": "Tek", "title": "L'Armurier", "cost": 1, "power": "Plaque d'acier",
@@ -45,21 +45,37 @@ const LIST := {
 	},
 	"morgane": {
 		"name": "Morgane", "title": "La Reine des flammes", "cost": 1, "power": "Brasier",
-		"desc": "Tous vos serviteurs gagnent +{c} ATQ. Augmente tous les 4 tours.",
+		"desc": "Tous vos serviteurs gagnent +{n} ATQ. Augmente à chaque tour.",
 	},
 	"mortis": {
 		"name": "Mortis", "title": "Le Passeur", "cost": 2, "power": "Contrat d'outre-tombe",
-		"desc": "Donne Renaissance à un serviteur qui ne l'a pas.",
+		"desc": "Donne Renaissance à un serviteur qui ne l'a pas, ou une charge de plus à un Mort-vivant s'ils l'ont tous.",
 	},
 	"djinn": {
 		"name": "Djinn", "title": "Le Maître des sorts", "cost": 2, "power": "Savoir ancien",
-		"desc": "Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.",
+		"desc": "Ce tour-ci, vos bonus de stats donnent +{n}/+{n} de plus. Augmente à chaque tour.",
 	},
 	"shen": {
-		"name": "Shen", "title": "Le Moine patient", "cost": 6, "power": "Méditation",
-		"desc": "Récupérez 1 cœur. S'il ne vous en manque aucun, tous vos serviteurs gagnent +1/+1.",
+		"name": "Shen", "title": "Le Moine patient", "cost": 0, "power": "Méditation", "auto": "automatique",
+		"desc": "Tous les 2 tours, choisissez un serviteur parmi ceux de votre plateau : vous en recevez une copie neuve.",
 	},
 }
+
+
+## Un pouvoir « automatique » ou « passif » agit tout seul.
+static func is_auto(id: String) -> bool:
+	return LIST[id].has("auto")
+
+
+static func price_text(id: String) -> String:
+	if is_auto(id):
+		return LIST[id]["auto"]
+	return "%d or" % LIST[id]["cost"] if LIST[id]["cost"] > 0 else "gratuit"
+
+
+## Texte du pouvoir, avec les nombres de ce tour.
+static func text(id: String, turn := 1) -> String:
+	return (LIST[id]["desc"] as String).replace("{r}", str(turn + 1)).replace("{n}", str(turn))
 
 
 ## Gardées en mémoire : une image seulement dessinée serait libérée aussitôt.

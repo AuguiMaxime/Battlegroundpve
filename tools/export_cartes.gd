@@ -22,7 +22,7 @@ func _init() -> void:
 			quit(1)
 			return
 		_old = FileAccess.get_file_as_string(OUT).replace("\r\n", "\n").trim_prefix("\uFEFF")
-	var t := _intro() + _heroes()
+	var t := _intro() + _heroes() + _bonuses()
 	for s: String in Sets.LIST:
 		var info: Dictionary = Sets.LIST[s]
 		var ids := Sets.cards(s)
@@ -72,11 +72,31 @@ func _intro() -> String:
 ## Les héros, avec les nombres du premier tour.
 func _heroes() -> String:
 	var t := _title("HÉROS (%d)" % Heroes.LIST.size())
-	t += "Le pouvoir s'utilise une fois par tour, à la taverne. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.\n"
+	t += "Le pouvoir s'utilise une fois par tour, à la taverne, sauf s'il est « automatique » ou « passif » : il agit alors tout seul. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.\n"
 	for id: String in Heroes.LIST:
 		var h: Dictionary = Heroes.LIST[id]
-		var d := (h["desc"] as String).replace("{a}", "1").replace("{b}", "3").replace("{c}", "1")
-		t += "\nNom : %s\nCode : %s\nTitre : %s\nNom du pouvoir : %s\nCoût du pouvoir : %d\nPouvoir : %s\n" % [h["name"], id, h["title"], h["power"], h["cost"], d]
+		t += "\nNom : %s\nCode : %s\nTitre : %s\nNom du pouvoir : %s\nCoût du pouvoir : %s\nPouvoir : %s\n" % [h["name"], id, h["title"], h["power"], ("0, %s" % Heroes.price_text(id)) if Heroes.is_auto(id) else str(h["cost"]), Heroes.text(id)]
+	return t
+
+
+## Ce qui est proposé entre deux combats : bonus et rencontres. Et les souhaits du Génie.
+func _bonuses() -> String:
+	var t := _title("BONUS ENTRE DEUX COMBATS (%d)" % Bonuses.LIST.size())
+	t += "Proposés aux manches 6 et 12 de la campagne, et toutes les 5 étapes du Marathon : 4 au hasard, vous en gardez 1.\n"
+	t += _options(Bonuses.LIST.keys())
+	t += _title("RENCONTRES ENTRE DEUX COMBATS (%d)" % Events.LIST.size())
+	t += "En campagne, après les manches 3, 7, 9, 12, 14 et 18. Chaque rencontre propose ses choix, vous en gardez 1.\n"
+	for id: String in Events.LIST:
+		var e: Dictionary = Events.LIST[id]
+		t += "\n--- Rencontre : %s ---\n" % e["name"] + _options(e["options"])
+	t += _title("SOUHAITS DU GÉNIE (%d)" % Bonuses.WISHES.size()) + _options(Bonuses.WISHES.keys())
+	return t
+
+
+func _options(ids: Array) -> String:
+	var t := ""
+	for id: String in ids:
+		t += "\nNom : %s\nCode : %s\nEffet : %s\n" % [Bonuses.info(id)[0], id, Bonuses.info(id)[1]]
 	return t
 
 

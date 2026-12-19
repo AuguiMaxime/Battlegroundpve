@@ -34,7 +34,7 @@ LES TYPES
 - Début du combat : Se déclenche avant la première attaque.
 - Cible : Les ennemis doivent attaquer ce serviteur en premier.
 - Bouclier : Annule les dégâts du premier coup reçu. Chaque charge annule un coup.
-- Renaissance : Revient à la vie avec 1 PV. Chaque charge sert une fois par combat (2 charges au maximum).
+- Renaissance : Revient à la vie avec 1 PV. Chaque charge sert une fois par combat (2 charges au maximum, sans limite pour les Morts-vivants).
 - Distance : Attaque sans subir de riposte.
 - Vente : Se déclenche quand vous vendez la carte.
 - Aura : Actif tant que la carte est sur le plateau.
@@ -42,7 +42,7 @@ LES TYPES
 LES MOTS DES SETS
 - Puissance +1/+1 : tous les bonus de stats de la partie donnent +1/+1 de plus.
 - Technologie : les sorts des Humains.
-- Forêt +1/+1 : tous vos Arbres gagnent +1/+1, pour toute la partie, même ceux à venir. Un Arbre fusionné reçoit la Forêt ×2 à partir du niveau 5 et ×3 à partir du niveau 9. Deux Arbres qui fusionnent ne cumulent pas leur Forêt.
+- Forêt +1/+1 : tous vos Arbres gagnent +1/+1, pour toute la partie, même ceux à venir. Les copies de l'Arbre ne fusionnent pas : il faut en poser le plus possible. Un Arbre qui gagne des niveaux grâce à un sort reçoit la Forêt ×2 à partir du niveau 5 et ×3 à partir du niveau 9.
 - Fléau +1 : tous vos Morts-vivants gagnent +1 ATQ, pour toute la partie, même ceux à venir.
 
 MODÈLE VIDE À COPIER
@@ -62,28 +62,28 @@ Image :
 ============================================================
 HÉROS (14)
 ============================================================
-Le pouvoir s'utilise une fois par tour, à la taverne. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.
+Le pouvoir s'utilise une fois par tour, à la taverne, sauf s'il est « automatique » ou « passif » : il agit alors tout seul. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.
 
 Nom : Raph
 Code : raph
 Titre : Le Protecteur
 Nom du pouvoir : Galvaniser
-Coût du pouvoir : 1
-Pouvoir : Un allié au hasard gagne +2/+2. Le bonus augmente tous les 2 tours.
+Coût du pouvoir : 0, automatique
+Pouvoir : Début du tour : un allié au hasard gagne +2/+2. Le bonus augmente à chaque tour. Au tour 1, il arrive dès le premier serviteur posé.
 
 Nom : Le Sultan
 Code : sultan
 Titre : Maître des trésors
 Nom du pouvoir : Trésor royal
 Coût du pouvoir : 3
-Pouvoir : Ajoute un serviteur d'un niveau supérieur à votre taverne. Passif : +1 or au tour suivant une victoire.
+Pouvoir : Ajoute à votre main un serviteur d'un niveau supérieur à votre taverne.
 
 Nom : Gingerina
 Code : gingerina
 Titre : La Princesse rousse
 Nom du pouvoir : Enchantement
-Coût du pouvoir : 1
-Pouvoir : Ajoute un sort au hasard à votre main.
+Coût du pouvoir : 0, automatique
+Pouvoir : Début du tour : ajoute un sort au hasard à votre main.
 
 Nom : Vlady
 Code : vlady
@@ -96,8 +96,8 @@ Nom : Léo
 Code : leo
 Titre : Le Roi des bêtes
 Nom du pouvoir : Rugissement
-Coût du pouvoir : 1
-Pouvoir : Vos serviteurs des deux extrémités gagnent +1/+1. Augmente tous les 4 tours.
+Coût du pouvoir : 0, passif
+Pouvoir : Tous les 5 serviteurs vendus, vous gagnez un serviteur au hasard de votre niveau de taverne ou moins.
 
 Nom : Lucky
 Code : lucky
@@ -110,22 +110,22 @@ Nom : Kaito
 Code : kaito
 Titre : L'Ombre
 Nom du pouvoir : Lame cachée
-Coût du pouvoir : 1
-Pouvoir : Votre serviteur le plus à gauche gagne +3 ATQ. Augmente tous les 2 tours.
+Coût du pouvoir : 0, automatique
+Pouvoir : Début du combat : double l'ATQ de votre serviteur le plus à gauche, pour ce combat.
 
 Nom : Sylva
 Code : sylva
 Titre : La Guérisseuse
 Nom du pouvoir : Sève
-Coût du pouvoir : 1
-Pouvoir : Tous vos serviteurs gagnent +1 PV. Augmente tous les 4 tours.
+Coût du pouvoir : 0
+Pouvoir : Tous vos serviteurs gagnent +1 PV. Augmente à chaque tour.
 
 Nom : Mira
 Code : mira
 Titre : La Marchande
 Nom du pouvoir : Double commande
 Coût du pouvoir : 2
-Pouvoir : Ajoute à votre main une copie d'un serviteur de l'étal, au hasard.
+Pouvoir : Ajoute à votre main un serviteur au hasard de votre niveau de taverne, de n'importe quel set.
 
 Nom : Tek
 Code : tek
@@ -139,28 +139,159 @@ Code : morgane
 Titre : La Reine des flammes
 Nom du pouvoir : Brasier
 Coût du pouvoir : 1
-Pouvoir : Tous vos serviteurs gagnent +1 ATQ. Augmente tous les 4 tours.
+Pouvoir : Tous vos serviteurs gagnent +1 ATQ. Augmente à chaque tour.
 
 Nom : Mortis
 Code : mortis
 Titre : Le Passeur
 Nom du pouvoir : Contrat d'outre-tombe
 Coût du pouvoir : 2
-Pouvoir : Donne Renaissance à un serviteur qui ne l'a pas.
+Pouvoir : Donne Renaissance à un serviteur qui ne l'a pas, ou une charge de plus à un Mort-vivant s'ils l'ont tous.
 
 Nom : Djinn
 Code : djinn
 Titre : Le Maître des sorts
 Nom du pouvoir : Savoir ancien
 Coût du pouvoir : 2
-Pouvoir : Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.
+Pouvoir : Ce tour-ci, vos bonus de stats donnent +1/+1 de plus. Augmente à chaque tour.
 
 Nom : Shen
 Code : shen
 Titre : Le Moine patient
 Nom du pouvoir : Méditation
-Coût du pouvoir : 6
-Pouvoir : Récupérez 1 cœur. S'il ne vous en manque aucun, tous vos serviteurs gagnent +1/+1.
+Coût du pouvoir : 0, automatique
+Pouvoir : Tous les 2 tours, choisissez un serviteur parmi ceux de votre plateau : vous en recevez une copie neuve.
+
+
+============================================================
+BONUS ENTRE DEUX COMBATS (7)
+============================================================
+Proposés aux manches 6 et 12 de la campagne, et toutes les 5 étapes du Marathon : 4 au hasard, vous en gardez 1.
+
+Nom : Grimoire Offensif
+Code : spell_atk
+Effet : Vos sorts de bonus donnent +2 ATQ de plus.
+
+Nom : Grimoire Défensif
+Code : spell_hp
+Effet : Vos sorts de bonus donnent +2 PV de plus.
+
+Nom : Cri de Guerre Général
+Code : all_atk
+Effet : Tous vos serviteurs gagnent +4 ATQ.
+
+Nom : Fortification Générale
+Code : all_hp
+Effet : Tous vos serviteurs gagnent +6 PV.
+
+Nom : Taverne Accélérée
+Code : tavern_up
+Effet : +1 niveau de taverne, gratuitement.
+
+Nom : Receleur Légendaire
+Code : sell
+Effet : +1 or à chaque vente.
+
+Nom : Don des Dieux
+Code : gift
+Effet : 3 serviteurs au hasard dans votre main.
+
+
+============================================================
+RENCONTRES ENTRE DEUX COMBATS (5)
+============================================================
+En campagne, après les manches 3, 7, 9, 12, 14 et 18. Chaque rencontre propose ses choix, vous en gardez 1.
+
+--- Rencontre : Le marchand ambulant ---
+
+Nom : Acheter une créature
+Code : ev_card
+Effet : Payez 3 or : un serviteur d'un niveau supérieur à votre taverne.
+
+Nom : Acheter des parchemins
+Code : ev_spells
+Effet : Payez 2 or : 2 sorts au hasard.
+
+Nom : Passer son chemin
+Code : ev_barrel
+Effet : Vous ramassez 2 or en route.
+
+--- Rencontre : L'autel oublié ---
+
+Nom : Donner son sang
+Code : ev_blood
+Effet : Perdez 1 cœur : tous vos serviteurs gagnent beaucoup d'ATQ et de PV.
+
+Nom : Prier
+Code : ev_pray
+Effet : Vos sorts de bonus donnent +1/+1 de plus.
+
+Nom : Passer son chemin
+Code : ev_barrel
+Effet : Vous ramassez 2 or en route.
+
+--- Rencontre : Le coffre abandonné ---
+
+Nom : Tout ouvrir
+Code : ev_chest
+Effet : Une chance sur deux : 8 or. Sinon, rien du tout.
+
+Nom : Prendre la bourse
+Code : ev_bag
+Effet : +4 or.
+
+Nom : Fouiller dessous
+Code : ev_relic
+Effet : Un serviteur du niveau de votre taverne.
+
+--- Rencontre : Le campement ---
+
+Nom : Se reposer
+Code : ev_heal
+Effet : Récupérez 1 cœur.
+
+Nom : S'entraîner
+Code : ev_train
+Effet : Tous vos serviteurs gagnent +2/+3.
+
+Nom : Réparer l'armure
+Code : ev_forge
+Effet : Votre serviteur le plus fort reçoit un Bouclier.
+
+--- Rencontre : Le carrefour étrange ---
+
+Nom : Parier
+Code : ev_bet
+Effet : Une chance sur deux : votre serviteur le plus fort double ses PV. Sinon, il en perd un tiers.
+
+Nom : Suivre le reflet
+Code : ev_twin
+Effet : Une copie neuve d'un de vos serviteurs au hasard.
+
+Nom : Suivre la route
+Code : ev_safe
+Effet : +3 or.
+
+
+============================================================
+SOUHAITS DU GÉNIE (4)
+============================================================
+
+Nom : Richesse
+Code : w_gold
+Effet : +6 or tout de suite.
+
+Nom : Prospérité
+Code : w_cap
+Effet : +2 or maximum, pour toute la partie.
+
+Nom : Puissance
+Code : w_buff
+Effet : Tous vos serviteurs gagnent +3/+3.
+
+Nom : Destin
+Code : w_card
+Effet : Une carte spéciale dans votre main.
 
 
 ============================================================
@@ -169,9 +300,9 @@ SET : HUMAINS (23 cartes, 9 sorts)
 Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Chaque niveau de fusion donne +10 % d'ATQ et de PV à un Humain, et les niveaux 5 et 10 lui donnent chacun une compétence de plus (une évolution), avec +50 % d'ATQ et de PV.
 
 Synergie « Discipline » : De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.
-- 2 Humains sur le plateau : Les bonus d'ATQ et de PV reçus par vos Humains sont augmentés de 3 % par niveau de fusion de vos Humains posés.
-- 4 Humains sur le plateau : Les bonus d'ATQ et de PV reçus par vos Humains sont augmentés de 6 % par niveau de fusion de vos Humains posés.
-- 6 Humains sur le plateau : Les bonus d'ATQ et de PV reçus par vos Humains sont augmentés de 10 % par niveau de fusion de vos Humains posés.
+- 2 Humains sur le plateau : À chaque fusion, 25 % de chances qu'elle soit doublée : 1 niveau de plus.
+- 4 Humains sur le plateau : En plus : vos Humains ont 25 % de chances d'esquiver un coup.
+- 6 Humains sur le plateau : En plus : vos Humains ont 25 % de chances de tirer sur tous les ennemis quand ils attaquent.
 
 Nom : Sniper
 Code : sniper
@@ -518,9 +649,9 @@ SET : BÊTES (25 cartes, 9 sorts)
 Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
 Synergie « Loi de la meute » : Faibles seules, redoutables ensemble : chaque mort renforce la meute.
-- 2 Bêtes sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.
-- 4 Bêtes sur le plateau : En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.
-- 7 Bêtes sur le plateau : En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins.
+- 1 Bêtes sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : vos serviteurs gagnent +1/+1 pour toute la partie.
+- 3 Bêtes sur le plateau : En plus : toutes les 5 morts, un Loup arrive et attaque aussitôt.
+- 5 Bêtes sur le plateau : En plus : toutes les 7 morts, vous recevez une Bête au hasard de votre niveau de taverne ou moins.
 
 Nom : Chat
 Code : chat
@@ -620,7 +751,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Fin du tour
-Effet : Fin du tour : donne Renaissance à [1] serviteur au hasard. S'ils l'ont tous, il gagne une 2e charge.
+Effet : Fin du tour : donne Renaissance à [1] serviteur au hasard. S'ils l'ont tous, il gagne une charge de plus.
 
 Nom : Caméléon
 Code : cameleon
@@ -630,7 +761,7 @@ Coût : 3
 Attaque : 1
 Vie : 5
 Type : Début du combat
-Effet : Début du combat : devient une copie de votre serviteur le plus à gauche, en gardant les stats du Caméléon.
+Effet : Début du combat : devient une copie exacte de votre serviteur le plus à gauche, niveau de fusion compris, en gardant ses propres stats. Il redevient Caméléon après le combat.
 
 Nom : Ours
 Code : ours
@@ -853,9 +984,9 @@ SET : NATURE (24 cartes, 9 sorts)
 Principe : Tout tourne autour de l'Arbre. « Forêt +1/+1 » veut dire : tous vos Arbres gagnent +1/+1 pour toute la partie, ceux qui sont posés, en main, à venir ou invoqués en combat. Faible au début, énorme avec une bonne économie.
 
 Synergie « Germination » : Lente au début : la Forêt fait grandir tous vos Arbres.
-- 2 Nature sur le plateau : Début du tour : 25 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.
-- 4 Nature sur le plateau : Début du tour : 50 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.
-- 6 Nature sur le plateau : Début du tour : 100 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.
+- 1 Nature sur le plateau : Début du tour : 50 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.
+- 3 Nature sur le plateau : En plus : tous les bonus de Forêt que vous gagnez sont doublés.
+- 5 Nature sur le plateau : En plus, au début du tour : un serviteur au hasard de votre plateau gagne « À sa mort : invoque un Arbre », pour toute la partie et sans limite de cumul.
 
 Nom : Arbre
 Code : arbre
@@ -865,7 +996,7 @@ Coût : 3
 Attaque : 1
 Vie : 1
 Type : aucun
-Effet : Profite de tous les bonus de Forêt (multipliés par [1]). Chaque Arbre posé ou invoqué en combat donne Forêt +1/+1.
+Effet : Profite de tous les bonus de Forêt (multipliés par [1]). Chaque Arbre posé ou invoqué en combat donne Forêt +1/+1. Ses copies ne fusionnent pas : posez-en le plus possible.
 
 Nom : Champi
 Code : champi
@@ -1179,8 +1310,8 @@ Principe : Peu de PV, beaucoup d'effets Mort et de retours à la vie. « Fléau 
 
 Synergie « Armée éternelle » : Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.
 - 1 Morts-vivants sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : Fléau +1.
-- 4 Morts-vivants sur le plateau : En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.
-- 6 Morts-vivants sur le plateau : En plus : toutes les 5 morts d'alliés, Fléau +1.
+- 3 Morts-vivants sur le plateau : En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.
+- 5 Morts-vivants sur le plateau : En plus : toutes les 5 morts d'alliés, Fléau +1.
 
 Nom : Tombe
 Code : tombe
@@ -1200,7 +1331,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +[2] or maximum.
+Effet : À sa mort : toutes les 10 fois qu'une de vos Mains Maudites meurt, +1 or maximum.
 
 Nom : Rat Pestiféré
 Code : m_rat
@@ -1310,7 +1441,7 @@ Coût : 4
 Attaque : 5
 Vie : 3
 Type : À sa mort
-Effet : À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.
+Effet : À sa mort : inflige [1] fois son ATQ à 2 ennemis au hasard.
 
 Nom : Liche
 Code : liche
@@ -1473,8 +1604,8 @@ Code : m_nuit
 Set : Morts-vivants
 Niveau : 6
 Coût : 5
-Cible : un serviteur
-Effet : Donne Renaissance à un serviteur. Il n'a plus de limite de charges, et en gagne une à chaque niveau de fusion.
+Cible : un Mort-vivant
+Effet : Donne Renaissance à un Mort-vivant, qui en gagne aussi une charge à chaque niveau de fusion.
 
 Nom : Réveil des Morts
 Code : m_reveil
@@ -1491,9 +1622,9 @@ SET : MÉCAS (22 cartes, 9 sorts)
 Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques effets Mort, quelques invocations, des Boucliers.
 
 Synergie « Assemblage » : Un peu de tout : de bonnes stats, des Boucliers et des effets « À sa mort ».
-- 2 Mécas sur le plateau : Début du combat : vos Mécas gagnent +10 % d'ATQ et de PV.
-- 4 Mécas sur le plateau : Début du combat : vos Mécas gagnent +20 % d'ATQ et de PV.
-- 6 Mécas sur le plateau : Début du combat : vos Mécas gagnent +40 % d'ATQ et de PV.
+- 1 Mécas sur le plateau : Début du combat : vos Mécas gagnent +10 % d'ATQ et de PV.
+- 3 Mécas sur le plateau : Début du combat : vos Mécas gagnent +20 % d'ATQ et de PV.
+- 5 Mécas sur le plateau : Début du combat : vos Mécas gagnent +40 % d'ATQ et de PV.
 
 Nom : Robot
 Code : robot
@@ -1796,9 +1927,9 @@ SET : SORCIERS (21 cartes, 10 sorts)
 Principe : Remplacent les Mythes. Aucun effet en combat et pas de carte forte au départ : tout sert à monter les stats, avec de l'or et des sorts.
 
 Synergie « Arcanes » : Rien en combat : des sorts, de l'or et de très grosses stats.
-- 2 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 20 %.
-- 4 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 50 %.
-- 6 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 100 %.
+- 1 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 20 %.
+- 3 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 50 %.
+- 5 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 100 %.
 
 Nom : Feu Follet
 Code : feu_follet
@@ -2137,7 +2268,7 @@ Coût : 3
 Attaque : 1
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main.
+Effet : Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Reroll II
 Code : reroll2
@@ -2247,7 +2378,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main.
+Effet : Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Reroll III
 Code : reroll3
@@ -2267,7 +2398,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Aura
-Effet : Aura : tous les 20 ennemis morts, +[1] or maximum.
+Effet : Aura : tous les 20 ennemis morts depuis qu'il est posé, +[1] or maximum.
 
 Nom : Éclaireur
 Code : x_eclaireur
@@ -2387,7 +2518,7 @@ Coût : 4
 Attaque : 3
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main.
+Effet : Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main. Fusionné : deux fois.
 
 Nom : Contrebandier
 Code : x_contrebandier
@@ -2703,7 +2834,7 @@ Set : Neutre
 Niveau : 4
 Coût : 2
 Cible : un serviteur
-Effet : Change un serviteur en un autre d'un niveau supérieur (8 au maximum). Il garde ses bonus.
+Effet : Change un serviteur posé ou à vendre en un autre d'un niveau supérieur (8 au maximum). Il garde ses bonus.
 
 Nom : Résurrection
 Code : s_resurrection

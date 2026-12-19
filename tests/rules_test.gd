@@ -12,6 +12,10 @@ func _ready() -> void:
 	_cries()
 	_targets()
 	_amplifiers()
+	_fused_cries()
+	_afternoon()
+	_heroes()
+	_sets_v2()
 	_turns()
 	_economy()
 	_combat()
@@ -33,7 +37,8 @@ func _expect(ok: bool, what: String) -> void:
 
 func _fresh(sets: Array = []) -> void:
 	Game.auto_aim = false
-	Game.new_run("raph", "survie", "moyen", sets)
+	# Lucky : un pouvoir qui ne se déclenche jamais tout seul.
+	Game.new_run("lucky", "survie", "moyen", sets)
 	Game.shop = []
 	Game.gold = 100
 
@@ -306,10 +311,10 @@ func _pack_and_discover() -> void:
 	sim.run([_unit("lion", 50, 500)], foes, 1)
 	var wolves := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and (e["card"] as CardInst).id == "b_loup")
 	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
-	_expect(Sets.step(6, "bete") == 2 and Sets.step(7, "bete") == 3 and Sets.step(6, "nature") == 3, "les Bêtes ont leurs paliers à 2, 4 et 7 cartes")
+	_expect(["bete", "nature", "mort", "meca", "sorcier"].all(func(s: String) -> bool: return Sets.steps(s) == [1, 3, 5]) and Sets.steps("humain") == [2, 4, 6], "paliers à 1, 3 et 5 cartes, sauf les Humains à 2, 4 et 6")
 	_expect(wolves.size() == floori(sim._deaths / 5.0) and (wolves[0]["card"] as CardInst).atk == 6, "Loi de la meute : un Loup 6/6 (niveau 3) arrive toutes les 5 morts")
 	# Armée éternelle : 8 ennemis tombent, puis 5 alliés.
-	_expect(Sets.step(1, "mort") == 1 and Sets.step(4, "mort") == 2 and Sets.step(6, "mort") == 3, "les Morts-vivants ont leurs paliers à 1, 4 et 6 cartes")
+	_expect(Sets.step(2, "mort") == 1 and Sets.step(3, "mort") == 2 and Sets.step(5, "mort") == 3, "le palier des Morts-vivants suit leur nombre")
 	for army in [0, 1, 2, 3]:
 		sim = CombatSim.new()
 		sim.synergies = {"mort": army}
@@ -353,6 +358,260 @@ func _pack_and_discover() -> void:
 		_expect(Game.hand.size() == 1 and Game.hand[0].id == opts[1] and Game.choices.is_empty(), "Découverte : le serviteur choisi rejoint la main")
 
 
+## Fusionné puis reposé, chaque « Une fois posé » vaut le double.
+func _fused_cries() -> void:
+	var bad := []
+	for id: String in Cards.MINIONS:
+		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "w_alchimiste", "b_corbeau", "feu_follet", "n_dryade"]:
+			continue
+		var got := []
+		for stars in [1, 2]:
+			_fresh()
+			Game.auto_aim = true
+			Game.gold = 5
+			for i in 3:
+				_put(["ours", "zombie", "arbre"][i], i)
+			if id == "m_rat":
+				_put("w_familier", 0)
+				_put("robot", 1)
+			var c := _hand(id)
+			c.stars = stars
+			var before := _worth()
+			before[0] += c.atk + c.max_hp
+			before[1] += c.shields
+			before[2] += c.lives
+			# La carte quitte la main pour le plateau : son propre poids ne compte pas.
+			Game.play_minion(c)
+			var after := _worth()
+			var diff := []
+			for i in before.size():
+				diff.append(after[i] - before[i])
+			diff[3] += int(stars > 1)
+			diff[5] -= 3 * int(stars > 1)
+			got.append(diff)
+		for i in got[0].size():
+			if got[0][i] > 0 and got[1][i] < 2 * got[0][i]:
+				bad.append("%s %s" % [id, [i, got[0][i], got[1][i]]])
+	_expect(bad.is_empty(), "un « Une fois posé » fusionné et reposé vaut le double %s" % [bad])
+	# Par le vrai chemin : trois copies, la fusion arrive en main, on la pose, on la renvoie, on la repose.
+	_fresh()
+	for i in 3:
+		_hand("marchande")
+	Game._check_fusion()
+	var f: CardInst = Game.hand[0]
+	var gold := Game.gold
+	Game.play_minion(f)
+	_expect(f.stars == 2 and Game.gold == gold + 2, "la Marchande fusionnée donne 2 or")
+	Game._return(f)
+	gold = Game.gold
+	Game.play_minion(f)
+	_expect(Game.gold == gold + 2, "reposée, elle redonne 2 or")
+	Game.auto_aim = false
+
+
+## Les demandes du 19 décembre après-midi.
+func _afternoon() -> void:
+	_fresh()
+	var all := [_put("chope", 0), _put("ours", 1)]
+	var atk: int = all[1].atk
+	Game._spell(CardInst.make("t_super"), all[0])
+	_expect(all[0].atk == CardInst.make("chope").atk + 6 and all[0].shields == 1 and all[1].atk == atk, "Super-Soldat : +6/+6 et Bouclier à un seul serviteur")
+	# Les cartes qui relancent les sorts ne doublent pas les niveaux de fusion.
+	_put("x_roi_voleurs", 2)
+	_put("paladin", 3)
+	var exo := _hand("t_exo")
+	Game.cast(exo, all[0])
+	_expect(all[0].stars == 2, "Exosquelette donne toujours 1 seul niveau")
+	var said := [""]
+	var hear := func(t: String, _good: bool) -> void: said[0] += t + "\n"
+	Game.toast.connect(hear)
+	Game.cast(_hand("t_super"), all[1])
+	Game.toast.disconnect(hear)
+	_expect("Roi des Voleurs" in said[0] and "Paladin" in said[0] and "×3" in said[0], "un message dit pourquoi un sort est relancé")
+	# Métamorphose à la taverne
+	_fresh()
+	Game.shop.resize(5)
+	Game.shop[0] = CardInst.make("chope")
+	Game.shop[0].buff(7, 7)
+	var morph := _hand("s_metamorphose")
+	_expect(Game.shop[0] in Game.spell_targets(morph), "la Métamorphose vise les cartes à vendre")
+	Game.cast(morph, Game.shop[0])
+	_expect(Game.shop[0] != null and Cards.tier(Game.shop[0].id) == Cards.tier("chope") + 1 and not morph in Game.hand and Game.minions_on_board().is_empty(), "la carte à vendre change et reste à vendre")
+	_expect(Game.buy(Game.shop[0]) and Game.hand.size() == 1, "elle s'achète ensuite normalement")
+	# Boucher
+	_fresh()
+	var sim := CombatSim.new()
+	var butcher := _unit("boucher", 5, 1)
+	sim.run([butcher], [_unit("chope", 5, 900), _unit("chope", 5, 900), _unit("chope", 5, 900)], 1)
+	var shots := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shot")
+	_expect(shots.size() == 2 and shots[0]["d"] != shots[1]["d"], "le Boucher touche 2 ennemis différents à sa mort")
+	# Bonus entre deux combats
+	_expect(not Bonuses.LIST.has("gold_cap") and Bonuses.LIST.keys().all(func(id: String) -> bool: return not "or maximum" in Bonuses.info(id)[1]), "plus d'or maximum dans les bonus")
+	for e: String in Events.LIST:
+		_expect(Events.LIST[e]["options"].all(func(id: String) -> bool: return not "or maximum" in Bonuses.info(id)[1]), "ni dans la rencontre %s" % e)
+	# Zones des ennemis de campagne
+	var waves := 0
+	var with_area := 0
+	for d: String in Campaign.DIFFICULTIES:
+		for t in range(1, 21):
+			var foes := Campaign.team(t, d, 5)
+			var n := foes.filter(func(c: CardInst) -> bool: return c.area != "").size()
+			if t < Campaign.AREA_FROM:
+				_expect(n == 0, "pas de zone à la manche %d" % t)
+			else:
+				waves += 1
+				with_area += int(n > 0 or foes.any(func(c: CardInst) -> bool: return c.id in Campaign.AREA_OWN or c.id.begins_with("boss_")))
+	_expect(with_area >= waves * 0.9, "presque toutes les vagues ont une attaque de zone (%d sur %d)" % [with_area, waves])
+	var cut := _unit("chope", 10, 900)
+	cut.area = "fente"
+	cut.area_k = 0.5
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 1, 900), _unit("chope", 1, 900), _unit("chope", 1, 900)], [cut], 1)
+	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "wave" and e["a"] == cut.uid), "le Coup large touche les voisins")
+	var boom := _unit("chope", 10, 1)
+	boom.area = "explosion"
+	boom.area_k = 0.5
+	sim = CombatSim.new()
+	sim.run([_unit("chope", 1, 900), _unit("chope", 1, 900), _unit("chope", 1, 900)], [boom], 1)
+	_expect(sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shot" and e["a"] == boom.uid).size() == 2, "l'Explosion touche 2 serviteurs")
+
+
+func _hero(id: String, sets: Array = []) -> void:
+	Game.auto_aim = false
+	Game.new_run(id, "survie", "moyen", sets)
+	Game.gold = 100
+
+
+## Les pouvoirs corrigés par Max.
+func _heroes() -> void:
+	_hero("raph")
+	var base := CardInst.make("chope")
+	var a := _hand("chope")
+	Game.play_minion(a)
+	_expect(a.atk == base.atk + 2 and a.max_hp == base.max_hp + 2 and not Game.can_power(), "Raph : +2/+2 au tour 1, dès le premier serviteur posé")
+	Game.play_minion(_hand("ours"))
+	_expect(a.atk + Game.board[1].atk == base.atk + 2 + CardInst.make("ours").atk, "Raph n'agit qu'une fois par tour")
+	var sum := func() -> int: return Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
+	var before: int = sum.call()
+	Game._next_turn(true)
+	_expect(sum.call() == before + 3, "Raph : +3/+3 au tour 2, tout seul")
+	_hero("sultan")
+	Game.last_outcome = "win"
+	var normal := Game.max_gold()
+	Game._next_turn(false)
+	_expect(Game.gold == normal, "le Sultan n'a plus d'or en plus après une victoire")
+	_hero("gingerina")
+	_expect(Game.hand.size() == 1 and Game.hand[0].is_spell(), "Gingerina : un sort dès le tour 1")
+	Game._next_turn(true)
+	_expect(Game.hand.size() == 2 and Game.hand[1].is_spell(), "Gingerina : un sort à chaque tour")
+	_hero("leo")
+	for i in 5:
+		_expect(Game.hand.is_empty(), "Léo attend 5 ventes")
+		Game.sell(_hand("chat"))
+	_expect(Game.hand.size() == 1 and not Game.hand[0].is_spell() and Game.sold == 0, "Léo : un serviteur à la 5e vente")
+	_hero("kaito")
+	a = _put("chope", 0)
+	a.atk = 10
+	var sim := Game.fight([_unit("chope", 1, 500)] as Array[CardInst])
+	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == a.uid and e["atk"] == 20) and a.atk == 10, "Kaito double l'ATQ du premier serviteur pour le combat seulement")
+	_hero("sylva")
+	Game.turn = 4
+	a = _put("chope", 0)
+	Game.gold = 0
+	_expect(Game.use_power() and a.max_hp == base.max_hp + 4, "Sylva : gratuit, +4 PV au tour 4")
+	_hero("morgane")
+	Game.turn = 4
+	a = _put("chope", 0)
+	_expect(Game.use_power() and a.atk == base.atk + 4 and Game.gold == 99, "Morgane : +4 ATQ au tour 4 pour 1 or")
+	_hero("mira", ["humain"])
+	Game.level = 3
+	var kinds := {}
+	for i in 60:
+		Game.power_used = false
+		Game.gold = 10
+		Game.hand.clear()
+		Game.use_power()
+		kinds[Cards.genre(Game.hand[0].id)] = true
+		_expect(Cards.tier(Game.hand[0].id) == 3, "Mira : un serviteur du niveau de la taverne") if Cards.tier(Game.hand[0].id) != 3 else null
+	_expect(kinds.size() >= 5, "Mira pioche dans tous les sets %s" % [kinds.keys()])
+	_hero("djinn")
+	Game.turn = 3
+	Game.use_power()
+	_expect(Game.power_atk == 3 and Game.power_hp == 3, "Djinn : +3/+3 au tour 3")
+	Game._next_turn(true)
+	_expect(Game.power_atk == 0 and Game.power_hp == 0, "la Puissance du Djinn s'arrête à la fin du tour")
+	_hero("shen")
+	_put("chope", 0)
+	_put("ours", 1)
+	Game._next_turn(true)
+	_expect(Game.choices.size() == 1 and Game.choices[0]["options"].all(func(id: String) -> bool: return id in ["chope", "ours"]), "Shen : au tour 2, un choix parmi son plateau")
+	Game.choose("ours")
+	_expect(Game.hand.size() == 1 and Game.hand[0].id == "ours", "et la carte choisie arrive en main")
+	Game._next_turn(true)
+	_expect(Game.choices.is_empty(), "Shen : rien au tour 3")
+
+
+## Les synergies corrigées par Max, et le Caméléon.
+func _sets_v2() -> void:
+	# Humains
+	var doubled := 0
+	for i in 400:
+		_fresh(["humain"])
+		Game.rng.seed = i * 977
+		_put("martyr", 0)
+		_put("sniper", 1)
+		for k in 3:
+			_hand("chope")
+		Game._check_fusion()
+		doubled += int(Game.hand[0].stars == 3)
+	_expect(doubled > 60 and doubled < 140, "2 Humains : environ 25 %% des fusions doublées (%d sur 400)" % doubled)
+	var dodged := 0
+	var shot_all := 0
+	for i in 60:
+		var sim := CombatSim.new()
+		sim.synergies = {"humain": 3}
+		sim.run([_unit("chope", 3, 60)], [_unit("golem", 3, 60), _unit("golem", 3, 60)], i + 1)
+		dodged += int(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "say" and e["text"] == "Esquivé !"))
+		shot_all += int(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "wave"))
+	_expect(dodged > 40 and shot_all > 40, "Humains : esquives et tirs sur tous les ennemis (%d, %d sur 60)" % [dodged, shot_all])
+	# Nature
+	_fresh(["nature"])
+	_put("champi", 0)
+	_put("chamane", 1)
+	Game.add_forest(1, 1)
+	_expect(Game.forest_atk == 1, "2 Nature : la Forêt n'est pas doublée")
+	_put("n_fee", 2)
+	Game.add_forest(1, 1)
+	_expect(Game.forest_atk == 3, "3 Nature : les bonus de Forêt sont doublés")
+	_put("n_dryade", 3)
+	_put("chene", 4)
+	Game._start_of_turn()
+	Game._start_of_turn()
+	var roots := Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.trees, 0) as int
+	_expect(roots == 2, "5 Nature : un « À sa mort » d'Arbre de plus à chaque tour")
+	var tree := _unit("chope", 1, 1)
+	tree.trees = 2
+	_expect(CardInst.from_dict(tree.to_dict()).trees == 2, "ces effets sont sauvegardés")
+	var s2 := CombatSim.new()
+	s2.run([tree], [_unit("golem", 5, 500)], 1)
+	_expect(s2.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and (e["card"] as CardInst).id == "arbre").size() == 2, "il invoque 2 Arbres à sa mort")
+	_fresh()
+	for i in 4:
+		Game.play_minion(_hand("arbre"))
+	Game._check_fusion()
+	_expect(Game.minions_on_board().size() == 4 and Game.minions_on_board().all(func(c: CardInst) -> bool: return c.stars == 1), "quatre Arbres posés restent quatre Arbres")
+	# Caméléon
+	_fresh()
+	var head := _put("chat", 0)
+	head.stars = 4
+	var cham := _put("cameleon", 1)
+	cham.buff(5, 5)
+	var atk := cham.atk
+	var s3 := Game.fight([_unit("golem", 1, 900)] as Array[CardInst])
+	_expect(s3.events.any(func(e: Dictionary) -> bool: return e["t"] == "morph" and e["id"] == "chat" and e["stars"] == 4), "le Caméléon copie aussi le niveau de fusion")
+	_expect(cham.id == "cameleon" and cham.stars == 1 and cham.atk >= atk, "après le combat, il redevient Caméléon")
+
+
 ## Les règles venues de la liste corrigée du 19 décembre.
 func _new_rules() -> void:
 	_fresh(["nature", "mort"])
@@ -368,11 +627,18 @@ func _new_rules() -> void:
 	for i in 3:
 		Game._spell(CardInst.make("m_offrande"), a)
 	_expect(a.lives == 2, "Renaissance s'arrête à 2 charges")
+	var z := _put("chair", 1) if Cards.exists("chair") else _put("zombie3", 1)
+	var had := z.lives
+	for i in 3:
+		Game._spell(CardInst.make("m_offrande"), z)
+	_expect(z.lives == had + 3, "un Mort-vivant cumule les Renaissances sans limite")
+	a = z
 	Game._spell(CardInst.make("m_nuit"), a)
 	Game._level_up(a, 2)
-	_expect(a.lives == 5, "Nuit Éternelle enlève la limite et donne une charge par fusion")
+	_expect(a.lives == had + 6, "Nuit Éternelle donne une charge par fusion")
+	_expect(not Game.board[0] in Game.spell_targets(CardInst.make("m_nuit")) and a in Game.spell_targets(CardInst.make("m_nuit")), "Nuit Éternelle ne vise que les Morts-vivants")
 	var back := CardInst.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
-	_expect(back.lives == 5 and back.eternal, "les charges sont sauvegardées")
+	_expect(back.lives == had + 6 and back.eternal, "les charges sont sauvegardées")
 	_expect(CardInst.from_dict({"id": "chat", "reborn": true, "shield": true}).lives == 1, "les anciennes sauvegardes se lisent")
 	sim = CombatSim.new()
 	var many := _unit("chope", 1, 1)
@@ -495,14 +761,15 @@ func _new_rules() -> void:
 	_fresh()
 	_put("gobelin", 0).max_hp = 9999
 	_put("chope", 1).buff(500, 9999)
-	Game.tally["foes"] = 19
+	Game.tally["foes"] = 500
+	Game.board[0].memo = 19
 	Game.fight([_unit("zombie3", 1, 1)] as Array[CardInst])
-	_expect(Game.gold_bonus == 1, "Gobelin : +1 or maximum au 20e ennemi mort")
+	_expect(Game.gold_bonus == 1, "Gobelin : +1 or maximum au 20e ennemi mort depuis qu'il est posé")
 	_fresh()
-	_put("main", 0)
+	_put("main", 0).stars = 10
 	Game.tally["mains"] = 9
 	Game.fight([_unit("chope", 50, 500)] as Array[CardInst])
-	_expect(Game.gold_bonus == 2, "Main Maudite : +2 or maximum à la 10e mort")
+	_expect(Game.gold_bonus == 1, "Main Maudite : +1 or maximum à la 10e mort, même fusionnée")
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
@@ -514,7 +781,7 @@ func _new_rules() -> void:
 	_expect(Game.progress(CardInst.make("chope")) == Vector2i.ZERO, "pas de compteur sur les autres cartes")
 	var gob := _put("gobelin", 0)
 	gob.buff(50, 9999)
-	Game.tally["foes"] = 18
+	gob.memo = 18
 	sim = Game.fight([_unit("chope", 1, 1), _unit("chope", 1, 1), _unit("chope", 1, 1)] as Array[CardInst])
 	var steps := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "count" and e["u"] == gob.uid).map(func(e: Dictionary) -> int: return e["n"].x)
 	_expect(steps == [18, 19, 0, 1] and Game.progress(gob) == Vector2i(1, 20), "le compteur avance pendant le combat et repart à 0 %s" % [steps])
@@ -760,7 +1027,7 @@ func _synergy_fuzz() -> void:
 			syn[s] = rng.randi() % 4
 		var sim := CombatSim.new()
 		sim.synergies = syn
-		sim.discipline = rng.randi() % 50
+		sim.blade = n % 2 == 0
 		sim.plague = rng.randi() % 5
 		sim.chief = n % 2 == 0
 		sim.rite = n % 2
@@ -769,6 +1036,7 @@ func _synergy_fuzz() -> void:
 		sim.mirror = n % 3
 		for c: CardInst in mine:
 			c.wolves = rng.randi() % 2
+			c.trees = rng.randi() % 3
 			c.lives = rng.randi() % 3
 			c.shields = rng.randi() % 4
 		sim.jungle = n % 3

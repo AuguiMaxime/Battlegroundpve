@@ -172,6 +172,8 @@ func _choose() -> void:
 ## Combien de cette carte on possède déjà, et son meilleur niveau.
 func _copies(id: String) -> int:
 	var n := 0
+	if not Cards.can_fuse(id):
+		return 0
 	for c: CardInst in Game.minions_on_board() + Game.hand:
 		if c.id == id:
 			n += c.stars

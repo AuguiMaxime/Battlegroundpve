@@ -6,7 +6,6 @@ extends RefCounted
 const ROUNDS := [6, 12]
 
 const LIST := {
-	"gold_cap": ["Coffre au Trésor", "+3 or maximum, pour toute la partie.", "coin", 1],
 	"spell_atk": ["Grimoire Offensif", "Vos sorts de bonus donnent +2 ATQ de plus.", "sword", 1],
 	"spell_hp": ["Grimoire Défensif", "Vos sorts de bonus donnent +2 PV de plus.", "heart", 1],
 	"all_atk": ["Cri de Guerre Général", "Tous vos serviteurs gagnent +4 ATQ.", "sword", 2],
@@ -14,6 +13,11 @@ const LIST := {
 	"tavern_up": ["Taverne Accélérée", "+1 niveau de taverne, gratuitement.", "up", 2],
 	"sell": ["Receleur Légendaire", "+1 or à chaque vente.", "coin", 2],
 	"gift": ["Don des Dieux", "3 serviteurs au hasard dans votre main.", "star", 3],
+}
+
+## Anciens bonus, gardés pour afficher les parties déjà commencées.
+const RETIRED := {
+	"gold_cap": ["Coffre au Trésor", "+3 or maximum, pour toute la partie.", "coin", 1],
 }
 
 const WISHES := {
@@ -27,4 +31,6 @@ const WISHES := {
 static func info(id: String) -> Array:
 	if Events.OPTIONS.has(id):
 		return Events.OPTIONS[id]
+	if RETIRED.has(id):
+		return RETIRED[id]
 	return LIST[id] if LIST.has(id) else WISHES[id]
