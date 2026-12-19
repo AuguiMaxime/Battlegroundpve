@@ -1344,8 +1344,16 @@ func _bosses() -> void:
 	sim = CombatSim.new()
 	sim.run([_unit("chope", 1, 5000)], [bot, angel], 1)
 	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "shield_up" and e["u"] == bot.uid), "le Chef de la Forge donne des Boucliers")
+	# Un seul serviteur, n'importe lequel, suffit à ne pas perdre les 3 premières manches.
+	for id: String in Cards.minions(1, 3).filter(func(i: String) -> bool: return Cards.row(i)[1] > 0):
+		for turn in [1, 2, 3]:
+			for s in 4:
+				for foes: Array[CardInst] in [Campaign.team(turn, "cauchemar", s), Marathon.team(turn, s)]:
+					var duel := CombatSim.new()
+					if duel.run([CardInst.make(id)], foes, s + 1) == "lose":
+						_expect(false, "%s seul ne perd pas la manche %d" % [id, turn])
 	var sizes := [Campaign.size(1, "facile"), Campaign.size(20, "facile"), Campaign.size(1, "titan"), Campaign.size(20, "titan")]
-	_expect(sizes == [1, 6, 1, 13] and Campaign.size(3, "titan") == 2 and Campaign.size(4, "titan") == 3, "à égalité les 3 premières manches, puis les vagues grossissent avec la difficulté")
+	_expect(sizes == [1, 6, 1, 13] and Campaign.size(3, "titan") == 1 and Campaign.size(4, "titan") == 3, "un seul ennemi les 3 premières manches, puis les vagues grossissent avec la difficulté")
 	var powers: Array = Campaign.DIFFICULTIES.keys().map(func(d: String) -> float: return Campaign.budget(20, d))
 	_expect(powers.size() == 5 and range(1, 5).all(func(i: int) -> bool: return powers[i] > powers[i - 1]), "chaque difficulté est plus forte que la précédente, jusqu'au Cauchemar")
 	_expect(Campaign.size(20, "cauchemar") == CombatSim.MAX_UNITS and Campaign.DIFFICULTIES.keys().all(func(d: String) -> bool: return Campaign.AREA.has(d)), "le Cauchemar finit avec une ligne pleine")

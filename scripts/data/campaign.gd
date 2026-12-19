@@ -163,7 +163,7 @@ static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 ## Nombre d'ennemis : peu au début, une armée à la fin.
 static func size(turn: int, difficulty: String) -> int:
 	if turn <= EVEN:
-		return EVEN_SIZE[maxi(turn, 1) - 1]
+		return 1
 	var s: Array = DIFFICULTIES[difficulty]["size"]
 	return clampi(roundi(lerpf(s[0], s[1], _ramp(turn, 0.3))), 1, CombatSim.MAX_UNITS)
 
@@ -173,23 +173,28 @@ static func budget(turn: int, difficulty: String) -> float:
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
 	if turn <= EVEN:
-		return PLAYER[t] * minf(0.9, d["early"])
-	# Un répit en plus juste après les manches à égalité, qui s'efface jusqu'à la manche 10.
+		return 2.0
+	# Un répit en plus juste après les premières manches, qui s'efface jusqu'à la manche 10.
 	var ease := lerpf(0.75, 1.0, clampf((turn - EVEN - 1) / float(SETUP - EVEN - 1), 0.0, 1.0))
 	return PLAYER[t] * ease * lerpf(d["early"], d["power"], _ramp(turn, 0.08))
 
 
-## Les premières manches sont à égalité avec le joueur, qui n'a qu'une ou deux cartes : autant
-## d'ennemis que lui et les mêmes stats. La difficulté monte seulement ensuite.
+## Les premières manches ne peuvent pas être perdues : un seul ennemi 1/1 sans effet, qui tombe au
+## premier échange contre n'importe quel serviteur qui a de l'ATQ. La difficulté monte seulement ensuite.
 const EVEN := 3
-const EVEN_SIZE := [1, 1, 2]
+const EASY := ["zombie3", "squelette", "spectre"]
+
+
+static func easy_team(turn: int) -> Array[CardInst]:
+	var out: Array[CardInst] = [Waves._enemy(EASY[clampi(turn, 1, EVEN) - 1], 1, 1)]
+	return out
 
 
 ## Le joueur a jusqu'au deuxième boss pour monter son jeu. Ensuite, la pente est raide.
 const SETUP := 10
 
 
-## Avancée de 0 (dernière manche à égalité) à 1 (Satan), qui vaut seulement `calm` à la fin de la
+## Avancée de 0 (dernière manche sans danger) à 1 (Satan), qui vaut seulement `calm` à la fin de la
 ## préparation.
 static func _ramp(turn: int, calm: float) -> float:
 	if turn <= SETUP:
@@ -222,6 +227,8 @@ static func _unit(id: String, share: float, atk_part: float, tough := 1.0) -> Ca
 
 
 static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardInst]:
+	if turn <= EVEN:
+		return easy_team(turn)
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]

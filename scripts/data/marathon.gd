@@ -63,6 +63,8 @@ static func mutation_text(id: String, rank: int) -> String:
 
 ## Même équipe pour une même étape et une même graine : l'aperçu montre le vrai combat.
 static func team(step: int, seed_value: int, boost := 1.0) -> Array[CardInst]:
+	if step <= Campaign.EVEN:
+		return Campaign.easy_team(step)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([step, seed_value, "marathon"])
 	var pool: Array = []
