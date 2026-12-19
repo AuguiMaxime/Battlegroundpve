@@ -12,9 +12,10 @@ func _has(id: String) -> bool:
 func _init() -> void:
 	var hints := _hints()
 	var t := "IMAGES MANQUANTES DE MINI BATTLEGROUND\n\n"
-	t += "Format : 400 x 600 pixels (portrait), en .webp ou .png. Nommez le fichier avec le code de la carte,\n"
+	t += "Format : 400 x 600 pixels (portrait), en .webp. Nommez le fichier avec le code de la carte,\n"
 	t += "par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend tout seul.\n"
-	t += "En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).\n"
+	t += "Pour des images .png, envoyez-les à Claude, qui les convertira.\n"
+	t += "En attendant, ces cartes empruntent l'image de Reroll I (le gobelin), sauf mention contraire.\n"
 	var groups := [["SERVITEURS", Cards.MINIONS.keys()], ["CARTES SPÉCIALES", Cards.SPECIALS.keys()], ["SORTS", Cards.SPELLS.keys()], ["INVOCATIONS", Cards.TOKENS.keys()]]
 	var total := 0
 	for g: Array in groups:
@@ -33,6 +34,8 @@ func _init() -> void:
 				var line := "- %s (code : %s)" % [Cards.card_name(id), id]
 				if hints.has(id) or hints.has(Cards.card_name(id)):
 					line += " : %s" % hints.get(id, hints.get(Cards.card_name(id)))
+				if Cards.ART_ALIAS.has(id) and _has(Cards.ART_ALIAS[id]):
+					line += " (utilise l'image de %s)" % Cards.card_name(Cards.ART_ALIAS[id])
 				t += line + "\n"
 	t += "\n\nBOSS QUI EMPRUNTENT UNE IMAGE (%d)\n" % Bosses.LIST.keys().filter(func(id: String) -> bool: return not _has(id)).size()
 	t += "Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.\n\n"
@@ -54,7 +57,13 @@ func _init() -> void:
 
 ## Idées d'illustration notées dans l'ancienne proposition de cartes.txt (« Image : ... »).
 func _hints() -> Dictionary:
-	var out := {}
+	# Cartes ajoutées depuis cette proposition.
+	var out := {
+		"k_condensateur": "un robot bobine qui envoie des éclairs bleus autour de lui",
+		"k_generateur": "un gros générateur sur pattes entouré d'un bouclier d'énergie doré",
+		"x_sacrificateur": "un prêtre encapuchonné avec un poignard de cérémonie",
+		"s_maitres": "Brann, Titus et l'Horloger côte à côte dans une lumière dorée",
+	}
 	var path := "res://tools/image_hints.txt"
 	if not FileAccess.file_exists(path):
 		return out

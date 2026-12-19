@@ -1,11 +1,12 @@
 ﻿IMAGES MANQUANTES DE MINI BATTLEGROUND
 
-Format : 400 x 600 pixels (portrait), en .webp ou .png. Nommez le fichier avec le code de la carte,
+Format : 400 x 600 pixels (portrait), en .webp. Nommez le fichier avec le code de la carte,
 par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend tout seul.
-En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
+Pour des images .png, envoyez-les à Claude, qui les convertira.
+En attendant, ces cartes empruntent l'image de Reroll I (le gobelin), sauf mention contraire.
 
 
-SERVITEURS SANS IMAGE (65)
+SERVITEURS SANS IMAGE (67)
 
 Humains
 - Sergent Recruteur (code : h_sergent)
@@ -26,6 +27,8 @@ Mécas
 - Usine (code : k_usine) : une petite usine vivante avec des bras mécaniques
 - Grue (code : k_grue)
 - Soudeur (code : k_soudeur)
+- Condensateur (code : k_condensateur) : un robot bobine qui envoie des éclairs bleus autour de lui (utilise l'image de Blindage)
+- Générateur (code : k_generateur) : un gros générateur sur pattes entouré d'un bouclier d'énergie doré (utilise l'image de Drone Réparateur)
 - Turbine (code : k_turbine)
 - Tank (code : k_tank)
 - Réacteur Vivant (code : k_reacteur)
@@ -63,8 +66,8 @@ Neutres
 - Veilleur (code : x_veilleur)
 - Tavernier (code : x_tavernier)
 - Horloger (code : x_horloger)
-- Sacrificateur (code : x_sacrificateur) : un prêtre encapuchonné qui tient une dague rituelle
 - Prêtresse (code : x_pretresse) : une prêtresse en robe blanche entourée de lumière
+- Sacrificateur (code : x_sacrificateur) : un prêtre encapuchonné avec un poignard de cérémonie
 - Grand Maître (code : x_grand_maitre) : un maître d'arts martiaux à longue barbe
 - Urne Funéraire (code : x_urne)
 - Investisseur (code : x_investisseur)
@@ -90,18 +93,18 @@ Neutres
 CARTES SPÉCIALES SANS IMAGE (10)
 
 Morts-vivants
-- Roi des Pestes (code : sp_peste)
+- Roi des Pestes (code : sp_peste) (utilise l'image de La Faucheuse)
 
 Neutres
-- Roi Midas (code : sp_midas)
-- Bourreau Arcanique (code : sp_bourreau)
-- Ravisseur d'Âmes (code : sp_ravisseur)
-- Maître du Jeu (code : sp_maitre)
-- Scribe des Morts (code : sp_scribe)
-- Doppelgänger (code : sp_double)
-- Écho d'Outre-Tombe (code : sp_echo)
-- Grand Sacrifié (code : sp_martyr)
-- Merlin (code : sp_merlin)
+- Roi Midas (code : sp_midas) (utilise l'image de Gobelin)
+- Bourreau Arcanique (code : sp_bourreau) (utilise l'image de Le Boucher)
+- Ravisseur d'Âmes (code : sp_ravisseur) (utilise l'image de )
+- Maître du Jeu (code : sp_maitre) (utilise l'image de Photocopieuse)
+- Scribe des Morts (code : sp_scribe) (utilise l'image de Nécromancien)
+- Doppelgänger (code : sp_double) (utilise l'image de Caméléon)
+- Écho d'Outre-Tombe (code : sp_echo) (utilise l'image de Liche)
+- Grand Sacrifié (code : sp_martyr) (utilise l'image de Martyr)
+- Merlin (code : sp_merlin) (utilise l'image de Poséidon)
 
 
 SORTS SANS IMAGE (52)
@@ -169,14 +172,14 @@ Sorciers
 Neutres
 - Cible (code : x_provoc)
 - Ordre de Tir (code : x_ordre)
+- Appel des Maîtres (code : s_maitres) : Brann, Titus et l'Horloger côte à côte dans une lumière dorée (utilise l'image de Brann)
 - Spéciale (code : s_speciale)
-- Appel des Maîtres (code : s_maitres) : Brann, Titus et l'Horloger côte à côte (emprunte l'image de Brann en attendant)
 
 
 INVOCATIONS SANS IMAGE (5)
 
 Bêtes
-- Loup (code : b_loup)
+- Loup (code : b_loup) (utilise l'image de Loup-Garou)
 - Louveteau (code : b_louveteau)
 - Serpent (code : b_serpenteau)
 
