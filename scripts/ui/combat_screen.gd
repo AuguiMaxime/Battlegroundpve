@@ -753,6 +753,7 @@ func _finish() -> void:
 	_speed = 1.0
 	var outcome := Game.last_outcome
 	var hp_before := Game.hp
+	var spared := outcome == "lose" and Game.mode != "tuto" and Game.defeat_cost() == 0
 	var next := Game.end_combat()
 	var mid := size * 0.5
 	var top := Fx.new()
@@ -778,7 +779,7 @@ func _finish() -> void:
 	if Game.hp < hp_before:
 		hold = 1.7
 		_break_heart(top, hp_before)
-	top.banner(text, "", color, hold)
+	top.banner(text, "Aucun cœur perdu pendant les 3 premières manches" if spared else "", color, hold)
 	await get_tree().create_timer(hold + 0.55).timeout
 	if not is_inside_tree():
 		return

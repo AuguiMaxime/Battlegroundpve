@@ -41,6 +41,8 @@ static func wave_name(turn: int) -> String:
 
 
 static func team(turn: int, seed_value := 0) -> Array[CardInst]:
+	if turn <= Campaign.EVEN:
+		return Campaign.easy_team(turn)
 	var out: Array[CardInst] = []
 	var t := clampi(turn, 1, FINAL_TURN)
 	# Les fusions font grandir vos cartes de plus en plus vite : les ennemis suivent en fin de partie.

@@ -163,7 +163,7 @@ static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 ## Nombre d'ennemis : peu au début, une armée à la fin.
 static func size(turn: int, difficulty: String) -> int:
 	if turn <= EVEN:
-		return 1
+		return EASY[maxi(turn, 1) - 1].size()
 	var s: Array = DIFFICULTIES[difficulty]["size"]
 	return clampi(roundi(lerpf(s[0], s[1], _ramp(turn, 0.3))), 1, CombatSim.MAX_UNITS)
 
@@ -173,20 +173,22 @@ static func budget(turn: int, difficulty: String) -> float:
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
 	if turn <= EVEN:
-		return 2.0
+		return 2.0 * size(turn, difficulty)
 	# Un répit en plus juste après les premières manches, qui s'efface jusqu'à la manche 10.
 	var ease := lerpf(0.75, 1.0, clampf((turn - EVEN - 1) / float(SETUP - EVEN - 1), 0.0, 1.0))
 	return PLAYER[t] * ease * lerpf(d["early"], d["power"], _ramp(turn, 0.08))
 
 
-## Les premières manches ne peuvent pas être perdues : un seul ennemi 1/1 sans effet, qui tombe au
-## premier échange contre n'importe quel serviteur qui a de l'ATQ. La difficulté monte seulement ensuite.
+## Premières manches, dans tous les modes : des ennemis 1/1 sans effet, assez nombreux pour tuer
+## deux « À sa mort » (1 PV). Une défaite n'y coûte pas de cœur (voir Game.defeat_cost).
 const EVEN := 3
-const EASY := ["zombie3", "squelette", "spectre"]
+const EASY := [["zombie3", "zombie3"], ["squelette", "squelette"], ["squelette", "spectre", "zombie3"]]
 
 
 static func easy_team(turn: int) -> Array[CardInst]:
-	var out: Array[CardInst] = [Waves._enemy(EASY[clampi(turn, 1, EVEN) - 1], 1, 1)]
+	var out: Array[CardInst] = []
+	for id: String in EASY[clampi(turn, 1, EVEN) - 1]:
+		out.append(Waves._enemy(id, 1, 1))
 	return out
 
 

@@ -2135,7 +2135,10 @@ func _next_turn(advance: bool) -> void:
 
 
 ## Cœurs perdus par défaite. Au Marathon, les défaites coûtent plus cher en avançant.
+## Les premières manches ne coûtent rien : on n'y a qu'une ou deux cartes.
 func defeat_cost() -> int:
+	if turn <= Campaign.EVEN:
+		return 0
 	return Marathon.defeat_cost(turn) if mode == "marathon" else 1
 
 
