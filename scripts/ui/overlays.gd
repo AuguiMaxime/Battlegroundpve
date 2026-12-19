@@ -83,6 +83,8 @@ static func _text(card: CardInst, evolutions := true) -> String:
 		has.append("Renaissance au prochain combat")
 	if card.wolves > 0:
 		has.append("« À sa mort : invoque %d Loup%s »" % [card.wolves, "s" if card.wolves > 1 else ""])
+	if card.recruits > 0:
+		has.append("« À sa mort : invoque %d serviteur%s de niveau 1 »" % [card.recruits, "s" if card.recruits > 1 else ""])
 	if card.trees > 0:
 		has.append("« À sa mort : invoque %d Arbre%s »" % [card.trees, "s" if card.trees > 1 else ""])
 	if not has.is_empty():
@@ -249,30 +251,33 @@ static func choice() -> void:
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
 	if c["kind"] == "discover":
+		# Trois cartes tiennent côte à côte si elles sont plus étroites.
+		var slim: bool = c["options"].size() > 2
+		var text_w := 210.0 if slim else 292.0
 		for id: String in c["options"]:
 			var b := Button.new()
 			# La carte à gauche, sa description complète à droite : on lit avant de choisir.
-			b.custom_minimum_size = Vector2(600, 400)
+			b.custom_minimum_size = Vector2(400 if slim else 600, 400)
 			for st: String in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(st, UiKit.skin("panel", 40, 14, Color.WHITE * {"normal": 1.0, "hover": 1.25, "pressed": 0.8}[st]))
 			var inst := CardInst.make(id)
-			var card := CardView.make(inst, 220)
-			card.position = Vector2(32, 35)
+			var card := CardView.make(inst, 130 if slim else 220)
+			card.position = Vector2(22, 100) if slim else Vector2(32, 35)
 			b.add_child(card)
 			var words := VBoxContainer.new()
 			words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			words.alignment = BoxContainer.ALIGNMENT_CENTER
 			words.add_theme_constant_override("separation", 8)
-			words.position = Vector2(274, 26)
-			words.size = Vector2(292, 348)
+			words.position = Vector2(168 if slim else 274, 26)
+			words.size = Vector2(text_w, 348)
 			b.add_child(words)
 			words.add_child(UiKit.label(inst.title(), 25, UiKit.GOLD, true))
 			var genre := Sets.of(id)
 			words.add_child(UiKit.label(Sets.LIST[genre]["name"] if genre != "" else "Neutre", 16, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
-			words.add_child(UiKit.paragraph(_text(inst, false), 292, 18))
-			_evolutions(words, inst, 292, 14)
+			words.add_child(UiKit.paragraph(_text(inst, false), text_w, 18))
+			_evolutions(words, inst, text_w, 14)
 			for t: String in Cards.tags(id):
-				words.add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 292, 14, UiKit.MUTED))
+				words.add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], text_w, 14, UiKit.MUTED))
 			b.pressed.connect(func() -> void:
 				if dim.has_meta("closing"):
 					return
@@ -287,11 +292,12 @@ static func choice() -> void:
 			tw.tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		return
 	for id: String in c["options"]:
-		var info := Bonuses.info(id).duplicate()
-		info[1] = (info[1] as String).replace("beaucoup d'ATQ et de PV", "+%d/+%d" % [Game.event_bonus(), Game.event_bonus()])
+		var info := Bonuses.info(id)
 		var tint: Color = [UiKit.NEON, UiKit.ICE, UiKit.GOLD][info[3] - 1]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(250, 290)
+		# Trois choix au plus : des panneaux larges, pour les textes plus longs des rencontres.
+		var wide := 340.0 if c["options"].size() <= 3 else 264.0
+		b.custom_minimum_size = Vector2(wide, 330)
 		for st: String in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(st, UiKit.skin("panel", 40, 14, Color.WHITE.lerp(tint, 0.25) * (1.25 if st == "normal" else 1.7)))
 		var inner := VBoxContainer.new()
@@ -304,7 +310,7 @@ static func choice() -> void:
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inner.add_child(icon)
 		for line: Array in [[info[0], 21, tint.lightened(0.35)], [info[1], 17, UiKit.TEXT]]:
-			var l := UiKit.paragraph(line[0], 196, line[1], line[2])
+			var l := UiKit.paragraph(line[0], wide - 54.0, line[1], line[2])
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			inner.add_child(l)
 		b.pressed.connect(func() -> void:

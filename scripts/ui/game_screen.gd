@@ -514,7 +514,9 @@ func _update_hint() -> void:
 		_hint.add_theme_color_override("font_color", Color("e0a8ff"))
 		return
 	_hint.add_theme_color_override("font_color", UiKit.TEXT)
-	if Game.minions_on_board().is_empty():
+	if Game.blocked:
+		_hint.text = "Vous ne pouvez rien jouer ce tour-ci : lancez le combat"
+	elif Game.minions_on_board().is_empty():
 		_hint.text = "Posez un serviteur sur le plateau pour combattre" if not Game.hand.is_empty() else "Touchez une carte de l'étal pour l'acheter"
 	else:
 		_hint.text = ""

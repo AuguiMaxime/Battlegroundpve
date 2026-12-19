@@ -173,23 +173,23 @@ Proposés aux manches 6 et 12 de la campagne, et toutes les 5 étapes du Maratho
 
 Nom : Grimoire Offensif
 Code : spell_atk
-Effet : La Puissance gagne +2 ATQ : tous vos bonus de stats donnent 2 ATQ de plus.
+Effet : La Puissance gagne +2 ATQ maintenant, puis à chaque tour.
 
 Nom : Grimoire Défensif
 Code : spell_hp
-Effet : La Puissance gagne +2 PV : tous vos bonus de stats donnent 2 PV de plus.
+Effet : La Puissance gagne +2 PV maintenant, puis à chaque tour.
 
 Nom : Cri de Guerre Général
 Code : all_atk
-Effet : Tous vos serviteurs gagnent +4 ATQ.
+Effet : À chaque tour, le premier effet « Une fois posé » se déclenche une fois de plus.
 
 Nom : Fortification Générale
 Code : all_hp
-Effet : Tous vos serviteurs gagnent +6 PV.
+Effet : À chaque tour, l'effet « Fin du tour » d'un de vos serviteurs au hasard se déclenche une fois de plus.
 
 Nom : Taverne Accélérée
 Code : tavern_up
-Effet : Votre taverne gagne 1 niveau, gratuitement.
+Effet : Améliorer la taverne coûte 3 or de moins à chaque tour qui passe, au lieu de 1.
 
 Nom : Receleur Légendaire
 Code : sell
@@ -197,7 +197,7 @@ Effet : Chaque vente rapporte 1 or de plus, pour toute la partie.
 
 Nom : Don des Dieux
 Code : gift
-Effet : Ajoute à votre main 3 serviteurs au hasard, de votre niveau de taverne ou moins.
+Effet : Ajoute à votre main 3 copies neuves de serviteurs que vous possédez déjà, au hasard.
 
 
 ============================================================
@@ -209,43 +209,43 @@ En campagne, après les manches 3, 7, 9, 12, 14 et 18. Chaque rencontre propose 
 
 Nom : Acheter une créature
 Code : ev_card
-Effet : Payez 3 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.
+Effet : Payez 1 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.
 
 Nom : Acheter des parchemins
 Code : ev_spells
-Effet : Payez 2 or : recevez 2 sorts au hasard.
+Effet : Payez 1 or : recevez 2 sorts au hasard.
 
 Nom : Passer son chemin
 Code : ev_barrel
-Effet : Gagnez 2 or.
+Effet : Gagnez 5 or.
 
 --- Rencontre : L'autel oublié ---
 
 Nom : Donner son sang
 Code : ev_blood
-Effet : Perdez 1 cœur : tous vos serviteurs gagnent beaucoup d'ATQ et de PV.
+Effet : Vous ne pouvez rien jouer ce tour-ci. Au prochain tour, tous vos serviteurs se changent en serviteurs de niveau 5 au hasard, en gardant leurs bonus.
 
 Nom : Prier
 Code : ev_pray
-Effet : La Puissance gagne +1/+1 : tous vos bonus de stats donnent +1/+1 de plus.
+Effet : La Puissance gagne +5/+5 : tous vos bonus de stats donnent +5/+5 de plus.
 
 Nom : Passer son chemin
-Code : ev_barrel
-Effet : Gagnez 2 or.
+Code : ev_wait
+Effet : Gagnez 20 or dans 4 tours.
 
 --- Rencontre : Le coffre abandonné ---
 
 Nom : Tout ouvrir
 Code : ev_chest
-Effet : 50 % de chances de gagner 8 or. Sinon, rien.
+Effet : Pendant 5 combats, chaque ennemi tué a 50 % de chances de vous rapporter 1 or.
 
 Nom : Prendre la bourse
 Code : ev_bag
-Effet : Gagnez 4 or.
+Effet : Pendant 3 tours, recevez au début du tour une copie neuve d'un de vos serviteurs au hasard.
 
 Nom : Fouiller dessous
 Code : ev_relic
-Effet : Recevez un serviteur au hasard du niveau de votre taverne.
+Effet : Pendant 4 tours, recevez au début du tour un serviteur au hasard du niveau de votre taverne.
 
 --- Rencontre : Le campement ---
 
@@ -255,25 +255,25 @@ Effet : Récupérez 1 cœur.
 
 Nom : S'entraîner
 Code : ev_train
-Effet : Tous vos serviteurs gagnent +2/+3.
+Effet : À chaque combat, l'effet « À sa mort » d'un de vos serviteurs au hasard se déclenche une fois de plus.
 
 Nom : Réparer l'armure
 Code : ev_forge
-Effet : Votre serviteur le plus fort reçoit un Bouclier.
+Effet : Maintenant, puis tous les 2 tours : un de vos serviteurs au hasard gagne « À sa mort : invoque un serviteur de niveau 1 ». Cet effet se cumule.
 
 --- Rencontre : Le carrefour étrange ---
 
 Nom : Parier
 Code : ev_bet
-Effet : 50 % de chances que votre serviteur le plus fort double ses PV. Sinon, il en perd un tiers.
+Effet : Recevez 1 carte spéciale au hasard.
 
 Nom : Suivre le reflet
 Code : ev_twin
-Effet : Recevez une copie neuve d'un de vos serviteurs au hasard.
+Effet : 50 % de chances de recevoir 2 cartes spéciales au hasard. Sinon, rien.
 
 Nom : Suivre la route
 Code : ev_safe
-Effet : Gagnez 3 or.
+Effet : Recevez 2 cartes spéciales au hasard dans 2 tours.
 
 
 ============================================================
@@ -282,15 +282,15 @@ SOUHAITS DU GÉNIE (4)
 
 Nom : Richesse
 Code : w_gold
-Effet : Gagnez 6 or tout de suite.
+Effet : Gagnez 10 or tout de suite.
 
 Nom : Prospérité
 Code : w_cap
-Effet : Recevez 2 or de plus à chaque tour, pour toute la partie.
+Effet : Recevez 1 or de plus à chaque tour, pour toute la partie.
 
 Nom : Puissance
 Code : w_buff
-Effet : Tous vos serviteurs gagnent +3/+3.
+Effet : À la fin de chaque tour, tous vos serviteurs gagnent +1/+1.
 
 Nom : Destin
 Code : w_card
@@ -303,9 +303,9 @@ SET : HUMAINS (23 cartes, 9 sorts)
 Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Chaque niveau de fusion donne +10 % d'ATQ et de PV à un Humain, et les niveaux 5 et 10 lui donnent chacun une compétence de plus (une évolution), avec +50 % d'ATQ et de PV.
 
 Synergie « Discipline » : De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.
-- 2 Humains sur le plateau : Chaque fusion a 25 % de chances de donner 1 niveau de plus.
-- 4 Humains sur le plateau : En plus : vos Humains ont 25 % de chances d'esquiver chaque coup.
-- 6 Humains sur le plateau : En plus : quand un de vos Humains attaque, il a 25 % de chances de toucher tous les ennemis.
+- 1 Humains sur le plateau : Chaque fusion a 25 % de chances de donner 1 niveau de plus.
+- 3 Humains sur le plateau : En plus : vos Humains ont 25 % de chances d'esquiver chaque coup.
+- 5 Humains sur le plateau : En plus : quand un de vos Humains attaque, il a 25 % de chances d'infliger aussi 50 % de son ATQ à un ennemi voisin de sa cible.
 
 Nom : Sniper
 Code : sniper
@@ -2241,7 +2241,7 @@ Effet : La Puissance gagne +2/+2.
 
 
 ============================================================
-CARTES NEUTRES (50 cartes, 20 sorts)
+CARTES NEUTRES (50 cartes, 21 sorts)
 ============================================================
 Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
@@ -2887,6 +2887,14 @@ Niveau : 6
 Coût : 10
 Cible : aucune
 Effet : +3 or maximum.
+
+Nom : Appel des Maîtres
+Code : s_maitres
+Set : Neutre
+Niveau : 6
+Coût : 4
+Cible : aucune
+Effet : Découvrez Brann, Titus ou l'Horloger.
 
 Nom : Fusion
 Code : s_fusion

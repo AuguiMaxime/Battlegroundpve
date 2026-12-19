@@ -350,6 +350,7 @@ const SPELLS := {
 	"s_metamorphose": ["Métamorphose", 4, 2, "any", "Change un serviteur, posé ou à vendre, en un serviteur au hasard du niveau au-dessus (niveau 8 au maximum). Il garde ses bonus.", ""],
 	"s_resurrection": ["Résurrection", 5, 4, "any", "Donne Renaissance à un serviteur, pour toute la partie.", ""],
 	"s_imprimante": ["Imprimante", 5, 4, "any", "Ajoute à votre main une copie neuve d'un de vos serviteurs.", ""],
+	"s_maitres": ["Appel des Maîtres", 6, 4, "", "Découvrez Brann, Titus ou l'Horloger.", ""],
 	"s_fusion": ["Fusion", 6, 3, "any", "Donne 1 niveau de fusion à un serviteur.", ""],
 	"s_sabbat": ["Sabbat", 7, 0, "", "Remplace les cartes à vendre par 7 sorts à 1 or.", ""],
 	"s_speciale": ["Spéciale", 7, 5, "", "Ajoute 1 carte spéciale au hasard à votre main.", ""],
@@ -381,7 +382,7 @@ const MAKERS := ["h_recruteur", "n_druide_lune", "b_hyene", "n_fee", "m_fossoyeu
 	"w_appel", "h_renforts", "b_ruee", "n_bourgeon", "k_ligne", "w_portail", "s_imprimante",
 	"t_clonage", "s_sabbat", "m_rat", "m_croque", "m_goule", "b_berger", "b_chef", "k_turbine",
 	"aigle", "x_mineur", "k_reacteur", "heraut", "x_mecene", "x_aubergiste", "m_faucheuse", "b_os",
-	"k_huile", "k_reacteur_s", "m_fosse", "s_speciale"]
+	"k_huile", "k_reacteur_s", "m_fosse", "s_speciale", "s_maitres"]
 
 
 static func is_spell(id: String) -> bool:
@@ -453,7 +454,7 @@ static var _art := {}
 ## Cartes qui empruntent l'image d'une autre.
 const ART_ALIAS := {"b_loup": "loup_garou", "sp_midas": "gobelin", "sp_bourreau": "boucher", "sp_ravisseur": "mort",
 	"sp_maitre": "photocopieuse", "sp_scribe": "necromancien", "sp_double": "cameleon", "sp_echo": "liche",
-	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon"}
+	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann"}
 
 static func art(id: String) -> Texture2D:
 	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.
@@ -631,7 +632,7 @@ const GLOSSARY := [
 	["Fléau", "Fléau", "ATQ en plus pour tous vos Morts-vivants, même ceux à venir, pour toute la partie."],
 	["or maximum", "Or maximum", "L'or que vous recevez à chaque tour, pour toute la partie."],
 	["de fusion", "Niveau de fusion", "Monte quand vous réunissez des copies d'une carte. Son effet devient plus fort."],
-	["écouvrez", "Découvrir", "Choisissez 1 carte parmi 2 : elle rejoint votre main."],
+	["écouvrez", "Découvrir", "Choisissez une des cartes proposées : elle rejoint votre main."],
 	["au hasard à votre main", "Cartes au hasard", "Elles sont de votre niveau de taverne ou moins."],
 	["Technologie", "Technologie", "Les sorts des Humains."],
 ]

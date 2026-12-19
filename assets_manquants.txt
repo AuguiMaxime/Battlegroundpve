@@ -103,7 +103,7 @@ Neutres
 - Merlin (code : sp_merlin)
 
 
-SORTS SANS IMAGE (51)
+SORTS SANS IMAGE (52)
 
 Humains
 - Renforts (code : h_renforts)
@@ -169,6 +169,7 @@ Neutres
 - Cible (code : x_provoc)
 - Ordre de Tir (code : x_ordre)
 - Spéciale (code : s_speciale)
+- Appel des Maîtres (code : s_maitres) : Brann, Titus et l'Horloger côte à côte (emprunte l'image de Brann en attendant)
 
 
 INVOCATIONS SANS IMAGE (5)

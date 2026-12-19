@@ -14,7 +14,7 @@ const LIST := {
 	"autel": {
 		"name": "L'autel oublié", "art": "ev_autel",
 		"text": "Une gemme bat comme un cœur. Elle attend quelque chose de vous.",
-		"options": ["ev_blood", "ev_pray", "ev_barrel"],
+		"options": ["ev_blood", "ev_pray", "ev_wait"],
 	},
 	"tresor": {
 		"name": "Le coffre abandonné", "art": "ev_tresor",
@@ -35,18 +35,19 @@ const LIST := {
 
 ## id: [nom, description, icône, rareté], comme les bonus.
 const OPTIONS := {
-	"ev_card": ["Acheter une créature", "Payez 3 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.", "person", 2],
-	"ev_spells": ["Acheter des parchemins", "Payez 2 or : recevez 2 sorts au hasard.", "bolt", 1],
-	"ev_barrel": ["Passer son chemin", "Gagnez 2 or.", "coin", 1],
-	"ev_blood": ["Donner son sang", "Perdez 1 cœur : tous vos serviteurs gagnent beaucoup d'ATQ et de PV.", "heart", 3],
-	"ev_pray": ["Prier", "La Puissance gagne +1/+1 : tous vos bonus de stats donnent +1/+1 de plus.", "star", 2],
-	"ev_chest": ["Tout ouvrir", "50 % de chances de gagner 8 or. Sinon, rien.", "coin", 3],
-	"ev_bag": ["Prendre la bourse", "Gagnez 4 or.", "coin", 2],
-	"ev_relic": ["Fouiller dessous", "Recevez un serviteur au hasard du niveau de votre taverne.", "star", 1],
+	"ev_card": ["Acheter une créature", "Payez 1 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.", "person", 2],
+	"ev_spells": ["Acheter des parchemins", "Payez 1 or : recevez 2 sorts au hasard.", "bolt", 1],
+	"ev_barrel": ["Passer son chemin", "Gagnez 5 or.", "coin", 1],
+	"ev_wait": ["Passer son chemin", "Gagnez 20 or dans 4 tours.", "hourglass", 1],
+	"ev_blood": ["Donner son sang", "Vous ne pouvez rien jouer ce tour-ci. Au prochain tour, tous vos serviteurs se changent en serviteurs de niveau 5 au hasard, en gardant leurs bonus.", "heart", 3],
+	"ev_pray": ["Prier", "La Puissance gagne +5/+5 : tous vos bonus de stats donnent +5/+5 de plus.", "star", 2],
+	"ev_chest": ["Tout ouvrir", "Pendant 5 combats, chaque ennemi tué a 50 % de chances de vous rapporter 1 or.", "coin", 3],
+	"ev_bag": ["Prendre la bourse", "Pendant 3 tours, recevez au début du tour une copie neuve d'un de vos serviteurs au hasard.", "coin", 2],
+	"ev_relic": ["Fouiller dessous", "Pendant 4 tours, recevez au début du tour un serviteur au hasard du niveau de votre taverne.", "star", 1],
 	"ev_heal": ["Se reposer", "Récupérez 1 cœur.", "heart", 3],
-	"ev_train": ["S'entraîner", "Tous vos serviteurs gagnent +2/+3.", "sword", 2],
-	"ev_forge": ["Réparer l'armure", "Votre serviteur le plus fort reçoit un Bouclier.", "shield", 1],
-	"ev_bet": ["Parier", "50 % de chances que votre serviteur le plus fort double ses PV. Sinon, il en perd un tiers.", "replay", 3],
-	"ev_twin": ["Suivre le reflet", "Recevez une copie neuve d'un de vos serviteurs au hasard.", "person", 2],
-	"ev_safe": ["Suivre la route", "Gagnez 3 or.", "coin", 1],
+	"ev_train": ["S'entraîner", "À chaque combat, l'effet « À sa mort » d'un de vos serviteurs au hasard se déclenche une fois de plus.", "sword", 2],
+	"ev_forge": ["Réparer l'armure", "Maintenant, puis tous les 2 tours : un de vos serviteurs au hasard gagne « À sa mort : invoque un serviteur de niveau 1 ». Cet effet se cumule.", "shield", 1],
+	"ev_bet": ["Parier", "Recevez 1 carte spéciale au hasard.", "replay", 3],
+	"ev_twin": ["Suivre le reflet", "50 % de chances de recevoir 2 cartes spéciales au hasard. Sinon, rien.", "person", 2],
+	"ev_safe": ["Suivre la route", "Recevez 2 cartes spéciales au hasard dans 2 tours.", "coin", 1],
 }

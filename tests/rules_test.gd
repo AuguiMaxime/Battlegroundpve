@@ -17,6 +17,7 @@ func _ready() -> void:
 	_heroes()
 	_sets_v2()
 	_limits()
+	_boons()
 	_turns()
 	_economy()
 	_combat()
@@ -312,7 +313,7 @@ func _pack_and_discover() -> void:
 	sim.run([_unit("lion", 50, 500)], foes, 1)
 	var wolves := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and (e["card"] as CardInst).id == "b_loup")
 	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
-	_expect(["bete", "nature", "mort", "meca", "sorcier"].all(func(s: String) -> bool: return Sets.steps(s) == [1, 3, 5]) and Sets.steps("humain") == [2, 4, 6], "paliers à 1, 3 et 5 cartes, sauf les Humains à 2, 4 et 6")
+	_expect(Sets.LIST.keys().all(func(s: String) -> bool: return Sets.steps(s) == [1, 3, 5]), "paliers à 1, 3 et 5 cartes pour tous les sets")
 	_expect(wolves.size() == floori(sim._deaths / 5.0) and (wolves[0]["card"] as CardInst).atk == 6, "Loi de la meute : un Loup 6/6 (niveau 3) arrive toutes les 5 morts")
 	# Armée éternelle : 8 ennemis tombent, puis 5 alliés.
 	_expect(Sets.step(2, "mort") == 1 and Sets.step(3, "mort") == 2 and Sets.step(5, "mort") == 3, "le palier des Morts-vivants suit leur nombre")
@@ -552,6 +553,127 @@ func _heroes() -> void:
 	_expect(Game.choices.is_empty(), "Shen : rien au tour 3")
 
 
+## Bonus, rencontres et souhaits de la version finale de Max.
+func _boons() -> void:
+	var take := func(id: String) -> void:
+		Game.choices.clear()
+		Game._offer("bonus", [id])
+		Game.choose(id)
+	_fresh()
+	take.call("spell_atk")
+	take.call("spell_hp")
+	Game._start_of_turn()
+	_expect(Game.power_atk == 4 and Game.power_hp == 4, "Grimoires : +2 maintenant, puis +2 à chaque tour")
+	_fresh()
+	take.call("all_atk")
+	_put("chope", 0)
+	var before := Game.gold
+	Game.play_minion(_hand("marchande"), 1)
+	_expect(Game.gold == before + 2, "Cri de Guerre Général : le premier « Une fois posé » du tour compte 2 fois")
+	Game.play_minion(_hand("marchande"), 2)
+	_expect(Game.gold == before + 3, "et seulement le premier")
+	_fresh()
+	take.call("all_hp")
+	_put("x_tresorier", 0)
+	before = Game.gold_bonus
+	Game.end_of_turn()
+	_expect(Game.gold_bonus == before + 2, "Fortification Générale : une Fin du tour de plus")
+	_fresh()
+	Game.upgrade_cost = 9
+	take.call("tavern_up")
+	Game._next_turn(false)
+	_expect(Game.upgrade_cost == 4, "Taverne Accélérée : 3 or de moins par tour")
+	_fresh()
+	_put("naga", 0)
+	_put("croco", 1)
+	take.call("gift")
+	_expect(Game.hand.size() >= 1 and Game.hand.all(func(c: CardInst) -> bool: return c.id in ["naga", "croco"]), "Don des Dieux : des copies de vos serviteurs")
+	_fresh()
+	var a := _put("chope", 0)
+	take.call("w_buff")
+	var hp_before := a.max_hp
+	Game.end_of_turn()
+	_expect(a.atk == int(Cards.row("chope")[1]) + 1 and a.max_hp == hp_before + 1, "Souhait Puissance : +1/+1 à chaque fin de tour")
+	# Donner son sang
+	_fresh()
+	Game.level = 7
+	a = _put("chope", 0)
+	a.stars = 3
+	a.buff(10, 10)
+	_hand("naga")
+	take.call("ev_blood")
+	Game.gold = 50
+	_expect(not Game.play_minion(Game.hand[0]) and not Game.refresh() and not Game.sell(a) and not Game.upgrade() and Game.gold == 50, "Donner son sang : rien à jouer ce tour-ci")
+	Game._next_turn(true)
+	a = Game.board[0]
+	_expect(not Game.blocked and Cards.tier(a.id) == 5 and a.stars == 3 and a.atk >= int(Cards.row(a.id)[1]) + 10 and Cards.tier(Game.hand[0].id) == 5, "au tour suivant, plateau et main passent au niveau 5 avec leurs bonus")
+	# Promesses
+	_fresh()
+	take.call("ev_wait")
+	take.call("ev_safe")
+	for i in 2:
+		Game._next_turn(true)
+	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return Cards.SPECIALS.has(c.id)), "Suivre la route : 2 cartes spéciales au bout de 2 tours")
+	Game._next_turn(true)
+	Game._next_turn(true)
+	_expect(Game.gold == Game.max_gold() + 20, "L'autel : 20 or au bout de 4 tours")
+	# Cadeaux qui durent
+	_fresh()
+	_put("sp_midas", 0)
+	take.call("ev_relic")
+	var got := Game.hand.size()
+	for i in 5:
+		Game._start_of_turn()
+	_expect(got == 1 and Game.hand.size() + Game.waiting.size() >= 2 and not Game.boons.has("ev_relic"), "Fouiller dessous : 4 tours, puis plus rien")
+	_fresh()
+	# L'Arbre ne fusionne pas : ses copies se comptent une à une.
+	_put("arbre", 0)
+	take.call("ev_bag")
+	for i in 5:
+		Game._start_of_turn()
+	var copies := Game.hand.filter(func(c: CardInst) -> bool: return c.id == "arbre").size()
+	_expect(copies == 3 and Game.boons.is_empty(), "Prendre la bourse : 3 copies (%d)" % copies)
+	_fresh()
+	a = _put("chope", 0)
+	a.buff(500, 500)
+	take.call("ev_chest")
+	var foes: Array[CardInst] = []
+	for i in 12:
+		foes.append(_unit("golem", 1, 1))
+	Game.fight(foes)
+	_expect(Game.gold_next >= 1 and Game.gold_next <= 11 and Game.boons["ev_chest"] == 4, "Tout ouvrir : environ 1 or pour 2 ennemis tués (%d sur 12)" % Game.gold_next)
+	_fresh()
+	a = _put("chope", 0)
+	take.call("ev_forge")
+	_expect(a.recruits == 1, "Réparer l'armure : tout de suite")
+	for i in 4:
+		Game._next_turn(true)
+	_expect(a.recruits == 3 and CardInst.from_dict(a.to_dict()).recruits == 3, "puis tous les 2 tours, sans limite")
+	var sim := CombatSim.new()
+	sim.run([a], [_unit("golem", 900, 900)], 5)
+	_expect(sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and Cards.tier((e["card"] as CardInst).id) == 1).size() >= 3, "il invoque 3 serviteurs de niveau 1 à sa mort")
+	_fresh()
+	_put("x_oracle", 0)
+	take.call("ev_train")
+	Game.fight([_unit("golem", 900, 900)] as Array[CardInst])
+	_expect(Game.power_atk == 6 and Game.board[0].extra_rale == 0, "S'entraîner : un « À sa mort » joue une fois de plus")
+	# Appel des Maîtres
+	_fresh()
+	Game.cast(_hand("s_maitres"))
+	_expect(Game.choices.size() == 1 and Game.choices[0]["options"] == ["brann", "titus", "x_horloger"] and Cards.tier("s_maitres") == 6, "Appel des Maîtres : Brann, Titus ou l'Horloger")
+	Game.choose("titus")
+	_expect(Game.hand.size() == 1 and Game.hand[0].id == "titus", "le maître choisi rejoint la main")
+	# Sauvegarde
+	for id: String in Bonuses.LIST.keys() + Bonuses.WISHES.keys() + Events.OPTIONS.keys():
+		_fresh()
+		_put("chope", 0)
+		Game.gold = 20
+		take.call(id)
+		Game._next_turn(true)
+		Game.fight([_unit("golem", 1, 1)] as Array[CardInst])
+		_expect(Game.minions_on_board().size() + Game.hand.size() >= 1, "choix %s : la partie continue" % id)
+
+
 ## Combien de cartes ou d'invocations une carte donne vraiment, à ce niveau de fusion.
 func _really(id: String, stars: int) -> int:
 	if "rale" in Cards.tags(id) and not "cri" in Cards.tags(id):
@@ -652,7 +774,7 @@ func _sets_v2() -> void:
 			_hand("chope")
 		Game._check_fusion()
 		doubled += int(Game.hand[0].stars == 3)
-	_expect(doubled > 60 and doubled < 140, "2 Humains : environ 25 %% des fusions doublées (%d sur 400)" % doubled)
+	_expect(doubled > 60 and doubled < 140, "1 Humain : environ 25 %% des fusions doublées (%d sur 400)" % doubled)
 	var dodged := 0
 	var shot_all := 0
 	for i in 60:
@@ -661,7 +783,7 @@ func _sets_v2() -> void:
 		sim.run([_unit("chope", 3, 60)], [_unit("golem", 3, 60), _unit("golem", 3, 60)], i + 1)
 		dodged += int(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "say" and e["text"] == "Esquivé !"))
 		shot_all += int(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "wave"))
-	_expect(dodged > 40 and shot_all > 40, "Humains : esquives et tirs sur tous les ennemis (%d, %d sur 60)" % [dodged, shot_all])
+	_expect(dodged > 40 and shot_all > 40, "Humains : esquives et coups sur un voisin (%d, %d sur 60)" % [dodged, shot_all])
 	# Nature
 	_fresh(["nature"])
 	_put("champi", 0)
@@ -788,7 +910,7 @@ func _new_rules() -> void:
 	a = _put("sniper", 0)
 	_put("sniper", 1)
 	Game.play_minion(_hand("clone"))
-	_expect(Game.hand.size() == 1 and Game.hand[0].id == "sniper" and Game.hand[0].stars == 2, "le Clone fusionne avec l'Humain qu'il copie")
+	_expect(Game.hand.size() == 1 and Game.hand[0].id == "sniper" and Game.hand[0].stars >= 2, "le Clone fusionne avec l'Humain qu'il copie")
 	# Sorts relancés
 	_fresh()
 	a = _put("chope", 0)

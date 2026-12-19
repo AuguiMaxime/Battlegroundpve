@@ -578,6 +578,7 @@ func _start_of_combat() -> void:
 						u.born = Vector2i(u.lives, u.shields)
 						u.wolves = maxi(u.wolves, left.wolves)
 						u.trees = maxi(u.trees, left.trees)
+						u.recruits = maxi(u.recruits, left.recruits)
 						u.memo = left.memo
 						_ev("morph", {"u": u.uid, "id": left.id, "stars": u.stars, "shields": u.shields, "lives": u.lives, "taunt": u.taunt})
 				"rhyno":
@@ -756,12 +757,12 @@ func _shoot(u: CardInst, target: CardInst, n: int) -> void:
 
 func _after_attack(u: CardInst, target: CardInst) -> void:
 	if _drilled(u, 3):
-		var others := _alive(1).filter(func(f: CardInst) -> bool: return f != target)
-		if not others.is_empty():
-			_say(u, "Feu à volonté !")
-			_ev("wave", {"a": u.uid, "targets": _uids(others)})
-			for f: CardInst in others:
-				_damage(f, u.atk, u)
+		var near := _neighbours(target)
+		if not near.is_empty():
+			var other: CardInst = near[rng.randi() % near.size()]
+			_say(u, "Et un pour ton voisin !")
+			_ev("wave", {"a": u.uid, "targets": [other.uid]})
+			_damage(other, ceili(u.atk * 0.5), u)
 	if u.area == "fente":
 		var sides_of := _neighbours(target)
 		if not sides_of.is_empty():
@@ -1354,11 +1355,15 @@ func _on_death(u: CardInst) -> void:
 				ghost.stars = e[1]
 				ghost.wolves = 0
 				ghost.trees = 0
+				ghost.recruits = 0
 				_on_death(ghost)
 	for i in u.wolves:
 		_summon("b_loup", side, at, 2 * tier, 2 * tier, u)
 	for i in u.trees:
 		_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
+	for i in u.recruits:
+		var id: String = _pick_id(Cards.minions(1, 1, sets))
+		_summon(id, side, at, Cards.row(id)[1], Cards.row(id)[2], u)
 
 
 ## Un allié au hasard, de préférence une vraie carte du plateau : une invocation ne survit pas au combat.

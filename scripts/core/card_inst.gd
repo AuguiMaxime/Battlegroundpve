@@ -34,6 +34,8 @@ var temp_lives := 0
 var wolves := 0
 ## Arbres invoqués à sa mort (Germination).
 var trees := 0
+## Serviteurs de niveau 1 invoqués à sa mort (Réparer l'armure).
+var recruits := 0
 ## Compteur propre à la carte : victimes de Midas, bonus du Mammouth, tours du Veilleur...
 var memo := 0
 ## Compteur affiché sur la carte : [où elle en est, combien il en faut] (voir Cards.progress).
@@ -110,6 +112,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.eternal = eternal
 	c.wolves = wolves
 	c.trees = trees
+	c.recruits = recruits
 	c.memo = memo
 	c.count = count
 	c.born = born
@@ -165,7 +168,7 @@ func add_shields(n := 1) -> bool:
 
 
 func has_rale() -> bool:
-	return "rale" in Cards.tags(id) or wolves > 0 or trees > 0
+	return "rale" in Cards.tags(id) or wolves > 0 or trees > 0 or recruits > 0
 
 
 func to_dict() -> Dictionary:
@@ -186,6 +189,8 @@ func to_dict() -> Dictionary:
 		d["wolves"] = wolves
 	if trees > 0:
 		d["trees"] = trees
+	if recruits > 0:
+		d["recruits"] = recruits
 	if memo > 0:
 		d["memo"] = memo
 	if made:
@@ -209,6 +214,7 @@ static func from_dict(d: Variant) -> CardInst:
 	c.temp_lives = int(d.get("temp_lives", 0))
 	c.wolves = int(d.get("wolves", 0))
 	c.trees = int(d.get("trees", 0))
+	c.recruits = int(d.get("recruits", 0))
 	c.memo = int(d.get("memo", 0))
 	c.taunt = bool(d.get("taunt", c.taunt))
 	c.focus = str(d.get("focus", ""))

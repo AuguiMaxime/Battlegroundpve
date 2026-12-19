@@ -67,7 +67,7 @@ static func lines() -> Array:
 
 func refresh() -> void:
 	var data := lines()
-	var key := str(data) + str(Game.perks)
+	var key := str(data) + str(Game.perks) + str(Game.boons)
 	if key == _shown:
 		return
 	var grew := _shown != ""
@@ -80,9 +80,9 @@ func refresh() -> void:
 	for c in _perks.get_children():
 		_perks.remove_child(c)
 		c.free()
-	for id: String in Game.perks:
+	for id: String in Game.perks + Game.boons.keys():
 		_perks.add_child(_medal(id))
-	_perks.visible = not Game.perks.is_empty()
+	_perks.visible = not (Game.perks.is_empty() and Game.boons.is_empty())
 	if grew:
 		pivot_offset = size * 0.5
 		scale = Vector2.ONE * 1.06
@@ -140,10 +140,15 @@ static func details() -> void:
 	}
 	for l: Array in lines():
 		v.add_child(UiKit.paragraph("%s %s : %s" % [l[3], l[2], explain.get(l[3], "")], 560, 19, (l[1] as Color).lightened(0.3)))
-	if Game.perks.is_empty():
+	if Game.perks.is_empty() and Game.boons.is_empty():
 		v.add_child(UiKit.paragraph("Aucun bonus choisi pour l'instant. Ils arrivent aux manches %s." % " et ".join(Bonuses.ROUNDS.map(func(r: int) -> String: return str(r))), 560, 17, UiKit.MUTED))
 	for id: String in Game.perks:
 		var info := Bonuses.info(id)
 		v.add_child(UiKit.paragraph("%s : %s" % [info[0], info[1]], 560, 18, UiKit.TEXT))
+	for id: String in Game.boons:
+		v.add_child(UiKit.paragraph("%s : %s Encore %d." % [Bonuses.info(id)[0], Bonuses.info(id)[1], Game.boons[id]], 560, 18, UiKit.TEXT))
+	for s: Array in Game.seeds:
+		if s.size() > 2 and s[2] in ["gold", "special"]:
+			v.add_child(UiKit.paragraph("Au tour %d : %s." % [int(s[0]), "%d or" % int(s[1]) if s[2] == "gold" else "%d cartes spéciales" % int(s[1])], 560, 18, UiKit.TEXT))
 	Overlays._close_button(v)
 	Main.I.open(pv[0])

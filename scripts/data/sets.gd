@@ -10,10 +10,10 @@ const LIST := {
 	"humain": {
 		"name": "Humains", "icon": "person", "color": Color("f0c27a"), "art": "paladin",
 		"desc": "De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.", "power": "Discipline",
-		"synergy": "De la chance aux fusions comme au combat.", "values": [1, 2, 3],
+		"synergy": "De la chance aux fusions comme au combat.", "values": [1, 2, 3], "steps": [1, 3, 5],
 		"texts": ["Chaque fusion a 25 % de chances de donner 1 niveau de plus.",
 			"En plus : vos Humains ont 25 % de chances d'esquiver chaque coup.",
-			"En plus : quand un de vos Humains attaque, il a 25 % de chances de toucher tous les ennemis."],
+			"En plus : quand un de vos Humains attaque, il a 25 % de chances d'infliger aussi 50 % de son ATQ à un ennemi voisin de sa cible."],
 	},
 	"bete": {
 		"name": "Bêtes", "icon": "paw", "color": Color("ff9a5c"), "art": "lion",

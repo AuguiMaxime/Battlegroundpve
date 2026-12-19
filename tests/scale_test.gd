@@ -166,7 +166,9 @@ func _median(a: Array) -> int:
 
 func _choose() -> void:
 	# Prend l'option qui renforce le plus (les premières sont souvent des bonus de stats).
-	Game.choose(Game.choices[0]["options"][0])
+	var options: Array = Game.choices[0]["options"]
+	# À l'autel, un joueur prend la Puissance plutôt que de perdre ses grosses cartes.
+	Game.choose("ev_pray" if "ev_pray" in options else options[0])
 
 
 ## Combien de cette carte on possède déjà, et son meilleur niveau.
@@ -211,6 +213,9 @@ func _tavern_goal() -> int:
 
 
 func _play_turn() -> void:
+	# Donner son sang : rien à jouer ce tour-ci.
+	if Game.blocked:
+		return
 	if Game.can_upgrade() and Game.level < _tavern_goal():
 		Game.upgrade()
 	for guard in 60:
