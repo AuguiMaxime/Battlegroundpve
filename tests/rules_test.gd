@@ -111,7 +111,30 @@ func _scaling() -> void:
 	_expect(fight.forest_gain == Vector2i(3, 3), "la Forêt gagnée en combat ignore la Puissance %s" % fight.forest_gain)
 
 
+## Une carte reçue en fin de tour ne retire personne du plateau avant le combat.
+func _held_fusions() -> void:
+	_fresh(["meca"])
+	var one := _put("robot", 0)
+	var two := _put("robot", 1)
+	var host := _put("aigle", 2)
+	host.stars = 3
+	_put("k_turbine", 3)
+	Game._fusions_held = true
+	Game._add("robot")
+	Game._add("aigle")
+	Game._fusions_held = false
+	var sim := Game.fight([_unit("chope", 1, 50)] as Array[CardInst])
+	_expect(one in Game.board and two in Game.board, "les 2 Robots restent sur le plateau pour le combat")
+	_expect(sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "attack" and e["a"] in [one.uid, two.uid]), "et ils se battent")
+	_expect(host.stars == 3, "l'Aigle attend aussi la fin du combat")
+	Game.end_combat()
+	_expect(not one in Game.board and Game.hand.any(func(c: CardInst) -> bool: return c.id == "robot" and c.stars >= 2), "après le combat, les 3 Robots fusionnent")
+	_expect(host.stars >= 4 and host in Game.board, "et l'Aigle absorbe sa copie")
+	_expect(not Game._fusions_held, "les fusions reprennent normalement")
+
+
 func _fusion() -> void:
+	_held_fusions()
 	_scaling()
 	_boulon()
 	_fresh()

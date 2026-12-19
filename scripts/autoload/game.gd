@@ -192,6 +192,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	power_hp = 0
 	forest_atk = 0
 	forest_hp = 0
+	_fusions_held = false
 	plague = 0
 	sell_bonus = 0
 	won = false
@@ -1136,7 +1137,7 @@ func _rattle(t: CardInst) -> void:
 
 # --- Fusions --------------------------------------------------------------------------------
 
-## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi 10 % par niveau,
+## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi HUMAN_FUSION par niveau,
 ## et 50 % de plus en évoluant aux niveaux 5 et 10.
 func _level_up(c: CardInst, n: int) -> void:
 	for i in n:
@@ -1167,6 +1168,8 @@ func _level_up(c: CardInst, n: int) -> void:
 ## Une copie de niveau 1 rejoint l'exemplaire déjà fusionné ; trois copies de niveau 1 fusionnent.
 ## `quiet` : une copie invoquée ne redéclenche pas « Une fois posé », sinon le Corbeau s'invoquerait sans fin.
 func _check_fusion(fresh: CardInst = null, quiet := false) -> void:
+	if _fusions_held:
+		return
 	# La carte posée a pu fusionner pendant son propre effet.
 	if fresh and not fresh in board and not fresh in hand:
 		fresh = null
@@ -1190,6 +1193,21 @@ func _check_fusion(fresh: CardInst = null, quiet := false) -> void:
 			_fuse(groups[key].slice(0, 3))
 			_check_fusion()
 			return
+
+
+## Vrai du lancement du combat à sa fin : une carte reçue en fin de tour ne doit pas retirer du
+## plateau les serviteurs qui vont se battre.
+var _fusions_held := false
+
+
+## Le combat est fini : les fusions en attente se font.
+func _release_fusions() -> void:
+	if not _fusions_held:
+		return
+	_fusions_held = false
+	for c: CardInst in hand + minions_on_board():
+		if not c.is_spell() and c.stars == 1:
+			_check_fusion(c, c in board)
 
 
 func _take(c: CardInst) -> void:
@@ -1930,6 +1948,7 @@ func _finale(c: CardInst) -> void:
 
 ## Calcule le combat du tour. L'écran de combat rejoue sim.events puis appelle end_combat().
 func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
+	_fusions_held = true
 	end_of_turn()
 	# S'entraîner : un effet « À sa mort » au hasard joue une fois de plus pendant ce combat.
 	for i in perks.count("ev_train"):
@@ -2029,6 +2048,7 @@ func _use_boon(id: String) -> void:
 func end_combat() -> String:
 	var outcome := last_outcome
 	results.append(outcome)
+	_release_fusions()
 	if mode == "tuto":
 		return _end_tuto_turn()
 	_earn((Progress.WIN_XP + (Progress.BOSS_XP if is_boss() else 0)) if outcome == "win" else Progress.LOSE_XP)
