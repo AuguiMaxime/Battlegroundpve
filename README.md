@@ -76,6 +76,7 @@ Le test d'équilibrage fait jouer un robot simple avec chaque héros et affiche 
 
 ## Crédits
 
+- Polices : Lilita One, Fredoka et Rubik Wet Paint (SIL Open Font License).
 - Icônes : dessinées pour le jeu par `tools/gen_ui_icons.js` (SVG dans `assets/ui/icons`).
 - Illustrations et musiques : reprises du jeu d'origine.
 - Effets sonores : générés par `tools/gen_audio.gd`.
