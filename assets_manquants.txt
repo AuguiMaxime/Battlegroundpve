@@ -98,7 +98,7 @@ Morts-vivants
 Neutres
 - Roi Midas (code : sp_midas) (utilise l'image de Gobelin)
 - Bourreau Arcanique (code : sp_bourreau) (utilise l'image de Le Boucher)
-- Ravisseur d'Âmes (code : sp_ravisseur) (utilise l'image de )
+- Ravisseur d'Âmes (code : sp_ravisseur) (utilise l'image de La Mort)
 - Maître du Jeu (code : sp_maitre) (utilise l'image de Photocopieuse)
 - Scribe des Morts (code : sp_scribe) (utilise l'image de Nécromancien)
 - Doppelgänger (code : sp_double) (utilise l'image de Caméléon)
@@ -214,8 +214,8 @@ Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.
 - La Bête des Abysses (code : boss_abysses) : utilise l'image de Léviathan
 - L'Arbre Maudit (code : boss_arbre) : utilise l'image de Sylvain
 - La Reine Liche (code : boss_liche) : utilise l'image de Liche
-- La Mort (code : boss_mort) : utilise l'image de mort
-- Satan (code : boss_satan) : utilise l'image de satan
+- La Mort (code : boss_mort) : utilise l'image de La Mort
+- Satan (code : boss_satan) : utilise l'image de Satan
 
 
 HÉROS QUI EMPRUNTENT UNE IMAGE DE CARTE

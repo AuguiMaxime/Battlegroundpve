@@ -9,6 +9,11 @@ func _has(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/cards/%s.webp" % id)
 
 
+## Nom lisible d'une image : celui de sa carte, sinon celui du boss qui la porte.
+func _name(id: String) -> String:
+	return Cards.card_name(id) if Cards.exists(id) and not Bosses.LIST.has("boss_" + id) else Bosses.LIST["boss_" + id]["name"] if Bosses.LIST.has("boss_" + id) and not Cards.MINIONS.has(id) else Cards.card_name(id)
+
+
 func _init() -> void:
 	var hints := _hints()
 	var t := "IMAGES MANQUANTES DE MINI BATTLEGROUND\n\n"
@@ -35,14 +40,14 @@ func _init() -> void:
 				if hints.has(id) or hints.has(Cards.card_name(id)):
 					line += " : %s" % hints.get(id, hints.get(Cards.card_name(id)))
 				if Cards.ART_ALIAS.has(id) and _has(Cards.ART_ALIAS[id]):
-					line += " (utilise l'image de %s)" % Cards.card_name(Cards.ART_ALIAS[id])
+					line += " (utilise l'image de %s)" % _name(Cards.ART_ALIAS[id])
 				t += line + "\n"
 	t += "\n\nBOSS QUI EMPRUNTENT UNE IMAGE (%d)\n" % Bosses.LIST.keys().filter(func(id: String) -> bool: return not _has(id)).size()
 	t += "Pour leur donner la leur, déposez assets/cards/<code du boss>.webp.\n\n"
 	for id: String in Bosses.LIST:
 		var b: Dictionary = Bosses.LIST[id]
 		if not _has(id):
-			t += "- %s (code : %s) : utilise l'image de %s\n" % [b["name"], id, Cards.card_name(b["art"]) if Cards.exists(b["art"]) else b["art"]]
+			t += "- %s (code : %s) : utilise l'image de %s\n" % [b["name"], id, _name(b["art"])]
 	t += "\n\nHÉROS QUI EMPRUNTENT UNE IMAGE DE CARTE\n\n"
 	for id: String in Heroes.LIST:
 		if Heroes.LIST[id].has("art") or not ResourceLoader.exists("res://assets/heroes/%s.webp" % id):
