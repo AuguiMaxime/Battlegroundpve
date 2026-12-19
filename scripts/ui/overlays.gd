@@ -220,10 +220,21 @@ static func records() -> void:
 	Main.I.open(pv[0])
 
 
+## Fenêtre du choix en cours, et ce choix.
+static var _choice_dim: Control
+static var _choice_now: Dictionary
+
+
 static func choice() -> void:
 	if Game.choices.is_empty():
 		return
 	var c: Dictionary = Game.choices[0]
+	# Plusieurs choix à la suite (Brann, fusion) : une seule fenêtre, les autres attendent leur tour.
+	if is_instance_valid(_choice_dim) and not _choice_dim.is_queued_for_deletion() and not _choice_dim.has_meta("closing"):
+		if is_same(_choice_now, c):
+			return
+		Main.I.close(_choice_dim)
+	_choice_now = c
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 18)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -250,6 +261,7 @@ static func choice() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
+	_choice_dim = dim
 	if c["kind"] == "discover":
 		# Trois cartes tiennent côte à côte si elles sont plus étroites.
 		var slim: bool = c["options"].size() > 2

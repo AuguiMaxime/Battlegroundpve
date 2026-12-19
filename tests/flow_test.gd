@@ -274,6 +274,8 @@ func _campaign() -> void:
 	await _snap("35b_rencontre")
 	Game.choose(Game.choices[0]["options"][-1])
 	_main.close_all()
+	await _pause(0.3)
+	await _discoveries()
 	for id: String in Events.LIST:
 		Game._offer(id, Events.LIST[id]["options"])
 		await _pause(0.7)
@@ -480,3 +482,40 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 		await get_tree().process_frame
 	_finger(to, false)
 	await get_tree().process_frame
+
+
+## Brann fusionné et un Cartographe fusionné : 6 Découvertes, une seule fenêtre à la fois, 6 cartes reçues.
+func _discoveries() -> void:
+	var kept := [Game.board.duplicate(), Game.hand.duplicate(), Game.waiting.duplicate(), Game.level]
+	Game.board.fill(null)
+	Game.hand.clear()
+	Game.waiting.clear()
+	var b := Game._new_card("brann")
+	b.stars = 2
+	Game.board[0] = b
+	var f := Game._new_card("x_decouv3")
+	f.stars = 2
+	Game.hand.append(f)
+	Game.cried = true
+	Game.play_minion(f)
+	var total := Game.choices.size()
+	_expect(total == 6, "Brann et le Cartographe fusionnés : 6 Découvertes (%d)" % total)
+	var got := 0
+	for i in total:
+		await _pause(0.7)
+		var open := _main._overlays.get_children().filter(func(o: Node) -> bool: return not o.has_meta("closing"))
+		_expect(open.size() == 1, "une seule fenêtre de Découverte (%d)" % open.size())
+		if i == 0:
+			await _snap("35d_decouverte_brann")
+		var want: String = Game.choices[0]["options"][0]
+		var count := func() -> int: return Game.hand.reduce(func(n: int, c: CardInst) -> int: return n + (1 if c.stars == 1 else c.stars + 1), 0)
+		var had: int = count.call()
+		open[0].find_children("*", "Button", true, false)[0].pressed.emit()
+		_expect(Game.hand.any(func(c: CardInst) -> bool: return c.id == want), "la carte choisie arrive en main")
+		got += int(count.call() > had)
+	await _pause(0.4)
+	_expect(got == total and Game.choices.is_empty() and _main._overlays.get_child_count() == 0, "autant de cartes que de Découvertes (%d)" % got)
+	Game.board = kept[0]
+	Game.hand = kept[1]
+	Game.waiting = kept[2]
+	Game.changed.emit()
