@@ -40,6 +40,8 @@ var _power: UiKit.NeonButton
 var _hero_card: Control
 var _wave_panel: PanelContainer
 var _wave: Label
+## Bonus choisis entre les combats, sous la prochaine vague.
+var _picks: UiKit.NeonButton
 var _preview: Control
 var _hint: Label
 ## Jauges de synergie : {genre: [jauge, icône, texte]}
@@ -192,6 +194,9 @@ func _build_side() -> void:
 	var see := UiKit.label("Toucher pour voir", 14, UiKit.MUTED)
 	see.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(see)
+	_picks = UiKit.NeonButton.make("Bonus", "star", 15, Vector2(148, 50)).paint("orange")
+	_picks.pressed.connect(RunHud.picks)
+	add_child(_picks)
 	_fight_fx = Control.new()
 	_fight_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fight_fx.draw.connect(_draw_fight_fx)
@@ -474,8 +479,14 @@ func _layout_side() -> void:
 		mat.set_shader_parameter("fade_bottom", 0.0)
 		t.material = mat
 		_preview.add_child(t)
-	_wave_panel.size = Vector2(176, 170)
-	_wave_panel.position = Vector2(10 + _margin.x, mid - 85)
+	# Le bouton des bonus se glisse sous la vague, qui remonte un peu pour lui laisser la place.
+	_picks.visible = not Game.picks.is_empty()
+	_picks.caption("Bonus : %d" % Game.active_picks().size())
+	_wave_panel.size = Vector2(176, 160 if _picks.visible else 170)
+	_wave_panel.position = Vector2(10 + _margin.x, mid - (102 if _picks.visible else 85))
+	# Pas plus large que la carte du héros : le panneau des compteurs commence juste à côté.
+	_picks.size = Vector2(148, 50)
+	_picks.position = Vector2(10 + _margin.x, _wave_panel.position.y + _wave_panel.size.y - 2)
 	_fight.size = Vector2(176, 124)
 	_fight.position = Vector2(size.x - 186 - _margin.y, mid - 62)
 

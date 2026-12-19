@@ -1,12 +1,11 @@
 class_name RunHud
 extends PanelContainer
 ## Les compteurs de la partie, façon jeu vidéo : Puissance, Forêt, Fléau, relances, cartes en
-## attente, puis les médaillons des bonus choisis. Toucher le panneau ouvre le détail.
+## attente. Toucher le panneau ouvre le détail. Les bonus choisis ont leur propre bouton (picks).
 
 const W := 178.0
 
 var _rows: VBoxContainer
-var _perks: HFlowContainer
 var _shown := ""
 
 
@@ -22,11 +21,6 @@ static func make() -> RunHud:
 	h._rows.add_theme_constant_override("separation", 3)
 	h._rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(h._rows)
-	h._perks = HFlowContainer.new()
-	h._perks.add_theme_constant_override("h_separation", 4)
-	h._perks.add_theme_constant_override("v_separation", 4)
-	h._perks.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(h._perks)
 	h.custom_minimum_size.x = W
 	h.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -67,7 +61,7 @@ static func lines() -> Array:
 
 func refresh() -> void:
 	var data := lines()
-	var key := str(data) + str(Game.perks) + str(Game.boons)
+	var key := str(data)
 	if key == _shown:
 		return
 	var grew := _shown != ""
@@ -77,12 +71,6 @@ func refresh() -> void:
 		c.free()
 	for l: Array in data:
 		_rows.add_child(_row(l))
-	for c in _perks.get_children():
-		_perks.remove_child(c)
-		c.free()
-	for id: String in Game.perks + Game.boons.keys():
-		_perks.add_child(_medal(id))
-	_perks.visible = not (Game.perks.is_empty() and Game.boons.is_empty())
 	if grew:
 		pivot_offset = size * 0.5
 		scale = Vector2.ONE * 1.06
@@ -111,21 +99,6 @@ func _row(l: Array) -> Control:
 	return r
 
 
-## Médaillon d'un bonus choisi.
-func _medal(id: String) -> Control:
-	var info := Bonuses.info(id)
-	var tint: Color = [UiKit.NEON, UiKit.ICE, UiKit.GOLD][clampi(int(info[3]) - 1, 0, 2)]
-	var m := Control.new()
-	m.custom_minimum_size = Vector2(30, 30)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.draw.connect(func() -> void:
-		m.draw_circle(Vector2(15, 15), 15, Color("2a1406"), true, -1, true)
-		m.draw_circle(Vector2(15, 15), 13, UiKit.GOLD, false, 2.5, true)
-		m.draw_circle(Vector2(15, 15), 11, Color(tint, 0.3), true, -1, true)
-		UiKit.draw_icon(m, info[2], Vector2(15, 15), 8, tint.lightened(0.3)))
-	return m
-
-
 ## Détail de tous les compteurs et des bonus de la partie.
 static func details() -> void:
 	var pv := Overlays._panel(10)
@@ -140,15 +113,73 @@ static func details() -> void:
 	}
 	for l: Array in lines():
 		v.add_child(UiKit.paragraph("%s %s : %s" % [l[3], l[2], explain.get(l[3], "")], 560, 19, (l[1] as Color).lightened(0.3)))
-	if Game.perks.is_empty() and Game.boons.is_empty():
-		v.add_child(UiKit.paragraph("Aucun bonus choisi pour l'instant. Ils arrivent aux manches %s." % " et ".join(Bonuses.ROUNDS.map(func(r: int) -> String: return str(r))), 560, 17, UiKit.MUTED))
-	for id: String in Game.perks:
-		var info := Bonuses.info(id)
-		v.add_child(UiKit.paragraph("%s : %s" % [info[0], info[1]], 560, 18, UiKit.TEXT))
-	for id: String in Game.boons:
-		v.add_child(UiKit.paragraph("%s : %s Encore %d." % [Bonuses.info(id)[0], Bonuses.info(id)[1], Game.boons[id]], 560, 18, UiKit.TEXT))
-	for s: Array in Game.seeds:
-		if s.size() > 2 and s[2] in ["gold", "special"]:
-			v.add_child(UiKit.paragraph("Au tour %d : %s." % [int(s[0]), "%d or" % int(s[1]) if s[2] == "gold" else "%d cartes spéciales" % int(s[1])], 560, 18, UiKit.TEXT))
+	if not Game.picks.is_empty():
+		_list_picks(v, 280.0)
+	else:
+		v.add_child(UiKit.paragraph("Aucun bonus choisi pour l'instant.", 560, 17, UiKit.MUTED))
 	Overlays._close_button(v)
 	Main.I.open(pv[0])
+
+
+## Fenêtre du bouton « Bonus » de la taverne : tout ce qui a été choisi entre les combats.
+static func picks() -> void:
+	var pv := Overlays._panel(10)
+	var v: VBoxContainer = pv[1]
+	v.add_child(UiKit.title("Vos bonus", 36, UiKit.GOLD))
+	_list_picks(v)
+	Overlays._close_button(v)
+	Main.I.open(pv[0])
+
+
+## Les choix actifs avec ce qu'il en reste, puis ceux qui ont déjà tout donné.
+static func _list_picks(v: VBoxContainer, tall := 400.0) -> void:
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	list.mouse_filter = Control.MOUSE_FILTER_PASS
+	var active := Game.active_picks()
+	var used := {}
+	for id: String in Game.picks:
+		if not active.any(func(a: Array) -> bool: return a[0] == id):
+			used[id] = int(used.get(id, 0)) + 1
+	if active.is_empty():
+		list.add_child(UiKit.paragraph("Aucun effet actif en ce moment.", 600, 17, UiKit.MUTED))
+	for a: Array in active:
+		list.add_child(_pick_row(a[0], a[1], true))
+	if not used.is_empty():
+		list.add_child(UiKit.label("Déjà utilisés", 19, UiKit.MUTED, true))
+		for id: String in used:
+			list.add_child(_pick_row(id, "Choisi %d fois" % used[id] if used[id] > 1 else "", false))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(list)
+	v.add_child(scroll)
+	# La fenêtre suit la liste, et défile quand elle devient trop longue.
+	var fit := func() -> void: scroll.custom_minimum_size = Vector2(624, minf(list.get_combined_minimum_size().y, tall))
+	list.minimum_size_changed.connect(fit)
+	fit.call()
+
+
+static func _pick_row(id: String, left: String, on: bool) -> Control:
+	var info := Bonuses.info(id)
+	var tint: Color = [UiKit.NEON, UiKit.ICE, UiKit.GOLD][clampi(int(info[3]) - 1, 0, 2)]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	var icon := UiKit.Icon.make(info[2], 40, tint)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(words)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	words.add_child(head)
+	head.add_child(UiKit.label(info[0], 20, tint.lightened(0.35), true))
+	if left != "":
+		head.add_child(UiKit.label(left, 16, UiKit.GOOD if on else UiKit.MUTED))
+	words.add_child(UiKit.paragraph(info[1], 550, 16, UiKit.TEXT))
+	if not on:
+		row.modulate.a = 0.6
+	return row

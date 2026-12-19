@@ -28,6 +28,10 @@ const WISHES := {
 }
 
 
+## Choix qui donnent tout, tout de suite : rien ne reste actif ensuite.
+const INSTANT := ["gift", "w_gold", "w_card", "ev_card", "ev_spells", "ev_barrel", "ev_heal", "ev_bet", "ev_twin"]
+
+
 static func info(id: String) -> Array:
 	if Events.OPTIONS.has(id):
 		return Events.OPTIONS[id]

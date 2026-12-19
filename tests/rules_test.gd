@@ -663,6 +663,16 @@ func _boons() -> void:
 	_expect(Game.choices.size() == 1 and Game.choices[0]["options"] == ["brann", "titus", "x_horloger"] and Cards.tier("s_maitres") == 6, "Appel des Maîtres : Brann, Titus ou l'Horloger")
 	Game.choose("titus")
 	_expect(Game.hand.size() == 1 and Game.hand[0].id == "titus", "le maître choisi rejoint la main")
+	# Bonus affichés dans la taverne
+	_fresh()
+	_put("chope", 0)
+	for id: String in ["sell", "sell", "w_gold", "ev_pray", "ev_chest", "ev_wait", "ev_blood"]:
+		take.call(id)
+	var shown := Game.active_picks()
+	_expect(shown.map(func(a: Array) -> String: return a[0]) == ["sell", "ev_pray", "ev_chest", "ev_wait", "ev_blood"] and "2 fois" in shown[0][1] and "5 combats" in shown[2][1] and "tour 5" in shown[3][1], "les bonus actifs, avec ce qu'il en reste")
+	for i in 4:
+		Game._next_turn(true)
+	_expect(Game.active_picks().map(func(a: Array) -> String: return a[0]) == ["sell", "ev_pray", "ev_chest"] and Game.picks.size() == 7, "un bonus terminé n'est plus actif mais reste dans la liste")
 	# Sauvegarde
 	for id: String in Bonuses.LIST.keys() + Bonuses.WISHES.keys() + Events.OPTIONS.keys():
 		_fresh()

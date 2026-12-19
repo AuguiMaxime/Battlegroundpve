@@ -78,6 +78,8 @@ var won := false
 var endless_k := 1.0
 ## Bonus et souhaits choisis pendant la partie, pour l'affichage.
 var perks: Array = []
+## Tous les choix faits entre les combats (bonus, souhaits, rencontres), dans l'ordre.
+var picks: Array = []
 ## Rencontres qui durent : {code: tours ou combats restants}. forge_turn : tour où « Réparer l'armure » a commencé.
 var boons := {}
 var forge_turn := 0
@@ -163,6 +165,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	results = []
 	endless_k = 1.0
 	perks = []
+	picks = []
 	sets = Sets.clean(run_sets)
 	removed = run_removed.duplicate() if sets.size() > 1 else []
 	run_xp = 0
@@ -1619,6 +1622,7 @@ func choose(id: String) -> void:
 		if not choices.is_empty():
 			choice_needed.emit()
 		return
+	picks.append(id)
 	if Bonuses.LIST.has(id) or Bonuses.WISHES.has(id):
 		perks.append(id)
 	var all := minions_on_board()
@@ -1673,6 +1677,34 @@ func choose(id: String) -> void:
 	changed.emit()
 	if not choices.is_empty():
 		choice_needed.emit()
+
+
+## Choix encore actifs, sans doublon : [[code, ce qu'il en reste], ...].
+func active_picks() -> Array:
+	var out := []
+	for id: String in picks + boons.keys():
+		if out.any(func(a: Array) -> bool: return a[0] == id):
+			continue
+		var left := ""
+		if boons.has(id):
+			left = "Encore %d %s%s" % [boons[id], "combat" if id == "ev_chest" else "tour", "s" if boons[id] > 1 else ""]
+		elif id in ["ev_wait", "ev_safe"]:
+			var kind := "gold" if id == "ev_wait" else "special"
+			var due := seeds.filter(func(s: Array) -> bool: return s.size() > 2 and s[2] == kind).map(func(s: Array) -> String: return str(int(s[0])))
+			if due.is_empty():
+				continue
+			left = "Arrive au tour " + " et ".join(due)
+		elif id == "ev_blood":
+			if not blocked:
+				continue
+			left = "Ce tour-ci"
+		elif id in Bonuses.INSTANT or id in Events.TIMED:
+			continue
+		else:
+			var n := picks.count(id)
+			left = "Toute la partie" + (" · choisi %d fois" % n if n > 1 else "")
+		out.append([id, left])
+	return out
 
 
 ## Cadeau de début de tour d'une rencontre qui dure.
@@ -2197,7 +2229,7 @@ func save() -> void:
 	var pack := func(arr: Array) -> Array:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
 	var d := {
-		"version": 2, "endless_k": endless_k, "perks": perks, "boons": boons, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
+		"version": 2, "endless_k": endless_k, "perks": perks, "picks": picks, "boons": boons, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
 		"sets": sets, "removed": removed, "run_xp": run_xp, "start_level": start_level, "told": told,
 		"score": score, "score_to_beat": score_to_beat, "hero": hero, "choices": choices, "seeds": seeds, "waiting": waiting, "last_fallen": last_fallen, "tally": tally,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
@@ -2228,6 +2260,8 @@ func resume(which := "survie") -> bool:
 	sets = Sets.clean(d.get("sets", []))
 	endless_k = float(d.get("endless_k", 1.0))
 	perks = d.get("perks", [])
+	# Une sauvegarde plus ancienne ne connaît que les bonus permanents.
+	picks = d.get("picks", perks.duplicate())
 	for k: String in d.get("boons", {}):
 		boons[k] = int(d["boons"][k])
 	removed = d.get("removed", [])

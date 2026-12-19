@@ -285,7 +285,7 @@ func _campaign() -> void:
 	var r := Game.results.duplicate()
 	Profile.save_file()
 	Profile.load_file()
-	_expect(Game.resume("campagne") and Game.turn == 8 and Game.results == r and Game.difficulty == "difficile", "la campagne se recharge")
+	_expect(Game.resume("campagne") and Game.picks.size() >= 1 and Game.turn == 8 and Game.results == r and Game.difficulty == "difficile", "la campagne se recharge")
 	_expect(not Game.has_save("survie"), "la campagne n'écrase pas la partie de survie")
 	# Appui long en plein combat
 	Game.turn = 20

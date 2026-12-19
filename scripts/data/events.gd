@@ -34,6 +34,7 @@ const LIST := {
 }
 
 ## id: [nom, description, icône, rareté], comme les bonus.
+const TIMED := ["ev_chest", "ev_bag", "ev_relic"]
 const OPTIONS := {
 	"ev_card": ["Acheter une créature", "Payez 1 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.", "person", 2],
 	"ev_spells": ["Acheter des parchemins", "Payez 1 or : recevez 2 sorts au hasard.", "bolt", 1],
