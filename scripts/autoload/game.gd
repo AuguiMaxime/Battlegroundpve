@@ -1946,9 +1946,6 @@ func _start_of_turn() -> void:
 		c.turns += 1
 		var m := Cards.mult(c.stars, c.id)
 		match c.id:
-			"zeus":
-				var k := 2 if c.stars >= 2 else 1
-				_buff(c, c.atk * k, c.max_hp * k)
 			"x_mecene":
 				var spells := Cards.spells(level, sets).filter(func(id: String) -> bool: return not id in removed)
 				for i in mini(2 + c.stars, 5):

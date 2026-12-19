@@ -497,11 +497,16 @@ func _new_rules() -> void:
 	# Combat
 	_fresh()
 	var zeus := _put("zeus", 0)
-	Game._start_of_turn()
-	_expect(zeus.atk == 14 and zeus.max_hp == 20, "Zeus double ses stats")
-	for i in 200:
+	for stars in [1, 2]:
+		zeus.stars = stars
+		sim = Game.fight([_unit("chope", 0, 5)] as Array[CardInst])
+		var up := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == zeus.uid)
+		_expect(up.size() == 1 and up[0]["atk"] == 7 * (stars + 1) and up[0]["max"] == 10 * (stars + 1), "Zeus : stats ×%d au début du combat" % (stars + 1))
 		Game._start_of_turn()
-	_expect(zeus.atk == CardInst.MAX_STAT and zeus.max_hp == CardInst.MAX_STAT, "Zeus s'arrête avant que les nombres débordent")
+		_expect(zeus.atk == 7 and zeus.max_hp == 10, "Zeus retrouve ses stats après le combat")
+	zeus.buff(CardInst.MAX_STAT, CardInst.MAX_STAT)
+	zeus.buff(CardInst.MAX_STAT, CardInst.MAX_STAT)
+	_expect(zeus.atk == CardInst.MAX_STAT and zeus.max_hp == CardInst.MAX_STAT, "les stats s'arrêtent avant de déborder")
 	sim = CombatSim.new()
 	sim._place([_unit("gorille", 1, 1), _unit("b_louve", 1, 1), _unit("vlad", 1, 900), _unit("vampire", 1, 900)], 0)
 	sim._place([_unit("chope", 1, 900)], 1)

@@ -567,6 +567,10 @@ func _start_of_combat() -> void:
 					if u.stars >= 10:
 						for a in _neighbours(u):
 							_give_shield(a)
+				"zeus":
+					var k := 2 if u.stars >= 2 else 1
+					_say(u, "Par la foudre !")
+					_buff(u, u.atk * k, u.max_hp * k, false)
 				"n_yggdrasil":
 					var k := 4 * Cards.mult(u.stars, u.id)
 					var tree := Vector2i(1, 1) + (forest if side == 0 else Vector2i.ZERO)

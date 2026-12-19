@@ -1882,8 +1882,8 @@ Niveau : 7
 Coût : 6
 Attaque : 7
 Vie : 10
-Type : Début du tour
-Effet : Début du tour : double ses propres stats. Fusionné : les triple, le maximum.
+Type : Début du combat
+Effet : Début du combat : double ses propres stats, pour ce combat seulement. Fusionné : les triple, le maximum.
 
 Nom : Génie
 Code : genie

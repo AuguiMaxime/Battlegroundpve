@@ -147,7 +147,7 @@ const MINIONS := {
 	"w_enchanteresse": ["Enchanteresse", 4, 7, 5, 4, ["cri"], "Une fois posé : {3/3} à tous vos autres serviteurs.", "sorcier"],
 	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Chaque sort lancé donne {1/1} à tous vos serviteurs.", "sorcier"],
 	"w_erudit": ["Fantôme Érudit", 5, 6, 6, 5, ["rale"], "À sa mort : ajoute [2] sorts au hasard à votre main.", "sorcier"],
-	"zeus": ["Zeus", 7, 10, 7, 6, ["tour"], "Début du tour : double ses propres stats. Fusionné : les triple, le maximum.", "sorcier"],
+	"zeus": ["Zeus", 7, 10, 7, 6, ["combat"], "Début du combat : double ses propres stats, pour ce combat seulement. Fusionné : les triple, le maximum.", "sorcier"],
 	"w_archimage": ["Archimage", 8, 12, 8, 6, ["aura"], "Aura : vos sorts qui donnent des stats ont leur effet [1] fois de plus (3 au maximum).", "sorcier"],
 
 	# --- Neutres : économie, stats, cartes en plus, Puissance et soutien ---

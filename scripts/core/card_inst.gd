@@ -3,7 +3,7 @@ extends RefCounted
 ## Un exemplaire d'une carte : dans la taverne, en main, sur le plateau ou au combat.
 
 static var _next_uid := 1
-## Au-delà, les nombres déborderaient (Zeus double ses stats à chaque tour).
+## Au-delà, les nombres déborderaient (parties sans fin).
 const MAX_STAT := 1_000_000_000_000_000
 ## Charges de Renaissance et de Bouclier au maximum.
 const MAX_LIVES := 2
