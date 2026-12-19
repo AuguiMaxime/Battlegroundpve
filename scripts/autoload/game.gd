@@ -23,8 +23,6 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
-## ATQ et PV gagnés par un Humain à chaque niveau de fusion.
-const HUMAN_FUSION := 0.35
 const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 2], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
 const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
@@ -403,6 +401,8 @@ func _lucky_fusion() -> bool:
 
 
 func _double_fusion(c: CardInst) -> void:
+	if not c.can_level():
+		return
 	_level_up(c, 1)
 	toast.emit("Discipline : fusion doublée, %s passe niveau %d !" % [c.title(), c.stars], true)
 
@@ -880,6 +880,10 @@ func valid_targets(src: CardInst) -> Array[CardInst]:
 		var fresh := all.filter(func(c: CardInst) -> bool: return not c.uid in done)
 		if not fresh.is_empty():
 			return fresh
+	if src.id == "x_maitre_etoiles":
+		var open := all.filter(func(c: CardInst) -> bool: return c.can_level())
+		if not open.is_empty():
+			return open
 	return all
 
 
@@ -1140,9 +1144,12 @@ func _rattle(t: CardInst) -> void:
 
 # --- Fusions --------------------------------------------------------------------------------
 
-## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi HUMAN_FUSION par niveau,
+## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi Cards.HUMAN_FUSION par niveau,
 ## et 50 % de plus en évoluant aux niveaux 5 et 10.
 func _level_up(c: CardInst, n: int) -> void:
+	n = mini(n, Cards.max_stars(c.id) - c.stars)
+	if n <= 0:
+		return
 	for i in n:
 		c.stars += 1
 		if c.eternal:
@@ -1151,7 +1158,7 @@ func _level_up(c: CardInst, n: int) -> void:
 			_life(c)
 		if c.genre() == "humain":
 			# Passif des Humains, volontairement absent des descriptions : la fusion est leur force.
-			var k := (1.0 + HUMAN_FUSION) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
+			var k := (1.0 + Cards.HUMAN_FUSION) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
 			var a := ceili(c.atk * (k - 1.0))
 			var h := ceili(c.max_hp * (k - 1.0))
 			c.buff(a, h)
@@ -1179,7 +1186,7 @@ func _check_fusion(fresh: CardInst = null, quiet := false) -> void:
 	if fresh and not fresh.is_spell() and fresh.stars == 1 and Cards.can_fuse(fresh.id):
 		var host: CardInst = null
 		for c: CardInst in minions_on_board() + hand:
-			if c != fresh and c.id == fresh.id and c.stars >= 2 and (host == null or c.stars > host.stars):
+			if c != fresh and c.id == fresh.id and c.stars >= 2 and c.can_level() and (host == null or c.stars > host.stars):
 				host = c
 		if host:
 			_absorb(host, fresh, quiet)
@@ -1291,6 +1298,9 @@ func spell_targets(spell: CardInst) -> Array[CardInst]:
 		for c: CardInst in shop:
 			if c != null and not c.is_spell():
 				all.append(c)
+	# Un niveau de fusion serait perdu sur une carte déjà au maximum.
+	if spell.id in ["t_exo", "s_fusion"]:
+		all = all.filter(func(c: CardInst) -> bool: return c.can_level())
 	return all.filter(func(c: CardInst) -> bool:
 		return k == "any" or (k == "arbre" and c.id == "arbre") or c.genre() == k)
 
@@ -1536,7 +1546,7 @@ func _morph(target: CardInst, into := "") -> void:
 	fresh.atk = maxi(0, fresh.atk)
 	fresh.max_hp = maxi(1, fresh.max_hp)
 	fresh.hp = fresh.max_hp
-	fresh.stars = target.stars
+	fresh.stars = mini(target.stars, Cards.max_stars(fresh.id))
 	_inherit(fresh, target)
 	fresh.memo = 0
 	if at_shop >= 0:

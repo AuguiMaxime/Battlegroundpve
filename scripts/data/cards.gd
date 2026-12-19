@@ -508,6 +508,10 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
+## ATQ et PV gagnés par un Humain à chaque niveau de fusion.
+const HUMAN_FUSION := 0.35
+
+
 ## Multiplicateur d'un niveau de fusion : chaque niveau ajoute un pas, plus grand pour les cartes
 ## chères. Pas = 0,3 + 0,14 × niveau de taverne : au niveau 10, une carte de taverne 1 fait ×5,
 ## une de taverne 3 ×8, une de taverne 6 ×12. Les effets qui reviennent chaque tour (Fin du tour,
@@ -528,8 +532,11 @@ static func mult(stars: int, id := "") -> int:
 
 
 ## Multiplicateur des bonus de Forêt. Ils ne reçoivent jamais la Puissance : c'est la fusion qui les
-## fait monter, à chaque niveau, même pour « Une fois posé » et « Fin du tour ».
+## fait monter, à chaque niveau, même pour « Fin du tour ».
 static func forest_mult(stars: int, id: String) -> int:
+	# « Une fois posé » : doublé à la fusion, comme partout.
+	if not is_spell(id) and "cri" in tags(id):
+		return mini(stars, 2)
 	return ceili(1.0 + (clampi(stars, 1, 10) - 1) * (1.0 + 0.5 * tier(id)) - 0.001)
 
 
@@ -598,6 +605,11 @@ static func is_steady(id: String) -> bool:
 ## L'Arbre est le seul serviteur dont les copies ne fusionnent pas : il faut en poser beaucoup.
 static func can_fuse(id: String) -> bool:
 	return id != "arbre"
+
+
+## Niveau de fusion maximum : les cartes « Une fois posé » s'arrêtent au niveau 2.
+static func max_stars(id: String) -> int:
+	return 2 if not is_spell(id) and "cri" in tags(id) else 1 << 30
 
 
 ## Part de la Forêt que reçoit un Arbre selon sa fusion : 1 jusqu'au niveau 4, 2 jusqu'au 8, 3 ensuite.

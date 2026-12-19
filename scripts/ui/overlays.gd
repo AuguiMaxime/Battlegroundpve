@@ -31,7 +31,7 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 	if not Cards.is_token(card.id):
 		kind = "Carte spéciale" if Cards.SPECIALS.has(card.id) else kind + " de niveau %d" % Cards.tier(card.id)
 	if card.stars > 1:
-		kind += " · fusion niveau %d" % card.stars
+		kind += " · fusion niveau %d%s" % [card.stars, "" if card.foe or card.can_level() else " (maximum)"]
 	var genre := Sets.of(card.id)
 	v.add_child(UiKit.label(kind + (" · %s" % Sets.LIST[genre]["name"] if genre != "" else "" if card.is_spell() else " · Neutre"), 17, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
 	v.add_child(UiKit.paragraph(_text(card, false), 430, 22))

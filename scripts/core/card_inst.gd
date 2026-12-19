@@ -142,6 +142,10 @@ func title() -> String:
 	return Cards.title_at(id, stars)
 
 
+func can_level() -> bool:
+	return not is_spell() and stars < Cards.max_stars(id)
+
+
 func genre() -> String:
 	return Cards.genre(id)
 
@@ -213,7 +217,7 @@ static func from_dict(d: Variant) -> CardInst:
 	c.atk = int(d.get("atk", c.atk))
 	c.hp = int(d.get("hp", c.hp))
 	c.max_hp = c.hp
-	c.stars = int(d.get("stars", 1))
+	c.stars = mini(int(d.get("stars", 1)), Cards.max_stars(c.id))
 	c.cost = int(d.get("cost", c.cost))
 	# Les anciennes sauvegardes ont un oui ou non à la place du nombre de charges.
 	c.shields = int(d.get("shield", 0))

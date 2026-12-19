@@ -102,7 +102,7 @@ func _scaling() -> void:
 	# Forêt : jamais de Puissance, même en combat, et une fusion qui compte.
 	_fresh(["nature"])
 	Game.add_power(50, 50)
-	_expect(Cards.forest_mult(1, "champi") == 1 and Cards.forest_mult(5, "champi") > 2 and Cards.forest_mult(10, "bonzai") > Cards.mult(10, "bonzai"), "la Forêt monte à chaque niveau de fusion")
+	_expect(Cards.forest_mult(1, "champi") == 1 and Cards.forest_mult(5, "champi") == 2 and Cards.forest_mult(3, "bonzai") > 2 and Cards.forest_mult(10, "bonzai") > Cards.mult(10, "bonzai"), "la Forêt monte à chaque niveau de fusion")
 	_expect("+1/+1" in Cards.describe("champi", 1, 50, 50), "le texte de la Forêt ignore la Puissance")
 	var seed_card := _put("n_cerf", 0)
 	seed_card.hp = 1
@@ -133,7 +133,34 @@ func _held_fusions() -> void:
 	_expect(not Game._fusions_held, "les fusions reprennent normalement")
 
 
+## « Une fois posé » : niveau de fusion 2 au maximum, d'où que vienne le niveau.
+func _cry_cap() -> void:
+	for id: String in Cards.MINIONS:
+		_expect((Cards.max_stars(id) == 2) == ("cri" in Cards.tags(id)), "limite de fusion de %s" % id)
+	_fresh()
+	for i in 4:
+		Game._add("marchande")
+	var got := Game.hand.filter(func(c: CardInst) -> bool: return c.id == "marchande").map(func(c: CardInst) -> int: return c.stars)
+	got.sort()
+	_expect(got == [1, 2], "la 4e Marchande reste à part %s" % [got])
+	for i in 2:
+		Game._add("marchande")
+	got = Game.hand.filter(func(c: CardInst) -> bool: return c.id == "marchande").map(func(c: CardInst) -> int: return c.stars)
+	_expect(got == [2, 2], "3 autres Marchandes forment une deuxième carte de niveau 2 %s" % [got])
+	var top := _put("marchande", 0)
+	Game._level_up(top, 5)
+	_expect(top.stars == 2 and not top in Game.spell_targets(CardInst.make("s_fusion")) and not top in Game.spell_targets(CardInst.make("t_exo")), "aucun sort ne dépasse le niveau 2")
+	top.stars = 9
+	_expect(CardInst.from_dict(top.to_dict()).stars == 2, "une ancienne partie est ramenée au niveau 2")
+	top.stars = 2
+	var sim := CombatSim.new()
+	sim._place([top], 0)
+	sim._raise(sim.sides[0][0], 3)
+	_expect(sim.sides[0][0].stars == 2 and sim.levels.is_empty(), "ni un effet de combat")
+
+
 func _fusion() -> void:
+	_cry_cap()
 	_held_fusions()
 	_scaling()
 	_boulon()

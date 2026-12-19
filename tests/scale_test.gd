@@ -178,7 +178,7 @@ func _copies(id: String) -> int:
 		return 0
 	for c: CardInst in Game.minions_on_board() + Game.hand:
 		if c.id == id:
-			n += c.stars
+			n += c.stars if c.can_level() else 0
 	return n
 
 

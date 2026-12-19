@@ -301,6 +301,9 @@ func _set_memo(u: CardInst, n: int) -> void:
 func _raise(u: CardInst, n: int) -> void:
 	if u == null:
 		return
+	n = mini(n, Cards.max_stars(u.id) - u.stars)
+	if n <= 0:
+		return
 	u.stars += n
 	if u.origin > 0:
 		levels[u.origin] = int(levels.get(u.origin, 0)) + n
@@ -308,7 +311,8 @@ func _raise(u: CardInst, n: int) -> void:
 		u.add_lives(n)
 	_ev("level", {"u": u.uid, "stars": u.stars})
 	if u.genre() == "humain":
-		_buff(u, ceili(u.atk * 0.1 * n), ceili(u.max_hp * 0.1 * n), false)
+		var k := pow(1.0 + Cards.HUMAN_FUSION, n) - 1.0
+		_buff(u, ceili(u.atk * k), ceili(u.max_hp * k), false)
 
 
 ## Copie exacte d'un serviteur, avec ses charges du début du combat.
@@ -1389,7 +1393,8 @@ func _on_death(u: CardInst) -> void:
 
 ## Un allié au hasard, de préférence une vraie carte du plateau : une invocation ne survit pas au combat.
 func _lucky(side: int) -> CardInst:
-	var mine := _alive(side)
+	# Seulement ceux qui peuvent encore gagner un niveau de fusion.
+	var mine := _alive(side).filter(func(a: CardInst) -> bool: return a.can_level())
 	var real := mine.filter(func(a: CardInst) -> bool: return a.origin > 0)
 	return _pick(mine if real.is_empty() else real)
 
