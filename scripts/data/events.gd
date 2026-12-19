@@ -35,18 +35,18 @@ const LIST := {
 
 ## id: [nom, description, icône, rareté], comme les bonus.
 const OPTIONS := {
-	"ev_card": ["Acheter une créature", "Payez 3 or : un serviteur d'un niveau supérieur à votre taverne.", "person", 2],
-	"ev_spells": ["Acheter des parchemins", "Payez 2 or : 2 sorts au hasard.", "bolt", 1],
-	"ev_barrel": ["Passer son chemin", "Vous ramassez 2 or en route.", "coin", 1],
+	"ev_card": ["Acheter une créature", "Payez 3 or : recevez un serviteur au hasard du niveau au-dessus de votre taverne.", "person", 2],
+	"ev_spells": ["Acheter des parchemins", "Payez 2 or : recevez 2 sorts au hasard.", "bolt", 1],
+	"ev_barrel": ["Passer son chemin", "Gagnez 2 or.", "coin", 1],
 	"ev_blood": ["Donner son sang", "Perdez 1 cœur : tous vos serviteurs gagnent beaucoup d'ATQ et de PV.", "heart", 3],
-	"ev_pray": ["Prier", "Vos sorts de bonus donnent +1/+1 de plus.", "star", 2],
-	"ev_chest": ["Tout ouvrir", "Une chance sur deux : 8 or. Sinon, rien du tout.", "coin", 3],
-	"ev_bag": ["Prendre la bourse", "+4 or.", "coin", 2],
-	"ev_relic": ["Fouiller dessous", "Un serviteur du niveau de votre taverne.", "star", 1],
+	"ev_pray": ["Prier", "La Puissance gagne +1/+1 : tous vos bonus de stats donnent +1/+1 de plus.", "star", 2],
+	"ev_chest": ["Tout ouvrir", "50 % de chances de gagner 8 or. Sinon, rien.", "coin", 3],
+	"ev_bag": ["Prendre la bourse", "Gagnez 4 or.", "coin", 2],
+	"ev_relic": ["Fouiller dessous", "Recevez un serviteur au hasard du niveau de votre taverne.", "star", 1],
 	"ev_heal": ["Se reposer", "Récupérez 1 cœur.", "heart", 3],
 	"ev_train": ["S'entraîner", "Tous vos serviteurs gagnent +2/+3.", "sword", 2],
 	"ev_forge": ["Réparer l'armure", "Votre serviteur le plus fort reçoit un Bouclier.", "shield", 1],
-	"ev_bet": ["Parier", "Une chance sur deux : votre serviteur le plus fort double ses PV. Sinon, il en perd un tiers.", "replay", 3],
-	"ev_twin": ["Suivre le reflet", "Une copie neuve d'un de vos serviteurs au hasard.", "person", 2],
-	"ev_safe": ["Suivre la route", "+3 or.", "coin", 1],
+	"ev_bet": ["Parier", "50 % de chances que votre serviteur le plus fort double ses PV. Sinon, il en perd un tiers.", "replay", 3],
+	"ev_twin": ["Suivre le reflet", "Recevez une copie neuve d'un de vos serviteurs au hasard.", "person", 2],
+	"ev_safe": ["Suivre la route", "Gagnez 3 or.", "coin", 1],
 }

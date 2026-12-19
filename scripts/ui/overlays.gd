@@ -49,6 +49,8 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 		v.add_child(UiKit.paragraph("Vise toujours l'ennemi qui a %s." % ("le moins de PV" if card.focus == "faible" else "le plus d'ATQ"), 430, 18, UiKit.BAD))
 	for t: String in words:
 		v.add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 430, 16, UiKit.MUTED))
+	for g: Array in Cards.glossary(card.id, card.stars, words):
+		v.add_child(UiKit.paragraph("%s : %s" % g, 430, 16, UiKit.MUTED))
 	row.add_child(pv[0])
 	var dim := Main.I.open(row)
 	if not actions.is_empty():
@@ -285,7 +287,8 @@ static func choice() -> void:
 			tw.tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		return
 	for id: String in c["options"]:
-		var info := Bonuses.info(id)
+		var info := Bonuses.info(id).duplicate()
+		info[1] = (info[1] as String).replace("beaucoup d'ATQ et de PV", "+%d/+%d" % [Game.event_bonus(), Game.event_bonus()])
 		var tint: Color = [UiKit.NEON, UiKit.ICE, UiKit.GOLD][info[3] - 1]
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(250, 290)
@@ -390,10 +393,10 @@ static func help() -> void:
 	for line: Array in [
 		["coin", "Achetez des cartes à l'étal : touchez-les, ou glissez-les vers le bas."],
 		["up", "Posez vos serviteurs sur le plateau. Améliorez la taverne pour de meilleures cartes."],
-		["star", "Trois serviteurs identiques fusionnent : puissance additionnée, effets renforcés et +3 or."],
+		["star", "Trois serviteurs identiques fusionnent : leurs stats s'additionnent, leur effet devient plus fort et vous gagnez 3 or."],
 		["bolt", "Les sorts s'utilisent depuis la main. Glissez-les sur un serviteur s'ils ont besoin d'une cible."],
 		["sell", "Glissez un serviteur vers l'étal pour le vendre."],
-		["paw", "Posez plusieurs serviteurs du même genre : leur synergie s'active. Touchez les jauges à droite pour la lire."],
+		["paw", "Posez plusieurs serviteurs du même set : leur synergie s'active. Touchez les jauges à droite pour la lire."],
 		["eye", "Appui long (ou clic droit) sur une carte : tous ses détails."],
 		["sword", "Le combat est automatique. Chaque défaite coûte un cœur. À zéro, la partie est finie."],
 	]:

@@ -1024,7 +1024,7 @@ func _amplifier(side: int, id: String) -> int:
 	var best := 0
 	for u in _alive(side):
 		if u.id == id:
-			best = maxi(best, mini(u.stars, 2))
+			best = maxi(best, Cards.repeats(id, u.stars) - 1)
 	return best
 
 

@@ -5,11 +5,11 @@ extends RefCounted
 const LIST := {
 	"raph": {
 		"name": "Raph", "title": "Le Protecteur", "cost": 0, "power": "Galvaniser", "auto": "automatique",
-		"desc": "Début du tour : un allié au hasard gagne +{r}/+{r}. Le bonus augmente à chaque tour. Au tour 1, il arrive dès le premier serviteur posé.",
+		"desc": "Début du tour : un de vos serviteurs au hasard gagne +{r}/+{r}. Ce bonus augmente de +1/+1 à chaque tour. Au tour 1, le premier serviteur posé le reçoit.",
 	},
 	"sultan": {
 		"name": "Le Sultan", "title": "Maître des trésors", "cost": 3, "power": "Trésor royal",
-		"desc": "Ajoute à votre main un serviteur d'un niveau supérieur à votre taverne.",
+		"desc": "Ajoute à votre main un serviteur au hasard du niveau au-dessus de votre taverne.",
 	},
 	"gingerina": {
 		"name": "Gingerina", "title": "La Princesse rousse", "cost": 0, "power": "Enchantement", "auto": "automatique",
@@ -21,7 +21,7 @@ const LIST := {
 	},
 	"leo": {
 		"name": "Léo", "title": "Le Roi des bêtes", "cost": 0, "power": "Rugissement", "auto": "passif",
-		"desc": "Tous les 5 serviteurs vendus, vous gagnez un serviteur au hasard de votre niveau de taverne ou moins.",
+		"desc": "Tous les 5 serviteurs vendus : ajoute à votre main un serviteur au hasard, de votre niveau de taverne ou moins.",
 	},
 	"lucky": {
 		"name": "Lucky", "title": "Le Gobelin verni", "cost": 0, "power": "Pile ou or",
@@ -33,11 +33,11 @@ const LIST := {
 	},
 	"sylva": {
 		"name": "Sylva", "title": "La Guérisseuse", "cost": 0, "power": "Sève", "art": "chamane",
-		"desc": "Tous vos serviteurs gagnent +{n} PV. Augmente à chaque tour.",
+		"desc": "Tous vos serviteurs gagnent +{n} PV. Ce bonus augmente de 1 à chaque tour.",
 	},
 	"mira": {
 		"name": "Mira", "title": "La Marchande", "cost": 2, "power": "Double commande",
-		"desc": "Ajoute à votre main un serviteur au hasard de votre niveau de taverne, de n'importe quel set.",
+		"desc": "Ajoute à votre main un serviteur au hasard du niveau de votre taverne, de n'importe quel set.",
 	},
 	"tek": {
 		"name": "Tek", "title": "L'Armurier", "cost": 1, "power": "Plaque d'acier",
@@ -45,7 +45,7 @@ const LIST := {
 	},
 	"morgane": {
 		"name": "Morgane", "title": "La Reine des flammes", "cost": 1, "power": "Brasier",
-		"desc": "Tous vos serviteurs gagnent +{n} ATQ. Augmente à chaque tour.",
+		"desc": "Tous vos serviteurs gagnent +{n} ATQ. Ce bonus augmente de 1 à chaque tour.",
 	},
 	"mortis": {
 		"name": "Mortis", "title": "Le Passeur", "cost": 2, "power": "Contrat d'outre-tombe",
@@ -53,11 +53,11 @@ const LIST := {
 	},
 	"djinn": {
 		"name": "Djinn", "title": "Le Maître des sorts", "cost": 2, "power": "Savoir ancien",
-		"desc": "Ce tour-ci, vos bonus de stats donnent +{n}/+{n} de plus. Augmente à chaque tour.",
+		"desc": "Pendant ce tour, tous vos bonus de stats donnent +{n}/+{n} de plus. Ce bonus augmente de +1/+1 à chaque tour.",
 	},
 	"shen": {
 		"name": "Shen", "title": "Le Moine patient", "cost": 0, "power": "Méditation", "auto": "automatique",
-		"desc": "Tous les 2 tours, choisissez un serviteur parmi ceux de votre plateau : vous en recevez une copie neuve.",
+		"desc": "Tous les 2 tours, choisissez un de vos serviteurs posés et recevez-en une copie neuve.",
 	},
 }
 

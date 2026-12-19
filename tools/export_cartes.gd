@@ -127,6 +127,14 @@ func _sort(ids: Array) -> Array:
 ## Le texte brut, avec les bonus écrits comme « +[2]/+[1] » : multipliés par le niveau de fusion.
 func _effect(id: String) -> String:
 	var s: String = Cards.row(id)[4] if Cards.is_spell(id) else Cards.row(id)[6]
+	if Cards.REPEATS.has(id):
+		s = s.replace("§", str(Cards.REPEATS[id][0]))
+	# Les passages qui changent avec la fusion : la carte seule, puis la carte fusionnée.
+	if s.contains("‹"):
+		var fused := Cards.pick(s, 2)
+		s = Cards.pick(s, 1)
+		if fused != s:
+			s += "\nEffet fusionné : " + fused
 	if Cards.EVOLUTIONS.has(id):
 		for i in 2:
 			var e: Array = Cards.EVOLUTIONS[id][i]

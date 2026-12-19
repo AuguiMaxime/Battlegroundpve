@@ -673,7 +673,7 @@ func _repeat(id: String) -> int:
 	var best := 0
 	for c in minions_on_board():
 		if c.id == id:
-			best = maxi(best, mini(c.stars, 2))
+			best = maxi(best, Cards.repeats(id, c.stars) - 1)
 	return 1 + best
 
 
@@ -1723,7 +1723,7 @@ func _finale(c: CardInst) -> void:
 		"bonzai":
 			_forest_add(c, 1, 1)
 		"k_grue":
-			for i in mini(1 + c.stars, 3):
+			for i in Cards.repeats(c.id, c.stars):
 				_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
 		"w_temps":
 			_give_all(minions_on_board(), c, 1 + spells_turn, 1 + spells_turn)
@@ -1754,7 +1754,7 @@ func _finale(c: CardInst) -> void:
 			if c.stars >= 10:
 				add_power(1, 1)
 		"k_usine":
-			for i in mini(1 + c.stars, 4):
+			for i in Cards.repeats(c.id, c.stars):
 				_give_all(minions_on_board(), c, 1, 1)
 				_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
 		"x_tresorier":
@@ -2009,7 +2009,7 @@ func _start_of_turn() -> void:
 		match c.id:
 			"x_mecene":
 				var spells := Cards.spells(level, sets).filter(func(id: String) -> bool: return not id in removed)
-				for i in mini(2 + c.stars, 5):
+				for i in Cards.repeats(c.id, c.stars):
 					_discover(spells)
 			"l":
 				_gold_max(m)

@@ -589,9 +589,9 @@ func _really(id: String, stars: int) -> int:
 
 ## Chaque limite écrite est respectée par le texte affiché et par l'effet, à tous les niveaux de fusion.
 func _limits() -> void:
-	var says := RegEx.create_from_string("(\\d+)( %)? au maximum")
+	var says := RegEx.create_from_string("jusqu'à (\\d+)")
 	var token := RegEx.create_from_string("[\\[<](\\d+)[\\]>]")
-	var first := RegEx.create_from_string("(?:invoque|ajoute)[^.\\d]*?(\\d+) ")
+	var first := RegEx.create_from_string("(?:invoque|ajoute)[^.(\\d]*?(\\d+) ")
 	var bad := []
 	var limited := 0
 	var measured := 0
@@ -609,7 +609,7 @@ func _limits() -> void:
 			var top: int = Cards.CAPS.get(id, 0)
 			if top > 0:
 				var shown := Cards.amount(id, int(token.search(raw).get_string(1)), stars)
-				if shown > top or not str(shown) in text:
+				if shown > top or not (str(shown) in text or (shown == 1 and "votre premier" in text)):
 					bad.append("%s niveau %d : %s" % [id, stars, text])
 			# Les nombres d'invocations et de cartes écrits sont ceux du jeu.
 			var m := first.search(text)
@@ -618,8 +618,14 @@ func _limits() -> void:
 				var got := _really(id, stars)
 				if got != int(m.get_string(1)):
 					bad.append("%s niveau %d : écrit %s, donné %d" % [id, stars, m.get_string(1), got])
+	# Aucun signe réservé aux données ne doit arriver jusqu'au joueur.
+	var raw_sign := RegEx.create_from_string("[‹›|§{}<>\\[\\]]| 1 (premiers|dernières)|  ")
+	for id: String in Cards.MINIONS.keys() + Cards.SPECIALS.keys() + Cards.TOKENS.keys() + Cards.SPELLS.keys():
+		for stars in [1, 2, 5, 10]:
+			if raw_sign.search(Cards.describe(id, stars)):
+				bad.append("%s niveau %d : %s" % [id, stars, Cards.describe(id, stars)])
 	_expect(limited >= 12 and bad.is_empty(), "limites et nombres écrits = ceux du jeu (%d cartes limitées, %d mesures) %s" % [limited, measured, bad])
-	_expect("invoque 6 Arbres (le maximum)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (6 au maximum)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 6 Arbres, et le dit")
+	_expect("invoque 6 Arbres (maximum atteint)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (jusqu'à 6 en fusionnant)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 6 Arbres, et le dit")
 	_expect("invoque 3 Destriers" in Cards.describe("m_cavalier", 10), "le Cavalier s'arrête à 3 Destriers")
 	for id: String in ["dieu_nature", "w_archimage", "x_roi_voleurs"]:
 		for stars in [1, 2, 3, 4, 10]:
@@ -630,7 +636,7 @@ func _limits() -> void:
 
 
 ## Cartes dont le nombre écrit ne se compte pas en cartes ou en invocations ici.
-const UNMEASURED := ["x_dragon_or"]
+const UNMEASURED := ["x_dragon_or", "gorille"]
 
 
 ## Les synergies corrigées par Max, et le Caméléon.
