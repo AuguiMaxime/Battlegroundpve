@@ -12,8 +12,8 @@ const MINIONS := {
 	# --- Humains : de bonnes unités, les sorts Technologie et le niveau de fusion ---
 	"sniper": ["Sniper", 4, 3, 1, 3, ["distance"], "Attaque sans riposte.", "humain"],
 	"chope": ["La Chope", 2, 4, 1, 3, ["fin"], "Fin du tour : {0/1} à vos autres serviteurs.", "humain"],
-	"h_medecin": ["Médecin", 2, 3, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix.", "humain"],
-	"forgeron": ["Forgeron", 3, 4, 2, 3, ["cri"], "Une fois posé : {3/0} à un autre serviteur de votre choix.", "humain"],
+	"h_medecin": ["Médecin", 2, 3, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix. Fusionné : 2 cibles.", "humain"],
+	"forgeron": ["Forgeron", 3, 4, 2, 3, ["cri"], "Une fois posé : {3/0} à un autre serviteur de votre choix. Fusionné : 2 cibles.", "humain"],
 	"swat": ["Swat", 3, 5, 2, 3, ["bouclier"], "Bouclier, qu'il regagne après chaque combat. Quand il le perd, gagne {2/2}.", "humain"],
 	"h_recruteur": ["Recruteur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.", "humain"],
 	"assassin": ["Assassin", 6, 3, 3, 3, [], "Attaque sans riposte l'ennemi qui a le moins de PV. S'il le tue, gagne {2/2}.", "humain"],
@@ -36,7 +36,7 @@ const MINIONS := {
 	# --- Bêtes : faibles seules, elles grandissent quand les autres meurent ---
 	"chat": ["Chat", 1, 1, 1, 3, ["renaissance", "rale"], "À sa mort : {1/0} à vos autres serviteurs.", "bete"],
 	"croco": ["Croco", 2, 2, 1, 3, [], "Gagne {1/1} chaque fois qu'une autre de vos Bêtes meurt.", "bete"],
-	"b_corbeau": ["Corbeau", 2, 1, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix.", "bete"],
+	"b_corbeau": ["Corbeau", 2, 1, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix. Fusionné : 2 cibles.", "bete"],
 	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : {1/1} à vos serviteurs.", "bete"],
 	"b_louve": ["Louve", 2, 2, 2, 3, ["rale"], "À sa mort : invoque <2> Louveteaux [1]/[1].", "bete"],
 	"b_hyene": ["Hyène", 3, 2, 2, 3, ["rale"], "À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.", "bete"],
@@ -97,7 +97,7 @@ const MINIONS := {
 	"m_glas": ["Sonneur de Glas", 5, 4, 5, 4, ["fin"], "Fin du tour : {0/1} à vos serviteurs pour chaque point de Fléau (10 au maximum).", "mort"],
 	"liche": ["Liche", 3, 3, 4, 4, ["rale"], "À sa mort : invoque <2> Spectres [2]/[2].", "mort"],
 	"boucher": ["Le Boucher", 5, 3, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.", "mort"],
-	"m_pretre": ["Prêtre Noir", 3, 4, 4, 4, ["cri"], "Une fois posé : donne Renaissance à un autre serviteur de votre choix, pour toute la partie.", "mort"],
+	"m_pretre": ["Prêtre Noir", 3, 4, 4, 4, ["cri"], "Une fois posé : donne Renaissance à un autre serviteur de votre choix, pour toute la partie. Fusionné : 2 cibles.", "mort"],
 	"demon": ["Démon", 6, 3, 5, 4, ["rale"], "À sa mort : Fléau +[2].", "mort"],
 	"vampire": ["Vampire", 5, 4, 5, 4, [], "Chaque fois qu'un de vos Morts-vivants revient à la vie : Fléau +[1].", "mort"],
 	"m_banshee": ["Banshee", 4, 3, 5, 4, ["rale"], "À sa mort : ajoute [1] Mort-vivant au hasard à votre main.", "mort"],
@@ -109,7 +109,7 @@ const MINIONS := {
 	# --- Mécas : la classe équilibrée ---
 	"robot": ["Robot", 2, 2, 1, 3, ["bouclier"], "Bouclier. Quand il le perd, gagne {1/1}.", "meca"],
 	"aigle": ["Aigle Méca", 3, 2, 1, 3, ["distance"], "Attaque sans riposte et inflige [3] dégâts de plus.", "meca"],
-	"k_boulon": ["Boulon", 2, 2, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix.", "meca"],
+	"k_boulon": ["Boulon", 2, 2, 1, 3, ["cri"], "Une fois posé : {1/1} à un autre serviteur de votre choix. Fusionné : 2 cibles.", "meca"],
 	"bombe": ["Bombe", 1, 2, 2, 3, ["rale"], "À sa mort : [3] dégâts à tous les ennemis.", "meca"],
 	"dogmeca": ["Dogméca", 3, 3, 2, 3, ["rale"], "À sa mort : invoque un Robot [2]/[2] avec Bouclier.", "meca"],
 	"k_assembleur": ["Assembleur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Méca avec « À sa mort » au hasard à votre main.", "meca"],
@@ -135,7 +135,7 @@ const MINIONS := {
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort à votre main.", "sorcier"],
 	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} chaque fois que vous lancez un sort.", "sorcier"],
-	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne {3/3}.", "sorcier"],
+	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne {3/3}. Fusionné : 2 cibles.", "sorcier"],
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV, plus {3/3}, à votre meilleur serviteur.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
 	"genie": ["Génie", 2, 5, 4, 5, ["cri"], "Une fois posé : choisissez [1] souhait (or, or maximum, stats ou carte).", "sorcier"],
@@ -157,7 +157,7 @@ const MINIONS := {
 	"reroll2": ["Reroll II", 2, 2, 2, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 2 à votre main.", ""],
 	"heraut": ["Héraut", 2, 3, 2, 3, ["cri"], "Une fois posé : {1/1} à tous vos autres alliés.", ""],
 	"x_banquier": ["Banquier", 1, 4, 2, 3, ["vente"], "Vente : +[5] or au prochain tour.", ""],
-	"x_porte": ["Porte-Étendard", 2, 4, 2, 3, ["cri"], "Une fois posé : donne Cible et {0/2} à un autre serviteur de votre choix.", ""],
+	"x_porte": ["Porte-Étendard", 2, 4, 2, 3, ["cri"], "Une fois posé : donne Cible et {0/2} à un autre serviteur de votre choix. Fusionné : 2 cibles.", ""],
 	"x_maitre_armes": ["Maître d'Armes", 3, 2, 2, 3, ["cri"], "Une fois posé : Puissance +[1] ATQ.", ""],
 	"x_herboriste": ["Herboriste", 1, 5, 2, 3, ["cri"], "Une fois posé : Puissance +[1] PV.", ""],
 	"x_crieur": ["Crieur Public", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] carte avec « Une fois posé » au hasard à votre main.", ""],
@@ -165,26 +165,26 @@ const MINIONS := {
 	"x_colporteur": ["Colporteur", 2, 2, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll3": ["Reroll III", 3, 3, 3, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 3 à votre main.", ""],
 	"gobelin": ["Gobelin", 2, 4, 3, 3, ["tour"], "Début du tour : +[1] or.", ""],
-	"x_eclaireur": ["Éclaireur", 3, 3, 3, 3, ["cri"], "Une fois posé : un autre serviteur de votre choix gagne {2/0} et vise désormais l'ennemi qui a le moins de PV.", ""],
+	"x_eclaireur": ["Éclaireur", 3, 3, 3, 3, ["cri"], "Une fois posé : un autre serviteur de votre choix gagne {2/0} et vise désormais l'ennemi qui a le moins de PV. Fusionné : 2 cibles.", ""],
 	"x_medium": ["Médium", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_contrebandier": ["Contrebandier", 3, 3, 3, 3, ["tour"], "Début du tour : [1] relance gratuite.", ""],
 	"x_aubergiste": ["Aubergiste", 2, 5, 3, 3, ["fin"], "Fin du tour : +[1] or au prochain tour, et {1/1} à un allié au hasard.", ""],
 	"x_veilleur": ["Veilleur", 2, 3, 2, 3, ["fin"], "Fin du tour : {1/1} à votre serviteur le plus à droite.", ""],
 	"x_tavernier": ["Tavernier", 3, 4, 4, 3, ["fin"], "Fin du tour : +[1] relance gratuite au prochain tour.", ""],
 	"reroll4": ["Reroll IV", 4, 4, 4, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 4 à votre main.", ""],
-	"x_horloger": ["Horloger", 2, 5, 4, 4, ["aura"], "Aura : vos effets de Fin du tour se déclenchent [1] fois de plus (2 au maximum).", ""],
-	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance pour toute la partie, et {0/2}, à un autre serviteur de votre choix.", ""],
+	"x_horloger": ["Horloger", 2, 5, 4, 4, ["aura"], "Aura : vos effets de Fin du tour se déclenchent 2 fois. Fusionné : 3 fois, le maximum.", ""],
+	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance pour toute la partie, et {0/2}, à un autre serviteur de votre choix. Fusionné : 2 cibles.", ""],
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Une fois posé : Puissance +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 6, 4, 4, ["rale"], "À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, ["cri"], "Une fois posé : +[1] or maximum, pour toute la partie.", ""],
 	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Une fois posé : ajoute [1] carte avec « Une fois posé » au hasard à votre main.", ""],
 	"reroll5": ["Reroll V", 5, 5, 5, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 5 à votre main.", ""],
-	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos effets « Une fois posé » se déclenchent [1] fois de plus (2 au maximum).", ""],
-	"x_maitre_etoiles": ["Maître des Étoiles", 3, 5, 5, 5, ["cri"], "Une fois posé : un autre serviteur de votre choix gagne 1 niveau de fusion et {3/3}.", ""],
+	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos effets « Une fois posé » se déclenchent 2 fois. Fusionné : 3 fois, le maximum.", ""],
+	"x_maitre_etoiles": ["Maître des Étoiles", 3, 5, 5, 5, ["cri"], "Une fois posé : un autre serviteur de votre choix gagne 1 niveau de fusion et {3/3}. Fusionné : 2 cibles.", ""],
 	"x_collectionneuse": ["Collectionneuse", 3, 6, 5, 4, ["cri"], "Une fois posé : ajoute [1] serviteur d'un niveau au-dessus de votre taverne à votre main.", ""],
 	"x_menestrel": ["Ménestrel", 4, 4, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte avec « Une fois posé » au hasard à votre main.", ""],
 	"reroll6": ["Reroll VI", 6, 6, 6, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 6 à votre main.", ""],
-	"titus": ["Titus", 5, 7, 6, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent [1] fois de plus (2 au maximum).", ""],
+	"titus": ["Titus", 5, 7, 6, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent 2 fois. Fusionné : 3 fois, le maximum.", ""],
 	"x_ange": ["Ange Gardien", 5, 8, 6, 5, ["vente"], "Vente : donne Renaissance pour toute la partie, et {4/4}, à votre serviteur le plus à gauche.", ""],
 	"x_oracle": ["Oracle", 3, 9, 6, 5, ["tour"], "Début du tour : Puissance +[1]/+0.", ""],
 	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos ventes rapportent +[1] or.", ""],
@@ -209,6 +209,14 @@ const MINIONS := {
 	"k_contremaitre": ["Contremaître", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Mécas au hasard à votre main, de votre niveau de taverne ou moins.", "meca"],
 	"w_convocateur": ["Mage Convocateur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Sorciers au hasard à votre main, de votre niveau de taverne ou moins.", "sorcier"],
 	"x_dragon_or": ["Dragon d'Or", 8, 12, 8, 6, ["fin"], "Fin du tour : +[3] or au prochain tour, et {2/2} à tous vos alliés.", ""],
+}
+
+## Cartes dont l'effet « Une fois posé » vise un serviteur choisi. Valeur : le set visé ("" : tous).
+## Fusionnées, elles gardent leur bonus mais visent 2 serviteurs.
+const AIMED := {
+	"h_medecin": "", "forgeron": "", "b_corbeau": "", "x_porte": "", "x_eclaireur": "",
+	"x_pretresse": "", "x_maitre_etoiles": "", "clone": "humain", "m_pretre": "",
+	"k_boulon": "", "w_alchimiste": "",
 }
 
 ## Les Humains qui évoluent : [[nom au niveau 5, effet en plus], [nom au niveau 10, effet en plus]].
@@ -469,12 +477,19 @@ static func mult(stars: int, id := "") -> int:
 	var s := clampi(stars, 1, 10)
 	if id == "" or not exists(id):
 		return s
+	if AIMED.has(id):
+		return 1
 	if "cri" in tags(id):
 		return mini(s, 2)
 	var step := 0.3 + 0.14 * tier(id)
 	if is_steady(id):
 		step *= 0.5
 	return ceili(1.0 + (s - 1) * step - 0.001)
+
+
+## Nombre de cibles d'un effet « Une fois posé » ciblé.
+static func targets(stars: int) -> int:
+	return 2 if stars >= 2 else 1
 
 
 ## Nombre d'unités d'un effet (<2> dans les textes) : +1 tous les 3 niveaux de fusion.

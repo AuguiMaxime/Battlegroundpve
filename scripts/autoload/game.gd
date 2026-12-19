@@ -22,13 +22,6 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 ## Part des cartes de set dans l'étal (le reste : des neutres).
 const SET_SHARE := 0.6
 
-## Cris de guerre qui demandent une cible : id: [genre visé ("" : tous), la carte elle-même peut-elle être visée].
-const AIMED := {
-	"h_medecin": "", "forgeron": "", "b_corbeau": "", "x_porte": "", "x_eclaireur": "",
-	"x_pretresse": "", "x_maitre_etoiles": "", "clone": "humain", "m_pretre": "",
-	"k_boulon": "", "w_alchimiste": "",
-}
-
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
 const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 2], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
 ## Sorts de set : "add" ajoute un serviteur du set à la main, "summon" en invoque deux sur le plateau.
@@ -738,21 +731,44 @@ func add_power(a: int, h: int) -> void:
 # --- Cris de guerre -------------------------------------------------------------------------
 
 func valid_targets(src: CardInst) -> Array[CardInst]:
-	var g: String = AIMED.get(src.id, "")
-	return minions_on_board().filter(func(c: CardInst) -> bool:
-		return c != src and (g == "" or c.genre() == g) and not (src.id == "photocopieuse" and c.id == "photocopieuse"))
+	var g: String = Cards.AIMED.get(src.id, "")
+	var all := minions_on_board().filter(func(c: CardInst) -> bool:
+		return c != src and (g == "" or c.genre() == g))
+	# Les effets qui ne servent qu'une fois par serviteur passent au suivant tant qu'il en reste un.
+	if src.id in ONE_EACH:
+		var done: Array = []
+		for p: Dictionary in pending:
+			if p["uid"] == src.uid:
+				done = p.get("done", [])
+		var fresh := all.filter(func(c: CardInst) -> bool: return not c.uid in done)
+		if not fresh.is_empty():
+			return fresh
+	return all
+
+
+## Cible, Renaissance, échange de stats... : viser deux fois le même serviteur serait perdu.
+const ONE_EACH := ["x_porte", "x_eclaireur", "x_pretresse", "m_pretre", "w_alchimiste"]
+
+
+## Brann s'illumine quand il répète un effet, pour que ça se voie.
+func _show_repeat(id: String, times: int) -> void:
+	if times < 2:
+		return
+	for c in minions_on_board():
+		if c.id == id:
+			fx.emit(c.uid, "repeat%d" % times)
+			return
 
 
 func _battlecry(card: CardInst, times: int) -> void:
-	if AIMED.has(card.id):
-		var targets := valid_targets(card)
-		if targets.is_empty():
-			return
-		if targets.size() == 1 or auto_aim:
-			for i in times:
-				_aimed(card, _best(targets))
+	_show_repeat("brann", times)
+	if Cards.AIMED.has(card.id):
+		# Une cible par déclenchement : 2 une fois fusionné, encore multipliées par Brann.
+		# Le Clone devient une autre carte : le répéter ne changerait rien.
+		pending.append({"uid": card.uid, "times": 1 if card.id == "clone" else times * Cards.targets(card.stars), "done": []})
+		if auto_aim or valid_targets(card).size() <= 1:
+			_settle()
 		else:
-			pending.append({"uid": card.uid, "times": times})
 			target_needed.emit()
 		return
 	for i in times:
@@ -773,9 +789,9 @@ func pick_target(target: CardInst) -> bool:
 	var src := pending_card()
 	if src == null or not target in valid_targets(src):
 		return false
-	var times: int = pending.pop_front()["times"]
-	for i in times:
-		_aimed(src, target)
+	_hit(src, target)
+	if pending_card() == src and valid_targets(src).size() == 1:
+		_settle()
 	changed.emit()
 	if not pending.is_empty():
 		target_needed.emit()
@@ -787,13 +803,32 @@ func _settle() -> void:
 	while pending_card() != null:
 		var src := pending_card()
 		var targets := valid_targets(src)
-		var times: int = pending.pop_front()["times"]
-		if not targets.is_empty():
-			for i in times:
-				_aimed(src, _best(targets))
+		if targets.is_empty():
+			pending.pop_front()
+		else:
+			# Tout seul, l'effet évite les serviteurs qui ont déjà ce qu'il donne.
+			var useful := targets.filter(func(c: CardInst) -> bool:
+				return not (src.id in ["x_pretresse", "m_pretre"] and c.reborn) and not (src.id == "x_porte" and c.taunt))
+			_hit(src, _best(targets if useful.is_empty() else useful))
 
 
-func _aimed(card: CardInst, t: CardInst) -> void:
+## Applique un déclenchement de l'effet en attente, et le retire quand il n'en reste plus.
+func _hit(src: CardInst, target: CardInst) -> void:
+	var p: Dictionary = pending[0]
+	var again: bool = target.uid in p["done"]
+	p["done"].append(target.uid)
+	p["times"] -= 1
+	if p["times"] <= 0:
+		pending.pop_front()
+	_aimed(src, target, again)
+
+
+## Nombre de cibles qu'il reste à choisir.
+func targets_left() -> int:
+	return 0 if pending_card() == null else int(pending[0]["times"])
+
+
+func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 	match card.id:
 		"h_medecin", "b_corbeau", "k_boulon":
 			_give(t, card, 1, 1)
@@ -822,10 +857,12 @@ func _aimed(card: CardInst, t: CardInst) -> void:
 			card.taunt = card.taunt or "provocation" in tags
 			fx.emit(card.uid, "fusion")
 		"w_alchimiste":
-			var a := t.atk
-			t.atk = t.max_hp
-			t.max_hp = maxi(1, a)
-			t.hp = t.max_hp
+			# Un second échange sur le même serviteur annulerait le premier.
+			if not again:
+				var a := t.atk
+				t.atk = t.max_hp
+				t.max_hp = maxi(1, a)
+				t.hp = t.max_hp
 			_give(t, card, 3, 3)
 
 
@@ -1480,6 +1517,8 @@ func _possible(option: String) -> bool:
 func end_of_turn() -> void:
 	_settle()
 	var times := _repeat("x_horloger")
+	if minions_on_board().any(func(c: CardInst) -> bool: return "fin" in Cards.tags(c.id)):
+		_show_repeat("x_horloger", times)
 	for c in minions_on_board():
 		if not "fin" in Cards.tags(c.id) and not (c.id == "h_scientifique" and c.stars >= 10):
 			continue

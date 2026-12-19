@@ -244,7 +244,7 @@ func _ready() -> void:
 	Game.board[2] = Game._new_card("b_corbeau")
 	_main.go("game")
 	await _pause(1.0)
-	Game.pending.append({"uid": Game.board[2].uid, "times": 1})
+	Game.pending.append({"uid": Game.board[2].uid, "times": 2, "done": []})
 	Game.changed.emit()
 	await _pause(0.7)
 	await _snap("54_cible_une_fois_pose")

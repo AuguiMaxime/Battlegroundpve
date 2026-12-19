@@ -61,6 +61,8 @@ var _poison := false
 var _beast_seen := false
 var _reaper_used := [false, false]
 var _necro_left := {}
+## Titus n'annonce sa répétition qu'une fois par combat.
+var _titus_spoke := [false, false]
 ## Niveau de taverne du joueur (Loups de la meute).
 var tier := 1
 ## Loi de la meute : morts du combat, des deux côtés, et Loups qui attaquent dès leur arrivée.
@@ -757,7 +759,14 @@ func _resolve_deaths() -> void:
 				k.stored += 1
 				_on_kill(k, u)
 			u.killer = null
-			var times := 1 + u.extra_rale + _amplifier(u.side, "titus")
+			var more := _amplifier(u.side, "titus")
+			var times := 1 + u.extra_rale + more
+			if more > 0 and "rale" in Cards.tags(u.id) and not _titus_spoke[u.side]:
+				_titus_spoke[u.side] = true
+				for a in _alive(u.side):
+					if a.id == "titus":
+						_say(a, "Mort ×%d !" % (1 + more))
+						break
 			if u.side == 0 and "rale" in Cards.tags(u.id) and _boss and _boss.id == "boss_pilleur" and _boss.hp > 0 and not _boss.dead:
 				# Le Pilleur de Tombes déclenche l'effet pour son camp.
 				var ghost := u.battle_copy(1, _boss.slot + 1)

@@ -122,8 +122,6 @@ func sync() -> void:
 	var style := "minion"
 	if card.is_spell():
 		style = "spell"
-	elif card.stars > 1:
-		style = "gold"
 	elif card.foe or Cards.is_token(card.id):
 		style = "enemy"
 	_frame.texture = UiKit.tex("frame_" + style)
@@ -137,8 +135,7 @@ func redraw() -> void:
 
 func _update_material() -> void:
 	var gray := 0.6 if show_cost and not affordable else 0.0
-	var shine := 1.0 if card and card.stars > 1 else 0.0
-	if _flash <= 0.0 and gray == 0.0 and shine == 0.0:
+	if _flash <= 0.0 and gray == 0.0:
 		_art.material = null
 		_frame.material = null
 		return
@@ -149,7 +146,6 @@ func _update_material() -> void:
 		_mat.set_shader_parameter("radius", 0.5)
 		_mat.set_shader_parameter("card_size", size)
 	_mat.set_shader_parameter("gray", gray)
-	_mat.set_shader_parameter("shine", shine)
 	_mat.set_shader_parameter("flash", _flash)
 	_art.material = _mat
 	_frame.material = _mat
@@ -366,7 +362,8 @@ func _draw_under() -> void:
 
 
 func _draw_over() -> void:
-	if card == null:
+	# Carte presque invisible (en train de grandir) : rien à écrire.
+	if card == null or size.x < 16.0:
 		return
 	var k := size.x / BASE_W
 	var w := size.x
@@ -388,16 +385,15 @@ func _draw_over() -> void:
 			var at := Vector2(w - 15 * k, 15 * k)
 			_over.draw_circle(at, 14 * k, Color("d9a441"), true, -1, true)
 			_over.draw_circle(at, 12 * k, Color(0.09, 0.04, 0.02), true, -1, true)
-			UiKit.draw_icon(_over, Sets.LIST[genre]["icon"], at, 9 * k, Sets.LIST[genre]["color"])
+			UiKit.draw_icon(_over, Sets.LIST[genre]["icon"], at, 10.5 * k, Sets.LIST[genre]["color"])
 	if card.stars > 5:
-		UiKit.draw_icon(_over, "star", Vector2(w * 0.5 - 16 * k, h * 0.635), 12 * k, Color("3a1c00"))
-		UiKit.draw_icon(_over, "star", Vector2(w * 0.5 - 16 * k, h * 0.635), 9.5 * k, UiKit.GOLD)
+		UiKit.draw_icon(_over, "star", Vector2(w * 0.5 - 14 * k, h * 0.63), 13 * k, UiKit.GOLD)
 		_text(str(card.stars), Vector2(w * 0.5 + 9 * k, h * 0.635), int(17 * k), UiKit.GOLD)
 	elif card.stars > 1:
 		for i in card.stars:
-			var x := w * 0.5 + (i - (card.stars - 1) * 0.5) * 21 * k
-			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 12 * k, Color("3a1c00"))
-			UiKit.draw_icon(_over, "star", Vector2(x, h * 0.635), 9.5 * k, UiKit.GOLD)
+			# Elles suivent la courbe du bandeau du nom, sans le toucher.
+			var off := i - (card.stars - 1) * 0.5
+			UiKit.draw_icon(_over, "star", Vector2(w * 0.5 + off * 21 * k, h * 0.62 - off * off * 0.8 * k), 11.5 * k, UiKit.GOLD)
 	if show_cost:
 		_price_tag(k)
 	var foot := h - 25 * k
@@ -423,7 +419,7 @@ func _draw_over() -> void:
 	for i in icons.size():
 		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * k, h * 0.862)
 		_over.draw_circle(at, 10 * k, Color(0.06, 0.02, 0, 0.82), true, -1, true)
-		UiKit.draw_icon(_over, icons[i][0], at, 7.5 * k, icons[i][1])
+		UiKit.draw_icon(_over, icons[i][0], at, 8.8 * k, icons[i][1])
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
 

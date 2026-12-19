@@ -100,7 +100,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix.
+Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Forgeron
 Code : forgeron
@@ -110,7 +110,7 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : +[3] ATQ à un autre serviteur de votre choix.
+Effet : Une fois posé : +[3] ATQ à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Swat
 Code : swat
@@ -435,7 +435,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix.
+Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Porkipic
 Code : porkipic
@@ -1185,7 +1185,7 @@ Coût : 4
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : donne Renaissance à un autre serviteur de votre choix, pour toute la partie.
+Effet : Une fois posé : donne Renaissance à un autre serviteur de votre choix, pour toute la partie. Fusionné : 2 cibles.
 
 Nom : Le Boucher
 Code : boucher
@@ -1408,7 +1408,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix.
+Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Bombe
 Code : bombe
@@ -1763,7 +1763,7 @@ Coût : 3
 Attaque : 2
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne +[3]/+[3].
+Effet : Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne +[3]/+[3]. Fusionné : 2 cibles.
 
 Nom : Ifrit
 Code : ifrit
@@ -2062,7 +2062,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : donne Cible et +[2] PV à un autre serviteur de votre choix.
+Effet : Une fois posé : donne Cible et +[2] PV à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Maître d'Armes
 Code : x_maitre_armes
@@ -2162,7 +2162,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : un autre serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV.
+Effet : Une fois posé : un autre serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV. Fusionné : 2 cibles.
 
 Nom : Médium
 Code : x_medium
@@ -2232,7 +2232,7 @@ Coût : 4
 Attaque : 2
 Vie : 5
 Type : Aura
-Effet : Aura : vos effets de Fin du tour se déclenchent [1] fois de plus (2 au maximum).
+Effet : Aura : vos effets de Fin du tour se déclenchent 2 fois. Fusionné : 3 fois, le maximum.
 
 Nom : Prêtresse
 Code : x_pretresse
@@ -2242,7 +2242,7 @@ Coût : 4
 Attaque : 2
 Vie : 6
 Type : Une fois posé
-Effet : Une fois posé : donne Renaissance pour toute la partie, et +[2] PV, à un autre serviteur de votre choix.
+Effet : Une fois posé : donne Renaissance pour toute la partie, et +[2] PV, à un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Grand Maître
 Code : x_grand_maitre
@@ -2312,7 +2312,7 @@ Coût : 4
 Attaque : 2
 Vie : 4
 Type : Aura
-Effet : Aura : vos effets « Une fois posé » se déclenchent [1] fois de plus (2 au maximum).
+Effet : Aura : vos effets « Une fois posé » se déclenchent 2 fois. Fusionné : 3 fois, le maximum.
 
 Nom : Maître des Étoiles
 Code : x_maitre_etoiles
@@ -2322,7 +2322,7 @@ Coût : 5
 Attaque : 3
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : un autre serviteur de votre choix gagne 1 niveau de fusion et +[3]/+[3].
+Effet : Une fois posé : un autre serviteur de votre choix gagne 1 niveau de fusion et +[3]/+[3]. Fusionné : 2 cibles.
 
 Nom : Collectionneuse
 Code : x_collectionneuse
@@ -2372,7 +2372,7 @@ Coût : 5
 Attaque : 5
 Vie : 7
 Type : Aura
-Effet : Aura : vos effets « À sa mort » se déclenchent [1] fois de plus (2 au maximum).
+Effet : Aura : vos effets « À sa mort » se déclenchent 2 fois. Fusionné : 3 fois, le maximum.
 
 Nom : Ange Gardien
 Code : x_ange

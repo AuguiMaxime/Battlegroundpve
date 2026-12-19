@@ -230,17 +230,35 @@ static func choice() -> void:
 	else:
 		v.add_child(UiKit.title("Exaucez un souhait" if c["kind"] == "wish" else "Choisissez un bonus", 46, UiKit.GOLD))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16 if c["kind"] != "discover" else 40)
+	row.add_theme_constant_override("separation", 16 if c["kind"] != "discover" else 28)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
 	if c["kind"] == "discover":
 		for id: String in c["options"]:
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(230, 345)
-			b.flat = true
-			var card := CardView.make(CardInst.make(id), 230)
+			# La carte à gauche, sa description complète à droite : on lit avant de choisir.
+			b.custom_minimum_size = Vector2(600, 400)
+			for st: String in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(st, UiKit.skin("panel", 40, 14, Color.WHITE * {"normal": 1.0, "hover": 1.25, "pressed": 0.8}[st]))
+			var inst := CardInst.make(id)
+			var card := CardView.make(inst, 220)
+			card.position = Vector2(32, 35)
 			b.add_child(card)
+			var words := VBoxContainer.new()
+			words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			words.alignment = BoxContainer.ALIGNMENT_CENTER
+			words.add_theme_constant_override("separation", 8)
+			words.position = Vector2(274, 26)
+			words.size = Vector2(292, 348)
+			b.add_child(words)
+			words.add_child(UiKit.label(inst.title(), 25, UiKit.GOLD, true))
+			var genre := Sets.of(id)
+			words.add_child(UiKit.label(Sets.LIST[genre]["name"] if genre != "" else "Neutre", 16, Sets.LIST[genre]["color"] if genre != "" else UiKit.MUTED))
+			words.add_child(UiKit.paragraph(_text(inst, false), 292, 18))
+			_evolutions(words, inst, 292, 14)
+			for t: String in Cards.tags(id):
+				words.add_child(UiKit.paragraph("%s : %s" % [Cards.KEYWORDS[t][0], Cards.KEYWORDS[t][1]], 292, 14, UiKit.MUTED))
 			b.pressed.connect(func() -> void:
 				if dim.has_meta("closing"):
 					return

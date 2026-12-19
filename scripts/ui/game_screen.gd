@@ -503,7 +503,8 @@ func _layout_side() -> void:
 func _update_hint() -> void:
 	var cry := Game.pending_card()
 	if cry:
-		_hint.text = "%s : touchez la cible de son effet « Une fois posé »" % cry.title()
+		var left := Game.targets_left()
+		_hint.text = "%s : touchez la cible de son effet « Une fois posé »%s" % [cry.title(), "" if left < 2 else " (encore %d)" % left]
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 		return
 	if _targeting:
@@ -1074,6 +1075,12 @@ func _on_fx(uid: int, kind: String) -> void:
 	if v == null or not is_instance_valid(v) or _leaving:
 		return
 	match kind:
+		"repeat2", "repeat3":
+			# Brann ou l'Horloger répète un effet : on le voit sur lui.
+			v.flash(UiKit.GOLD, 0.6)
+			v.pop(1.25)
+			_fx.number(v.home + v.size * Vector2(0.5, 0.3), "×" + kind.right(1), UiKit.GOLD, 54)
+			_fx.sparks(v.home + v.size * 0.5, UiKit.GOLD, 18, 320)
 		"buff":
 			v.flash(UiKit.GOOD, 0.45)
 			_fx.pillar(v.home + v.size * 0.5, UiKit.GOOD, v.size.x)

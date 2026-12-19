@@ -57,7 +57,7 @@ static func lines() -> Array:
 	if "nature" in Game.sets or Game.forest_atk + Game.forest_hp > 0:
 		out.append(["leaf", Sets.LIST["nature"]["color"], "+%s/+%s" % [UiKit.short(Game.forest_atk), UiKit.short(Game.forest_hp)], "Forêt"])
 	if "mort" in Game.sets or Game.plague > 0:
-		out.append(["skull", Sets.LIST["mort"]["color"], "+%s" % UiKit.short(Game.plague), "Fléau"])
+		out.append(["undead", Sets.LIST["mort"]["color"], "+%s" % UiKit.short(Game.plague), "Fléau"])
 	if Game.free_rerolls > 0:
 		out.append(["refresh", UiKit.ICE, str(Game.free_rerolls), "Relances"])
 	if not Game.waiting.is_empty():

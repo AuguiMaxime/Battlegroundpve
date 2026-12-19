@@ -26,7 +26,7 @@ const LIST := {
 		"synergy": "Début du tour : {v} % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.", "values": [25, 50, 100],
 	},
 	"mort": {
-		"name": "Morts-vivants", "icon": "skull", "color": Color("b7a2e8"), "art": "liche",
+		"name": "Morts-vivants", "icon": "undead", "color": Color("b7a2e8"), "art": "liche",
 		"desc": "Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.", "power": "Armée éternelle",
 		"synergy": "En combat, vos Morts-vivants gagnent +{v} % d'ATQ.", "values": [20, 40, 80],
 	},

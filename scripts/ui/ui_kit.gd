@@ -20,7 +20,6 @@ const ICE := Color("57b8ff")
 static var _body: FontVariation
 static var _bold: FontVariation
 static var _title: Font
-static var _icons: Font
 static var _theme: Theme
 static var _small := {}
 static var _tex := {}
@@ -50,12 +49,6 @@ static func title_font() -> Font:
 	if _title == null:
 		_title = _game_font(1.0)
 	return _title
-
-
-static func icon_font() -> Font:
-	if _icons == null:
-		_icons = load("res://assets/fonts/MaterialIcons-Regular.ttf")
-	return _icons
 
 
 static func box(bg: Color, border: Color, width := 2, radius := 10, pad := 10) -> StyleBoxFlat:
@@ -325,82 +318,22 @@ static func safe_margins(node: Control) -> Vector2:
 
 # --- Icônes ---------------------------------------------------------------------------------
 
-const GLYPHS := {
-	"heart": 0xe87d, "bolt": 0xea0b, "snow": 0xeb3b, "refresh": 0xe5d5, "up": 0xe5d8,
-	"gear": 0xe8b8, "close": 0xe5cd, "shield": 0xe9e0, "star": 0xe838, "book": 0xe865,
-	"help": 0xe887, "hourglass": 0xe88b, "play": 0xe037, "fast": 0xe01f, "skip": 0xe044,
-	"home": 0xe88a, "replay": 0xe042, "cycle": 0xe863, "target": 0xe1b3, "sell": 0xe54e,
-	"eye": 0xe8f4, "flag": 0xe153, "lock": 0xe897, "map": 0xe55b, "school": 0xe80c, "trophy": 0xea23,
-	"exit": 0xe879, "check": 0xe5ca, "music": 0xe405, "sound": 0xe050, "vibrate": 0xe62d, "delete": 0xe872,
-	"back": 0xe5c4, "spark": 0xe65f, "touch": 0xe913, "person": 0xe7fd, "paw": 0xe91d, "leaf": 0xea35, "chip": 0xe322, "grid": 0xe9b0, "flame": 0xe80e, "infinite": 0xeb3d,
-}
+## Icônes en couleurs (assets/ui/icons, dessinées par tools/gen_ui_icons.js).
+static var _icon_tex := {}
 
 
+static func icon_tex(kind: String) -> Texture2D:
+	if not _icon_tex.has(kind):
+		_icon_tex[kind] = load("res://assets/ui/icons/%s.svg" % kind)
+	return _icon_tex[kind]
+
+
+## Les icônes gardent leurs couleurs. Une couleur sombre les éteint (cœur perdu, coupe non gagnée),
+## et sa transparence est respectée.
 static func draw_icon(ci: CanvasItem, kind: String, c: Vector2, r: float, color: Color) -> void:
-	if GLYPHS.has(kind):
-		var fs := int(r * 2.3)
-		var f := icon_font()
-		var ch := String.chr(GLYPHS[kind])
-		var w := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var y := c.y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
-		ci.draw_string(f, Vector2(c.x - w * 0.5, y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
-		return
-	match kind:
-		"sword":
-			_sword(ci, c, r, color, 1.0)
-		"swords":
-			# Deux épées croisées en couleurs : lame d'acier, garde et pommeau dorés, poignée de cuir.
-			for side: float in [1.0, -1.0]:
-				_fine_sword(ci, c, r * 1.2, side)
-		"skull":
-			ci.draw_circle(c + Vector2(0, -0.18) * r, r * 0.78, color, true, -1, true)
-			ci.draw_rect(Rect2(c + Vector2(-0.42, 0.3) * r, Vector2(0.84, 0.62) * r), color)
-			var hole := Color(0.05, 0.02, 0)
-			ci.draw_circle(c + Vector2(-0.32, -0.12) * r, r * 0.22, hole, true, -1, true)
-			ci.draw_circle(c + Vector2(0.32, -0.12) * r, r * 0.22, hole, true, -1, true)
-			for x: float in [-0.14, 0.14]:
-				ci.draw_line(c + Vector2(x, 0.55) * r, c + Vector2(x, 0.92) * r, hole, r * 0.1)
-		"coin":
-			ci.draw_circle(c, r, Color("8a5200"), true, -1, true)
-			ci.draw_circle(c, r * 0.88, GOLD, true, -1, true)
-			ci.draw_circle(c, r * 0.62, Color("e09a10"), true, -1, true)
-			ci.draw_circle(c + Vector2(-0.12, -0.12) * r, r * 0.4, Color("ffe07a"), true, -1, true)
-
-
-static func _fine_sword(ci: CanvasItem, c: Vector2, r: float, side: float) -> void:
-	var d := Vector2(side, -1.0).normalized()
-	var n := Vector2(-d.y, d.x)
-	var tip := c + d * r * 1.05
-	var guard := c - d * r * 0.38
-	var pommel := c - d * r * 0.95
-	var dark := Color(0.12, 0.04, 0.0)
-	var blade := PackedVector2Array([guard + n * r * 0.16, tip - d * r * 0.22 + n * r * 0.16, tip, tip - d * r * 0.22 - n * r * 0.16, guard - n * r * 0.16])
-	var rim := PackedVector2Array()
-	for p in blade:
-		rim.append(c + (p - c) * 1.0)
-	rim.append(blade[0])
-	ci.draw_polyline(rim, dark, r * 0.16, true)
-	ci.draw_colored_polygon(blade, Color("dfe7ef"))
-	# Arête claire et côté ombré
-	ci.draw_colored_polygon(PackedVector2Array([guard, tip - d * r * 0.22, tip, tip - d * r * 0.22 - n * r * 0.16, guard - n * r * 0.16]), Color("9aa8b8"))
-	ci.draw_line(guard + n * r * 0.03, tip - d * r * 0.1, Color(1, 1, 1, 0.9), r * 0.05, true)
-	# Poignée, garde et pommeau
-	ci.draw_line(guard, pommel, dark, r * 0.26, true)
-	ci.draw_line(guard, pommel, Color("7a3e16"), r * 0.15, true)
-	ci.draw_line(guard + n * r * 0.42, guard - n * r * 0.42, dark, r * 0.26, true)
-	ci.draw_line(guard + n * r * 0.38, guard - n * r * 0.38, Color("f2b632"), r * 0.15, true)
-	ci.draw_circle(pommel, r * 0.17, dark, true, -1, true)
-	ci.draw_circle(pommel, r * 0.11, Color("f2b632"), true, -1, true)
-
-
-static func _sword(ci: CanvasItem, c: Vector2, r: float, color: Color, side: float) -> void:
-	var m := Vector2(side, 1.0)
-	var blade := PackedVector2Array()
-	for p: Vector2 in [Vector2(0.95, -0.95), Vector2(0.88, -0.5), Vector2(-0.2, 0.55), Vector2(-0.55, 0.2), Vector2(0.5, -0.88)]:
-		blade.append(c + p * m * r)
-	ci.draw_colored_polygon(blade, color)
-	ci.draw_line(c + Vector2(-0.75, -0.05) * m * r, c + Vector2(0.05, 0.75) * m * r, color, r * 0.22, true)
-	ci.draw_line(c + Vector2(-0.4, 0.4) * m * r, c + Vector2(-0.85, 0.85) * m * r, color, r * 0.26, true)
+	var tone := 1.0 if color.v > 0.55 else color.v
+	var half := Vector2(r, r) * 1.18
+	ci.draw_texture_rect(icon_tex(kind), Rect2(c - half, half * 2.0), false, Color(tone, tone, tone, color.a))
 
 
 ## Petit contrôle qui affiche une icône dans une mise en page.

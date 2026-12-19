@@ -10,6 +10,8 @@ func _ready() -> void:
 	_fusion()
 	_power()
 	_cries()
+	_targets()
+	_amplifiers()
 	_turns()
 	_economy()
 	_combat()
@@ -489,3 +491,170 @@ func _orphans(sim: CombatSim, cards: Array) -> int:
 		if e["t"] == "death":
 			alive.erase(e["u"])
 	return bad
+
+
+## Effets ciblés : une cible par déclenchement, deux une fois fusionnés, multipliées par Brann.
+func _targets() -> void:
+	_fresh()
+	var a := _put("chat", 0)
+	var b := _put("ours", 1)
+	var d := _put("croco", 2)
+	var flag := _hand("x_porte")
+	flag.stars = 2
+	Game.play_minion(flag)
+	_expect(Game.targets_left() == 2, "le Porte-Étendard fusionné demande 2 cibles")
+	Game.pick_target(a)
+	_expect(a.taunt and not a in Game.valid_targets(flag), "la première cible ne peut pas être reprise")
+	Game.pick_target(b)
+	_expect(b.taunt and not d.taunt and Game.pending_card() == null, "les deux cibles choisies reçoivent Cible")
+	_fresh()
+	a = _put("chat", 0)
+	b = _put("ours", 1)
+	d = _put("croco", 2)
+	_put("brann", 3)
+	Game.play_minion(_hand("x_porte"))
+	_expect(Game.targets_left() == 2, "avec Brann, le Porte-Étendard demande 2 cibles")
+	Game.pick_target(a)
+	Game.pick_target(d)
+	_expect(a.taunt and d.taunt and not b.taunt, "avec Brann, les deux cibles reçoivent Cible")
+	Game.board[3].stars = 2
+	var hp0 := b.max_hp
+	Game.play_minion(_hand("h_medecin"))
+	for i in 3:
+		Game.pick_target(b)
+	_expect(b.max_hp == hp0 + 3 and Game.pending_card() == null, "Brann fusionné : 3 bonus, même sur un seul serviteur")
+	_fresh()
+	a = _put("ours", 0)
+	a.atk = 2
+	a.hp = 9
+	a.max_hp = 9
+	var swap := _hand("w_alchimiste")
+	swap.stars = 2
+	Game.play_minion(swap)
+	_expect(a.atk == 15 and a.max_hp == 8, "l'Alchimiste ne défait pas son propre échange")
+
+
+## Mesure tout ce qu'un effet de taverne peut changer.
+func _worth() -> Array:
+	var stats := 0
+	var shields := 0
+	var reborn := 0
+	for c in Game.minions_on_board():
+		stats += c.atk + c.max_hp
+		shields += int(c.shield)
+		reborn += int(c.reborn)
+	var cards := Game.waiting.size()
+	var fusions := 0
+	for c: CardInst in Game.hand:
+		cards += 1 if c.stars == 1 else c.stars + 1
+		fusions += int(c.stars > 1)
+	return [stats, shields, reborn, cards, Game.choices.size(), Game.gold - 3 * fusions, Game.gold_next, Game.gold_bonus,
+		Game.free_rerolls, Game.power_atk + Game.power_hp, Game.plague, Game.forest_atk + Game.forest_hp]
+
+
+## stars : 0 = l'aura ne fait rien (témoin), 1 = elle double, 2 = elle triple.
+func _tavern_gain(id: String, amp: String, stars: int) -> Array:
+	_fresh()
+	Game.auto_aim = true
+	Game.gold = 5
+	Game.plague = 3
+	Game.last_beasts = 2
+	Game.last_undead = 2
+	Game.spells_turn = 1
+	Game.tech_turn = 1
+	if id == "x_mecene":
+		Game.gold = 0
+	for i in 3:
+		_put(["ours", "zombie", "arbre"][i], i)
+	if id == "m_croque":
+		for i in 3:
+			_put("main", 4 + i)
+	_put(amp, 3).stars = stars
+	if id == "k_grue":
+		Game.board[0].shield = true
+	if id == "w_sablier":
+		_hand("t_lame")
+	var c: CardInst
+	if amp == "brann":
+		c = _hand(id)
+	else:
+		Game.board[6] = null
+		c = _put(id, 6)
+	if id == "h_capitaine":
+		c.stars = 2
+	var before := _worth()
+	if amp == "brann":
+		before[3] -= 1
+		before[0] += c.atk + c.max_hp
+		before[1] += int(c.shield)
+		before[2] += int(c.reborn)
+		Game.play_minion(c)
+	else:
+		Game.end_of_turn()
+	var after := _worth()
+	var out := []
+	for i in before.size():
+		out.append(after[i] - before[i])
+	return out
+
+
+func _death_gain(id: String, stars: int) -> Array:
+	var sim := CombatSim.new()
+	sim.rng.seed = 7
+	sim._plague_now = [0, 0]
+	var titus := _unit("titus", 1, 500)
+	titus.stars = stars
+	var x := _unit(id, 4, 5)
+	var hurt := _unit("golem", 1, 500)
+	sim._place([x, titus, hurt], 0)
+	sim._place([_unit("golem", 1, 9000), _unit("golem", 1, 9000)], 1)
+	var me: CardInst = sim.sides[0][0]
+	me.counter = 3
+	me.reborn = false
+	var friend: CardInst = sim.sides[0][2]
+	friend.hp = 100
+	(sim.sides[0][1] as CardInst).hp = 100
+	var total := func() -> Array:
+		var foes := 0
+		for u in sim._alive(1):
+			foes -= u.hp
+		var mine := 0
+		for u in sim._alive(0):
+			if u != me:
+				mine += u.atk + u.hp
+		return [foes, mine, sim._alive(0).size() - int(not me.dead), sim.loot.size(), sim.plague_gain, sim.forest_gain.x + sim.forest_gain.y, sim.gold_next, sim.gold_max_gain]
+	var before: Array = total.call()
+	me.hp = 0
+	sim._resolve_deaths()
+	var after: Array = total.call()
+	var out := []
+	for i in before.size():
+		out.append(after[i] - before[i])
+	return out
+
+
+## Brann, Titus et l'Horloger, essayés avec chaque carte du jeu : ×2, puis ×3 une fois fusionnés.
+func _amplifiers() -> void:
+	for set_up: Array in [["cri", "brann"], ["fin", "x_horloger"], ["rale", "titus"]]:
+		var bad := []
+		var mute := []
+		var count := 0
+		for id: String in Cards.MINIONS:
+			if not set_up[0] in Cards.tags(id) or id == "clone":
+				continue
+			count += 1
+			var got := []
+			for stars in 3:
+				got.append(_death_gain(id, stars) if set_up[1] == "titus" else _tavern_gain(id, set_up[1], stars))
+			if got[0].all(func(v: int) -> bool: return v <= 0):
+				mute.append(id)
+			for i in got[0].size():
+				var one: int = got[0][i]
+				# Un Bouclier ne se cumule pas sur un serviteur qui l'a déjà.
+				if id == "k_reacteur" and i == 1:
+					continue
+				if one > 0 and (got[1][i] < 2 * one or got[2][i] < 3 * one):
+					bad.append("%s %s" % [id, [one, got[1][i], got[2][i]]])
+		_expect(bad.is_empty(), "%s double puis triple ses %d cartes %s" % [set_up[1], count, bad])
+		_expect(mute.is_empty(), "%s : effet mesuré sur chaque carte %s" % [set_up[1], mute])
+	Game.auto_aim = false
