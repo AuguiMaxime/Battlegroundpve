@@ -58,7 +58,25 @@ func _hand(id: String) -> CardInst:
 	return c
 
 
+func _boulon() -> void:
+	_fresh(["meca"])
+	var bolt := _hand("k_boulon")
+	Game.play_minion(bolt)
+	_expect(Game.hand.size() == 1 and Game.hand[0].genre() == "meca" and Cards.tier(Game.hand[0].id) == 1 and Game.hand[0].id != "k_boulon", "Boulon : ajoute un autre Méca de niveau 1")
+	_expect(bolt.atk == 2 and bolt.max_hp == 2, "Boulon ne se renforce pas lui-même")
+	Game.hand.clear()
+	var dog := _hand("dogmeca")
+	Game.play_minion(dog)
+	_expect(dog.atk == 5 and dog.max_hp == 5 and Game.hand.is_empty(), "Boulon : +2/+2 au Méca joué, sans nouvelle carte")
+	var bear := _hand("ours")
+	var was := bear.atk
+	Game.play_minion(bear)
+	_expect(bear.atk == was, "Boulon : rien pour les autres sets")
+	print("Boulon : ", Cards.describe("k_boulon", 1), " / ", Cards.describe("k_boulon", 3))
+
+
 func _fusion() -> void:
+	_boulon()
 	_fresh()
 	for i in 3:
 		Game._add("chat")

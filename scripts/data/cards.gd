@@ -109,7 +109,7 @@ const MINIONS := {
 	# --- Mécas : la classe équilibrée ---
 	"robot": ["Robot", 2, 2, 1, 3, ["bouclier"], "Gagne {1/1} quand il perd son Bouclier.", "meca"],
 	"aigle": ["Aigle Méca", 3, 2, 1, 3, ["rale"], "À sa mort : ajoute [1] Méca au hasard à votre main (jusqu'à 3 en fusionnant).", "meca"],
-	"k_boulon": ["Boulon", 2, 2, 1, 3, ["cri"], "Une fois posé : donne {1/1} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "meca"],
+	"k_boulon": ["Boulon", 2, 2, 1, 3, ["cri"], "Une fois posé : ajoute [1] Méca de niveau 1 à votre main. Chaque fois que vous jouez un autre Méca : lui donne {2/2}.", "meca"],
 	"bombe": ["Bombe", 1, 2, 2, 3, ["rale"], "À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).", "meca"],
 	"dogmeca": ["Dogméca", 3, 3, 2, 3, ["rale"], "À sa mort : invoque un Robot [2]/[2] avec Bouclier.", "meca"],
 	"k_assembleur": ["Assembleur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Méca au hasard à votre main.", "meca"],
@@ -216,7 +216,7 @@ const MINIONS := {
 ## Fusionnées, elles gardent leur bonus mais visent 2 serviteurs.
 const AIMED := {
 	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
-	"clone": "humain", "m_pretre": "", "k_boulon": "", "w_alchimiste": "", "m_rat": "", "heraut": "", "sp_double": "",
+	"clone": "humain", "m_pretre": "", "w_alchimiste": "", "m_rat": "", "heraut": "", "sp_double": "",
 	"h_garde_nuit": "", "x_sacrificateur": "",
 }
 ## Visées facultatives : le joueur peut passer en jouant autre chose.

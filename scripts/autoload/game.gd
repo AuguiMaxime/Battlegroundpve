@@ -739,6 +739,10 @@ func play_minion(card: CardInst, slot := -1) -> bool:
 		nature_turn += 1
 	if card.id == "arbre":
 		add_forest(1, 1)
+	if card.genre() == "meca":
+		for c in minions_on_board():
+			if c.id == "k_boulon" and c != card:
+				_give(card, c, 2, 2)
 	_price_shop()
 	_check_fusion(card)
 	if hero == "raph":
@@ -960,7 +964,7 @@ func targets_left() -> int:
 
 func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 	match card.id:
-		"h_medecin", "b_corbeau", "k_boulon":
+		"h_medecin", "b_corbeau":
 			_give(t, card, 1, 1)
 		"forgeron":
 			_give(t, card, 3, 0)
@@ -1053,6 +1057,12 @@ func _cry(card: CardInst) -> void:
 		"m_fossoyeur":
 			for i in m:
 				_add(random_card("mort|rale"))
+		"k_boulon":
+			# Jamais un autre Boulon : ils s'appelleraient sans fin.
+			var small := Cards.minions(1, 1, ["meca"], false).filter(func(id: String) -> bool: return id != "k_boulon" and not id in removed)
+			if not small.is_empty():
+				for i in Cards.mult(card.stars, card.id):
+					_add(small[rng.randi() % small.size()])
 		"k_assembleur":
 			for i in m:
 				_add(random_card("meca|"))
