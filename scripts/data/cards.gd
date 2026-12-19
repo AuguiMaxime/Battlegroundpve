@@ -134,10 +134,10 @@ const MINIONS := {
 
 	# --- Sorciers : rien en combat, tout pour les stats, les sorts et l'or ---
 	"feu_follet": ["Feu Follet", 2, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Feu Follet sur votre plateau.", "sorcier"],
-	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} chaque fois que vous lancez un sort.", "sorcier"],
+	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} tous les 3 sorts lancés depuis qu'elle est posée.", "sorcier"],
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main.", "sorcier"],
-	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} chaque fois que vous lancez un sort.", "sorcier"],
+	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} tous les 3 sorts lancés depuis qu'il est posé.", "sorcier"],
 	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : échange l'ATQ et les PV ‹d'un autre serviteur de votre choix (2 en fusionnant)|de 2 autres serviteurs de votre choix›.", "sorcier"],
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
@@ -575,7 +575,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"sp_scribe":
 			n = int(tally.get("allies", 0)) + int(tally.get("foes", 0))
 			every = 3
-		"x_veilleur", "sp_midas", "sp_bourreau":
+		"x_veilleur", "sp_midas", "sp_bourreau", "w_apprentie", "naga":
 			n = c.memo
 			every = 3
 		"thor":

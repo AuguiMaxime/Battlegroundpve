@@ -1981,7 +1981,7 @@ Coût : 3
 Attaque : 1
 Vie : 3
 Type : aucun
-Effet : Gagne +[1] PV chaque fois que vous lancez un sort.
+Effet : Gagne +[1] PV tous les 3 sorts lancés depuis qu'elle est posée.
 
 Nom : Familier
 Code : w_familier
@@ -2011,7 +2011,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : aucun
-Effet : Gagne +[1]/+[1] chaque fois que vous lancez un sort.
+Effet : Gagne +[1]/+[1] tous les 3 sorts lancés depuis qu'il est posé.
 
 Nom : Conjurateur
 Code : w_conjurateur

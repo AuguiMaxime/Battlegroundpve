@@ -1194,12 +1194,22 @@ func _new_rules() -> void:
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor"]:
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
 	_expect(seen_counts.values().all(func(ok: bool) -> bool: return ok), "chaque compteur suit le nombre écrit sur sa carte %s" % seen_counts)
 	_expect(Game.progress(CardInst.make("chope")) == Vector2i.ZERO, "pas de compteur sur les autres cartes")
+	var caster := [_put("naga", 0), _put("w_apprentie", 1)]
+	# +1 devient +2 : Arcanes (+20 %) arrondit au-dessus.
+	var grown: Array = []
+	for i in 6:
+		# Un sort sans effet sur leurs stats.
+		_hand("s_canard")
+		Game.cast(Game.hand.back())
+		grown.append([caster[0].atk - int(Cards.row("naga")[1]), caster[1].max_hp - int(Cards.row("w_apprentie")[2]), Game.progress(caster[0]).x])
+	_expect(grown == [[0, 0, 1], [0, 0, 2], [2, 2, 0], [2, 2, 1], [2, 2, 2], [4, 4, 0]], "Naga et Apprentie : un bonus tous les 3 sorts %s" % [grown])
+	_fresh()
 	var gob := _put("gobelin", 0)
 	gob.buff(50, 9999)
 	gob.memo = 18

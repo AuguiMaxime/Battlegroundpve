@@ -1334,10 +1334,10 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 		tech_total += 1
 	for c in minions_on_board():
 		match c.id:
-			"naga":
-				_give(c, c, 1, 1)
-			"w_apprentie":
-				_give(c, c, 0, 1)
+			"naga", "w_apprentie":
+				c.memo += 1
+				if c.memo % 3 == 0:
+					_give(c, c, int(c.id == "naga"), 1)
 			"poseidon":
 				_give_all(minions_on_board(), c, 1, 1)
 			"jason":
