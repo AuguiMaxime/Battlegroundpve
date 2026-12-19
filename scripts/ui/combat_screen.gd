@@ -3,7 +3,7 @@ extends Control
 ## Le combat : rejoue les événements calculés par CombatSim dans une arène de lave. Les cartes
 ## s'élancent, frappent avec leur arme, reculent et volent en éclats.
 
-const SPEEDS := [1, 2, 4]
+const SPEEDS := [1, 2, 4, 6, 8]
 const FIRE := Color("ff8a2a")
 const FROST := Color("7fd0ff")
 const VENOM := Color("8dff5a")
@@ -216,9 +216,17 @@ func _rate() -> float:
 	return _speed * _slow * _boost
 
 
+## Temps d'attente dû. Une attente dure au moins une image : à grande vitesse, les plus courtes
+## s'additionnent ici au lieu de coûter une image chacune, sinon ×8 n'irait pas plus vite que ×4.
+var _debt := 0.0
+
 func _wait(t: float) -> void:
 	if not _skip and is_inside_tree():
-		await get_tree().create_timer(t / _rate()).timeout
+		_debt += t / _rate()
+		if _debt >= 0.016:
+			var from := Time.get_ticks_usec()
+			await get_tree().create_timer(_debt).timeout
+			_debt = maxf(_debt - (Time.get_ticks_usec() - from) / 1000000.0, -0.05)
 	# Le combat attend pendant qu'on lit une carte.
 	while _tip and not _skip and is_inside_tree():
 		await get_tree().process_frame

@@ -62,6 +62,8 @@ func speech(at: Vector2, text: String) -> void:
 
 
 func burst(at: Vector2, color: Color, amount := 18, speed := 220.0, life := 0.5) -> void:
+	if _crowded():
+		return
 	var p := CPUParticles2D.new()
 	p.texture = dot()
 	p.position = at
@@ -167,6 +169,11 @@ static func embers(area: Vector2) -> CPUParticles2D:
 # --- Effets de combat et de taverne ---------------------------------------------------------
 
 ## Particules : moitié moins si les effets sont allégés dans les options.
+## Trop d'effets à la fois (combat accéléré) : les décors attendent que l'écran se vide.
+func _crowded() -> bool:
+	return get_child_count() > 110
+
+
 static func _count(n: int) -> int:
 	return n if Profile.settings["effects"] else maxi(3, floori(n * 0.4))
 
@@ -217,6 +224,8 @@ func strike(at: Vector2, kind: String, color: Color, power: float, angle: float)
 
 ## Étincelles allongées et lumineuses.
 func sparks(at: Vector2, color: Color, amount := 20, speed := 480.0) -> void:
+	if _crowded():
+		return
 	var p := CPUParticles2D.new()
 	p.texture = dot()
 	p.material = glow_material()
@@ -243,6 +252,8 @@ func sparks(at: Vector2, color: Color, amount := 20, speed := 480.0) -> void:
 
 
 func puff(at: Vector2, amount := 6, width := 100.0, color := Color(0.62, 0.52, 0.45, 0.55)) -> void:
+	if _crowded():
+		return
 	for i in _count(amount):
 		var s := Sprite2D.new()
 		s.texture = UiKit.tex("fx_smoke")
@@ -261,6 +272,8 @@ func puff(at: Vector2, amount := 6, width := 100.0, color := Color(0.62, 0.52, 0
 
 ## La carte éclate en morceaux.
 func shatter(v: CardView, push := Vector2.ZERO) -> void:
+	if _crowded():
+		return
 	var tex := Cards.art(v.card.id)
 	var ts := tex.get_size()
 	var cols := 4
@@ -310,6 +323,8 @@ func shatter(v: CardView, push := Vector2.ZERO) -> void:
 
 ## Image rémanente laissée par une carte lancée à pleine vitesse.
 func ghost(v: CardView, color: Color) -> void:
+	if _crowded():
+		return
 	var s := TextureRect.new()
 	s.texture = Cards.art(v.card.id)
 	s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -360,6 +375,8 @@ func orb(from: Vector2, to: Vector2, color: Color, time: float, width := 46.0) -
 
 ## Colonne de lumière : bonus, renaissance, soin.
 func pillar(at: Vector2, color: Color, width := 130.0) -> void:
+	if _crowded():
+		return
 	var g := GradientTexture2D.new()
 	g.gradient = Gradient.new()
 	g.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.8)])
@@ -381,6 +398,8 @@ func pillar(at: Vector2, color: Color, width := 130.0) -> void:
 
 ## Cercle de runes qui tourne : invocation, fusion, pouvoir.
 func rune(at: Vector2, color: Color, width := 260.0, time := 0.8) -> void:
+	if _crowded():
+		return
 	var s := stamp("fx_rune", at, width, color, 0.0, time)
 	s.create_tween().tween_property(s, "rotation", 2.2, time)
 
