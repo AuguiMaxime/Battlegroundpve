@@ -36,7 +36,7 @@ LES TYPES
 - Fin du tour : Se déclenche quand vous lancez le combat.
 - Début du combat : Se déclenche avant la première attaque.
 - Cible : Les ennemis doivent attaquer ce serviteur en premier.
-- Bouclier : Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum).
+- Bouclier : Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, sans limite pour les Mécas).
 - Renaissance : À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, sans limite pour les Morts-vivants).
 - Distance : Attaque sans subir de riposte.
 - Vente : Se déclenche quand vous vendez la carte.
@@ -135,7 +135,7 @@ Code : tek
 Titre : L'Armurier
 Nom du pouvoir : Plaque d'acier
 Coût du pouvoir : 1
-Pouvoir : Donne un Bouclier à un serviteur qui n'en a pas.
+Pouvoir : Donne un Bouclier à un serviteur qui n'en a pas, ou une charge de plus à un Méca.
 
 Nom : Morgane
 Code : morgane
@@ -312,8 +312,8 @@ Code : sniper
 Set : Humains
 Niveau : 1
 Coût : 3
-Attaque : 4
-Vie : 3
+Attaque : 5
+Vie : 4
 Type : Distance
 Effet : Attaque sans subir de riposte.
 Évolution au niveau 5 : Tireur d'Élite : Vise l'ennemi qui a le plus d'ATQ.
@@ -324,8 +324,8 @@ Code : chope
 Set : Humains
 Niveau : 1
 Coût : 3
-Attaque : 2
-Vie : 4
+Attaque : 3
+Vie : 5
 Type : Fin du tour
 Effet : Fin du tour : donne +[1] PV à 2 autres serviteurs au hasard.
 Évolution au niveau 5 : Chope Dorée : Donne +[2]/+[2] à 4 autres serviteurs au hasard.
@@ -336,8 +336,8 @@ Code : h_medecin
 Set : Humains
 Niveau : 1
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : donne +[1]/+[1] à un autre serviteur de votre choix (2 en fusionnant).
 Effet fusionné : Une fois posé : donne +[1]/+[1] à 2 autres serviteurs de votre choix.
@@ -347,8 +347,8 @@ Code : forgeron
 Set : Humains
 Niveau : 2
 Coût : 3
-Attaque : 3
-Vie : 4
+Attaque : 4
+Vie : 5
 Type : Une fois posé
 Effet : Une fois posé : donne +[3] ATQ à un autre serviteur de votre choix (2 en fusionnant).
 Effet fusionné : Une fois posé : donne +[3] ATQ à 2 autres serviteurs de votre choix.
@@ -358,8 +358,8 @@ Code : swat
 Set : Humains
 Niveau : 2
 Coût : 3
-Attaque : 3
-Vie : 5
+Attaque : 4
+Vie : 6
 Type : aucun
 Effet : Chaque ennemi qu'il tue : 25 % de chances de recevoir 1 or au prochain tour.
 Évolution au niveau 5 : Commandant Swat : 50 % de chances de recevoir 2 or par ennemi tué.
@@ -370,8 +370,8 @@ Code : h_recruteur
 Set : Humains
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.
 
@@ -380,8 +380,8 @@ Code : h_garde_nuit
 Set : Humains
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : détruit un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV à un serviteur restant au hasard.
 Effet fusionné : Une fois posé : détruit 2 autres serviteurs de votre choix et donne leur ATQ et leurs PV à un serviteur restant au hasard.
@@ -391,8 +391,8 @@ Code : assassin
 Set : Humains
 Niveau : 3
 Coût : 3
-Attaque : 6
-Vie : 3
+Attaque : 7
+Vie : 4
 Type : aucun
 Effet : Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne +[2]/+[2] s'il le tue.
 Évolution au niveau 5 : Ombre : A 50 % de chances d'infliger le double de dégâts.
@@ -403,8 +403,8 @@ Code : martyr
 Set : Humains
 Niveau : 3
 Coût : 3
-Attaque : 4
-Vie : 3
+Attaque : 5
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne un Bouclier à 1 allié au hasard.
 Évolution au niveau 5 : Martyr Béni : Donne un Bouclier à 2 alliés.
@@ -415,8 +415,8 @@ Code : h_veteran
 Set : Humains
 Niveau : 3
 Coût : 3
-Attaque : 4
-Vie : 4
+Attaque : 5
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute 1 sort Technologie au hasard à votre main.
 Évolution au niveau 5 : Vétéran Décoré : Ajoute 2 sorts.
@@ -427,8 +427,8 @@ Code : h_sentinelle
 Set : Humains
 Niveau : 3
 Coût : 3
-Attaque : 3
-Vie : 5
+Attaque : 4
+Vie : 6
 Type : Fin du tour
 Effet : Fin du tour : donne +[1]/+[1] à vos 2 serviteurs les plus à gauche.
 Évolution au niveau 5 : Sentinelle d'Élite : Donne son bonus à vos 4 serviteurs les plus à gauche.
@@ -462,7 +462,7 @@ Set : Humains
 Niveau : 4
 Coût : 3
 Attaque : 7
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : inflige [1] fois son ATQ à 1 ennemi au hasard.
 Évolution au niveau 5 : Artificier : Frappe 2 ennemis au hasard.
@@ -506,7 +506,7 @@ Set : Humains
 Niveau : 5
 Coût : 4
 Attaque : 5
-Vie : 6
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne +[2]/+[2] à vos serviteurs qui ont fusionné au moins une fois.
 Évolution au niveau 5 : Commandant : Gagne Renaissance.
@@ -542,7 +542,7 @@ Set : Humains
 Niveau : 6
 Coût : 5
 Attaque : 6
-Vie : 8
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : un allié au hasard gagne 1 niveau de fusion pour toute la partie.
 Évolution au niveau 5 : Ingénieure en Chef : Donne 2 niveaux de fusion.
@@ -683,7 +683,7 @@ Set : Bêtes
 Niveau : 1
 Coût : 3
 Attaque : 2
-Vie : 1
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : invoque [1] autre Corbeau sur votre plateau.
 
@@ -703,7 +703,7 @@ Set : Bêtes
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Louveteaux [1]/[1].
 
@@ -713,7 +713,7 @@ Set : Bêtes
 Niveau : 2
 Coût : 3
 Attaque : 3
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.
 
@@ -773,7 +773,7 @@ Set : Bêtes
 Niveau : 3
 Coût : 3
 Attaque : 2
-Vie : 4
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Chats, qui gagnent +[1]/+[1].
 
@@ -813,7 +813,7 @@ Set : Bêtes
 Niveau : 4
 Coût : 4
 Attaque : 3
-Vie : 9
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : jusqu'à la fin du combat, les Bêtes que vous invoquez ont +[100] % d'ATQ et de PV.
 
@@ -843,7 +843,7 @@ Set : Bêtes
 Niveau : 5
 Coût : 4
 Attaque : 4
-Vie : 6
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Serpents [3]/[3].
 
@@ -863,7 +863,7 @@ Set : Bêtes
 Niveau : 6
 Coût : 5
 Attaque : 4
-Vie : 8
+Vie : 1
 Type : Une fois posé, À sa mort
 Effet : Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.
 
@@ -873,7 +873,7 @@ Set : Bêtes
 Niveau : 6
 Coût : 5
 Attaque : 6
-Vie : 9
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne +[3]/+[3] à tous vos serviteurs. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.
 
@@ -999,7 +999,7 @@ Set : Nature
 Niveau : 1
 Coût : 3
 Attaque : 1
-Vie : 1
+Vie : 3
 Type : aucun
 Effet : Reçoit tous les bonus de Forêt. Chaque Arbre posé, ou invoqué en combat, donne +1/+1 à la Forêt. Les Arbres ne fusionnent pas : posez-en le plus possible.
 
@@ -1008,8 +1008,8 @@ Code : champi
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 1
-Vie : 2
+Attaque : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : la Forêt gagne +[1]/+[1].
 
@@ -1018,8 +1018,8 @@ Code : nuage
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 4
 Type : Vente
 Effet : Vente : la Forêt gagne +[1]/+[1].
 
@@ -1028,7 +1028,7 @@ Code : n_graine
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 1
+Attaque : 2
 Vie : 1
 Type : À sa mort
 Effet : À sa mort : la Forêt gagne +[1] ATQ.
@@ -1038,8 +1038,8 @@ Code : n_goutte
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 1
-Vie : 3
+Attaque : 2
+Vie : 4
 Type : Fin du tour
 Effet : Fin du tour : la Forêt gagne +[1] PV.
 
@@ -1048,8 +1048,8 @@ Code : bonzai
 Set : Nature
 Niveau : 2
 Coût : 3
-Attaque : 1
-Vie : 4
+Attaque : 2
+Vie : 5
 Type : Fin du tour
 Effet : Fin du tour : la Forêt gagne +[1]/+[1].
 
@@ -1058,8 +1058,8 @@ Code : sapin
 Set : Nature
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque [1] Arbre (jusqu'à 4 en fusionnant).
 
@@ -1068,8 +1068,8 @@ Code : n_fee
 Set : Nature
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 2
+Attaque : 3
+Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] carte Nature avec « Une fois posé » au hasard à votre main.
 
@@ -1078,8 +1078,8 @@ Code : chamane
 Set : Nature
 Niveau : 3
 Coût : 3
-Attaque : 2
-Vie : 4
+Attaque : 3
+Vie : 6
 Type : Une fois posé
 Effet : Une fois posé : la Forêt gagne +[2]/+[2].
 
@@ -1088,8 +1088,8 @@ Code : golem
 Set : Nature
 Niveau : 3
 Coût : 3
-Attaque : 2
-Vie : 7
+Attaque : 4
+Vie : 8
 Type : Fin du tour
 Effet : Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.
 
@@ -1098,8 +1098,8 @@ Code : n_ecureuil
 Set : Nature
 Niveau : 3
 Coût : 3
-Attaque : 3
-Vie : 2
+Attaque : 5
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque [1] Arbre (jusqu'à 3 en fusionnant).
 
@@ -1108,8 +1108,8 @@ Code : n_jardinier
 Set : Nature
 Niveau : 3
 Coût : 3
-Attaque : 2
-Vie : 5
+Attaque : 3
+Vie : 7
 Type : Fin du tour
 Effet : Fin du tour : la Forêt gagne +[1]/+[1] pour chaque Arbre sur votre plateau (3 Arbres comptés au maximum).
 
@@ -1149,7 +1149,7 @@ Set : Nature
 Niveau : 4
 Coût : 4
 Attaque : 3
-Vie : 5
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque [2] Arbres (jusqu'à 6 en fusionnant).
 
@@ -1179,7 +1179,7 @@ Set : Nature
 Niveau : 5
 Coût : 4
 Attaque : 4
-Vie : 6
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] carte Nature au hasard à votre main.
 
@@ -1209,7 +1209,7 @@ Set : Nature
 Niveau : 6
 Coût : 5
 Attaque : 6
-Vie : 8
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : la Forêt gagne +[3]/+[3].
 
@@ -1219,7 +1219,7 @@ Set : Nature
 Niveau : 7
 Coût : 6
 Attaque : 6
-Vie : 10
+Vie : 1
 Type : Aura, À sa mort
 Effet : Aura : chaque bonus de Forêt est donné [1] fois de plus (jusqu'à 3 en fusionnant). À sa mort : invoque 3 Arbres.
 
@@ -1313,8 +1313,8 @@ SET : MORTS-VIVANTS (22 cartes, 10 sorts)
 ============================================================
 Principe : Peu de PV, beaucoup d'effets Mort et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
 
-Synergie « Armée éternelle » : Des effets « À sa mort », des retours à la vie, et une ATQ qui monte pour toujours.
-- 1 Morts-vivants sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : le Fléau gagne +1 ATQ.
+Synergie « Armée éternelle » : Des effets « À sa mort », des retours à la vie, et des stats qui montent pour toujours.
+- 1 Morts-vivants sur le plateau : En combat, toutes les 3 morts (alliées ou ennemies) : le Fléau gagne +2/+2.
 - 3 Morts-vivants sur le plateau : En plus : toutes les 7 morts, vous recevez un Mort-vivant au hasard de votre niveau de taverne ou moins.
 - 5 Morts-vivants sur le plateau : En plus : toutes les 5 morts d'alliés, le Fléau gagne encore +1 ATQ.
 
@@ -1324,7 +1324,7 @@ Set : Morts-vivants
 Niveau : 1
 Coût : 3
 Attaque : 1
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque un Squelette [2]/[1].
 
@@ -1344,7 +1344,7 @@ Set : Morts-vivants
 Niveau : 2
 Coût : 3
 Attaque : 1
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : déclenche tout de suite l'effet « À sa mort » d'un autre serviteur de votre choix (2 en fusionnant).
 Effet fusionné : Une fois posé : déclenche tout de suite l'effet « À sa mort » de 2 autres serviteurs de votre choix.
@@ -1355,7 +1355,7 @@ Set : Morts-vivants
 Niveau : 2
 Coût : 3
 Attaque : 1
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque un Clown [2]/[2].
 
@@ -1365,7 +1365,7 @@ Set : Morts-vivants
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 1
 Type : Renaissance, À sa mort
 Effet : À sa mort : invoque un Petit Zombie [1]/[1].
 
@@ -1385,7 +1385,7 @@ Set : Morts-vivants
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 3
 Type : Fin du tour
 Effet : Fin du tour : ajoute à votre main [1] copie d'un de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
 Effet fusionné : Fin du tour : ajoute à votre main [1] copies de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
@@ -1396,7 +1396,7 @@ Set : Morts-vivants
 Niveau : 3
 Coût : 3
 Attaque : 3
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne Renaissance à [1] allié au hasard, pour ce combat (une seule fois par allié).
 
@@ -1447,7 +1447,7 @@ Set : Morts-vivants
 Niveau : 4
 Coût : 4
 Attaque : 5
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : inflige [1] fois son ATQ à 2 ennemis au hasard.
 
@@ -1457,7 +1457,7 @@ Set : Morts-vivants
 Niveau : 4
 Coût : 4
 Attaque : 3
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Spectres [2]/[2].
 
@@ -1467,7 +1467,7 @@ Set : Morts-vivants
 Niveau : 5
 Coût : 4
 Attaque : 6
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque une copie de votre premier Mort-vivant mort pendant ce combat (jusqu'à 3 en fusionnant). Les Démons ne comptent pas.
 Effet fusionné : À sa mort : invoque une copie de vos [1] premiers Morts-vivants morts pendant ce combat (jusqu'à 3 en fusionnant). Les Démons ne comptent pas.
@@ -1488,7 +1488,7 @@ Set : Morts-vivants
 Niveau : 5
 Coût : 4
 Attaque : 4
-Vie : 3
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] Mort-vivant au hasard à votre main.
 
@@ -1519,7 +1519,7 @@ Set : Morts-vivants
 Niveau : 6
 Coût : 5
 Attaque : 6
-Vie : 4
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <1> Destrier [4]/[4] avec Renaissance (jusqu'à 3 en fusionnant).
 
@@ -1539,7 +1539,7 @@ Set : Morts-vivants
 Niveau : 8
 Coût : 6
 Attaque : 10
-Vie : 2
+Vie : 3
 Type : Aura
 Effet : Aura : toutes les 5 morts d'alliés, ajoute [1] Mort-vivant au hasard à votre main.
 
@@ -1627,11 +1627,11 @@ Effet : Au début du prochain combat : invoque une copie de votre serviteur le p
 
 
 ============================================================
-SET : MÉCAS (22 cartes, 9 sorts)
+SET : MÉCAS (24 cartes, 9 sorts)
 ============================================================
 Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques effets Mort, quelques invocations, des Boucliers.
 
-Synergie « Assemblage » : Un peu de tout : de bonnes stats, des Boucliers et des effets « À sa mort ».
+Synergie « Assemblage » : Des Boucliers qui se cumulent sans limite, et des effets « À sa mort ».
 - 1 Mécas sur le plateau : Début du combat : vos Mécas gagnent +10 % d'ATQ et de PV.
 - 3 Mécas sur le plateau : Début du combat : vos Mécas gagnent +20 % d'ATQ et de PV.
 - 5 Mécas sur le plateau : Début du combat : vos Mécas gagnent +40 % d'ATQ et de PV.
@@ -1642,7 +1642,7 @@ Set : Mécas
 Niveau : 1
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 3
 Type : Bouclier
 Effet : Gagne +[1]/+[1] quand il perd son Bouclier.
 
@@ -1652,7 +1652,7 @@ Set : Mécas
 Niveau : 1
 Coût : 3
 Attaque : 3
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] Méca au hasard à votre main (jusqu'à 3 en fusionnant).
 
@@ -1662,30 +1662,19 @@ Set : Mécas
 Niveau : 1
 Coût : 3
 Attaque : 2
-Vie : 2
-Type : Une fois posé
-Effet : Une fois posé : donne +[1]/+[1] à un autre serviteur de votre choix (2 en fusionnant).
-Effet fusionné : Une fois posé : donne +[1]/+[1] à 2 autres serviteurs de votre choix.
-
-Nom : Bombe
-Code : bombe
-Set : Mécas
-Niveau : 2
-Coût : 3
-Attaque : 1
-Vie : 2
-Type : À sa mort
-Effet : À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).
-
-Nom : Dogméca
-Code : dogmeca
-Set : Mécas
-Niveau : 2
-Coût : 3
-Attaque : 3
 Vie : 3
-Type : À sa mort
-Effet : À sa mort : invoque un Robot [2]/[2] avec Bouclier.
+Type : Une fois posé
+Effet : Une fois posé : ajoute [1] Méca de niveau 1 à votre main. Chaque fois que vous jouez un autre Méca : lui donne +[2]/+[2].
+
+Nom : Soudeur
+Code : k_soudeur
+Set : Mécas
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Fin du tour
+Effet : Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.
 
 Nom : Assembleur
 Code : k_assembleur
@@ -1697,15 +1686,25 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Méca au hasard à votre main.
 
-Nom : Soudeur
-Code : k_soudeur
+Nom : Dogméca
+Code : dogmeca
 Set : Mécas
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 4
-Type : Fin du tour
-Effet : Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.
+Attaque : 3
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : invoque un Robot [2]/[2] avec Bouclier.
+
+Nom : Bombe
+Code : bombe
+Set : Mécas
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).
 
 Nom : Démolisseur
 Code : demolisseur
@@ -1723,7 +1722,7 @@ Set : Mécas
 Niveau : 3
 Coût : 3
 Attaque : 2
-Vie : 5
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne +[2]/+[2] à un allié au hasard et lui rend [1] fois son ATQ en PV.
 
@@ -1733,9 +1732,19 @@ Set : Mécas
 Niveau : 3
 Coût : 3
 Attaque : 1
-Vie : 4
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne [1] charge de Bouclier à un allié au hasard (jusqu'à 3 en fusionnant).
+
+Nom : Condensateur
+Code : k_condensateur
+Set : Mécas
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 5
+Type : Une fois posé
+Effet : Une fois posé : donne [1] charge de Bouclier à tous vos autres Mécas.
 
 Nom : Contremaître
 Code : k_contremaitre
@@ -1787,6 +1796,16 @@ Vie : 9
 Type : aucun
 Effet : Inflige aussi [30] % de son ATQ aux voisins de l'ennemi attaqué.
 
+Nom : Générateur
+Code : k_generateur
+Set : Mécas
+Niveau : 5
+Coût : 4
+Attaque : 5
+Vie : 8
+Type : Fin du tour
+Effet : Fin du tour : donne [1] charge de Bouclier à un de vos Mécas au hasard. Puis chacun de vos Mécas gagne +1/+1 par charge de Bouclier qu'il possède, sans la Puissance.
+
 Nom : Turbine
 Code : k_turbine
 Set : Mécas
@@ -1814,7 +1833,7 @@ Set : Mécas
 Niveau : 5
 Coût : 4
 Attaque : 5
-Vie : 8
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.
 
@@ -1949,7 +1968,7 @@ Set : Sorciers
 Niveau : 1
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : invoque [1] autre Feu Follet sur votre plateau.
 
@@ -2121,7 +2140,7 @@ Set : Sorciers
 Niveau : 6
 Coût : 5
 Attaque : 5
-Vie : 6
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [2] sorts au hasard à votre main.
 
@@ -2261,7 +2280,7 @@ Set : Neutre
 Niveau : 1
 Coût : 3
 Attaque : 3
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : +[1] or.
 
@@ -2281,7 +2300,7 @@ Set : Neutre
 Niveau : 1
 Coût : 3
 Attaque : 1
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : découvrez un serviteur de niveau 1 (2 en fusionnant).
 Effet fusionné : Une fois posé : découvrez 2 serviteurs de niveau 1.
@@ -2292,7 +2311,7 @@ Set : Neutre
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 3
 Type : Vente
 Effet : Vente : ajoute [1] serviteur de niveau 2 à votre main.
 
@@ -2334,7 +2353,7 @@ Set : Neutre
 Niveau : 2
 Coût : 3
 Attaque : 3
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : la Puissance gagne +[1] ATQ.
 
@@ -2374,7 +2393,7 @@ Set : Neutre
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] sort au hasard à votre main.
 
@@ -2394,7 +2413,7 @@ Set : Neutre
 Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : découvrez un serviteur de niveau 2 (2 en fusionnant).
 Effet fusionné : Une fois posé : découvrez 2 serviteurs de niveau 2.
@@ -2518,7 +2537,7 @@ Set : Neutre
 Niveau : 4
 Coût : 4
 Attaque : 1
-Vie : 6
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.
 
@@ -2662,7 +2681,7 @@ Set : Neutre
 Niveau : 6
 Coût : 5
 Attaque : 3
-Vie : 9
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : la Puissance gagne +[3]/+[3].
 
@@ -2964,7 +2983,7 @@ Nom : Ravisseur d'Âmes
 Code : sp_ravisseur
 Set : Neutre
 Attaque : 12
-Vie : 10
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque de votre côté une copie de chaque ennemi qu'il a tué pendant ce combat (sauf les boss).
 
@@ -2996,7 +3015,7 @@ Nom : Écho d'Outre-Tombe
 Code : sp_echo
 Set : Neutre
 Attaque : 9
-Vie : 9
+Vie : 1
 Type : À sa mort
 Effet : À sa mort : déclenche les effets « À sa mort » de vos 2 serviteurs les plus à gauche qui en avaient un au début du combat.
 
@@ -3004,7 +3023,7 @@ Nom : Grand Sacrifié
 Code : sp_martyr
 Set : Neutre
 Attaque : 4
-Vie : 16
+Vie : 1
 Type : Cible, À sa mort
 Effet : À sa mort : un allié au hasard gagne [2] niveaux de fusion pour toute la partie.
 
@@ -3253,5 +3272,5 @@ Image : mort
 Nom : Satan
 Code : boss_satan
 Moment : Dernier boss
-Pouvoir : Chaque attaque inflige aussi 30 % de son ATQ à tous vos autres serviteurs. Sous la moitié de ses PV, gagne 50 % d'ATQ et invoque 2 Démons.
+Pouvoir : Chaque attaque inflige aussi 30 % de son ATQ à tous vos autres serviteurs. Chaque fois qu'il perd 10 % de ses PV de départ, gagne 15 % d'ATQ. Sous la moitié de ses PV, invoque 2 Démons.
 Image : satan
