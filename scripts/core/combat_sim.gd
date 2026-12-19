@@ -25,11 +25,20 @@ var discipline := 0
 ## Fléau et Forêt de la partie, au début du combat.
 var plague := 0
 var forest := Vector2i.ZERO
-## Cri du Chef : la première Bête morte compte triple. Appel de la Jungle : Loi de la meute doublée.
+## Cri du Chef : la première Bête morte compte double. Appel de la Jungle : la Loi de la meute donne autant de plus.
 var chief := false
-var jungle := false
-## Rituel Noir : Fléau +1 tous les 3 Morts-vivants morts. Pousse Sauvage : une carte Nature par mort, une fois sur deux.
-var rite := false
+var jungle := 0
+## Fléau gagné toutes les 3 morts : d'alliés (Rituel Noir), ou des deux côtés (Profanation).
+var rite := 0
+var profane := 0
+## Copies du serviteur le plus à droite au début du combat (Réveil des Morts), du premier mort (Transmutation).
+var awakening := 0
+var mirror := 0
+## Sets de la partie, pour les serviteurs tirés au hasard.
+var sets: Array = []
+## Compteurs de toute la partie : alliés et ennemis morts, Mains Maudites, Boucliers perdus, invocations.
+var tally := {"allies": 0, "foes": 0, "mains": 0, "shields": 0, "summons": 0}
+## Pousse Sauvage : une carte Nature par mort, une fois sur deux.
 var sprout := false
 
 # --- Résultats pour la partie ---
@@ -41,7 +50,10 @@ var forest_gain := Vector2i.ZERO
 var loot: Array[String] = []
 var gold_next := 0
 var beast_deaths := 0
-var undead_deaths := 0
+var ally_deaths := 0
+## Compteur propre à chaque carte du plateau, et niveaux de fusion gagnés : {uid: nombre}.
+var memos := {}
+var levels := {}
 ## Codes des Morts-vivants du joueur morts, dans l'ordre (Festin des Vers).
 var fallen_undead: Array[String] = []
 ## Martyr évolué : or maximum et Puissance gagnés.
@@ -50,6 +62,8 @@ var power_gain := Vector2i.ZERO
 
 var _plague_now := [0, 0]
 var _grave: Array = [[], []]
+## Tous les morts dans l'ordre, même ceux qui sont revenus (Démon).
+var _fallen: Array = [[], []]
 var _boss: CardInst = null
 ## Stats du boss au début du combat (Charognard).
 var _boss_base := Vector2i.ZERO
@@ -59,7 +73,15 @@ var _risen := {}
 var _foe_swings := 0
 var _poison := false
 var _beast_seen := false
-var _reaper_used := [false, false]
+## Mêmes compteurs pour le camp ennemi, le temps du combat.
+var _foe_tally := {"allies": 0, "foes": 0, "mains": 0, "shields": 0, "summons": 0}
+## Gorille : bonus des prochaines Bêtes invoquées, 1 = +100 %.
+var _beast_boost := [0, 0]
+## Alliés qui ont déjà reçu la Renaissance d'un Clown : deux Clowns se relèveraient sans fin.
+var _blessed := {}
+## Ennemis tués par chaque Ravisseur d'Âmes.
+var _victims := {}
+var _all_deaths := 0
 var _necro_left := {}
 ## Titus n'annonce sa répétition qu'une fois par combat.
 var _titus_spoke := [false, false]
@@ -109,14 +131,13 @@ func _place(cards: Array, side: int) -> void:
 	for c: Variant in cards:
 		if c != null and line.size() < MAX_UNITS:
 			var u: CardInst = (c as CardInst).battle_copy(side, line.size())
-			if side == 0:
-				_dress(u)
+			u.born = Vector2i(u.lives, u.shields)
 			line.append(u)
 	sides[side] = line
 	_renumber(side)
 
 
-## Bonus de partie du joueur : Fléau pour les Morts-vivants, Forêt pour les Arbres.
+## Bonus de partie des cartes créées en combat : Fléau et Forêt. Celles du plateau les ont déjà.
 func _dress(u: CardInst) -> void:
 	if u.genre() == "mort":
 		u.atk += _plague_now[u.side]
@@ -144,6 +165,10 @@ func _can_fight(side: int) -> bool:
 
 func _count(side: int, id: String) -> int:
 	return _alive(side).filter(func(u: CardInst) -> bool: return u.id == id).size()
+
+
+func _pick_id(arr: Array) -> String:
+	return arr[rng.randi() % arr.size()]
 
 
 func _pick(arr: Array) -> CardInst:
@@ -198,8 +223,8 @@ func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 	if u == null or u.dead or u.hp <= 0 or n <= 0:
 		return
 	if u.shield:
-		u.shield = false
-		_ev("shield", {"u": u.uid})
+		u.shields -= 1
+		_ev("shield", {"u": u.uid, "left": u.shields})
 		_on_shield_lost(u)
 		if not (source and source.id == "boss_briseur"):
 			return
@@ -213,11 +238,68 @@ func _damage(u: CardInst, n: int, source: CardInst, reflect := false) -> void:
 	_on_damaged(u, n, reflect)
 
 
-func _give_shield(u: CardInst) -> void:
-	if u == null or u.shield:
+## Donne un Bouclier. `stack` : ajoute une charge même s'il en a déjà un.
+func _give_shield(u: CardInst, stack := false) -> void:
+	if u == null or (u.shield and not stack) or not u.add_shields():
 		return
-	u.shield = true
-	_ev("shield_up", {"u": u.uid})
+	_ev("shield_up", {"u": u.uid, "left": u.shields})
+	_shield_moved(u.side)
+
+
+## Démolisseur : un Bouclier de son camp a été donné ou perdu.
+func _shield_moved(side: int) -> void:
+	for a in _alive(side):
+		if a.id == "demolisseur":
+			_give(a, a, 2, 2)
+
+
+func _give_life(u: CardInst) -> void:
+	if u and u.add_lives():
+		_ev("life", {"u": u.uid, "left": u.lives})
+
+
+## Puissance gagnée en combat : elle sert tout de suite, et reste après.
+func _add_power(side: int, a: int, h: int) -> void:
+	if side == 0:
+		power_gain += Vector2i(a, h)
+		power += Vector2i(a, h)
+
+
+func _counts(side: int) -> Dictionary:
+	return tally if side == 0 else _foe_tally
+
+
+func _set_memo(u: CardInst, n: int) -> void:
+	u.memo = n
+	if u.origin > 0:
+		memos[u.origin] = n
+
+
+## Niveaux de fusion gagnés en combat. Game les rend à la carte du plateau.
+func _raise(u: CardInst, n: int) -> void:
+	if u == null:
+		return
+	u.stars += n
+	if u.origin > 0:
+		levels[u.origin] = int(levels.get(u.origin, 0)) + n
+	if u.eternal:
+		u.add_lives(n)
+	_ev("level", {"u": u.uid, "stars": u.stars})
+	if u.genre() == "humain":
+		_buff(u, ceili(u.atk * 0.1 * n), ceili(u.max_hp * 0.1 * n), false)
+
+
+## Copie exacte d'un serviteur, avec ses charges du début du combat.
+func _clone(u: CardInst, side: int, index: int) -> CardInst:
+	if u.id.begins_with("boss_"):
+		return null
+	var c := u.battle_copy(side, index)
+	c.uid = CardInst.fresh_uid()
+	c.origin = 0
+	c.chief = ""
+	c.lives = u.born.x
+	c.shields = u.born.y
+	return c if _enter(c, side, index, "summon") else null
 
 
 func _stun(u: CardInst) -> void:
@@ -253,13 +335,34 @@ func _enter(c: CardInst, side: int, index: int, kind: String) -> bool:
 	index = clampi(index, 0, sides[side].size())
 	c.side = side
 	c.foe = side == 1
+	if kind == "summon":
+		_arrival(c)
 	sides[side].insert(index, c)
 	_renumber(side)
 	var snap := c.battle_copy(side, index)
 	snap.hp = c.hp
 	snap.atk = c.atk
 	_ev(kind, {"u": c.uid, "side": side, "index": index, "card": snap})
+	if kind == "summon":
+		for a in _alive(side):
+			if a.id == "vampire" and a != c:
+				_give(a, a, 1, 1)
 	return true
+
+
+## Bonus d'un serviteur invoqué, avant qu'il entre : Gorille et Vlad.
+func _arrival(c: CardInst) -> void:
+	var count := _counts(c.side)
+	count["summons"] += 1
+	if c.born == Vector2i.ZERO:
+		c.born = Vector2i(c.lives, c.shields)
+	if c.genre() == "bete" and _beast_boost[c.side] > 0:
+		c.buff(c.atk * _beast_boost[c.side], c.max_hp * _beast_boost[c.side])
+	for a in _alive(c.side):
+		if a.id == "vlad":
+			var v := amount(a, 1, 1)
+			var more := floori(count["summons"] / 5.0)
+			c.buff(v.x + more, v.y + more)
 
 
 ## Invoque une carte. Les invocations ennemies grandissent avec celui qui les crée.
@@ -424,14 +527,25 @@ func _chief_after_attack(u: CardInst, target: CardInst) -> void:
 
 func _start_of_combat() -> void:
 	for side in 2:
+		_remember(side)
+	var mine := _alive(0)
+	for u in mine:
+		if u.id == "sp_peste" and power.x > 0:
+			var more := power.x * Cards.mult(u.stars, u.id)
+			_say(u, "La peste se répand !")
+			_plague_now[0] += more
+			for a in _kin(0, "mort"):
+				_buff(a, more, 0, false)
+	for i in awakening:
+		if not mine.is_empty():
+			var up := _clone(mine[-1], 0, sides[0].size())
+			if up:
+				_say(up, "Debout !")
+	for side in 2:
 		for u in _alive(side):
 			if u.hp <= 0 or u.dead:
 				continue
 			match u.id:
-				"lion":
-					for a in _neighbours(u):
-						if a.genre() == "bete":
-							_give(a, u, 2, 2)
 				"cameleon":
 					var left: CardInst = null
 					for a in _alive(side):
@@ -449,10 +563,6 @@ func _start_of_combat() -> void:
 						_say(u, "Charge !")
 						_strike(u, t, u.atk * Cards.mult(u.stars, u.id))
 						_resolve_deaths()
-				"demolisseur":
-					for a in _neighbours(u):
-						_give_shield(a)
-						_give(a, u, 1, 1)
 				"swat":
 					if u.stars >= 10:
 						for a in _neighbours(u):
@@ -472,6 +582,16 @@ func _start_of_combat() -> void:
 							sh += a.max_hp
 					if sa + sh > 0:
 						_buff(u, ceili(sa * pct), ceili(sh * pct), false)
+
+
+## Écho d'Outre-Tombe : retient les effets « À sa mort » des 2 serviteurs les plus à gauche.
+func _remember(side: int) -> void:
+	for u in _alive(side):
+		if u.id == "sp_echo":
+			u.echoes = []
+			for a in _alive(side):
+				if a.id != "sp_echo" and "rale" in Cards.tags(a.id) and u.echoes.size() < 2:
+					u.echoes.append([a.id, a.stars])
 
 
 func _side_attack(side: int) -> void:
@@ -550,8 +670,6 @@ func _attack(u: CardInst, target: CardInst) -> void:
 	match u.id:
 		"sniper":
 			_shoot(u, target, u.atk)
-		"aigle":
-			_shoot(u, target, u.atk + 3 * Cards.mult(u.stars, u.id))
 		"baron":
 			for i in 2 + int(u.stars >= 5) + int(u.stars >= 10):
 				var t := _pick(_alive(1 - u.side))
@@ -642,6 +760,8 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				_say(u, "Ton heure est venue.")
 				_ev("bolt", {"a": u.uid, "targets": [victim.uid]})
 				_damage(victim, victim.hp + 999999, u)
+	if target.id == "geant_glace" and not u.id.begins_with("boss_"):
+		_stun(u)
 	# Le reste ne concerne que les attaquants encore debout.
 	if u.side == 0 and _poison:
 		_damage(u, ceili(u.max_hp * 0.1), null, true)
@@ -698,12 +818,13 @@ func _on_shield_lost(u: CardInst) -> void:
 			if u.stars >= 5 and u.counter == 0:
 				u.counter = 1
 				_give_shield(u)
-	if u.genre() == "meca":
-		for a in _alive(u.side):
-			if a.id == "alien":
-				_give(_pick(_alive(u.side)), a, 2, 2)
-			elif a.id == "mecafeu":
-				_give(a, a, 3, 3)
+	_counts(u.side)["shields"] += 1
+	_shield_moved(u.side)
+	# Le Brasier garde ce bonus pour la partie : Game le rend à tous les Brasiers d'après le compteur.
+	for a in _alive(u.side):
+		if a.id == "mecafeu":
+			var n := Cards.mult(a.stars, a.id)
+			_buff(a, n, n, false)
 
 
 func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
@@ -751,8 +872,12 @@ func _resolve_deaths() -> void:
 			sides[u.side].erase(u)
 			_ev("death", {"u": u.uid})
 			_grave[u.side].append(u)
+			_fallen[u.side].append(u)
 		for side in 2:
 			_renumber(side)
+		for u in fallen:
+			if u.killer and u.killer.side != u.side:
+				_victim(u.killer, u)
 		for u in fallen:
 			var k := u.killer
 			if k and not k.dead and k.hp > 0 and k.side != u.side:
@@ -761,13 +886,13 @@ func _resolve_deaths() -> void:
 			u.killer = null
 			var more := _amplifier(u.side, "titus")
 			var times := 1 + u.extra_rale + more
-			if more > 0 and "rale" in Cards.tags(u.id) and not _titus_spoke[u.side]:
+			if more > 0 and u.has_rale() and not _titus_spoke[u.side]:
 				_titus_spoke[u.side] = true
 				for a in _alive(u.side):
 					if a.id == "titus":
 						_say(a, "Mort ×%d !" % (1 + more))
 						break
-			if u.side == 0 and "rale" in Cards.tags(u.id) and _boss and _boss.id == "boss_pilleur" and _boss.hp > 0 and not _boss.dead:
+			if u.side == 0 and u.has_rale() and _boss and _boss.id == "boss_pilleur" and _boss.hp > 0 and not _boss.dead:
 				# Le Pilleur de Tombes déclenche l'effet pour son camp.
 				var ghost := u.battle_copy(1, _boss.slot + 1)
 				ghost.foe = true
@@ -775,10 +900,47 @@ func _resolve_deaths() -> void:
 				for i in times:
 					_on_death(ghost)
 			else:
-				for i in (times if "rale" in Cards.tags(u.id) else 1):
+				for i in (times if u.has_rale() else 0):
 					_on_death(u)
 			_watchers(u)
 			_bring_back(u)
+
+
+## Cartes qui comptent leurs victimes, même en mourant du même coup.
+func _victim(k: CardInst, u: CardInst) -> void:
+	var m := Cards.mult(k.stars, k.id)
+	match k.id:
+		"alien":
+			_add_power(k.side, m, m)
+		"sp_midas", "sp_bourreau":
+			_set_memo(k, k.memo + 1)
+			if k.memo % 3 == 0 and k.side == 0:
+				if k.id == "sp_midas":
+					gold_max_gain += m
+					if not k.dead:
+						_say(k, "De l'or !")
+				else:
+					_add_power(0, m, m)
+		"sp_ravisseur":
+			if not _victims.has(k.uid):
+				_victims[k.uid] = []
+			_victims[k.uid].append(u)
+
+
+## Déclenche en taverne l'effet « À sa mort » d'un serviteur posé (Rat Pestiféré).
+func rattle(board: Array, uid: int) -> void:
+	_plague_now = [plague, 0]
+	_place(board, 0)
+	_remember(0)
+	for u in _alive(0):
+		if u.uid == uid:
+			var times := 1 + u.extra_rale + _amplifier(0, "titus")
+			# Comme à sa vraie mort, l'effet ne le compte pas parmi ses alliés.
+			u.dead = true
+			for i in times:
+				_on_death(u)
+			u.dead = false
+			return
 
 
 ## Loi de la meute : chaque mort du combat compte. Toutes les 3 : +1/+1 à vos serviteurs ;
@@ -790,7 +952,7 @@ func _pack_law(count: int) -> void:
 	for i in count:
 		_deaths += 1
 		if _deaths % 3 == 0:
-			var n := 2 if jungle else 1
+			var n := 1 + jungle
 			for a in _alive(0):
 				_buff(a, n, n)
 		if pack >= 2 and _deaths % 5 == 0:
@@ -823,40 +985,65 @@ func _amplifier(side: int, id: String) -> int:
 
 func _watchers(u: CardInst) -> void:
 	var side := u.side
+	var count := _counts(side)
+	count["allies"] += 1
+	_counts(1 - side)["foes"] += 1
+	_all_deaths += 1
+	var fallen: int = count["allies"]
+	if side == 0:
+		ally_deaths += 1
+		if ally_deaths == 1:
+			for i in mirror:
+				var twin := _clone(u, 0, u.slot)
+				if twin:
+					_say(twin, "Encore moi.")
+		if ally_deaths % 3 == 0:
+			_add_plague(0, rite)
+	if _all_deaths % 3 == 0:
+		_add_plague(0, profane)
+	for a in _alive(side):
+		var m := Cards.mult(a.stars, a.id)
+		match a.id:
+			"loup_garou":
+				for b in _alive(side):
+					_give(b, a, 1, 1)
+			"croque":
+				_give(a, a, 1, 0)
+			"x_ange":
+				if fallen % 3 == 0:
+					for i in m:
+						var id: String = _pick_id(Cards.minions(1, 1, sets))
+						_summon(id, side, a.slot, Cards.row(id)[1], Cards.row(id)[2], a)
+			"m_faucheuse":
+				if fallen % 5 == 0:
+					_loot(a, "mort|", m)
+	for a in _alive(0):
+		var m := Cards.mult(a.stars, a.id)
+		if a.id == "gobelin" and side == 1 and int(tally["foes"]) % 20 == 0:
+			gold_max_gain += m
+		elif a.id == "sp_scribe" and (int(tally["allies"]) + int(tally["foes"])) % 3 == 0:
+			_loot(a, "spell|", m)
 	if u.genre() == "bete":
-		var count := 1
+		var times := 1
 		if side == 0:
 			beast_deaths += 1
 			if chief and not _beast_seen:
-				count = 2
+				times = 2
 			_beast_seen = true
-		for i in count:
+		for i in times:
 			for a in _alive(side):
 				match a.id:
 					"croco":
-						_give(a, a, 1, 1)
-					"loup_garou":
-						for b in _alive(side):
-							_give(b, a, 1, 0)
-						_give(a, a, 1, 1)
+						_give(a, a, 0, 1)
 					"dragon":
 						_give(a, a, 2, 2)
-		_pack_law(count)
+		_pack_law(times)
 	else:
 		_pack_law(1)
 	if side == 0 and sprout and not u.id.begins_with("boss_") and rng.randf() < 0.5:
 		_loot(u, "nature|", 1)
-	if u.genre() == "mort":
-		if side == 0:
-			undead_deaths += 1
-			fallen_undead.append(u.id)
-			if rite and undead_deaths % 3 == 0:
-				_add_plague(0, 1)
-		for a in _alive(side):
-			if a.id == "croque":
-				_give(a, a, 1, 0)
-			elif a.id == "vlad":
-				a.counter += 1
+	if u.genre() == "mort" and side == 0:
+		fallen_undead.append(u.id)
 	if side == 1 and u.chief == "":
 		var c := _chief("meute")
 		if c:
@@ -910,27 +1097,24 @@ func _bring_back(u: CardInst) -> void:
 					_necro_left[a.uid] = left - 1
 					_say(a, "Relève-toi !")
 					_grave[u.side].erase(u)
-					_revive(u, 1)
+					_revive(u, 1, false, 1)
 					return
 
 
-func _revive(u: CardInst, hp: int, keep_reborn := false) -> CardInst:
+## `keep` : sans dépenser de charge de Renaissance. `bonus` : charges données en revenant.
+func _revive(u: CardInst, hp: int, keep := false, bonus := 0) -> CardInst:
 	# Une même carte ne revient qu'une fois à la fois : elle quitte le cimetière.
 	_grave[u.side].erase(u)
 	if _alive(u.side).any(func(o: CardInst) -> bool: return o.uid == u.uid):
 		return null
 	var c := u.battle_copy(u.side, u.slot)
 	c.atk = u.atk
-	c.reborn = keep_reborn and u.reborn
+	c.lives = u.lives if keep else maxi(0, u.lives - 1) + bonus
 	c.shield = false
 	c.counter = u.counter
 	c.hp = mini(hp, c.max_hp)
 	if not _enter(c, u.side, u.slot, "revive"):
 		return null
-	if c.genre() == "mort":
-		for a in _alive(u.side):
-			if a.id == "vampire":
-				_add_plague(u.side, Cards.mult(a.stars, a.id))
 	return c
 
 
@@ -962,17 +1146,18 @@ func _on_death(u: CardInst) -> void:
 	match u.id:
 		# Humains
 		"martyr":
-			for a in _alive(side):
-				_give(a, u, 1, 1)
-			if side == 0 and u.stars >= 5:
-				gold_max_gain += 1
-			if side == 0 and u.stars >= 10:
-				power_gain += Vector2i.ONE
-		"h_scientifique":
-			if u.stars >= 5:
-				_loot(u, "spell|humain", 1)
+			for i in 1 + int(u.stars >= 5) + int(u.stars >= 10):
+				_shield_random(side)
 		"h_veteran":
-			_loot(u, "spell|humain", m)
+			_loot(u, "spell|humain", 1 + int(u.stars >= 5) + int(u.stars >= 10))
+		"h_capitaine":
+			for a in _alive(side):
+				if a.stars >= 2:
+					_give(a, u, 2, 2)
+					if u.stars >= 10:
+						_buff(a, a.stars, a.stars)
+		"h_ingenieure":
+			_raise(_lucky(side), 1 + int(u.stars >= 5) + int(u.stars >= 10))
 		"kamikaz":
 			var list := foes.duplicate()
 			list.shuffle()
@@ -989,8 +1174,7 @@ func _on_death(u: CardInst) -> void:
 		"b_hyene":
 			_loot(u, "bete|rale", m)
 		"gorille":
-			for a in _alive(side):
-				_give(a, u, 3, 0)
+			_beast_boost[side] += m
 		"b_serpent":
 			for i in Cards.count(2, u.stars):
 				_summon("b_serpenteau", side, at, 3 * m, 3 * m, u)
@@ -1003,6 +1187,8 @@ func _on_death(u: CardInst) -> void:
 		"b_mammouth":
 			for a in _alive(side):
 				_give(a, u, 3, 3)
+				_buff(a, u.memo, u.memo)
+			_set_memo(u, u.memo + m)
 		# Nature
 		"n_graine":
 			_add_forest(u, 1, 0)
@@ -1010,7 +1196,8 @@ func _on_death(u: CardInst) -> void:
 			for i in mini(m, 4):
 				_summon("arbre", side, at, 1, 1, u)
 		"n_ecureuil":
-			_loot(u, "arbre", mini(m, 3))
+			for i in mini(m, 3):
+				_summon("arbre", side, at, 1, 1, u)
 		"sylvain":
 			for i in mini(2 * m, 6):
 				_summon("arbre", side, at, 1, 1, u)
@@ -1023,9 +1210,11 @@ func _on_death(u: CardInst) -> void:
 				_summon("arbre", side, at, 1, 1, u)
 		# Morts-vivants
 		"tombe":
-			_summon("squelette", side, at, m, m, u)
+			_summon("squelette", side, at, 2 * m, m, u)
 		"main":
-			_add_plague(side, m)
+			_counts(side)["mains"] += 1
+			if side == 0 and int(tally["mains"]) % 5 == 0:
+				gold_max_gain += m
 		"box":
 			_summon("clown", side, at, 2 * m, 2 * m, u)
 		"zombie":
@@ -1033,9 +1222,11 @@ func _on_death(u: CardInst) -> void:
 		"zombie2":
 			_summon("zombie3", side, at, 1, 1, u)
 		"clown":
-			_ev("blast", {"side": side, "u": u.uid})
-			for f in foes:
-				_damage(f, 2 * m, u)
+			for i in m:
+				var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u and not _blessed.has(a.uid) and (a.eternal or a.lives < CardInst.MAX_LIVES)))
+				if lucky:
+					_blessed[lucky.uid] = true
+					_give_life(lucky)
 		"liche":
 			for i in Cards.count(2, u.stars):
 				_summon("spectre", side, at, 2 * m, 2 * m, u)
@@ -1045,30 +1236,21 @@ func _on_death(u: CardInst) -> void:
 				_ev("shot", {"a": u.uid, "d": t.uid})
 				_damage(t, u.atk * m, u)
 		"demon":
-			_add_plague(side, 2 * m)
+			var first: Array = _fallen[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d.id != "demon")
+			for d: CardInst in first.slice(0, mini(m, 3)):
+				_clone(d, side, at)
 		"m_banshee":
 			_loot(u, "mort|", m)
 		"m_cavalier":
-			var c := _summon("m_destrier", side, at, 4 * m, 4 * m, u)
-			if c:
-				c.reborn = true
-		"vlad":
-			_add_plague(side, m * floori(u.counter / 3.0))
-		"m_faucheuse":
-			_add_plague(side, 2 * m)
-			if not _reaper_used[side]:
-				_reaper_used[side] = true
-				var dead: Array = _grave[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d != u)
-				for d: CardInst in dead:
-					_grave[side].erase(d)
-					var back := _revive(d, 1)
-					if back and d == dead[0]:
-						_say(back, "La Faucheuse m'a rappelé.")
+			for i in mini(Cards.count(1, u.stars), 3):
+				_summon("m_destrier", side, at, 4 * m, 4 * m, u)
 		# Mécas
 		"bombe":
 			_ev("blast", {"side": side, "u": u.uid})
 			for f in foes:
-				_damage(f, 3 * m, u)
+				_damage(f, ceili(u.atk * mini(10 * m, 30) / 100.0), u)
+		"aigle":
+			_loot(u, "meca|", mini(m, 3))
 		"dogmeca":
 			var c := _summon("robot", side, at, 2 * m, 2 * m, u)
 			_give_shield(c)
@@ -1078,20 +1260,47 @@ func _on_death(u: CardInst) -> void:
 				_give(t, u, 2, 2)
 				_heal(t, u.atk * m)
 		"k_mine":
-			var t := _strongest(1 - side)
-			if t:
-				_ev("shot", {"a": u.uid, "d": t.uid})
-				_damage(t, 6 * m, u)
+			var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u))
+			for i in mini(m, 3):
+				_give_shield(lucky, true)
 		"k_tank":
 			for i in Cards.count(2, u.stars):
 				_give_shield(_summon("robot", side, at, 3 * m, 3 * m, u))
 		# Sorciers et neutres
-		"w_familier", "x_colporteur":
+		"w_familier", "x_colporteur", "x_mineur":
 			_loot(u, "spell|", m)
 		"w_erudit":
 			_loot(u, "spell|", 2 * m)
-		"x_mineur":
-			if side == 0:
-				gold_next += m
+		"x_oracle":
+			_add_power(side, 3 * m, 3 * m)
 		"x_urne":
 			_loot(u, "|rale", m)
+		# Cartes spéciales
+		"sp_ravisseur":
+			for v: CardInst in _victims.get(u.uid, []):
+				_clone(v, side, at)
+		"sp_martyr":
+			_raise(_lucky(side), 2 * m)
+		"sp_echo":
+			for e: Array in u.echoes:
+				var ghost := u.battle_copy(side, at)
+				ghost.id = e[0]
+				ghost.stars = e[1]
+				ghost.wolves = 0
+				_on_death(ghost)
+	for i in u.wolves:
+		_summon("b_loup", side, at, 2 * tier, 2 * tier, u)
+
+
+## Un allié au hasard, de préférence une vraie carte du plateau : une invocation ne survit pas au combat.
+func _lucky(side: int) -> CardInst:
+	var mine := _alive(side)
+	var real := mine.filter(func(a: CardInst) -> bool: return a.origin > 0)
+	return _pick(mine if real.is_empty() else real)
+
+
+## Bouclier à un allié au hasard, d'abord à ceux qui n'en ont pas.
+func _shield_random(side: int) -> void:
+	var mine := _alive(side)
+	var bare := mine.filter(func(a: CardInst) -> bool: return not a.shield)
+	_give_shield(_pick(mine if bare.is_empty() else bare), true)

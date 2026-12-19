@@ -86,7 +86,24 @@ Neutres
 - Dragon d'Or (code : x_dragon_or)
 
 
-SORTS SANS IMAGE (50)
+CARTES SPÉCIALES SANS IMAGE (10)
+
+Morts-vivants
+- Roi des Pestes (code : sp_peste)
+
+Neutres
+- Roi Midas (code : sp_midas)
+- Bourreau Arcanique (code : sp_bourreau)
+- Ravisseur d'Âmes (code : sp_ravisseur)
+- Maître du Jeu (code : sp_maitre)
+- Scribe des Morts (code : sp_scribe)
+- Doppelgänger (code : sp_double)
+- Écho d'Outre-Tombe (code : sp_echo)
+- Grand Sacrifié (code : sp_martyr)
+- Merlin (code : sp_merlin)
+
+
+SORTS SANS IMAGE (51)
 
 Humains
 - Renforts (code : h_renforts)
@@ -151,6 +168,7 @@ Sorciers
 Neutres
 - Cible (code : x_provoc)
 - Ordre de Tir (code : x_ordre)
+- Spéciale (code : s_speciale)
 
 
 INVOCATIONS SANS IMAGE (5)

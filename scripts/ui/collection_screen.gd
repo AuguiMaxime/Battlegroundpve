@@ -42,6 +42,7 @@ func _ready() -> void:
 		tabs.append([Sets.LIST[s]["name"], Sets.LIST[s]["icon"], Sets.LIST[s]["color"], Sets.cards(s) + Sets.spells(s)])
 	tabs.append(["Neutres", "grid", UiKit.TEXT, Cards.MINIONS.keys().filter(func(id: String) -> bool: return Sets.of(id) == "")])
 	tabs.append(["Sorts neutres", "bolt", UiKit.SPELL, Cards.SPELLS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")])
+	tabs.append(["Spéciales", "star", UiKit.GOLD, Cards.SPECIALS.keys()])
 	tabs.append(["Invocations", "cycle", UiKit.MUTED, Cards.TOKENS.keys()])
 	tabs.append(["Boss", "flame", UiKit.BAD, Bosses.LIST.keys()])
 	for t: Array in tabs:

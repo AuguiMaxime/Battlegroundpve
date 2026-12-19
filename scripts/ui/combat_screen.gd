@@ -504,18 +504,34 @@ func _event(e: Dictionary) -> void:
 			await _wait(0.06)
 		"shield_up":
 			if v:
-				v.shield = true
+				v.shields = e["left"]
 				v.redraw()
 				_fx.ring(v.center(), Color("ffd96a"), v.size.x, 0.3)
 				Sfx.play("buff", -6.0, 1.2)
 			await _wait(0.1)
+		"life":
+			if v:
+				v.lives = e["left"]
+				v.redraw()
+				_fx.ring(v.center(), UiKit.GOOD, v.size.x, 0.35)
+				_fx.sparks(v.center(), UiKit.GOOD, 16, 320)
+				Sfx.play("buff", -6.0, 1.1)
+			await _wait(0.1)
+		"level":
+			if v:
+				v.card.stars = e["stars"]
+				v.redraw()
+				_fx.rune(v.center(), UiKit.GOLD, v.size.x * 1.8, 0.6)
+				_fx.sparks(v.center(), UiKit.GOLD, 30, 460)
+				Sfx.play("fusion", -5.0)
+			await _wait(0.2)
 		"synergy":
 			var s: Dictionary = Sets.LIST[e["set"]]
 			_fx.banner(s["power"], s["name"], s["color"], 0.45 / _rate())
 			await _wait(0.75)
 		"shield":
 			if v:
-				v.shield = false
+				v.shields = e["left"]
 				v.redraw()
 				v.flash(UiKit.GOLD, 0.8)
 				_fx.ring(v.center(), Color("ffd96a"), v.size.x * 1.1, 0.35)

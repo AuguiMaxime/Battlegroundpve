@@ -18,6 +18,8 @@ func _ready() -> void:
 	_bosses()
 	_pack_and_discover()
 	_modes()
+	_new_rules()
+	_specials()
 	_every_card()
 	_synergy_fuzz()
 	print("Tout est bon" if _fails == 0 else "%d échec(s)" % _fails)
@@ -81,7 +83,7 @@ func _power() -> void:
 	_expect(Game.forest_atk == 1 and tree.atk == 2, "la Forêt fait grandir les Arbres de la main")
 	_expect(Game._new_card("arbre").atk == 2, "un nouvel Arbre reçoit la Forêt")
 	var zombie := _hand("zombie")
-	Game.play_minion(_hand("m_rat"))
+	Game.add_plague(1)
 	_expect(Game.plague == 1 and zombie.atk == 3 and Game._new_card("main").atk == 3, "le Fléau donne de l'ATQ à tous les Morts-vivants")
 
 
@@ -90,11 +92,11 @@ func _cries() -> void:
 	Game.play_minion(_hand("brann"))
 	var gold := Game.gold
 	Game.play_minion(_hand("marchande"))
-	_expect(Game.gold == gold + 6, "Brann double les cris de guerre")
+	_expect(Game.gold == gold + 2, "Brann double les cris de guerre")
 	Game.board[0].stars = 2
 	gold = Game.gold
 	Game.play_minion(_hand("marchande"))
-	_expect(Game.gold == gold + 9, "Brann fusionné les triple")
+	_expect(Game.gold == gold + 3, "Brann fusionné les triple")
 	# Cri de guerre ciblé
 	_fresh(["humain"])
 	var a := _put("sniper", 0)
@@ -136,17 +138,17 @@ func _turns() -> void:
 	Game._next_turn(true)
 	_expect(Game.shop[1] == kept and Game.shop[0] != null, "après un gel, la place achetée reçoit une nouvelle carte")
 	_fresh()
-	_put("x_aubergiste", 0)
+	_put("x_tavernier", 0)
 	Game.end_of_turn()
-	_expect(Game.gold_next == 1, "Fin du tour : l'Aubergiste prépare 1 or")
-	Game.gold_next = 0
+	_expect(Game.power_hp == 4, "Fin du tour : le Tavernier donne Puissance +4 PV")
+	Game.power_hp = 0
 	_put("x_horloger", 1)
 	Game.end_of_turn()
-	_expect(Game.gold_next == 2, "l'Horloger double les fins de tour")
-	Game.gold_next = 0
+	_expect(Game.power_hp == 8, "l'Horloger double les fins de tour")
+	Game.power_hp = 0
 	Game.board[1].stars = 2
 	Game.end_of_turn()
-	_expect(Game.gold_next == 3, "l'Horloger fusionné les triple")
+	_expect(Game.power_hp == 12, "l'Horloger fusionné les triple")
 	# Toutes les cartes Fin du tour, ensemble sur le plateau.
 	var fins: Array = Cards.MINIONS.keys().filter(func(id: String) -> bool: return "fin" in Cards.tags(id))
 	for round in 2:
@@ -162,10 +164,10 @@ func _turns() -> void:
 		Game.end_of_turn()
 	_expect(fins.size() >= 21, "%d cartes Fin du tour" % fins.size())
 	_fresh()
-	_put("gobelin", 0)
+	_put("l", 0)
 	Game.last_outcome = "lose"
 	Game._next_turn(true)
-	_expect(Game.gold == Game.max_gold() + 1, "Début du tour : le Gobelin donne 1 or")
+	_expect(Game.gold_bonus == 1 and Game.gold == Game.max_gold(), "Début du tour : L donne 1 or maximum")
 
 
 func _economy() -> void:
@@ -284,8 +286,13 @@ func _combat() -> void:
 	_expect(most > 7 and most <= CombatSim.MAX_UNITS, "plus de 7 unités en combat (%d au plus)" % most)
 	_expect(sim.beast_deaths >= 7, "les Bêtes mortes sont comptées")
 	sim = CombatSim.new()
-	sim.run([_unit("demon", 1, 1)], [_unit("zombie3", 5, 50)], 1)
-	_expect(sim.plague_gain == 2, "le Démon donne Fléau +2 en mourant")
+	sim.mirror = 0
+	sim._place([_unit("demon", 1, 1), _unit("chope", 1, 90)], 0)
+	sim._place([_unit("chope", 1, 90)], 1)
+	sim._fallen[0].append(_unit("liche", 7, 8))
+	sim.sides[0][0].hp = 0
+	sim._resolve_deaths()
+	_expect(sim._alive(0).any(func(u: CardInst) -> bool: return u.id == "liche" and u.atk == 7 and u.hp == 8), "le Démon invoque une copie du premier Mort-vivant tombé")
 
 
 func _pack_and_discover() -> void:
@@ -309,8 +316,8 @@ func _pack_and_discover() -> void:
 	Game._cry(Game.board[0])
 	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return c.genre() == "bete" and Cards.tier(c.id) <= 3), "le Maître des Bêtes ajoute 2 Bêtes de niveau 3 ou moins")
 	Game.hand.clear()
-	Game._spell(CardInst.make("m_reveil"), null)
-	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "mort").size() == 2, "Réveil des Morts invoque 2 Morts-vivants")
+	Game._spell(CardInst.make("b_ruee"), null)
+	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "bete").size() == 3, "Ruée Sauvage invoque 2 Bêtes")
 	_fresh()
 	_put("ours", 0)
 	_put("h_medecin", 1)
@@ -326,6 +333,255 @@ func _pack_and_discover() -> void:
 	if opts.size() == 2:
 		Game.choose(opts[1])
 		_expect(Game.hand.size() == 1 and Game.hand[0].id == opts[1] and Game.choices.is_empty(), "Découverte : le serviteur choisi rejoint la main")
+
+
+## Les règles venues de la liste corrigée du 19 décembre.
+func _new_rules() -> void:
+	_fresh(["nature", "mort"])
+	Game.add_forest(5, 5)
+	Game.add_plague(4)
+	var sim := Game._new_sim()
+	sim._plague_now = [4, 0]
+	sim._place([_put("arbre", 0), _put("zombie", 1), _put("chene", 2)], 0)
+	_expect(sim.sides[0].all(func(u: CardInst) -> bool: return u.atk == Game.board[u.slot].atk) and Game.board[2].atk == 8, "Forêt et Fléau ne comptent qu'une fois au combat, et le Vieux Chêne profite de la Forêt")
+	# Charges de Renaissance
+	_fresh()
+	var a := _put("chope", 0)
+	for i in 3:
+		Game._spell(CardInst.make("m_offrande"), a)
+	_expect(a.lives == 2, "Renaissance s'arrête à 2 charges")
+	Game._spell(CardInst.make("m_nuit"), a)
+	Game._level_up(a, 2)
+	_expect(a.lives == 5, "Nuit Éternelle enlève la limite et donne une charge par fusion")
+	var back := CardInst.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	_expect(back.lives == 5 and back.eternal, "les charges sont sauvegardées")
+	_expect(CardInst.from_dict({"id": "chat", "reborn": true, "shield": true}).lives == 1, "les anciennes sauvegardes se lisent")
+	sim = CombatSim.new()
+	var many := _unit("chope", 1, 1)
+	many.lives = 3
+	sim.run([many], [_unit("chope", 5, 500)], 1)
+	_expect(_count(sim, "revive") == 3, "trois charges, trois retours")
+	var wall := _unit("chope", 1, 10)
+	wall.shields = 3
+	sim = CombatSim.new()
+	sim.run([wall], [_unit("chope", 100, 500)], 1)
+	_expect(_count(sim, "shield") == 3 and sim.tally["shields"] == 3, "trois charges de Bouclier annulent trois coups")
+	# Traque : un seul combat
+	_fresh()
+	a = _put("chope", 0)
+	Game._spell(CardInst.make("b_traque"), a)
+	sim = Game.fight([_unit("chope", 100, 500)] as Array[CardInst])
+	_expect(_count(sim, "revive") == 1 and a.temp_lives == 0 and a.lives == 0, "Traque ne sert qu'au prochain combat")
+	_expect(Game.last_dead == 2 and Game.tally["allies"] == 2, "les morts d'alliés sont comptées")
+	# Cartes copiées par un sort ou une pose
+	_fresh()
+	Game.play_minion(_hand("b_corbeau"))
+	_expect(Game.count_set("bete") == 2, "le Corbeau en invoque un autre")
+	Game.play_minion(_hand("b_corbeau"))
+	var crow: Array = (Game.minions_on_board() + Game.hand).filter(func(c: CardInst) -> bool: return c.id == "b_corbeau")
+	_expect(crow.size() <= 2 and crow.any(func(c: CardInst) -> bool: return c.stars >= 2), "deux Corbeaux posés fusionnent, sans boucle")
+	_fresh()
+	for i in 6:
+		_put("ours", i).stars = 2 + i
+	Game.play_minion(_hand("feu_follet"))
+	_expect(Game.hand.is_empty(), "plateau plein : rien n'est invoqué")
+	# Rat Pestiféré
+	_fresh(["nature"])
+	Game.auto_aim = true
+	a = _put("sapin", 0)
+	Game.play_minion(_hand("m_rat"))
+	_expect(a in Game.board and Game.minions_on_board().any(func(c: CardInst) -> bool: return c.id == "arbre" and c.atk == 2) and Game.forest_atk == 1, "le Rat déclenche le Sapin en taverne : l'Arbre reste, Forêt comprise")
+	_fresh()
+	Game.auto_aim = true
+	a = _put("sp_martyr", 0)
+	var b := _put("chope", 1)
+	Game.play_minion(_hand("m_rat"))
+	_expect(b.stars + Game.board[2].stars == 4 and a.stars == 1, "les fusions données par un effet « À sa mort » restent")
+	# Héraut
+	_fresh()
+	a = _put("ours", 0)
+	a.buff(5, 5)
+	Game.play_minion(_hand("heraut"))
+	_expect(Game.pending_card() != null and a in Game.board, "le Héraut laisse choisir")
+	Game.pick_target(a)
+	_expect(a in Game.hand and a.atk == 7 and Game.pending_card() == null, "le Héraut renvoie le serviteur avec ses bonus")
+	Game.play_minion(a)
+	Game.play_minion(_hand("heraut"))
+	Game.refresh()
+	_expect(a in Game.board and Game.pending_card() == null, "sans choix, le Héraut ne renvoie personne")
+	_expect(not Game.board[1] in Game.valid_targets(Game.board[2]), "un Héraut ne renvoie pas un Héraut")
+	# Clone
+	_fresh()
+	Game.auto_aim = true
+	a = _put("sniper", 0)
+	_put("sniper", 1)
+	Game.play_minion(_hand("clone"))
+	_expect(Game.hand.size() == 1 and Game.hand[0].id == "sniper" and Game.hand[0].stars == 2, "le Clone fusionne avec l'Humain qu'il copie")
+	# Sorts relancés
+	_fresh()
+	a = _put("chope", 0)
+	_put("w_sorciere", 1)
+	Game.cast(_hand("s_benediction"), a)
+	Game.cast(_hand("s_benediction"), a)
+	_expect(a.atk == 2 + 3, "la Sorcière relance seulement le premier sort du tour")
+	_put("x_roi_voleurs", 2)
+	Game.cast(_hand("s_benediction"), a)
+	Game.cast(_hand("s_canard"))
+	_expect(a.atk == 2 + 5 and Game.gold == 102, "le Roi des Voleurs relance les sorts ciblés seulement")
+	# Sorts à retardement
+	_fresh()
+	Game.hand.clear()
+	a = _put("sniper", 0)
+	Game._spell(CardInst.make("t_clonage"), a)
+	_expect(Game.hand.size() == 1, "Clonage donne une copie tout de suite")
+	Game.last_outcome = "win"
+	Game._next_turn(true)
+	Game._next_turn(true)
+	Game._next_turn(true)
+	_expect(Game.hand.is_empty() or Game.hand.size() == 1, "puis une à chaque tour")
+	_expect(Game.minions_on_board().size() + Game.hand.size() == 1 and Game.seeds.is_empty(), "les trois copies et l'original fusionnent, puis Clonage s'arrête")
+	_fresh(["bete", "meca"])
+	Game.level = 4
+	a = _put("chat", 0)
+	for i in 10:
+		Game.hand.clear()
+		Game.waiting.clear()
+		Game._spell(CardInst.make("k_huile"), a)
+		if Game.hand.size() != 1 or Game.hand[0].genre() != "bete":
+			_expect(false, "Huile de Moteur suit le set du serviteur choisi")
+	Game.hand.clear()
+	Game._spell(CardInst.make("k_reacteur_s"), null)
+	_expect(Game.hand.size() >= 4 and Game.hand.all(func(c: CardInst) -> bool: return c.genre() == "meca"), "Réacteur remplit la main de Mécas")
+	# Au prochain combat
+	_fresh()
+	a = _put("chope", 0)
+	a.buff(0, 3)
+	Game.awakening = 1
+	Game.mirror = 1
+	sim = Game.fight([_unit("chope", 500, 5000)] as Array[CardInst])
+	_expect(_count(sim, "summon") == 2 and Game.awakening == 0 and Game.mirror == 0, "Réveil des Morts et Transmutation invoquent chacun une copie, une fois")
+	_fresh()
+	for i in 6:
+		_put("robot" if i < 3 else "chope", i).shield = false
+	Game.rite = 1
+	Game.profane = 1
+	sim = Game.fight([_unit("chope", 9999, 99999)] as Array[CardInst])
+	_expect(Game.plague == 4, "Rituel Noir et Profanation : Fléau +1 chacun toutes les 3 morts")
+	# Compteurs de la partie
+	_fresh()
+	a = _put("mecafeu", 0)
+	b = _put("robot", 1)
+	var fire := a.atk
+	sim = Game.fight([_unit("chope", 1, 60)] as Array[CardInst])
+	_expect(Game.tally["shields"] == 2 and a.atk == fire + 2 and Game._new_card("mecafeu").atk == fire + 2, "le Brasier gagne +1/+1 par Bouclier perdu, même les suivants")
+	_fresh()
+	_put("gobelin", 0).max_hp = 9999
+	_put("chope", 1).buff(500, 9999)
+	Game.tally["foes"] = 19
+	Game.fight([_unit("zombie3", 1, 1)] as Array[CardInst])
+	_expect(Game.gold_bonus == 1, "Gobelin : +1 or maximum au 20e ennemi mort")
+	_fresh()
+	_put("main", 0)
+	Game.tally["mains"] = 4
+	Game.fight([_unit("chope", 50, 500)] as Array[CardInst])
+	_expect(Game.gold_bonus == 1, "Main Maudite : +1 or maximum à la 5e mort")
+	_fresh()
+	var watch := _put("x_veilleur", 0)
+	for i in 6:
+		Game.end_of_turn()
+	_expect(Game.gold_bonus == 2 and watch.memo == 6, "Veilleur : +1 or maximum tous les 3 tours")
+	_fresh()
+	_put("x_investisseur", 0)
+	Game._spell(CardInst.make("s_fusion"), _put("chope", 1))
+	_expect(Game.gold_bonus == 1, "Investisseur : +1 or maximum par niveau de fusion gagné")
+	# Combat
+	_fresh()
+	var zeus := _put("zeus", 0)
+	Game._start_of_turn()
+	_expect(zeus.atk == 14 and zeus.max_hp == 20, "Zeus double ses stats")
+	for i in 200:
+		Game._start_of_turn()
+	_expect(zeus.atk == CardInst.MAX_STAT and zeus.max_hp == CardInst.MAX_STAT, "Zeus s'arrête avant que les nombres débordent")
+	sim = CombatSim.new()
+	sim._place([_unit("gorille", 1, 1), _unit("b_louve", 1, 1), _unit("vlad", 1, 900), _unit("vampire", 1, 900)], 0)
+	sim._place([_unit("chope", 1, 900)], 1)
+	sim.sides[0][0].hp = 0
+	sim._resolve_deaths()
+	sim.sides[0][0].hp = 0
+	sim._resolve_deaths()
+	var cubs := sim._alive(0).filter(func(u: CardInst) -> bool: return u.id == "b_louveteau")
+	_expect(cubs.size() == 2 and cubs[0].atk == 3 and sim._alive(0).any(func(u: CardInst) -> bool: return u.id == "vampire" and u.atk == 3), "Gorille double les Louveteaux, Vlad leur donne +1/+1, le Vampire grandit")
+	sim = CombatSim.new()
+	sim.run([_unit("geant_glace", 1, 60)], [_unit("chope", 2, 60)], 1)
+	_expect(_count(sim, "stun") >= 1, "le Géant de Glace gèle")
+	sim = CombatSim.new()
+	var clowns := [_unit("clown", 3, 2), _unit("clown", 3, 2), _unit("clown", 3, 2)]
+	_expect(sim.run(clowns, [_unit("chope", 50, 99999)], 1) == "lose", "trois Clowns ne se relèvent pas sans fin")
+	_expect(Game.random_card("special") in Cards.SPECIALS and not "sp_peste" in Cards.specials(["bete"]), "le Roi des Pestes demande les Morts-vivants")
+
+
+func _specials() -> void:
+	# Jamais à la taverne ni tirées au hasard.
+	_fresh()
+	Game.level = 8
+	var leak := false
+	for i in 200:
+		Game._roll_shop()
+		leak = leak or Game.shop.any(func(c: CardInst) -> bool: return Cards.SPECIALS.has(c.id)) or Cards.SPECIALS.has(Game.random_card(["up", "|cri", "|rale"][i % 3]))
+	_expect(not leak, "les cartes spéciales ne sortent jamais à la taverne")
+	Game.hand.clear()
+	Game.cast(_hand("s_speciale"))
+	_expect(Game.hand.size() == 1 and Cards.SPECIALS.has(Game.hand[0].id), "le sort Spéciale donne une carte spéciale")
+	for pair: Array in [["sp_midas", "or"], ["sp_bourreau", "puissance"]]:
+		_fresh()
+		_put(pair[0], 0).buff(100, 5000)
+		Game.fight([_unit("zombie3", 1, 1), _unit("zombie3", 1, 1), _unit("zombie3", 1, 1)] as Array[CardInst])
+		_expect((Game.gold_bonus == 1) if pair[1] == "or" else (Game.power_atk == 1 and Game.power_hp == 1), "%s récompense 3 victimes" % Cards.card_name(pair[0]))
+	var sim := CombatSim.new()
+	var thief := _unit("sp_ravisseur", 50, 1)
+	sim.run([thief, _unit("chope", 0, 5000)], [_unit("ours", 5, 5), _unit("chope", 0, 900)], 3)
+	var stolen := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and e["side"] == 0 and (e["card"] as CardInst).id == "ours")
+	_expect(stolen.size() == 1 and (stolen[0]["card"] as CardInst).atk == 5, "le Ravisseur d'Âmes ramène sa victime dans votre camp")
+	_fresh()
+	_put("sp_maitre", 0)
+	Game.end_of_turn()
+	_expect(Cards.SPECIALS.has(Game.hand[0].id), "le Maître du Jeu donne une carte spéciale")
+	_fresh()
+	_put("sp_scribe", 0).buff(500, 5000)
+	Game.fight([_unit("zombie3", 1, 1), _unit("zombie3", 1, 1), _unit("zombie3", 1, 1)] as Array[CardInst])
+	_expect(Game.hand.size() == 1 and Game.hand[0].is_spell(), "le Scribe des Morts donne un sort toutes les 3 morts")
+	_fresh()
+	Game.auto_aim = true
+	var model := _put("vlad", 0)
+	model.buff(30, 40)
+	model.stars = 4
+	model.lives = 2
+	var twin := _hand("sp_double")
+	Game.play_minion(twin)
+	_expect(twin.id == "vlad" and twin.atk == model.atk and twin.max_hp == model.max_hp and twin.stars == 4 and twin.lives == 2, "le Doppelgänger est une copie exacte")
+	sim = CombatSim.new()
+	sim.run([_unit("w_familier", 0, 900), _unit("chope", 0, 900), _unit("b_hyene", 0, 900), _unit("sp_echo", 1, 1)], [_unit("chope", 1, 50)], 4)
+	if not "spell|" in sim.loot:
+		sim = CombatSim.new()
+		sim._place([_unit("w_familier", 0, 900), _unit("chope", 0, 900), _unit("b_hyene", 0, 900), _unit("sp_echo", 1, 1)], 0)
+		sim._place([_unit("chope", 1, 50)], 1)
+		sim._start_of_combat()
+		sim.sides[0][3].hp = 0
+		sim._resolve_deaths()
+	_expect("spell|" in sim.loot and "bete|rale" in sim.loot, "l'Écho d'Outre-Tombe rejoue les 2 effets « À sa mort » de gauche")
+	_expect(CardInst.make("sp_martyr").taunt, "le Grand Sacrifié a Cible")
+	_fresh(["mort"])
+	var z := _put("zombie", 1)
+	_put("sp_peste", 0)
+	Game.add_power(6, 0)
+	sim = Game.fight([_unit("chope", 1, 500)] as Array[CardInst])
+	_expect(z.atk == 2 and sim.events.any(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == z.uid and e["a"] == 6), "le Roi des Pestes ajoute la Puissance au Fléau, en combat seulement")
+	_fresh()
+	var a := _put("chope", 0)
+	_put("sp_merlin", 1)
+	for i in 4:
+		Game.cast(_hand("s_benediction"), a)
+	_expect(a.atk == 2 + 7, "Merlin relance les 3 premiers sorts")
 
 
 func _bosses() -> void:
@@ -394,6 +650,7 @@ func _bosses() -> void:
 
 
 func _modes() -> void:
+	_expect(Campaign.DIFFICULTIES.keys().all(func(d: String) -> bool: return Progress.VICTORY_XP.has(d)), "chaque difficulté a sa récompense de victoire")
 	_expect(Campaign.boss(20, 1) == "boss_satan" and Waves.boss(15, 77) == "boss_satan", "Satan ferme la campagne et la survie")
 	_expect(Bosses.LIST[Campaign.boss(10, 5)]["when"] == "milieu", "la manche 10 a un boss de milieu de partie")
 	var seen := {}
@@ -424,7 +681,7 @@ func _modes() -> void:
 func _every_card() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var ids: Array = Cards.MINIONS.keys() + Cards.TOKENS.keys()
+	var ids: Array = Cards.MINIONS.keys() + Cards.SPECIALS.keys() + Cards.TOKENS.keys()
 	var longest := 0
 	var intact := true
 	var orphans := 0
@@ -451,7 +708,7 @@ func _every_card() -> void:
 func _synergy_fuzz() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
-	var ids: Array = Cards.MINIONS.keys() + Cards.TOKENS.keys()
+	var ids: Array = Cards.MINIONS.keys() + Cards.SPECIALS.keys() + Cards.TOKENS.keys()
 	var longest := 0
 	var orphans := 0
 	for n in 1500:
@@ -468,7 +725,15 @@ func _synergy_fuzz() -> void:
 		sim.discipline = rng.randi() % 50
 		sim.plague = rng.randi() % 5
 		sim.chief = n % 2 == 0
-		sim.jungle = n % 3 == 0
+		sim.rite = n % 2
+		sim.profane = n % 3
+		sim.awakening = n % 2
+		sim.mirror = n % 3
+		for c: CardInst in mine:
+			c.wolves = rng.randi() % 2
+			c.lives = rng.randi() % 3
+			c.shields = rng.randi() % 4
+		sim.jungle = n % 3
 		sim.run(mine, foes, 3)
 		longest = maxi(longest, sim.events.size())
 		orphans += _orphans(sim, mine + foes)
@@ -531,7 +796,7 @@ func _targets() -> void:
 	var swap := _hand("w_alchimiste")
 	swap.stars = 2
 	Game.play_minion(swap)
-	_expect(a.atk == 15 and a.max_hp == 8, "l'Alchimiste ne défait pas son propre échange")
+	_expect(a.atk == 9 and a.max_hp == 2, "l'Alchimiste ne défait pas son propre échange")
 
 
 ## Mesure tout ce qu'un effet de taverne peut changer.
@@ -541,9 +806,11 @@ func _worth() -> Array:
 	var reborn := 0
 	for c in Game.minions_on_board():
 		stats += c.atk + c.max_hp
-		shields += int(c.shield)
-		reborn += int(c.reborn)
+		shields += c.shields + c.wolves
+		reborn += c.lives
 	var cards := Game.waiting.size()
+	for c in Game.minions_on_board():
+		cards += c.stars
 	var fusions := 0
 	for c: CardInst in Game.hand:
 		cards += 1 if c.stars == 1 else c.stars + 1
@@ -559,35 +826,28 @@ func _tavern_gain(id: String, amp: String, stars: int) -> Array:
 	Game.gold = 5
 	Game.plague = 3
 	Game.last_beasts = 2
-	Game.last_undead = 2
+	Game.last_dead = 2
 	Game.spells_turn = 1
 	Game.tech_turn = 1
-	if id == "x_mecene":
-		Game.gold = 0
 	for i in 3:
 		_put(["ours", "zombie", "arbre"][i], i)
-	if id == "m_croque":
-		for i in 3:
-			_put("main", 4 + i)
+	if id == "m_rat":
+		_put("w_familier", 0)
+		_put("robot", 1)
 	_put(amp, 3).stars = stars
 	if id == "k_grue":
 		Game.board[0].shield = true
-	if id == "w_sablier":
-		_hand("t_lame")
 	var c: CardInst
 	if amp == "brann":
 		c = _hand(id)
 	else:
 		Game.board[6] = null
 		c = _put(id, 6)
-	if id == "h_capitaine":
-		c.stars = 2
 	var before := _worth()
 	if amp == "brann":
-		before[3] -= 1
 		before[0] += c.atk + c.max_hp
-		before[1] += int(c.shield)
-		before[2] += int(c.reborn)
+		before[1] += c.shields
+		before[2] += c.lives
 		Game.play_minion(c)
 	else:
 		Game.end_of_turn()
@@ -606,7 +866,10 @@ func _death_gain(id: String, stars: int) -> Array:
 	titus.stars = stars
 	var x := _unit(id, 4, 5)
 	var hurt := _unit("golem", 1, 500)
-	sim._place([x, titus, hurt], 0)
+	hurt.stars = 2
+	sim._place([x, titus, hurt, _unit("golem", 1, 500)], 0)
+	for i in 3:
+		sim._fallen[0].append(_unit("zombie", 2, 2))
 	sim._place([_unit("golem", 1, 9000), _unit("golem", 1, 9000)], 1)
 	var me: CardInst = sim.sides[0][0]
 	me.counter = 3
@@ -622,7 +885,14 @@ func _death_gain(id: String, stars: int) -> Array:
 		for u in sim._alive(0):
 			if u != me:
 				mine += u.atk + u.hp
-		return [foes, mine, sim._alive(0).size() - int(not me.dead), sim.loot.size(), sim.plague_gain, sim.forest_gain.x + sim.forest_gain.y, sim.gold_next, sim.gold_max_gain]
+		var extra := 0
+		for u in sim._alive(0):
+			if u != me and u.origin > 0:
+				extra += u.shields + u.lives
+		var up := 0
+		for k: int in sim.levels:
+			up += sim.levels[k]
+		return [extra, up, sim._beast_boost[0], sim.power_gain.x, foes, mine, sim._alive(0).size() - int(not me.dead), sim.loot.size(), sim.plague_gain, sim.forest_gain.x + sim.forest_gain.y, sim.gold_next, sim.gold_max_gain]
 	var before: Array = total.call()
 	me.hp = 0
 	sim._resolve_deaths()
@@ -640,7 +910,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id == "clone":
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "w_alchimiste", "x_veilleur", "main"]:
 				continue
 			count += 1
 			var got := []
@@ -650,8 +920,8 @@ func _amplifiers() -> void:
 				mute.append(id)
 			for i in got[0].size():
 				var one: int = got[0][i]
-				# Un Bouclier ne se cumule pas sur un serviteur qui l'a déjà.
-				if id == "k_reacteur" and i == 1:
+				# Leurs copies fusionnent : les stats quittent le plateau avec elles.
+				if i == 0 and id in ["b_corbeau", "feu_follet", "n_dryade", "k_turbine"]:
 					continue
 				if one > 0 and (got[1][i] < 2 * one or got[2][i] < 3 * one):
 					bad.append("%s %s" % [id, [one, got[1][i], got[2][i]]])

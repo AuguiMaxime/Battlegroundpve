@@ -32,8 +32,8 @@ LES TYPES
 - Fin du tour : Se déclenche quand vous lancez le combat.
 - Début du combat : Se déclenche avant la première attaque.
 - Cible : Les ennemis doivent attaquer ce serviteur en premier.
-- Bouclier : Annule les dégâts du premier coup reçu.
-- Renaissance : Revient à la vie une fois par combat, avec 1 PV.
+- Bouclier : Annule les dégâts du premier coup reçu. Chaque charge annule un coup.
+- Renaissance : Revient à la vie avec 1 PV. Chaque charge sert une fois par combat (2 charges au maximum).
 - Distance : Attaque sans subir de riposte.
 - Vente : Se déclenche quand vous vendez la carte.
 - Aura : Actif tant que la carte est sur le plateau.
@@ -142,7 +142,9 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à votre Humain qui a le plus haut niveau de fusion.
+Effet : Fin du tour : +[1]/+[1] à votre serviteur qui a le plus haut niveau de fusion.
+Évolution au niveau 5 : Guetteur : Donne aussi un bonus égal au niveau de fusion de ce serviteur.
+Évolution au niveau 10 : Gardien de l'Aube : Tous les 2 tours, un serviteur au hasard gagne 1 niveau de fusion.
 
 Nom : Assassin
 Code : assassin
@@ -164,9 +166,9 @@ Coût : 3
 Attaque : 4
 Vie : 3
 Type : À sa mort
-Effet : À sa mort : +[1]/+[1] à vos autres serviteurs.
-Évolution au niveau 5 : Martyr Béni : Son effet « À sa mort » donne aussi +1 or maximum.
-Évolution au niveau 10 : Saint Martyr : Son effet « À sa mort » donne aussi Puissance +1/+1.
+Effet : À sa mort : donne un Bouclier à un allié au hasard.
+Évolution au niveau 5 : Martyr Béni : Son effet « À sa mort » est doublé.
+Évolution au niveau 10 : Saint Martyr : Son effet « À sa mort » est triplé.
 
 Nom : Vétéran
 Code : h_veteran
@@ -176,7 +178,9 @@ Coût : 3
 Attaque : 4
 Vie : 4
 Type : À sa mort
-Effet : À sa mort : ajoute [1] sort Technologie à votre main.
+Effet : À sa mort : ajoute un sort Technologie à votre main.
+Évolution au niveau 5 : Vétéran Décoré : Ajoute 2 sorts.
+Évolution au niveau 10 : Héros de Guerre : Ajoute 3 sorts.
 
 Nom : Sentinelle
 Code : h_sentinelle
@@ -186,7 +190,9 @@ Coût : 3
 Attaque : 3
 Vie : 5
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos 2 Humains les plus à gauche.
+Effet : Fin du tour : +[1]/+[1] à vos 2 serviteurs les plus à gauche.
+Évolution au niveau 5 : Sentinelle d'Élite : Donne son bonus à vos 4 serviteurs les plus à gauche.
+Évolution au niveau 10 : Rempart : Son bonus augmente de +1/+1 à chaque déclenchement.
 
 Nom : Sergent Recruteur
 Code : h_sergent
@@ -205,22 +211,10 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 6
-Type : Début du tour
-Effet : Début du tour : ajoute [1] sort Technologie à votre main (2 au maximum).
-Évolution au niveau 5 : Chercheuse : À sa mort : ajoute aussi un sort Technologie à votre main.
-Évolution au niveau 10 : Prix Nobel : Fin du tour : ajoute aussi un sort Technologie à votre main.
-
-Nom : Jason
-Code : jason
-Set : Humains
-Niveau : 4
-Coût : 4
-Attaque : 6
-Vie : 7
-Type : aucun
-Effet : Gagne +[2]/+[2] chaque fois que vous lancez un sort Technologie.
-Évolution au niveau 5 : Champion Jason : Frappe aussi un voisin de sa cible.
-Évolution au niveau 10 : Légende du Ring : Assomme sa cible, qui saute sa prochaine attaque (sauf un boss).
+Type : Fin du tour
+Effet : Fin du tour : ajoute un sort Technologie à votre main.
+Évolution au niveau 5 : Chercheuse : Ajoute 2 sorts.
+Évolution au niveau 10 : Prix Nobel : Donne aussi Puissance +1/+1.
 
 Nom : Kamikaz
 Code : kamikaz
@@ -252,7 +246,7 @@ Coût : 4
 Attaque : 5
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : devient une copie d'un autre Humain posé de votre choix, en gardant les stats du Clone.
+Effet : Une fois posé : devient une copie d'un autre Humain posé de votre choix, en gardant ses propres stats. Il peut fusionner avec lui.
 
 Nom : Moine
 Code : moine
@@ -263,8 +257,8 @@ Attaque : 5
 Vie : 11
 Type : Fin du tour
 Effet : Fin du tour : +[1]/+[1] à tous vos serviteurs.
-Évolution au niveau 5 : Maître Moine : Son bonus est doublé.
-Évolution au niveau 10 : Grand Sage : Son bonus est triplé.
+Évolution au niveau 5 : Maître Moine : Donne son bonus 2 fois.
+Évolution au niveau 10 : Grand Sage : Donne son bonus 3 fois.
 
 Nom : Capitaine
 Code : h_capitaine
@@ -273,8 +267,22 @@ Niveau : 5
 Coût : 4
 Attaque : 5
 Vie : 6
-Type : Fin du tour
-Effet : Fin du tour : +[2]/+[2] à vos serviteurs de niveau de fusion 2 ou plus.
+Type : À sa mort
+Effet : À sa mort : +[2]/+[2] à vos serviteurs de niveau de fusion 2 ou plus.
+Évolution au niveau 5 : Commandant : Gagne une charge de Renaissance.
+Évolution au niveau 10 : Maréchal : Donne aussi à chaque serviteur un bonus égal à son niveau de fusion.
+
+Nom : Jason
+Code : jason
+Set : Humains
+Niveau : 6
+Coût : 4
+Attaque : 6
+Vie : 7
+Type : aucun
+Effet : Gagne +[2]/+[2] chaque fois que vous lancez un sort Technologie.
+Évolution au niveau 5 : Champion Jason : Frappe aussi un voisin de sa cible.
+Évolution au niveau 10 : Légende du Ring : Assomme sa cible, qui saute sa prochaine attaque (sauf un boss).
 
 Nom : MégaStattam
 Code : megastattam
@@ -295,8 +303,10 @@ Niveau : 6
 Coût : 5
 Attaque : 6
 Vie : 8
-Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque sort Technologie lancé ce tour.
+Type : À sa mort
+Effet : À sa mort : un allié au hasard gagne 1 niveau de fusion, pour toute la partie.
+Évolution au niveau 5 : Ingénieure en Chef : Donne 2 niveaux de fusion.
+Évolution au niveau 10 : Génie Mécanique : Donne 3 niveaux de fusion.
 
 Nom : Paladin
 Code : paladin
@@ -354,7 +364,7 @@ Set : Humains
 Niveau : 3
 Coût : 2
 Cible : un serviteur
-Effet : +[4]/+[4] à un serviteur.
+Effet : +1 niveau de fusion à un serviteur.
 
 Nom : Drone de Soutien
 Code : t_drone
@@ -376,9 +386,9 @@ Nom : Clonage
 Code : t_clonage
 Set : Humains
 Niveau : 5
-Coût : 4
+Coût : 6
 Cible : un Humain
-Effet : Ajoute à votre main une copie neuve d'un Humain posé.
+Effet : Ajoute à votre main une copie neuve d'un Humain posé, pendant 3 tours de suite.
 
 Nom : Super-Soldat
 Code : t_super
@@ -423,9 +433,9 @@ Set : Bêtes
 Niveau : 1
 Coût : 3
 Attaque : 2
-Vie : 2
+Vie : 4
 Type : aucun
-Effet : Gagne +[1]/+[1] chaque fois qu'une autre de vos Bêtes meurt.
+Effet : Gagne +[1] PV chaque fois qu'une autre de vos Bêtes meurt.
 
 Nom : Corbeau
 Code : b_corbeau
@@ -435,7 +445,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à un autre serviteur de votre choix. Fusionné : 2 cibles.
+Effet : Une fois posé : invoque [1] autre Corbeau sur votre plateau.
 
 Nom : Porkipic
 Code : porkipic
@@ -475,7 +485,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos 2 Bêtes les plus à droite.
+Effet : Fin du tour : ajoute [1] Bête au hasard à votre main, de votre niveau de taverne ou moins.
 
 Nom : Dresseuse
 Code : b_dresseuse
@@ -487,6 +497,16 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Bête au hasard à votre main, de votre niveau de taverne ou moins.
 
+Nom : Sanglier
+Code : b_sanglier
+Set : Bêtes
+Niveau : 2
+Coût : 4
+Attaque : 4
+Vie : 4
+Type : Une fois posé
+Effet : Une fois posé : +[2]/+[2] à tous vos autres serviteurs.
+
 Nom : Lion
 Code : lion
 Set : Bêtes
@@ -494,8 +514,8 @@ Niveau : 3
 Coût : 3
 Attaque : 3
 Vie : 3
-Type : Début du combat
-Effet : Début du combat : ses voisins Bêtes gagnent +[2]/+[2].
+Type : Fin du tour
+Effet : Fin du tour : donne Renaissance à [1] serviteur au hasard. S'ils l'ont tous, il gagne une 2e charge.
 
 Nom : Caméléon
 Code : cameleon
@@ -525,7 +545,7 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs qui ont un effet « À sa mort ».
+Effet : Fin du tour : ajoute [1] sort au hasard à votre main, et Puissance +[1]/+[1].
 
 Nom : Maître des Bêtes
 Code : b_maitre
@@ -536,16 +556,6 @@ Attaque : 3
 Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : ajoute [2] Bêtes au hasard à votre main, de votre niveau de taverne ou moins.
-
-Nom : Sanglier
-Code : b_sanglier
-Set : Bêtes
-Niveau : 4
-Coût : 4
-Attaque : 4
-Vie : 4
-Type : Une fois posé
-Effet : Une fois posé : +[2]/+[2] à tous vos autres serviteurs.
 
 Nom : Rhyno
 Code : rhyno
@@ -565,7 +575,7 @@ Coût : 4
 Attaque : 3
 Vie : 9
 Type : À sa mort
-Effet : À sa mort : +[3] ATQ à tous vos serviteurs.
+Effet : À sa mort : les prochaines Bêtes invoquées pendant ce combat ont leurs stats doublées (+[100] %).
 
 Nom : T-Rex
 Code : trex
@@ -585,7 +595,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : aucun
-Effet : Chaque fois qu'une de vos Bêtes meurt, tous vos serviteurs gagnent +[1] ATQ, et lui +[1]/+[1] de plus.
+Effet : Chaque fois qu'un de vos serviteurs meurt : +[1]/+[1] à tous vos serviteurs.
 
 Nom : Serpent à Deux Têtes
 Code : b_serpent
@@ -605,7 +615,7 @@ Coût : 4
 Attaque : 5
 Vie : 5
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque Bête morte au dernier combat (5 au maximum).
+Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque allié mort au dernier combat, plus la Puissance.
 
 Nom : Ours Alpha
 Code : ours_alpha
@@ -617,16 +627,6 @@ Vie : 8
 Type : Une fois posé, À sa mort
 Effet : Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.
 
-Nom : Phénix
-Code : phenix
-Set : Bêtes
-Niveau : 6
-Coût : 5
-Attaque : 5
-Vie : 5
-Type : Renaissance
-Effet : Quand il renaît, réanime aussi vos [1] dernières Bêtes mortes avec la moitié de leurs PV.
-
 Nom : Mammouth
 Code : b_mammouth
 Set : Bêtes
@@ -635,7 +635,17 @@ Coût : 5
 Attaque : 6
 Vie : 9
 Type : À sa mort
-Effet : À sa mort : +[3]/+[3] à tous vos serviteurs.
+Effet : À sa mort : +[3]/+[3] à tous vos serviteurs, puis ce bonus augmente de +[1]/+[1] pour toute la partie.
+
+Nom : Phénix
+Code : phenix
+Set : Bêtes
+Niveau : 7
+Coût : 5
+Attaque : 5
+Vie : 5
+Type : Renaissance
+Effet : Quand il renaît, réanime aussi vos [1] dernières Bêtes mortes avec la moitié de leurs PV.
 
 Nom : Léviathan
 Code : leviathan
@@ -659,21 +669,13 @@ Effet : Son souffle inflige [50] % de son ATQ aux ennemis à côté de sa cible.
 
 --- sorts des Bêtes ---
 
-Nom : Os à Ronger
-Code : b_os
-Set : Bêtes
-Niveau : 1
-Coût : 1
-Cible : un serviteur
-Effet : +[2]/+[2] à un serviteur.
-
 Nom : Traque
 Code : b_traque
 Set : Bêtes
 Niveau : 2
 Coût : 1
 Cible : un serviteur
-Effet : +[2] ATQ à un serviteur, qui vise désormais l'ennemi qui a le moins de PV.
+Effet : Donne une charge de Renaissance à un serviteur, seulement pour le prochain combat.
 
 Nom : Œuf Mystérieux
 Code : b_oeuf
@@ -683,13 +685,21 @@ Coût : 2
 Cible : aucune
 Effet : Ajoute à votre main une Bête au hasard, du niveau de votre taverne ou moins.
 
+Nom : Os à Ronger
+Code : b_os
+Set : Bêtes
+Niveau : 3
+Coût : 3
+Cible : un serviteur
+Effet : Ajoute à votre main un serviteur au hasard du même set que le serviteur choisi.
+
 Nom : Instinct de Meute
 Code : b_instinct
 Set : Bêtes
 Niveau : 3
 Coût : 2
 Cible : un serviteur
-Effet : +[2]/+[2] à un serviteur, et +1/+1 de plus par autre Bête posée.
+Effet : +[2]/+[2] à un serviteur, et +1/+1 de plus tous les 4 alliés morts dans la partie.
 
 Nom : Rage Sauvage
 Code : b_rage
@@ -697,7 +707,7 @@ Set : Bêtes
 Niveau : 4
 Coût : 3
 Cible : aucune
-Effet : +[2]/+[2] à tous vos serviteurs.
+Effet : Puissance +3/+3.
 
 Nom : Lien du Sang
 Code : b_sang
@@ -727,9 +737,9 @@ Nom : Appel de la Jungle
 Code : b_jungle
 Set : Bêtes
 Niveau : 6
-Coût : 5
+Coût : 6
 Cible : aucune
-Effet : Au prochain combat, la Loi de la meute donne +2/+2 au lieu de +1/+1.
+Effet : La Loi de la meute donne +1/+1 de plus, pour toute la partie.
 
 
 ============================================================
@@ -767,7 +777,7 @@ Code : nuage
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 1
+Attaque : 2
 Vie : 3
 Type : Vente
 Effet : Vente : Forêt +[1]/+[1].
@@ -790,7 +800,7 @@ Coût : 3
 Attaque : 1
 Vie : 3
 Type : Fin du tour
-Effet : Fin du tour : Forêt +[1] ATQ.
+Effet : Fin du tour : Forêt +[1] PV.
 
 Nom : Bonzaï
 Code : bonzai
@@ -799,8 +809,8 @@ Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 4
-Type : Début du tour
-Effet : Début du tour : Forêt +[1]/+[1].
+Type : Fin du tour
+Effet : Fin du tour : Forêt +[1]/+[1].
 
 Nom : Sapin
 Code : sapin
@@ -830,7 +840,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] Arbre à votre main.
+Effet : Une fois posé : Forêt +[2]/+[2].
 
 Nom : Golem
 Code : golem
@@ -839,8 +849,8 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 7
-Type : Début du tour
-Effet : Début du tour : donne Renaissance à [1] allié au hasard.
+Type : Fin du tour
+Effet : Fin du tour : donne Renaissance à [1] allié au hasard.
 
 Nom : Écureuil
 Code : n_ecureuil
@@ -850,7 +860,7 @@ Coût : 3
 Attaque : 3
 Vie : 2
 Type : À sa mort
-Effet : À sa mort : ajoute [1] Arbre à votre main (3 au maximum).
+Effet : À sa mort : invoque [1] Arbre (3 au maximum).
 
 Nom : Jardinier
 Code : n_jardinier
@@ -880,7 +890,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : Une fois posé
-Effet : Une fois posé : Forêt +[2]/+[2].
+Effet : Une fois posé : Forêt +[2]/+[2], et ajoute [1] Arbre à votre main.
 
 Nom : Raz-de-marée
 Code : vague
@@ -890,7 +900,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : aucun
-Effet : Chaque fois qu'il tue un ennemi : Forêt +[1]/+[1].
+Effet : Profite des bonus de Forêt comme un Arbre. Chaque fois qu'il tue un ennemi : Forêt +[1]/+[1].
 
 Nom : Sylvain
 Code : sylvain
@@ -910,7 +920,7 @@ Coût : 4
 Attaque : 3
 Vie : 10
 Type : aucun
-Effet : Après chacune de ses attaques, soigne 2 alliés de [1] fois son ATQ.
+Effet : Profite des bonus de Forêt comme un Arbre. Après chacune de ses attaques, soigne 2 alliés de [1] fois son ATQ.
 
 Nom : Géant de Glace
 Code : geant_glace
@@ -920,7 +930,7 @@ Coût : 4
 Attaque : 3
 Vie : 14
 Type : aucun
-Effet : Profite des bonus de Forêt comme un Arbre. Gèle l'ennemi qu'il frappe, qui saute sa prochaine attaque (sauf un boss).
+Effet : Profite des bonus de Forêt comme un Arbre. Gèle l'ennemi qu'il frappe ou qui le frappe : cet ennemi saute sa prochaine attaque (sauf un boss).
 
 Nom : Esprit du Marais
 Code : n_marais
@@ -992,21 +1002,21 @@ Coût : 1
 Cible : aucune
 Effet : Forêt +[1]/+[1].
 
-Nom : Graine
-Code : n_graine_s
-Set : Nature
-Niveau : 1
-Coût : 1
-Cible : aucune
-Effet : Ajoute 2 Arbres à votre main dans 2 tours.
-
 Nom : Botanique
 Code : s_botanique
 Set : Nature
-Niveau : 2
-Coût : 2
+Niveau : 1
+Coût : 3
 Cible : aucune
 Effet : Ajoute un Arbre à votre main.
+
+Nom : Graine
+Code : n_graine_s
+Set : Nature
+Niveau : 2
+Coût : 3
+Cible : aucune
+Effet : Ajoute 2 Arbres à votre main dans 2 tours.
 
 Nom : Rosée
 Code : n_rosee
@@ -1028,7 +1038,7 @@ Nom : Pousse Sauvage
 Code : n_pousse
 Set : Nature
 Niveau : 4
-Coût : 3
+Coût : 4
 Cible : aucune
 Effet : Au prochain combat, chaque allié qui meurt a une chance sur deux de vous donner une carte Nature.
 
@@ -1072,10 +1082,10 @@ Code : tombe
 Set : Morts-vivants
 Niveau : 1
 Coût : 3
-Attaque : 0
+Attaque : 1
 Vie : 3
 Type : À sa mort
-Effet : À sa mort : invoque un Squelette [1]/[1].
+Effet : À sa mort : invoque un Squelette [2]/[1].
 
 Nom : Main Maudite
 Code : main
@@ -1085,17 +1095,17 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : Fléau +[1].
+Effet : À sa mort : toutes les 5 fois qu'une de vos Mains Maudites meurt, +[1] or maximum.
 
 Nom : Rat Pestiféré
 Code : m_rat
 Set : Morts-vivants
-Niveau : 1
+Niveau : 2
 Coût : 3
 Attaque : 1
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : Fléau +[1].
+Effet : Une fois posé : déclenche tout de suite l'effet « À sa mort » d'un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Boîte à Clown
 Code : box
@@ -1135,7 +1145,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Fin du tour
-Effet : Fin du tour : Fléau +[1] si vous avez 4 Morts-vivants posés ou plus.
+Effet : Fin du tour : ajoute [1] copie d'un autre serviteur posé au hasard à votre main (3 au maximum).
 
 Nom : Clown
 Code : clown
@@ -1145,7 +1155,7 @@ Coût : 3
 Attaque : 3
 Vie : 2
 Type : À sa mort
-Effet : À sa mort : [2] dégâts à tous les ennemis.
+Effet : À sa mort : donne Renaissance à [1] allié au hasard pour ce combat (une fois par allié).
 
 Nom : Croque-mitaine
 Code : croque
@@ -1155,7 +1165,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : aucun
-Effet : Gagne +[1] ATQ chaque fois qu'un autre de vos Morts-vivants meurt.
+Effet : Gagne +[1] ATQ chaque fois qu'un autre de vos serviteurs meurt.
 
 Nom : Goule
 Code : m_goule
@@ -1165,7 +1175,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Fin du tour
-Effet : Fin du tour : Fléau +[1] si un de vos Morts-vivants est mort au dernier combat.
+Effet : Fin du tour : ajoute [1] serviteur d'un niveau au-dessus de votre taverne à votre main.
 
 Nom : Gardien de Crypte
 Code : m_crypte
@@ -1215,7 +1225,7 @@ Coût : 4
 Attaque : 6
 Vie : 3
 Type : À sa mort
-Effet : À sa mort : Fléau +[2].
+Effet : À sa mort : invoque une copie de vos [1] premiers Morts-vivants morts pendant ce combat (3 au maximum, sauf un Démon).
 
 Nom : Vampire
 Code : vampire
@@ -1225,7 +1235,7 @@ Coût : 4
 Attaque : 5
 Vie : 4
 Type : aucun
-Effet : Chaque fois qu'un de vos Morts-vivants revient à la vie : Fléau +[1].
+Effet : Gagne +[1]/+[1] chaque fois qu'un allié est invoqué.
 
 Nom : Banshee
 Code : m_banshee
@@ -1245,7 +1255,7 @@ Coût : 4
 Attaque : 5
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : +[1] PV à vos serviteurs pour chaque point de Fléau (10 au maximum).
+Effet : Fin du tour : +[1]/+[1] à vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.
 
 Nom : Nécromancien
 Code : necromancien
@@ -1255,7 +1265,7 @@ Coût : 5
 Attaque : 4
 Vie : 5
 Type : aucun
-Effet : En combat, réanime avec 1 PV vos [1] premiers Morts-vivants tombés.
+Effet : En combat, réanime avec 1 PV vos [1] premiers Morts-vivants tombés, et leur donne Renaissance.
 
 Nom : Cavalier Sans Tête
 Code : m_cavalier
@@ -1265,7 +1275,7 @@ Coût : 5
 Attaque : 6
 Vie : 4
 Type : À sa mort
-Effet : À sa mort : invoque un Destrier [4]/[4] avec Renaissance.
+Effet : À sa mort : invoque <1> Destrier [4]/[4] avec Renaissance (3 au maximum).
 
 Nom : Vlad
 Code : vlad
@@ -1274,8 +1284,8 @@ Niveau : 7
 Coût : 6
 Attaque : 8
 Vie : 6
-Type : Renaissance, À sa mort
-Effet : À sa mort : Fléau +[1] tous les 3 Morts-vivants morts pendant ce combat.
+Type : Aura
+Effet : Aura : vos serviteurs invoqués gagnent +[1]/+[1], et +1/+1 de plus toutes les 5 invocations de la partie.
 
 Nom : La Faucheuse
 Code : m_faucheuse
@@ -1284,8 +1294,8 @@ Niveau : 8
 Coût : 6
 Attaque : 10
 Vie : 2
-Type : À sa mort
-Effet : À sa mort : Fléau +[2], et réanime vos autres Morts-vivants tombés avec 1 PV, une fois par combat.
+Type : Aura
+Effet : Aura : toutes les 5 morts d'alliés, ajoute [1] Mort-vivant au hasard à votre main.
 
 --- sorts des Morts-vivants ---
 
@@ -1293,9 +1303,9 @@ Nom : Offrande
 Code : m_offrande
 Set : Morts-vivants
 Niveau : 1
-Coût : 1
-Cible : un Mort-vivant
-Effet : Détruit un de vos Morts-vivants : Fléau +1 et +2 or.
+Coût : 2
+Cible : un serviteur
+Effet : Donne Renaissance à un serviteur, pour toute la partie.
 
 Nom : Profanation
 Code : m_profanation
@@ -1303,15 +1313,15 @@ Set : Morts-vivants
 Niveau : 2
 Coût : 2
 Cible : aucune
-Effet : Fléau +1.
+Effet : Au prochain combat : Fléau +1 toutes les 3 morts, des deux côtés.
 
 Nom : Fosse Commune
 Code : m_fosse
 Set : Morts-vivants
 Niveau : 2
-Coût : 2
+Coût : 3
 Cible : aucune
-Effet : Ajoute 2 Squelettes à votre main.
+Effet : Ajoute 3 sorts au hasard à votre main dans 2 tours.
 
 Nom : Exhumation
 Code : m_exhume
@@ -1319,7 +1329,7 @@ Set : Morts-vivants
 Niveau : 3
 Coût : 3
 Cible : aucune
-Effet : Ajoute à votre main un Mort-vivant au hasard, de votre niveau de taverne ou moins.
+Effet : Découvrez un Mort-vivant de votre niveau de taverne ou moins.
 
 Nom : Dernier Souffle
 Code : m_souffle
@@ -1337,21 +1347,13 @@ Coût : 3
 Cible : aucune
 Effet : Donne Renaissance à 1 de vos serviteurs au hasard, pour toute la partie.
 
-Nom : Réveil des Morts
-Code : m_reveil
-Set : Morts-vivants
-Niveau : 5
-Coût : 4
-Cible : aucune
-Effet : Invoque 2 Morts-vivants au hasard de votre niveau de taverne ou moins dans vos cases vides.
-
 Nom : Rituel Noir
 Code : m_rituel
 Set : Morts-vivants
 Niveau : 5
 Coût : 4
 Cible : aucune
-Effet : Au prochain combat : Fléau +1 tous les 3 Morts-vivants morts.
+Effet : Au prochain combat : Fléau +1 toutes les 3 morts d'alliés.
 
 Nom : Festin des Vers
 Code : m_festin
@@ -1366,8 +1368,16 @@ Code : m_nuit
 Set : Morts-vivants
 Niveau : 6
 Coût : 5
+Cible : un serviteur
+Effet : Donne Renaissance à un serviteur. Il n'a plus de limite de charges, et en gagne une à chaque niveau de fusion.
+
+Nom : Réveil des Morts
+Code : m_reveil
+Set : Morts-vivants
+Niveau : 7
+Coût : 1
 Cible : aucune
-Effet : Fléau +5.
+Effet : Au début du prochain combat, invoque une copie de votre serviteur le plus à droite.
 
 
 ============================================================
@@ -1397,8 +1407,8 @@ Niveau : 1
 Coût : 3
 Attaque : 3
 Vie : 2
-Type : Distance
-Effet : Attaque sans riposte et inflige [3] dégâts de plus.
+Type : À sa mort
+Effet : À sa mort : ajoute [1] Méca au hasard à votre main (3 au maximum).
 
 Nom : Boulon
 Code : k_boulon
@@ -1418,7 +1428,7 @@ Coût : 3
 Attaque : 1
 Vie : 2
 Type : À sa mort
-Effet : À sa mort : [3] dégâts à tous les ennemis.
+Effet : À sa mort : inflige [10] % de son ATQ à tous les ennemis (30 % au maximum).
 
 Nom : Dogméca
 Code : dogmeca
@@ -1438,7 +1448,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] Méca avec « À sa mort » au hasard à votre main.
+Effet : Une fois posé : ajoute [1] Méca au hasard à votre main.
 
 Nom : Soudeur
 Code : k_soudeur
@@ -1448,7 +1458,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : donne un Bouclier à [1] Méca au hasard qui n'en a pas.
+Effet : Fin du tour : donne un Bouclier à [1] serviteur au hasard qui n'en a pas.
 
 Nom : Démolisseur
 Code : demolisseur
@@ -1457,8 +1467,8 @@ Niveau : 3
 Coût : 3
 Attaque : 4
 Vie : 5
-Type : Début du combat
-Effet : Début du combat : donne un Bouclier et +[1]/+[1] à ses voisins.
+Type : aucun
+Effet : Gagne +[2]/+[2] chaque fois qu'un de vos serviteurs reçoit ou perd un Bouclier.
 
 Nom : Drone Réparateur
 Code : k_drone
@@ -1478,7 +1488,7 @@ Coût : 3
 Attaque : 1
 Vie : 4
 Type : À sa mort
-Effet : À sa mort : inflige [6] dégâts à l'ennemi le plus fort.
+Effet : À sa mort : donne [1] charge de Bouclier à un allié au hasard (3 au maximum).
 
 Nom : Contremaître
 Code : k_contremaitre
@@ -1490,6 +1500,16 @@ Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : ajoute [2] Mécas au hasard à votre main, de votre niveau de taverne ou moins.
 
+Nom : Réacteur Vivant
+Code : k_reacteur
+Set : Mécas
+Niveau : 4
+Coût : 2
+Attaque : 5
+Vie : 9
+Type : Une fois posé
+Effet : Une fois posé : ajoute [1] sort au hasard à votre main, et Puissance +[1]/+[1].
+
 Nom : Grue
 Code : k_grue
 Set : Mécas
@@ -1498,7 +1518,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs qui ont un Bouclier.
+Effet : Fin du tour : +[1]/+[1] à vos serviteurs qui ont un Bouclier, 2 fois. Fusionné : 3 fois.
 
 Nom : Usine
 Code : k_usine
@@ -1508,7 +1528,7 @@ Coût : 4
 Attaque : 2
 Vie : 7
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à tous vos serviteurs.
+Effet : Fin du tour : +[1]/+[1] à tous vos serviteurs, 2 fois, et 1 fois de plus par fusion (4 au maximum). Doublé pour ceux qui ont un Bouclier.
 
 Nom : Dino Méca
 Code : dino
@@ -1528,7 +1548,7 @@ Coût : 4
 Attaque : 6
 Vie : 6
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque Méca posé (5 au maximum).
+Effet : Fin du tour : ajoute [1] copie d'un Méca posé au hasard à votre main, et Puissance +[1]/+[1].
 
 Nom : Alien
 Code : alien
@@ -1538,17 +1558,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : aucun
-Effet : Chaque fois qu'un de vos Mécas perd son Bouclier, un de vos serviteurs au hasard gagne +[2]/+[2].
-
-Nom : Mécagodzilla
-Code : mecagodzilla
-Set : Mécas
-Niveau : 5
-Coût : 4
-Attaque : 6
-Vie : 9
-Type : aucun
-Effet : Inflige [10] % de son ATQ à tous les autres ennemis à chaque attaque.
+Effet : Chaque ennemi qu'il tue : Puissance +[1]/+[1].
 
 Nom : Tank
 Code : k_tank
@@ -1568,17 +1578,17 @@ Coût : 5
 Attaque : 8
 Vie : 10
 Type : Bouclier
-Effet : Bouclier. Gagne +[3]/+[3] chaque fois qu'un de vos Mécas perd son Bouclier.
+Effet : Bouclier. A +[1]/+[1] pour chaque Bouclier perdu par vos serviteurs depuis le début de la partie.
 
-Nom : Réacteur Vivant
-Code : k_reacteur
+Nom : Mécagodzilla
+Code : mecagodzilla
 Set : Mécas
-Niveau : 6
-Coût : 5
-Attaque : 5
+Niveau : 7
+Coût : 4
+Attaque : 6
 Vie : 9
-Type : Une fois posé
-Effet : Une fois posé : Bouclier et +[2]/+[2] à tous vos autres serviteurs.
+Type : aucun
+Effet : Inflige [10] % de son ATQ à tous les autres ennemis à chaque attaque.
 
 Nom : MécaAnge
 Code : mecaange
@@ -1608,15 +1618,15 @@ Set : Mécas
 Niveau : 1
 Coût : 1
 Cible : un serviteur
-Effet : +[2]/+[2] à un serviteur.
+Effet : Ajoute à votre main un serviteur au hasard du même set que le serviteur choisi.
 
 Nom : Pièce Détachée
 Code : k_piece
 Set : Mécas
 Niveau : 1
-Coût : 1
-Cible : aucune
-Effet : +[1]/+[1] à 2 de vos serviteurs au hasard.
+Coût : 3
+Cible : un serviteur
+Effet : Donne Bouclier à un serviteur, pour toute la partie.
 
 Nom : Plan de Montage
 Code : k_plan
@@ -1630,9 +1640,9 @@ Nom : Blindage
 Code : k_blindage
 Set : Mécas
 Niveau : 3
-Coût : 2
+Coût : 3
 Cible : un serviteur
-Effet : +[3] PV et Bouclier à un serviteur.
+Effet : Donne Cible et Bouclier à un serviteur, pour toute la partie.
 
 Nom : Court-Circuit
 Code : k_court
@@ -1655,8 +1665,8 @@ Code : k_chaine
 Set : Mécas
 Niveau : 5
 Coût : 4
-Cible : un Méca
-Effet : Ajoute à votre main 2 copies neuves d'un Méca de niveau 1 à 3.
+Cible : aucune
+Effet : +[4]/+[4] à tous vos serviteurs, 2 fois.
 
 Nom : Surcharge
 Code : k_surcharge
@@ -1664,15 +1674,15 @@ Set : Mécas
 Niveau : 5
 Coût : 4
 Cible : aucune
-Effet : +[3]/+[3] à tous vos serviteurs.
+Effet : +[3]/+[3] à tous vos serviteurs, 3 fois.
 
 Nom : Réacteur
 Code : k_reacteur_s
 Set : Mécas
 Niveau : 6
-Coût : 5
+Coût : 10
 Cible : aucune
-Effet : +[3]/+[3] et Bouclier à tous vos serviteurs.
+Effet : Remplit votre main de Mécas au hasard.
 
 
 ============================================================
@@ -1690,10 +1700,10 @@ Code : feu_follet
 Set : Sorciers
 Niveau : 1
 Coût : 3
-Attaque : 1
+Attaque : 2
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à vos autres serviteurs.
+Effet : Une fois posé : invoque [1] autre Feu Follet sur votre plateau.
 
 Nom : Apprentie
 Code : w_apprentie
@@ -1745,16 +1755,6 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Sorcier au hasard à votre main, de votre niveau de taverne ou moins.
 
-Nom : Astrologue
-Code : w_astrologue
-Set : Sorciers
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 3
-Type : Fin du tour
-Effet : Fin du tour : Puissance +[1]/+0 si vous avez lancé un sort ce tour.
-
 Nom : Alchimiste
 Code : w_alchimiste
 Set : Sorciers
@@ -1763,7 +1763,7 @@ Coût : 3
 Attaque : 2
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix, puis lui donne +[3]/+[3]. Fusionné : 2 cibles.
+Effet : Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix. Fusionné : 2 cibles.
 
 Nom : Ifrit
 Code : ifrit
@@ -1773,7 +1773,7 @@ Coût : 3
 Attaque : 4
 Vie : 3
 Type : Vente
-Effet : Vente : donne son ATQ et ses PV, plus +[3]/+[3], à votre meilleur serviteur.
+Effet : Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.
 
 Nom : Invocatrice
 Code : w_invocatrice
@@ -1803,7 +1803,17 @@ Coût : 4
 Attaque : 4
 Vie : 6
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque sort dans votre main (5 au maximum).
+Effet : Fin du tour : Puissance +[1]/+[1].
+
+Nom : Astrologue
+Code : w_astrologue
+Set : Sorciers
+Niveau : 4
+Coût : 3
+Attaque : 2
+Vie : 3
+Type : Fin du tour
+Effet : Fin du tour : Puissance +[1]/+[1].
 
 Nom : Mage du Temps
 Code : w_temps
@@ -1813,7 +1823,7 @@ Coût : 4
 Attaque : 3
 Vie : 5
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à vos serviteurs pour chaque or qu'il vous reste (5 au maximum).
+Effet : Fin du tour : +[1]/+[1] à vos serviteurs, et +[1]/+[1] de plus pour chaque sort lancé ce tour.
 
 Nom : Sorcière
 Code : w_sorciere
@@ -1822,18 +1832,8 @@ Niveau : 4
 Coût : 4
 Attaque : 3
 Vie : 5
-Type : aucun
-Effet : Chaque fois que vous relancez l'étal : +[1]/+[1] à un serviteur au hasard.
-
-Nom : Génie
-Code : genie
-Set : Sorciers
-Niveau : 4
-Coût : 5
-Attaque : 2
-Vie : 5
-Type : Une fois posé
-Effet : Une fois posé : choisissez [1] souhait (or, or maximum, stats ou carte).
+Type : Aura
+Effet : Aura : à chaque tour, vos [1] premiers sorts sont lancés une fois de plus (3 au maximum).
 
 Nom : Thor
 Code : thor
@@ -1843,7 +1843,7 @@ Coût : 4
 Attaque : 4
 Vie : 8
 Type : aucun
-Effet : Tous les 5 or dépensés : +[1]/+[1] à tous vos serviteurs.
+Effet : Tous les 5 or dépensés : +[1]/+[1] à tous vos serviteurs, 2 fois.
 
 Nom : Enchanteresse
 Code : w_enchanteresse
@@ -1883,7 +1883,17 @@ Coût : 6
 Attaque : 7
 Vie : 10
 Type : Début du tour
-Effet : Début du tour : +[2]/+[2] à tous vos serviteurs, et +1/+1 de plus par sort lancé au tour d'avant.
+Effet : Début du tour : double ses propres stats. Fusionné : les triple, le maximum.
+
+Nom : Génie
+Code : genie
+Set : Sorciers
+Niveau : 7
+Coût : 5
+Attaque : 2
+Vie : 5
+Type : Une fois posé
+Effet : Une fois posé : choisissez [1] souhait (or, or maximum, stats ou carte spéciale).
 
 Nom : Archimage
 Code : w_archimage
@@ -1911,7 +1921,7 @@ Set : Sorciers
 Niveau : 2
 Coût : 1
 Cible : un serviteur
-Effet : Échange l'ATQ et les PV d'un serviteur.
+Effet : Renvoie un serviteur dans votre main.
 
 Nom : Appel Arcanique
 Code : w_appel
@@ -1951,7 +1961,7 @@ Set : Sorciers
 Niveau : 4
 Coût : 2
 Cible : aucune
-Effet : +1 or par Sorcier posé.
+Effet : Au prochain combat, une copie exacte de votre premier serviteur mort est invoquée.
 
 Nom : Portail Arcanique
 Code : w_portail
@@ -1959,12 +1969,12 @@ Set : Sorciers
 Niveau : 5
 Coût : 4
 Cible : aucune
-Effet : Invoque 2 Sorciers au hasard de votre niveau de taverne ou moins dans vos cases vides.
+Effet : Ajoute à votre main 2 Sorciers au hasard, de votre niveau de taverne ou moins.
 
 Nom : Sacrifice
 Code : w_sacrifice
 Set : Sorciers
-Niveau : 5
+Niveau : 6
 Coût : 3
 Cible : un serviteur
 Effet : Détruit un serviteur et donne son ATQ et ses PV à votre Sorcier le plus fort.
@@ -1972,14 +1982,14 @@ Effet : Détruit un serviteur et donne son ATQ et ses PV à votre Sorcier le plu
 Nom : Grand Rituel
 Code : w_rituel
 Set : Sorciers
-Niveau : 6
-Coût : 5
+Niveau : 7
+Coût : 2
 Cible : aucune
-Effet : +[5]/+[5] à tous vos serviteurs.
+Effet : Puissance +2/+2.
 
 
 ============================================================
-CARTES NEUTRES (50 cartes, 19 sorts)
+CARTES NEUTRES (50 cartes, 20 sorts)
 ============================================================
 Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
@@ -1989,8 +1999,8 @@ Code : reroll1
 Set : Neutre
 Niveau : 1
 Coût : 3
-Attaque : 1
-Vie : 1
+Attaque : 2
+Vie : 3
 Type : Vente
 Effet : Vente : ajoute [1] serviteur de niveau 1 à votre main.
 
@@ -1999,20 +2009,20 @@ Code : marchande
 Set : Neutre
 Niveau : 1
 Coût : 3
-Attaque : 1
+Attaque : 3
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : +[3] or.
+Effet : Une fois posé : +[1] or.
 
 Nom : Mineur
 Code : x_mineur
 Set : Neutre
 Niveau : 1
 Coût : 3
-Attaque : 2
-Vie : 2
+Attaque : 3
+Vie : 1
 Type : À sa mort
-Effet : À sa mort : +[1] or au prochain tour.
+Effet : À sa mort : ajoute [1] sort au hasard à votre main.
 
 Nom : Fouineur
 Code : x_decouv1
@@ -2022,7 +2032,7 @@ Coût : 3
 Attaque : 1
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main. Fusionné : deux fois.
+Effet : Une fois posé : choisissez un serviteur de niveau 1 parmi 2, il rejoint votre main.
 
 Nom : Reroll II
 Code : reroll2
@@ -2042,7 +2052,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : +[1]/+[1] à tous vos autres alliés.
+Effet : Une fois posé : renvoie dans votre main un autre serviteur de votre choix, sauf un Héraut. Fusionné : 2 cibles.
 
 Nom : Banquier
 Code : x_banquier
@@ -2092,7 +2102,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] carte avec « Une fois posé » au hasard à votre main.
+Effet : Une fois posé : Puissance +[1]/+[1].
 
 Nom : Tirelire
 Code : x_tirelire
@@ -2122,7 +2132,7 @@ Coût : 3
 Attaque : 2
 Vie : 3
 Type : Fin du tour
-Effet : Fin du tour : +[1]/+[1] à votre serviteur le plus à droite.
+Effet : Fin du tour, tous les 3 tours : +[1] or maximum.
 
 Nom : Pisteur
 Code : x_decouv2
@@ -2132,7 +2142,7 @@ Coût : 3
 Attaque : 2
 Vie : 2
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main. Fusionné : deux fois.
+Effet : Une fois posé : choisissez un serviteur de niveau 2 parmi 2, il rejoint votre main.
 
 Nom : Reroll III
 Code : reroll3
@@ -2151,18 +2161,18 @@ Niveau : 3
 Coût : 3
 Attaque : 2
 Vie : 4
-Type : Début du tour
-Effet : Début du tour : +[1] or.
+Type : Aura
+Effet : Aura : tous les 20 ennemis morts, +[1] or maximum.
 
 Nom : Éclaireur
 Code : x_eclaireur
 Set : Neutre
 Niveau : 3
-Coût : 3
+Coût : 6
 Attaque : 3
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : un autre serviteur de votre choix gagne +[2] ATQ et vise désormais l'ennemi qui a le moins de PV. Fusionné : 2 cibles.
+Effet : Une fois posé : +[1] or maximum.
 
 Nom : Médium
 Code : x_medium
@@ -2173,26 +2183,6 @@ Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.
-
-Nom : Contrebandier
-Code : x_contrebandier
-Set : Neutre
-Niveau : 3
-Coût : 3
-Attaque : 3
-Vie : 3
-Type : Début du tour
-Effet : Début du tour : [1] relance gratuite.
-
-Nom : Aubergiste
-Code : x_aubergiste
-Set : Neutre
-Niveau : 3
-Coût : 3
-Attaque : 2
-Vie : 5
-Type : Fin du tour
-Effet : Fin du tour : +[1] or au prochain tour, et +[1]/+[1] à un allié au hasard.
 
 Nom : Cartographe
 Code : x_decouv3
@@ -2212,7 +2202,7 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : +[1] relance gratuite au prochain tour.
+Effet : Fin du tour : Puissance +[4] PV.
 
 Nom : Reroll IV
 Code : reroll4
@@ -2271,8 +2261,8 @@ Niveau : 4
 Coût : 5
 Attaque : 3
 Vie : 4
-Type : Une fois posé
-Effet : Une fois posé : +[1] or maximum, pour toute la partie.
+Type : aucun
+Effet : +1 or maximum pour chaque niveau de fusion gagné par vos serviteurs.
 
 Nom : Photocopieuse
 Code : photocopieuse
@@ -2282,7 +2272,7 @@ Coût : 5
 Attaque : 1
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] carte avec « Une fois posé » au hasard à votre main.
+Effet : Une fois posé : ajoute [1] copie d'un autre serviteur posé au hasard à votre main (sauf une Photocopieuse ou un Héraut).
 
 Nom : Explorateur
 Code : x_decouv4
@@ -2292,7 +2282,17 @@ Coût : 4
 Attaque : 3
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main. Fusionné : deux fois.
+Effet : Une fois posé : choisissez un serviteur de niveau 4 parmi 2, il rejoint votre main.
+
+Nom : Contrebandier
+Code : x_contrebandier
+Set : Neutre
+Niveau : 5
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : Fin du tour
+Effet : Fin du tour : Puissance +[3]/+[3].
 
 Nom : Reroll V
 Code : reroll5
@@ -2332,7 +2332,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] serviteur d'un niveau au-dessus de votre taverne à votre main.
+Effet : Une fois posé : découvrez [1] serviteur d'un niveau au-dessus de votre taverne.
 
 Nom : Ménestrel
 Code : x_menestrel
@@ -2381,8 +2381,8 @@ Niveau : 6
 Coût : 5
 Attaque : 5
 Vie : 8
-Type : Vente
-Effet : Vente : donne Renaissance pour toute la partie, et +[4]/+[4], à votre serviteur le plus à gauche.
+Type : aucun
+Effet : En combat, toutes les 3 morts d'alliés : invoque [1] serviteur de niveau 1 à sa gauche.
 
 Nom : Oracle
 Code : x_oracle
@@ -2391,8 +2391,8 @@ Niveau : 6
 Coût : 5
 Attaque : 3
 Vie : 9
-Type : Début du tour
-Effet : Début du tour : Puissance +[1]/+0.
+Type : À sa mort
+Effet : À sa mort : Puissance +[3]/+[3].
 
 Nom : Roi des Voleurs
 Code : x_roi_voleurs
@@ -2402,7 +2402,7 @@ Coût : 5
 Attaque : 4
 Vie : 7
 Type : Aura
-Effet : Aura : vos ventes rapportent +[1] or.
+Effet : Aura : vos sorts qui visent un serviteur sont lancés [1] fois de plus (3 au maximum).
 
 Nom : Chasseur de Trésors
 Code : x_decouv6
@@ -2413,6 +2413,16 @@ Attaque : 5
 Vie : 7
 Type : Une fois posé
 Effet : Une fois posé : choisissez un serviteur de niveau 6 parmi 2, il rejoint votre main. Fusionné : deux fois.
+
+Nom : Aubergiste
+Code : x_aubergiste
+Set : Neutre
+Niveau : 7
+Coût : 3
+Attaque : 2
+Vie : 5
+Type : Fin du tour
+Effet : Fin du tour : ajoute [1] carte spéciale à votre main.
 
 Nom : Reroll VII
 Code : reroll7
@@ -2441,8 +2451,8 @@ Niveau : 7
 Coût : 5
 Attaque : 5
 Vie : 9
-Type : Fin du tour
-Effet : Fin du tour : Puissance +[1]/+[1] si vous avez dépensé tout votre or.
+Type : Début du tour
+Effet : Début du tour : découvrez 3 sorts de votre niveau de taverne ou moins, et 1 de plus par fusion (5 au maximum).
 
 Nom : Archéologue
 Code : x_decouv7
@@ -2472,7 +2482,7 @@ Coût : 3
 Attaque : 3
 Vie : 8
 Type : Début du tour
-Effet : Début du tour : +[2] or, et un commentaire désobligeant.
+Effet : Début du tour : +[1] or maximum, et un commentaire désobligeant.
 
 Nom : Dragon d'Or
 Code : x_dragon_or
@@ -2482,7 +2492,7 @@ Coût : 6
 Attaque : 8
 Vie : 12
 Type : Fin du tour
-Effet : Fin du tour : +[3] or au prochain tour, et +[2]/+[2] à tous vos alliés.
+Effet : Fin du tour : donne à un serviteur au hasard « À sa mort : invoque [1] Loup », cumulable, pour toute la partie.
 
 --- sorts neutres ---
 
@@ -2508,13 +2518,13 @@ Set : Neutre
 Niveau : 2
 Coût : 2
 Cible : un serviteur
-Effet : +[3]/+[3] à un serviteur.
+Effet : +[3]/+[3] et Cible à un serviteur.
 
 Nom : Nain
 Code : s_nain
 Set : Neutre
 Niveau : 2
-Coût : 3
+Coût : 5
 Cible : aucune
 Effet : +1 or maximum, pour toute la partie.
 
@@ -2562,9 +2572,9 @@ Nom : Ordre de Tir
 Code : x_ordre
 Set : Neutre
 Niveau : 3
-Coût : 1
-Cible : un serviteur
-Effet : Un serviteur vise désormais l'ennemi qui a le plus d'ATQ.
+Coût : 3
+Cible : aucune
+Effet : Puissance +2/+2.
 
 Nom : Grimoire
 Code : s_grimoire
@@ -2578,9 +2588,9 @@ Nom : Sérum Double
 Code : s_buff_double
 Set : Neutre
 Niveau : 4
-Coût : 3
+Coût : 4
 Cible : aucune
-Effet : Puissance +1/+1.
+Effet : Puissance +3/+3.
 
 Nom : Métamorphose
 Code : s_metamorphose
@@ -2588,7 +2598,7 @@ Set : Neutre
 Niveau : 4
 Coût : 2
 Cible : un serviteur
-Effet : Change un serviteur en un autre d'un niveau supérieur. Il garde ses bonus.
+Effet : Change un serviteur en un autre d'un niveau supérieur (8 au maximum). Il garde ses bonus.
 
 Nom : Résurrection
 Code : s_resurrection
@@ -2618,7 +2628,7 @@ Nom : Fusion
 Code : s_fusion
 Set : Neutre
 Niveau : 6
-Coût : 7
+Coût : 3
 Cible : un serviteur
 Effet : +1 niveau de fusion à un serviteur.
 
@@ -2626,9 +2636,17 @@ Nom : Sabbat
 Code : s_sabbat
 Set : Neutre
 Niveau : 7
-Coût : 3
+Coût : 0
 Cible : aucune
 Effet : La taverne se remplit de sorts à 1 or.
+
+Nom : Spéciale
+Code : s_speciale
+Set : Neutre
+Niveau : 7
+Coût : 5
+Cible : aucune
+Effet : Ajoute une carte spéciale à votre main.
 
 Nom : Temple
 Code : s_temple
@@ -2637,6 +2655,92 @@ Niveau : 7
 Coût : 10
 Cible : aucune
 Effet : Débloque la taverne de niveau 8 et ses créatures légendaires. Rare.
+
+
+============================================================
+CARTES SPÉCIALES (10 cartes)
+============================================================
+Jamais vendues à la taverne : seuls le Génie, l'Aubergiste, le sort Spéciale et le Maître du Jeu en donnent.
+
+Nom : Roi Midas
+Code : sp_midas
+Set : Neutre
+Attaque : 8
+Vie : 12
+Type : aucun
+Effet : Tous les 3 ennemis qu'il tue : +[1] or maximum.
+
+Nom : Bourreau Arcanique
+Code : sp_bourreau
+Set : Neutre
+Attaque : 10
+Vie : 10
+Type : aucun
+Effet : Tous les 3 ennemis qu'il tue : Puissance +[1]/+[1].
+
+Nom : Ravisseur d'Âmes
+Code : sp_ravisseur
+Set : Neutre
+Attaque : 12
+Vie : 10
+Type : À sa mort
+Effet : À sa mort : invoque dans votre camp une copie exacte de chaque ennemi qu'il a tué pendant ce combat (sauf un boss).
+
+Nom : Maître du Jeu
+Code : sp_maitre
+Set : Neutre
+Attaque : 6
+Vie : 10
+Type : Fin du tour
+Effet : Fin du tour : ajoute [1] carte spéciale à votre main.
+
+Nom : Scribe des Morts
+Code : sp_scribe
+Set : Neutre
+Attaque : 7
+Vie : 11
+Type : Aura
+Effet : Aura : toutes les 3 morts, des deux côtés, ajoute [1] sort au hasard à votre main.
+
+Nom : Doppelgänger
+Code : sp_double
+Set : Neutre
+Attaque : 5
+Vie : 5
+Type : Une fois posé
+Effet : Une fois posé : devient une copie exacte d'un autre serviteur de votre choix, stats et fusion comprises.
+
+Nom : Écho d'Outre-Tombe
+Code : sp_echo
+Set : Neutre
+Attaque : 9
+Vie : 9
+Type : À sa mort
+Effet : À sa mort : déclenche les effets « À sa mort » des 2 serviteurs les plus à gauche qui en ont un au début du combat.
+
+Nom : Grand Sacrifié
+Code : sp_martyr
+Set : Neutre
+Attaque : 4
+Vie : 16
+Type : Cible, À sa mort
+Effet : Cible. À sa mort : un allié au hasard gagne [2] niveaux de fusion, pour toute la partie.
+
+Nom : Roi des Pestes
+Code : sp_peste
+Set : Morts-vivants
+Attaque : 9
+Vie : 12
+Type : Aura
+Effet : Aura : en combat, le Fléau est augmenté de [1] fois l'ATQ de votre Puissance.
+
+Nom : Merlin
+Code : sp_merlin
+Set : Neutre
+Attaque : 7
+Vie : 12
+Type : Aura
+Effet : Aura : à chaque tour, vos [3] premiers sorts sont lancés une fois de plus.
 
 
 ============================================================

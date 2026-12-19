@@ -20,7 +20,7 @@ const WISHES := {
 	"w_gold": ["Richesse", "+6 or tout de suite.", "coin", 1],
 	"w_cap": ["Prospérité", "+2 or maximum, pour toute la partie.", "up", 2],
 	"w_buff": ["Puissance", "Tous vos serviteurs gagnent +3/+3.", "sword", 2],
-	"w_card": ["Destin", "Un serviteur de niveau 5 à 7.", "star", 3],
+	"w_card": ["Destin", "Une carte spéciale dans votre main.", "star", 3],
 }
 
 

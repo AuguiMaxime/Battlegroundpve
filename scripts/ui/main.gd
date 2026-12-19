@@ -61,7 +61,7 @@ func _preload() -> void:
 		UiKit.tex(id)
 		await get_tree().process_frame
 	var paths := []
-	for source: Dictionary in [Cards.MINIONS, Cards.TOKENS, Cards.SPELLS]:
+	for source: Dictionary in [Cards.MINIONS, Cards.SPECIALS, Cards.TOKENS, Cards.SPELLS]:
 		for id: String in source:
 			paths.append("res://assets/cards/%s.webp" % id)
 	for p: String in paths:

@@ -11,8 +11,14 @@ var card: CardInst
 var atk := 0
 var hp := 0
 var max_hp := 0
-var shield := false
-var reborn := false
+var shields := 0
+var shield: bool:
+	get: return shields > 0
+	set(v): shields = maxi(shields, 1) if v else 0
+var lives := 0
+var reborn: bool:
+	get: return lives > 0
+	set(v): lives = maxi(lives, 1) if v else 0
 var stunned := false
 var show_cost := false
 var affordable := true
@@ -117,8 +123,8 @@ func sync() -> void:
 	atk = card.atk
 	hp = card.hp
 	max_hp = card.max_hp
-	shield = card.shield
-	reborn = card.reborn
+	shields = card.shields
+	lives = card.lives + card.temp_lives
 	var style := "minion"
 	if card.is_spell():
 		style = "spell"
@@ -411,15 +417,21 @@ func _draw_over() -> void:
 			"tour": icons.append(["hourglass", UiKit.NEON_BRIGHT])
 			"fin": icons.append(["flag", Color("ffb35c")])
 	if reborn:
-		icons.append(["cycle", UiKit.GOOD])
+		icons.append(["cycle", UiKit.GOOD, lives])
+	if shields > 1:
+		icons.append(["shield", Color("ffd25a"), shields])
 	if card.taunt:
-		icons.append(["shield", Color("ffcf6a")])
+		icons.append(["target", Color("ffcf6a")])
 	if card.focus != "":
 		icons.append(["target", UiKit.BAD])
 	for i in icons.size():
 		var at := Vector2(w * 0.5 + (i - (icons.size() - 1) * 0.5) * 20 * k, h * 0.862)
 		_over.draw_circle(at, 10 * k, Color(0.06, 0.02, 0, 0.82), true, -1, true)
 		UiKit.draw_icon(_over, icons[i][0], at, 8.8 * k, icons[i][1])
+		# Nombre de charges, quand il y en a plusieurs.
+		if icons[i].size() > 2 and icons[i][2] > 1:
+			_over.draw_circle(at + Vector2(7, 7) * k, 6.5 * k, Color(0.06, 0.02, 0, 0.95), true, -1, true)
+			_text(str(icons[i][2]), at + Vector2(7, 7) * k, int(11 * k), Color.WHITE)
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
 

@@ -3,6 +3,11 @@ extends RefCounted
 ## Un exemplaire d'une carte : dans la taverne, en main, sur le plateau ou au combat.
 
 static var _next_uid := 1
+## Au-delà, les nombres déborderaient (Zeus double ses stats à chaque tour).
+const MAX_STAT := 1_000_000_000_000_000
+## Charges de Renaissance et de Bouclier au maximum.
+const MAX_LIVES := 2
+const MAX_SHIELDS := 3
 
 var uid := 0
 var id := ""
@@ -12,8 +17,23 @@ var max_hp := 0
 ## Niveau de fusion, de 1 à l'infini.
 var stars := 1
 var cost := 0
-var shield := false
-var reborn := false
+## Charges de Bouclier et de Renaissance. `shield` et `reborn` disent s'il en reste.
+var shields := 0
+var lives := 0
+var shield: bool:
+	get: return shields > 0
+	set(v): shields = maxi(shields, 1) if v else 0
+var reborn: bool:
+	get: return lives > 0
+	set(v): lives = maxi(lives, 1) if v else 0
+## Nuit Éternelle : pas de limite de charges de Renaissance, et une de plus par niveau de fusion.
+var eternal := false
+## Charge de Renaissance du prochain combat seulement (Traque).
+var temp_lives := 0
+## Loups invoqués à sa mort (Dragon d'Or).
+var wolves := 0
+## Compteur propre à la carte : victimes de Midas, bonus du Mammouth, tours du Veilleur...
+var memo := 0
 var taunt := false
 ## Cible préférée : "" (au hasard), "faible" (le moins de PV) ou "fort" (le plus d'ATQ).
 var focus := ""
@@ -38,14 +58,22 @@ var counter := 0
 var stored := 0
 var swings := 0
 var killer: CardInst = null
+## Charges au début du combat, pour les copies exactes : [Renaissance, Bouclier].
+var born := Vector2i.ZERO
+## Effets « À sa mort » copiés par l'Écho d'Outre-Tombe : [[id, fusion]].
+var echoes: Array = []
 ## Carte d'origine sur le plateau du joueur, pour lui rendre ses gains après le combat.
 var origin := 0
 
 
+static func fresh_uid() -> int:
+	_next_uid += 1
+	return _next_uid - 1
+
+
 static func make(card_id: String) -> CardInst:
 	var c := CardInst.new()
-	c.uid = _next_uid
-	_next_uid += 1
+	c.uid = fresh_uid()
 	c.id = card_id
 	c.cost = Cards.cost(card_id)
 	if not Cards.is_spell(card_id):
@@ -69,8 +97,13 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.max_hp = max_hp
 	c.stars = stars
 	c.cost = cost
-	c.shield = shield
-	c.reborn = reborn
+	c.shields = shields
+	c.lives = lives + temp_lives
+	c.eternal = eternal
+	c.wolves = wolves
+	c.memo = memo
+	c.born = born
+	c.echoes = echoes
 	c.taunt = taunt
 	c.focus = focus
 	c.extra_rale = extra_rale
@@ -96,13 +129,30 @@ func genre() -> String:
 
 
 func buff(a: int, h: int) -> void:
-	atk = maxi(0, atk + a)
-	hp += h
-	max_hp += h
+	atk = clampi(atk + a, 0, MAX_STAT)
+	hp = mini(hp + h, MAX_STAT)
+	max_hp = mini(max_hp + h, MAX_STAT)
+
+
+## Ajoute des charges de Renaissance, 2 au maximum sauf Nuit Éternelle. Faux si rien n'a changé.
+func add_lives(n := 1) -> bool:
+	var before := lives
+	lives = lives + n if eternal else maxi(lives, mini(lives + n, MAX_LIVES))
+	return lives > before
+
+
+func add_shields(n := 1) -> bool:
+	var before := shields
+	shields = maxi(shields, mini(shields + n, MAX_SHIELDS))
+	return shields > before
+
+
+func has_rale() -> bool:
+	return "rale" in Cards.tags(id) or wolves > 0
 
 
 func to_dict() -> Dictionary:
-	var d := {"id": id, "atk": atk, "hp": max_hp, "stars": stars, "cost": cost, "shield": shield, "reborn": reborn}
+	var d := {"id": id, "atk": atk, "hp": max_hp, "stars": stars, "cost": cost, "shield": shields, "reborn": lives}
 	if taunt:
 		d["taunt"] = true
 	if focus != "":
@@ -111,6 +161,14 @@ func to_dict() -> Dictionary:
 		d["turns"] = turns
 	if extra_rale > 0:
 		d["extra_rale"] = extra_rale
+	if eternal:
+		d["eternal"] = true
+	if temp_lives > 0:
+		d["temp_lives"] = temp_lives
+	if wolves > 0:
+		d["wolves"] = wolves
+	if memo > 0:
+		d["memo"] = memo
 	if made:
 		d["made"] = true
 	return d
@@ -125,8 +183,13 @@ static func from_dict(d: Variant) -> CardInst:
 	c.max_hp = c.hp
 	c.stars = int(d.get("stars", 1))
 	c.cost = int(d.get("cost", c.cost))
-	c.shield = bool(d.get("shield", false))
-	c.reborn = bool(d.get("reborn", false))
+	# Les anciennes sauvegardes ont un oui ou non à la place du nombre de charges.
+	c.shields = int(d.get("shield", 0))
+	c.lives = int(d.get("reborn", 0))
+	c.eternal = bool(d.get("eternal", false))
+	c.temp_lives = int(d.get("temp_lives", 0))
+	c.wolves = int(d.get("wolves", 0))
+	c.memo = int(d.get("memo", 0))
 	c.taunt = bool(d.get("taunt", c.taunt))
 	c.focus = str(d.get("focus", ""))
 	c.turns = int(d.get("turns", 0))

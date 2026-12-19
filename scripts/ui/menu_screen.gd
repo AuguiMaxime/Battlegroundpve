@@ -37,7 +37,7 @@ func _ready() -> void:
 	elif not Profile.marathon.is_empty():
 		mara = "Record : %s points" % UiKit.short(int(Profile.marathon[0]["score"]))
 	_tile(row, "marathon", "Marathon", mara, "infinite", func() -> void: _offer_tuto(func() -> void: Main.I.go("marathon")))
-	_tile(row, "collection", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPELLS.size() + Bosses.LIST.size()), "book",
+	_tile(row, "collection", "Collection", "%d cartes à découvrir" % (Cards.MINIONS.size() + Cards.SPECIALS.size() + Cards.SPELLS.size() + Bosses.LIST.size()), "book",
 		func() -> void: Main.I.go("collection"))
 
 	var bar := HBoxContainer.new()

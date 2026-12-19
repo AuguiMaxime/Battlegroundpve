@@ -15,7 +15,7 @@ func _init() -> void:
 	t += "Format : 400 x 600 pixels (portrait), en .webp ou .png. Nommez le fichier avec le code de la carte,\n"
 	t += "par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend tout seul.\n"
 	t += "En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).\n"
-	var groups := [["SERVITEURS", Cards.MINIONS.keys()], ["SORTS", Cards.SPELLS.keys()], ["INVOCATIONS", Cards.TOKENS.keys()]]
+	var groups := [["SERVITEURS", Cards.MINIONS.keys()], ["CARTES SPÉCIALES", Cards.SPECIALS.keys()], ["SORTS", Cards.SPELLS.keys()], ["INVOCATIONS", Cards.TOKENS.keys()]]
 	var total := 0
 	for g: Array in groups:
 		var missing: Array = (g[1] as Array).filter(func(id: String) -> bool: return not _has(id))

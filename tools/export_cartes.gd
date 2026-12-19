@@ -37,6 +37,7 @@ func _init() -> void:
 	var nspells := Cards.SPELLS.keys().filter(func(id: String) -> bool: return Cards.genre(id) == "")
 	t += _title("CARTES NEUTRES (%d cartes, %d sorts)" % [neutral.size(), nspells.size()]) + _principle("CARTES NEUTRES")
 	t += _minions(neutral) + "\n--- %s ---\n" % SPELL_TITLES[""] + _spells(nspells)
+	t += _title("CARTES SPÉCIALES (%d cartes)" % Cards.SPECIALS.size()) + "Jamais vendues à la taverne : seuls le Génie, l'Aubergiste, le sort Spéciale et le Maître du Jeu en donnent.\n" + _minions(Cards.SPECIALS.keys(), false)
 	t += _title("INVOCATIONS (%d cartes)" % Cards.TOKENS.size()) + "Jamais vendues à la taverne.\n" + _minions(Cards.TOKENS.keys(), false)
 	t += _title("BOSS (%d)" % Bosses.LIST.size())
 	t += "Les boss sont tirés au hasard à chaque partie, et le même ne revient pas deux fois avant d'avoir vu les autres.\n"

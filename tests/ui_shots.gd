@@ -261,6 +261,26 @@ func _ready() -> void:
 	Game.changed.emit()
 	await _pause(0.6)
 	await _snap("56_meute_7")
+	# Cartes spéciales, et nombre de charges affiché sur les cartes.
+	var mix := ["sp_midas", "sp_ravisseur", "sp_merlin", "sp_peste", "robot", "chope", "demolisseur"]
+	for i in 7:
+		Game.board[i] = Game._new_card(mix[i])
+	Game.board[4].shields = 3
+	Game.board[5].eternal = true
+	Game.board[5].lives = 4
+	Game.board[5].wolves = 2
+	Game.changed.emit()
+	await _pause(0.6)
+	await _snap("57_speciales")
+	Overlays.card_info(Game.board[5], [])
+	await _pause(0.7)
+	await _snap("58_charges")
+	_main.close_all()
+	_main.go("collection")
+	await _pause(0.8)
+	_main.screen._tabs["Spéciales"].pressed.emit()
+	await _pause(0.6)
+	await _snap("59_collection_speciales")
 	DirAccess.remove_absolute(Profile.path)
 	print("Captures : ", ProjectSettings.globalize_path(_out))
 	get_tree().quit()

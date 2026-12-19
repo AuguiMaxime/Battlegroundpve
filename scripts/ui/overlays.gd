@@ -29,7 +29,7 @@ static func card_info(card: CardInst, actions: Array = []) -> void:
 	v.add_child(UiKit.label(card.title(), 32, UiKit.GOLD, true))
 	var kind := "Sort" if card.is_spell() else ("Boss" if Bosses.LIST.has(card.id) else "Créature ennemie" if Cards.is_token(card.id) else "Serviteur")
 	if not Cards.is_token(card.id):
-		kind += " de niveau %d" % Cards.tier(card.id)
+		kind = "Carte spéciale" if Cards.SPECIALS.has(card.id) else kind + " de niveau %d" % Cards.tier(card.id)
 	if card.stars > 1:
 		kind += " · fusion niveau %d" % card.stars
 	var genre := Sets.of(card.id)
@@ -74,11 +74,15 @@ static func _text(card: CardInst, evolutions := true) -> String:
 	# Ce que la carte possède en ce moment : Bouclier, Renaissance.
 	var has := []
 	if card.shield:
-		has.append("Bouclier")
+		has.append("Bouclier" + (" ×%d" % card.shields if card.shields > 1 else ""))
 	if card.reborn:
-		has.append("Renaissance")
+		has.append("Renaissance" + (" ×%d" % card.lives if card.lives > 1 else "") + (" sans limite" if card.eternal else ""))
+	if card.temp_lives > 0:
+		has.append("Renaissance au prochain combat")
+	if card.wolves > 0:
+		has.append("« À sa mort : invoque %d Loup%s »" % [card.wolves, "s" if card.wolves > 1 else ""])
 	if not has.is_empty():
-		t = "Possède : %s.\n%s" % [" et ".join(has), t]
+		t = "Possède : %s.\n%s" % [", ".join(has), t]
 	return t
 
 
