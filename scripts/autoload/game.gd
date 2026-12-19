@@ -835,7 +835,7 @@ func _forest_add(src: CardInst, a: int, h: int) -> void:
 
 
 func add_forest(a: int, h: int) -> void:
-	var times := (1 + _aura("dieu_nature")) * (2 if int(synergies().get("nature", 0)) >= 2 else 1)
+	var times := 1 + _aura("dieu_nature")
 	a *= times
 	h *= times
 	if a <= 0 and h <= 0:
@@ -2171,11 +2171,6 @@ func _start_of_turn() -> void:
 	var chance := _syn("nature")
 	if chance > 0 and rng.randf() * 100.0 < chance:
 		_add(random_card("nature|"))
-	if int(synergies().get("nature", 0)) >= 3:
-		var root: CardInst = _rnd(minions_on_board())
-		root.trees += 1
-		fx.emit(root.uid, "buff")
-		toast.emit("Germination : %s gagne « À sa mort : invoque un Arbre »" % root.title(), true)
 	for s: Array in seeds.duplicate():
 		if s[0] <= turn:
 			seeds.erase(s)

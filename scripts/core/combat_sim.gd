@@ -94,6 +94,8 @@ var tier := 1
 ## Loi de la meute : morts du combat, des deux côtés, et Loups qui attaquent dès leur arrivée.
 var _deaths := 0
 var _rush: Array[CardInst] = []
+## Vrai pendant un vrai combat, faux quand un effet « À sa mort » est déclenché en taverne.
+var _fighting := false
 
 
 ## Renvoie "win", "lose" ou "draw".
@@ -102,6 +104,7 @@ func run(player: Array, enemies: Array, seed_value := -1) -> String:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	_fighting = true
 	_plague_now = [plague, 0]
 	_place(player, 0)
 	_place(enemies, 1)
@@ -418,6 +421,10 @@ func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = 
 		for t in _alive(0):
 			if Cards.is_tree(t.id):
 				_buff(t, Cards.tree_mult(t.stars), Cards.tree_mult(t.stars), false)
+		# Germination, palier 3 : en combat seulement, pas pour un Arbre invoqué en taverne.
+		if _fighting and int(synergies.get("nature", 0)) >= 3:
+			_buff(c, ceili(c.atk * 0.5), 0, false)
+			_rush.append(c)
 	return c
 
 
@@ -1037,7 +1044,7 @@ func _pack_law(count: int) -> void:
 			loot.append("bete|")
 
 
-## Les Loups de la meute attaquent dès leur arrivée, avant le prochain tour normal.
+## Les Loups de la meute et les Arbres de la Germination attaquent dès leur arrivée, avant le prochain tour normal.
 func _wolves() -> void:
 	while not _rush.is_empty():
 		var w: CardInst = _rush.pop_front()
@@ -1075,6 +1082,8 @@ func _watchers(u: CardInst) -> void:
 			_add_plague(0, rite)
 	if _all_deaths % 3 == 0:
 		_add_plague(0, profane)
+	if int(synergies.get("nature", 0)) >= 2 and _all_deaths % 10 == 0:
+		loot.append("nature|")
 	# Armée éternelle : toutes les 3 morts, Fléau +2/+2 ; toutes les 7, un Mort-vivant en main ;
 	# toutes les 5 morts d'alliés, encore Fléau +1.
 	var army := int(synergies.get("mort", 0))
@@ -1292,20 +1301,20 @@ func _on_death(u: CardInst) -> void:
 			_add_forest(u, 1, 0)
 		"sapin":
 			for i in Cards.amount(u.id, 1, u.stars):
-				_summon("arbre", side, at, 1, 1, u)
+				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 		"n_ecureuil":
 			for i in Cards.amount(u.id, 1, u.stars):
-				_summon("arbre", side, at, 1, 1, u)
+				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 		"sylvain":
 			for i in Cards.amount(u.id, 2, u.stars):
-				_summon("arbre", side, at, 1, 1, u)
+				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 		"n_marais":
 			_loot(u, "nature|", m)
 		"n_cerf":
 			_add_forest(u, 3, 3)
 		"dieu_nature":
 			for i in 3:
-				_summon("arbre", side, at, 1, 1, u)
+				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 		# Morts-vivants
 		"tombe":
 			_summon("squelette", side, at, 2 * m, m, u)

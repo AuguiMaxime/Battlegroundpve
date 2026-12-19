@@ -26,10 +26,10 @@ const LIST := {
 	"nature": {
 		"name": "Nature", "icon": "leaf", "color": Color("7ddb5a"), "art": "dieu_nature",
 		"desc": "Lente au début : la Forêt fait grandir tous vos Arbres.", "power": "Germination",
-		"synergy": "Chaque tour fait pousser la Forêt.", "values": [50, 50, 50], "steps": [1, 3, 5],
+		"synergy": "Des cartes Nature gratuites, puis des Arbres qui attaquent.", "values": [50, 50, 50], "steps": [1, 3, 5],
 		"texts": ["Début du tour : 50 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.",
-			"En plus : tous les bonus de Forêt que vous gagnez sont doublés.",
-			"En plus, au début du tour : un de vos serviteurs au hasard gagne « À sa mort : invoque un Arbre » pour toute la partie. Cet effet se cumule."],
+			"En plus, en combat : toutes les 10 morts (alliées ou ennemies), vous recevez une carte Nature de votre niveau de taverne ou moins.",
+			"En plus : vos Arbres invoqués en combat gagnent +50 % d'ATQ et attaquent aussitôt."],
 	},
 	"mort": {
 		"name": "Morts-vivants", "icon": "undead", "color": Color("b7a2e8"), "art": "liche",

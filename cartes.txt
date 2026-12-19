@@ -990,8 +990,8 @@ Principe : Tout tourne autour de l'Arbre. « Forêt +1/+1 » veut dire : tous vo
 
 Synergie « Germination » : Lente au début : la Forêt fait grandir tous vos Arbres.
 - 1 Nature sur le plateau : Début du tour : 50 % de chances de recevoir une carte Nature de votre niveau de taverne ou moins.
-- 3 Nature sur le plateau : En plus : tous les bonus de Forêt que vous gagnez sont doublés.
-- 5 Nature sur le plateau : En plus, au début du tour : un de vos serviteurs au hasard gagne « À sa mort : invoque un Arbre » pour toute la partie. Cet effet se cumule.
+- 3 Nature sur le plateau : En plus, en combat : toutes les 10 morts (alliées ou ennemies), vous recevez une carte Nature de votre niveau de taverne ou moins.
+- 5 Nature sur le plateau : En plus : vos Arbres invoqués en combat gagnent +50 % d'ATQ et attaquent aussitôt.
 
 Nom : Arbre
 Code : arbre

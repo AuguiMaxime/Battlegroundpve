@@ -974,16 +974,41 @@ func _sets_v2() -> void:
 	_put("champi", 0)
 	_put("chamane", 1)
 	Game.add_forest(1, 1)
-	_expect(Game.forest_atk == 1, "2 Nature : la Forêt n'est pas doublée")
 	_put("n_fee", 2)
-	Game.add_forest(1, 1)
-	_expect(Game.forest_atk == 3, "3 Nature : les bonus de Forêt sont doublés")
+	_expect(Game.forest_atk == 1, "3 Nature : la Forêt n'est plus doublée")
 	_put("n_dryade", 3)
 	_put("chene", 4)
 	Game._start_of_turn()
 	Game._start_of_turn()
 	var roots := Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.trees, 0) as int
-	_expect(roots == 2, "5 Nature : un « À sa mort » d'Arbre de plus à chaque tour")
+	_expect(roots == 0, "5 Nature : plus d'« À sa mort » gratuit")
+	for step in [0, 1, 2, 3]:
+		var wood := CombatSim.new()
+		wood.synergies = {"nature": step}
+		var dead: Array = []
+		for i in 5:
+			dead.append(_unit("chope", 1, 1))
+		wood._place(dead, 0)
+		wood._place(dead.map(func(c: CardInst) -> CardInst: return _unit("chope", 1, 1)), 1)
+		for s in 2:
+			for u in wood.sides[s]:
+				u.hp = 0
+		wood._resolve_deaths()
+		_expect(wood.loot.count("nature|") == int(step >= 2), "Germination, palier %d : une carte Nature toutes les 10 morts" % step)
+		# Un Sapin meurt : son Arbre frappe avant la prochaine attaque d'un autre.
+		wood = CombatSim.new()
+		wood.synergies = {"nature": step}
+		wood.forest = Vector2i(9, 9)
+		wood.run([_unit("sapin", 1, 1)], [_unit("golem", 1, 5000)], 1)
+		var born: CardInst
+		var next := {}
+		for e: Dictionary in wood.events:
+			if born == null and e["t"] == "summon":
+				born = e["card"]
+			elif born and next.is_empty() and e["t"] == "attack":
+				next = e
+		var gained: int = wood.events.filter(func(e: Dictionary) -> bool: return e["t"] == "buff" and e.get("u", -1) == born.uid).size()
+		_expect(gained == (2 if step >= 3 else 1) and (step < 3 or next["a"] == born.uid), "Germination, palier %d : l'Arbre invoqué (%d bonus)" % [step, gained])
 	var tree := _unit("chope", 1, 1)
 	tree.trees = 2
 	_expect(CardInst.from_dict(tree.to_dict()).trees == 2, "ces effets sont sauvegardés")
