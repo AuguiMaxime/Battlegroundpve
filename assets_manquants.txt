@@ -6,7 +6,7 @@ Pour des images .png, envoyez-les à Claude, qui les convertira.
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin), sauf mention contraire.
 
 
-SERVITEURS SANS IMAGE (67)
+SERVITEURS SANS IMAGE (11)
 
 Humains
 - Sergent Recruteur (code : h_sergent)
@@ -23,83 +23,20 @@ Morts-vivants
 - Gardien de Crypte (code : m_crypte)
 
 Mécas
-- Mine (code : k_mine)
 - Usine (code : k_usine) : une petite usine vivante avec des bras mécaniques
-- Grue (code : k_grue)
-- Soudeur (code : k_soudeur)
-- Condensateur (code : k_condensateur) : un robot bobine qui envoie des éclairs bleus autour de lui (utilise l'image de Blindage)
-- Générateur (code : k_generateur) : un gros générateur sur pattes entouré d'un bouclier d'énergie doré (utilise l'image de Drone Réparateur)
-- Turbine (code : k_turbine)
-- Tank (code : k_tank)
-- Réacteur Vivant (code : k_reacteur)
-- Titan Oméga (code : k_titan) : un robot géant fait de pièces des autres Mécas
-- Contremaître (code : k_contremaitre)
 
 Sorciers
-- Apprentie (code : w_apprentie) : on peut reprendre celle de l'héroïne Gingerina
 - Familier (code : w_familier)
-- Alchimiste (code : w_alchimiste) : un vieil homme entouré de fioles colorées
-- Invocatrice (code : w_invocatrice)
-- Sorcière (code : w_sorciere) : on peut reprendre celle de l'héroïne Morgane
-- Mage du Temps (code : w_temps)
 - Astrologue (code : w_astrologue)
-- Sablier Enchanté (code : w_sablier)
-- Enchanteresse (code : w_enchanteresse)
-- Fantôme Érudit (code : w_erudit)
-- Archimage (code : w_archimage) : on peut reprendre celle du héros Mortis
-- Conjurateur (code : w_conjurateur)
-- Mage Convocateur (code : w_convocateur)
 
 Neutres
-- Mineur (code : x_mineur)
-- Banquier (code : x_banquier) : un gobelin en costume avec un coffre
-- Porte-Étendard (code : x_porte) : un soldat qui agite un grand drapeau rouge
-- Maître d'Armes (code : x_maitre_armes) : un vieux guerrier devant un mur d'épées
-- Herboriste (code : x_herboriste) : une femme qui prépare des potions vertes
 - Crieur Public (code : x_crieur)
-- Tirelire (code : x_tirelire)
-- Colporteur (code : x_colporteur)
-- Éclaireur (code : x_eclaireur) : une exploratrice avec une longue-vue
-- Médium (code : x_medium)
-- Contrebandier (code : x_contrebandier)
-- Aubergiste (code : x_aubergiste)
-- Veilleur (code : x_veilleur)
-- Tavernier (code : x_tavernier)
-- Horloger (code : x_horloger)
-- Prêtresse (code : x_pretresse) : une prêtresse en robe blanche entourée de lumière
-- Sacrificateur (code : x_sacrificateur) : un prêtre encapuchonné avec un poignard de cérémonie
-- Grand Maître (code : x_grand_maitre) : un maître d'arts martiaux à longue barbe
-- Urne Funéraire (code : x_urne)
-- Investisseur (code : x_investisseur)
-- Maître des Étoiles (code : x_maitre_etoiles) : un astronome qui tient une étoile dans sa main
-- Collectionneuse (code : x_collectionneuse)
-- Ménestrel (code : x_menestrel)
-- Ange Gardien (code : x_ange) : un ange aux grandes ailes dorées
-- Oracle (code : x_oracle) : une voyante devant une boule de cristal
-- Roi des Voleurs (code : x_roi_voleurs)
-- Trésorier Royal (code : x_tresorier) : un intendant couvert de clés et de pièces
-- Mécène (code : x_mecene)
 - Reroll VIII (code : reroll8) : même dessin que les autres Reroll, d'une autre couleur
-- Fouineur (code : x_decouv1)
-- Pisteur (code : x_decouv2)
-- Cartographe (code : x_decouv3)
-- Explorateur (code : x_decouv4)
-- Aventurière (code : x_decouv5)
-- Chasseur de Trésors (code : x_decouv6)
-- Archéologue (code : x_decouv7)
-- Dragon d'Or (code : x_dragon_or)
 
 
-CARTES SPÉCIALES SANS IMAGE (10)
-
-Morts-vivants
-- Roi des Pestes (code : sp_peste) (utilise l'image de La Faucheuse)
+CARTES SPÉCIALES SANS IMAGE (5)
 
 Neutres
-- Roi Midas (code : sp_midas) (utilise l'image de Gobelin)
-- Bourreau Arcanique (code : sp_bourreau) (utilise l'image de Le Boucher)
-- Ravisseur d'Âmes (code : sp_ravisseur) (utilise l'image de La Mort)
-- Maître du Jeu (code : sp_maitre) (utilise l'image de Photocopieuse)
 - Scribe des Morts (code : sp_scribe) (utilise l'image de Nécromancien)
 - Doppelgänger (code : sp_double) (utilise l'image de Caméléon)
 - Écho d'Outre-Tombe (code : sp_echo) (utilise l'image de Liche)
