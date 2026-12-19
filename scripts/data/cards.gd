@@ -617,14 +617,57 @@ static func evolution(id: String, i: int) -> String:
 	return "Niveau %d, %s : %s" % [5 if i == 0 else 10, e[0], e[1]]
 
 
+## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
+const CAPS := {"sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_roi_voleurs": 3,
+	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
+## Maximum du nombre d'unités <n>.
+const COUNT_CAPS := {"m_cavalier": 3}
+## Pluriels irréguliers ou de plusieurs mots, après un nombre.
+const PLURALS := {"autre Corbeau": "autres Corbeaux", "autre Feu Follet": "autres Feux Follets", "carte spéciale": "cartes spéciales",
+	"Mort-vivant": "Morts-vivants"}
+const COUNTED := ["Arbre", "Bête", "Humain", "Méca", "Sorcier", "Loup", "Squelette", "sort", "serviteur", "allié", "souhait", "carte", "copie", "charge", "Destrier"]
+
+
+## Valeur de [base] pour ce niveau de fusion, plafonnée.
+static func amount(id: String, base: int, stars: int) -> int:
+	return mini(base * mult(stars, id), CAPS.get(id, 1 << 50))
+
+
+## Nombre d'unités <base> pour ce niveau de fusion, plafonné.
+static func units(id: String, base: int, stars: int) -> int:
+	return mini(count(base, stars), COUNT_CAPS.get(id, 1 << 50))
+
+
+## Met au pluriel le mot qui suit un nombre.
+static func _plural(s: String, n: int) -> String:
+	if n < 2:
+		return s
+	for w: String in PLURALS:
+		if s.begins_with(w) and not s.begins_with(w + "s"):
+			return PLURALS[w] + s.substr(w.length())
+	for w: String in COUNTED:
+		if s.begins_with(w) and (s.length() == w.length() or s[w.length()] in " .,»"):
+			return w + "s" + s.substr(w.length())
+	return s
+
+
 ## Remplace {a/h} et [n] par les vrais nombres selon les étoiles et la Puissance.
 static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "") -> String:
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
 		var a := int(m.get_string(1)) * mult(stars, id) + power_atk
 		var h := int(m.get_string(2)) * mult(stars, id) + power_hp
 		s = s.replace(m.get_string(), stat_text(a, h))
-	for m in RegEx.create_from_string("\\[(\\d+)\\]").search_all(s):
-		s = s.replace(m.get_string(), str(int(m.get_string(1)) * mult(stars, id)))
-	for m in RegEx.create_from_string("<(\\d+)>").search_all(s):
-		s = s.replace(m.get_string(), str(count(int(m.get_string(1)), stars)))
+	for pair: Array in [["\\[(\\d+)\\]", amount, CAPS], ["<(\\d+)>", units, COUNT_CAPS]]:
+		var re := RegEx.create_from_string(pair[0])
+		var m := re.search(s)
+		while m:
+			var n: int = pair[1].call(id, int(m.get_string(1)), stars)
+			var rest := _plural(s.substr(m.get_end() + 1), n)
+			var gap := s.substr(m.get_end(), 1)
+			if n == pair[2].get(id, 0):
+				# Limite atteinte : on le dit au lieu de répéter le nombre.
+				rest = RegEx.create_from_string("\\(\\d+( %)? au maximum").sub(rest, "(le maximum")
+			s = s.substr(0, m.get_start()) + str(n) + gap + rest
+			m = re.search(s)
 	return s

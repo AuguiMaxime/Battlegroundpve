@@ -432,7 +432,7 @@ func _add_forest(src: CardInst, a: int, h: int) -> void:
 
 func _loot(src: CardInst, what: String, n: int) -> void:
 	if src.side == 0:
-		for i in mini(n, 10):
+		for i in mini(n, 20):
 			loot.append(what)
 
 
@@ -601,7 +601,7 @@ func _start_of_combat() -> void:
 					_say(u, "Les racines du monde !")
 					_buff(u, tree.x * k, tree.y * k, false)
 				"k_titan":
-					var pct := mini(10 * u.stars, 100) / 100.0
+					var pct := Cards.amount(u.id, 10, u.stars) / 100.0
 					var sa := 0
 					var sh := 0
 					for a in _alive(side):
@@ -702,7 +702,7 @@ func _attack(u: CardInst, target: CardInst) -> void:
 			for i in 2 + int(u.stars >= 5) + int(u.stars >= 10):
 				var t := _pick(_alive(1 - u.side))
 				if t:
-					_shoot(u, t, ceili(u.atk * mini(50 * Cards.mult(u.stars, u.id), 100) / 100.0))
+					_shoot(u, t, ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0))
 		"assassin":
 			var double := u.stars >= 5 and rng.randf() < 0.5
 			if double:
@@ -770,9 +770,9 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				_damage(f, ceili(u.atk * u.area_k), u)
 	match u.id:
 		"mecagodzilla":
-			_splash(u, target, ceili(u.atk * mini(10 * Cards.mult(u.stars, u.id), 100) / 100.0))
+			_splash(u, target, ceili(u.atk * Cards.amount(u.id, 10, u.stars) / 100.0))
 		"dragon":
-			var n := ceili(u.atk * mini(50 * Cards.mult(u.stars, u.id), 100) / 100.0)
+			var n := ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0)
 			var near := _neighbours(target)
 			if not near.is_empty():
 				_ev("wave", {"a": u.uid, "targets": _uids(near)})
@@ -782,7 +782,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			if not target.id.begins_with("boss_"):
 				_stun(target)
 		"dino":
-			var n := ceili(u.atk * mini(30 * u.stars, 100) / 100.0)
+			var n := ceili(u.atk * Cards.amount(u.id, 30, u.stars) / 100.0)
 			for f in _neighbours(target):
 				_damage(f, n, u)
 		"boss_satan":
@@ -1262,13 +1262,13 @@ func _on_death(u: CardInst) -> void:
 		"n_graine":
 			_add_forest(u, 1, 0)
 		"sapin":
-			for i in mini(m, 4):
+			for i in Cards.amount(u.id, 1, u.stars):
 				_summon("arbre", side, at, 1, 1, u)
 		"n_ecureuil":
-			for i in mini(m, 3):
+			for i in Cards.amount(u.id, 1, u.stars):
 				_summon("arbre", side, at, 1, 1, u)
 		"sylvain":
-			for i in mini(2 * m, 6):
+			for i in Cards.amount(u.id, 2, u.stars):
 				_summon("arbre", side, at, 1, 1, u)
 		"n_marais":
 			_loot(u, "nature|", m)
@@ -1303,20 +1303,20 @@ func _on_death(u: CardInst) -> void:
 			_burst(u, 2, u.atk * m)
 		"demon":
 			var first: Array = _fallen[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d.id != "demon")
-			for d: CardInst in first.slice(0, mini(m, 3)):
+			for d: CardInst in first.slice(0, Cards.amount(u.id, 1, u.stars)):
 				_clone(d, side, at)
 		"m_banshee":
 			_loot(u, "mort|", m)
 		"m_cavalier":
-			for i in mini(Cards.count(1, u.stars), 3):
+			for i in Cards.units(u.id, 1, u.stars):
 				_summon("m_destrier", side, at, 4 * m, 4 * m, u)
 		# Mécas
 		"bombe":
 			_ev("blast", {"side": side, "u": u.uid})
 			for f in foes:
-				_damage(f, ceili(u.atk * mini(10 * m, 30) / 100.0), u)
+				_damage(f, ceili(u.atk * Cards.amount(u.id, 10, u.stars) / 100.0), u)
 		"aigle":
-			_loot(u, "meca|", mini(m, 3))
+			_loot(u, "meca|", Cards.amount(u.id, 1, u.stars))
 		"dogmeca":
 			var c := _summon("robot", side, at, 2 * m, 2 * m, u)
 			_give_shield(c)
@@ -1327,7 +1327,7 @@ func _on_death(u: CardInst) -> void:
 				_heal(t, u.atk * m)
 		"k_mine":
 			var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u))
-			for i in mini(m, 3):
+			for i in Cards.amount(u.id, 1, u.stars):
 				_give_shield(lucky, true)
 		"k_tank":
 			for i in Cards.count(2, u.stars):

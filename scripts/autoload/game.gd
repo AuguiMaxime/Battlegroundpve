@@ -682,7 +682,7 @@ func _aura(id: String) -> int:
 	var best := 0
 	for c in minions_on_board():
 		if c.id == id:
-			best = maxi(best, mini(c.stars, 3))
+			best = maxi(best, Cards.amount(id, 1, c.stars))
 	return best
 
 
@@ -1271,8 +1271,8 @@ func _spell_repeats(card: CardInst, target: CardInst) -> Dictionary:
 		out["w_archimage"] = _aura("w_archimage")
 	if target:
 		out["x_roi_voleurs"] = _aura("x_roi_voleurs")
-	out["w_sorciere"] = _first_spells("w_sorciere", 1, 3)
-	out["sp_merlin"] = _first_spells("sp_merlin", 3, 99)
+	out["w_sorciere"] = _first_spells("w_sorciere", 1)
+	out["sp_merlin"] = _first_spells("sp_merlin", 3)
 	for id: String in out.keys():
 		if out[id] <= 0:
 			out.erase(id)
@@ -1280,9 +1280,9 @@ func _spell_repeats(card: CardInst, target: CardInst) -> Dictionary:
 
 
 ## Sorcière et Merlin : 1 effet de plus sur les premiers sorts de chaque tour.
-func _first_spells(id: String, base: int, most: int) -> int:
+func _first_spells(id: String, base: int) -> int:
 	for c in minions_on_board():
-		if c.id == id and spells_turn < mini(base * Cards.mult(c.stars, c.id), most):
+		if c.id == id and spells_turn < Cards.amount(id, base, c.stars):
 			return 1
 	return 0
 
@@ -1784,7 +1784,7 @@ func _finale(c: CardInst) -> void:
 				_add(random_card("nature|"))
 		"m_croque":
 			var others := minions_on_board().filter(func(a: CardInst) -> bool: return a != c)
-			for i in (0 if others.is_empty() else mini(m, 3)):
+			for i in (0 if others.is_empty() else Cards.amount(c.id, 1, c.stars)):
 				_add(_rnd(others).id)
 		"m_glas":
 			_give_all(minions_on_board(), c, 1 + last_dead, 1 + last_dead)

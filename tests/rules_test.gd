@@ -16,6 +16,7 @@ func _ready() -> void:
 	_afternoon()
 	_heroes()
 	_sets_v2()
+	_limits()
 	_turns()
 	_economy()
 	_combat()
@@ -549,6 +550,87 @@ func _heroes() -> void:
 	_expect(Game.hand.size() == 1 and Game.hand[0].id == "ours", "et la carte choisie arrive en main")
 	Game._next_turn(true)
 	_expect(Game.choices.is_empty(), "Shen : rien au tour 3")
+
+
+## Combien de cartes ou d'invocations une carte donne vraiment, à ce niveau de fusion.
+func _really(id: String, stars: int) -> int:
+	if "rale" in Cards.tags(id) and not "cri" in Cards.tags(id):
+		var sim := CombatSim.new()
+		sim.rng.seed = 3
+		var x := _unit(id, 5, 5)
+		x.stars = stars
+		x.lives = 0
+		# Assez de Morts-vivants tombés pour le Démon.
+		for i in 9:
+			sim._fallen[0].append(_unit("zombie3", 2, 2))
+		sim._place([x], 0)
+		sim._place([_unit("golem", 1, 9000)], 1)
+		sim.sides[0][0].dead = true
+		sim._on_death(sim.sides[0][0])
+		return sim.loot.size() + sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon").size()
+	_fresh()
+	Game.level = 3
+	_put("sniper", 0)
+	var c := _put(id, 3)
+	c.stars = stars
+	var all := func() -> int: return Game.waiting.size() + Game.hand.size() + Game.minions_on_board().size()
+	# Les copies données peuvent fusionner : on recompte celles qui disparaissent.
+	var lost := [0]
+	var melt := func(gone: Array, _into: int) -> void: lost[0] += 2 if gone.size() == 3 else 1
+	var before: int = all.call()
+	Game.fused.connect(melt)
+	if "cri" in Cards.tags(id):
+		Game._battlecry(c, 1)
+	else:
+		Game._finale(c)
+	Game.fused.disconnect(melt)
+	return all.call() - before + lost[0]
+
+
+## Chaque limite écrite est respectée par le texte affiché et par l'effet, à tous les niveaux de fusion.
+func _limits() -> void:
+	var says := RegEx.create_from_string("(\\d+)( %)? au maximum")
+	var token := RegEx.create_from_string("[\\[<](\\d+)[\\]>]")
+	var first := RegEx.create_from_string("(?:invoque|ajoute)[^.\\d]*?(\\d+) ")
+	var bad := []
+	var limited := 0
+	var measured := 0
+	for id: String in Cards.MINIONS.keys() + Cards.SPECIALS.keys():
+		var raw: String = Cards.row(id)[6]
+		var cap := says.search(raw)
+		var has_cap: bool = cap != null and token.search(raw) != null
+		if has_cap:
+			limited += 1
+			var known: int = Cards.CAPS.get(id, Cards.COUNT_CAPS.get(id, -1))
+			if known != int(cap.get_string(1)):
+				bad.append("%s : limite écrite %s, appliquée %d" % [id, cap.get_string(1), known])
+		for stars in [1, 2, 3, 4, 5, 7, 10, 25]:
+			var text := Cards.describe(id, stars, 0, 0, false)
+			var top: int = Cards.CAPS.get(id, 0)
+			if top > 0:
+				var shown := Cards.amount(id, int(token.search(raw).get_string(1)), stars)
+				if shown > top or not str(shown) in text:
+					bad.append("%s niveau %d : %s" % [id, stars, text])
+			# Les nombres d'invocations et de cartes écrits sont ceux du jeu.
+			var m := first.search(text)
+			if m and token.search(raw) and ("rale" in Cards.tags(id) or "fin" in Cards.tags(id) or "cri" in Cards.tags(id)) and not id in UNMEASURED:
+				measured += 1
+				var got := _really(id, stars)
+				if got != int(m.get_string(1)):
+					bad.append("%s niveau %d : écrit %s, donné %d" % [id, stars, m.get_string(1), got])
+	_expect(limited >= 12 and bad.is_empty(), "limites et nombres écrits = ceux du jeu (%d cartes limitées, %d mesures) %s" % [limited, measured, bad])
+	_expect("invoque 6 Arbres (le maximum)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (6 au maximum)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 6 Arbres, et le dit")
+	_expect("invoque 3 Destriers" in Cards.describe("m_cavalier", 10), "le Cavalier s'arrête à 3 Destriers")
+	for id: String in ["dieu_nature", "w_archimage", "x_roi_voleurs"]:
+		for stars in [1, 2, 3, 4, 10]:
+			_fresh()
+			_put(id, 0).stars = stars
+			if not (" %d fois de plus" % Game._aura(id)) in Cards.describe(id, stars) or Game._aura(id) > 3:
+				_expect(false, "%s niveau %d : aura différente du texte" % [id, stars])
+
+
+## Cartes dont le nombre écrit ne se compte pas en cartes ou en invocations ici.
+const UNMEASURED := ["x_dragon_or"]
 
 
 ## Les synergies corrigées par Max, et le Caméléon.
