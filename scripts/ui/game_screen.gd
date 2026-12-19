@@ -517,7 +517,7 @@ func _update_hint() -> void:
 	var cry := Game.pending_card()
 	if cry:
 		var left := Game.targets_left()
-		_hint.text = "%s : touchez la cible de son effet « Une fois posé »%s" % [cry.title(), "" if left < 2 else " (encore %d)" % left]
+		_hint.text = "%s : touchez la cible de son effet « Une fois posé »%s" % [cry.title(), ("" if left < 2 else " (encore %d)" % left) + (", ou jouez autre chose pour passer" if cry.id in Cards.OPTIONAL else "")]
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 		return
 	if _targeting:

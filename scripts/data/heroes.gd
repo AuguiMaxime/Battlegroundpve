@@ -52,8 +52,8 @@ const LIST := {
 		"desc": "Donne Renaissance à un serviteur qui ne l'a pas, ou une charge de plus à un Mort-vivant s'ils l'ont tous.",
 	},
 	"djinn": {
-		"name": "Djinn", "title": "Le Maître des sorts", "cost": 2, "power": "Savoir ancien",
-		"desc": "Pendant ce tour, tous vos bonus de stats donnent +{n}/+{n} de plus. Ce bonus augmente de +1/+1 à chaque tour.",
+		"name": "Djinn", "title": "Le Maître des sorts", "cost": 0, "power": "Savoir ancien", "auto": "automatique",
+		"desc": "Début du tour : la Puissance gagne +1/+1, pour toute la partie. Tous vos bonus de stats sont donc plus forts à chaque tour.",
 	},
 	"shen": {
 		"name": "Shen", "title": "Le Moine patient", "cost": 0, "power": "Méditation", "auto": "automatique",

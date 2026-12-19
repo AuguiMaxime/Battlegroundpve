@@ -155,8 +155,8 @@ Nom : Djinn
 Code : djinn
 Titre : Le Maître des sorts
 Nom du pouvoir : Savoir ancien
-Coût du pouvoir : 2
-Pouvoir : Pendant ce tour, tous vos bonus de stats donnent +1/+1 de plus. Ce bonus augmente de +1/+1 à chaque tour.
+Coût du pouvoir : 0, automatique
+Pouvoir : Début du tour : la Puissance gagne +1/+1, pour toute la partie. Tous vos bonus de stats sont donc plus forts à chaque tour.
 
 Nom : Shen
 Code : shen
@@ -327,9 +327,9 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : donne +[1] PV à vos autres serviteurs.
-Évolution au niveau 5 : Chope Dorée : Donne +[2]/+[2] au lieu de son bonus de départ.
-Évolution au niveau 10 : Tonneau Royal : Donne +[4]/+[4] au lieu de son bonus de départ.
+Effet : Fin du tour : donne +[1] PV à 2 autres serviteurs au hasard.
+Évolution au niveau 5 : Chope Dorée : Donne +[2]/+[2] à 4 autres serviteurs au hasard.
+Évolution au niveau 10 : Tonneau Royal : Donne +[4]/+[4] à tous vos autres serviteurs.
 
 Nom : Médecin
 Code : h_medecin
@@ -360,10 +360,10 @@ Niveau : 2
 Coût : 3
 Attaque : 3
 Vie : 5
-Type : Bouclier
-Effet : Retrouve son Bouclier après chaque combat. Gagne +[2]/+[2] quand il le perd.
-Évolution au niveau 5 : Commandant Swat : Son Bouclier annule 2 coups.
-Évolution au niveau 10 : Forteresse : Donne un Bouclier à ses voisins au début du combat.
+Type : aucun
+Effet : Chaque ennemi qu'il tue : 25 % de chances de recevoir 1 or au prochain tour.
+Évolution au niveau 5 : Commandant Swat : 50 % de chances de recevoir 2 or par ennemi tué.
+Évolution au niveau 10 : Chasseur de Primes : Reçoit toujours 2 or par ennemi tué.
 
 Nom : Recruteur
 Code : h_recruteur
@@ -382,10 +382,9 @@ Niveau : 2
 Coût : 3
 Attaque : 2
 Vie : 3
-Type : Fin du tour
-Effet : Fin du tour : donne +[1]/+[1] à votre serviteur qui a le plus haut niveau de fusion.
-Évolution au niveau 5 : Guetteur : Donne aussi à ce serviteur +1/+1 par niveau de fusion qu'il a.
-Évolution au niveau 10 : Gardien de l'Aube : Tous les 2 tours, un serviteur au hasard gagne 1 niveau de fusion.
+Type : Une fois posé
+Effet : Une fois posé : détruit un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV à un serviteur restant au hasard.
+Effet fusionné : Une fois posé : détruit 2 autres serviteurs de votre choix et donne leur ATQ et leurs PV à un serviteur restant au hasard.
 
 Nom : Assassin
 Code : assassin
@@ -2241,7 +2240,7 @@ Effet : La Puissance gagne +2/+2.
 
 
 ============================================================
-CARTES NEUTRES (50 cartes, 21 sorts)
+CARTES NEUTRES (51 cartes, 21 sorts)
 ============================================================
 Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
@@ -2439,6 +2438,17 @@ Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.
+
+Nom : Sacrificateur
+Code : x_sacrificateur
+Set : Neutre
+Niveau : 3
+Coût : 3
+Attaque : 3
+Vie : 3
+Type : Une fois posé
+Effet : Une fois posé : détruit un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV à un serviteur restant au hasard.
+Effet fusionné : Une fois posé : détruit 2 autres serviteurs de votre choix et donne leur ATQ et leurs PV à un serviteur restant au hasard.
 
 Nom : Cartographe
 Code : x_decouv3

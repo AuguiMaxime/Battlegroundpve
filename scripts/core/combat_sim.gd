@@ -588,10 +588,6 @@ func _start_of_combat() -> void:
 						_say(u, "Charge !")
 						_strike(u, t, u.atk * Cards.mult(u.stars, u.id))
 						_resolve_deaths()
-				"swat":
-					if u.stars >= 10:
-						for a in _neighbours(u):
-							_give_shield(a)
 				"zeus":
 					var k := 2 if u.stars >= 2 else 1
 					_say(u, "Par la foudre !")
@@ -855,11 +851,6 @@ func _on_shield_lost(u: CardInst) -> void:
 	match u.id:
 		"robot":
 			_give(u, u, 1, 1)
-		"swat":
-			_give(u, u, 2, 2)
-			if u.stars >= 5 and u.counter == 0:
-				u.counter = 1
-				_give_shield(u)
 	_counts(u.side)["shields"] += 1
 	_shield_moved(u.side)
 	# Le Brasier garde ce bonus pour la partie : Game le rend à tous les Brasiers d'après le compteur.
@@ -958,6 +949,13 @@ func _victim(k: CardInst, u: CardInst) -> void:
 	match k.id:
 		"alien":
 			_add_power(k.side, m, m)
+		"swat":
+			var chance := 1.0 if k.stars >= 10 else 0.5 if k.stars >= 5 else 0.25
+			if k.side == 0 and rng.randf() < chance:
+				var prize := 2 if k.stars >= 5 else 1
+				gold_next += prize
+				if not k.dead:
+					_say(k, "+%d or !" % prize)
 		"sp_midas", "sp_bourreau":
 			_set_memo(k, k.memo + 1)
 			if k.memo % 3 == 0 and k.side == 0:

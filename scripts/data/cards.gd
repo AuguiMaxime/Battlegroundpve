@@ -11,16 +11,16 @@ extends RefCounted
 const MINIONS := {
 	# --- Humains : de bonnes unités, les sorts Technologie et le niveau de fusion ---
 	"sniper": ["Sniper", 4, 3, 1, 3, ["distance"], "Attaque sans subir de riposte.", "humain"],
-	"chope": ["La Chope", 2, 4, 1, 3, ["fin"], "Fin du tour : donne ‹{0/1}|{2/2}|{4/4}› à vos autres serviteurs.", "humain"],
+	"chope": ["La Chope", 2, 4, 1, 3, ["fin"], "Fin du tour : donne ‹{0/1}|{2/2}|{4/4}› à ‹2 autres serviteurs au hasard|4 autres serviteurs au hasard|tous vos autres serviteurs›.", "humain"],
 	"h_medecin": ["Médecin", 2, 3, 1, 3, ["cri"], "Une fois posé : donne {1/1} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
 	"forgeron": ["Forgeron", 3, 4, 2, 3, ["cri"], "Une fois posé : donne {3/0} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
-	"swat": ["Swat", 3, 5, 2, 3, ["bouclier"], "Retrouve son Bouclier après chaque combat. Gagne {2/2} quand il le perd.", "humain"],
+	"swat": ["Swat", 3, 5, 2, 3, [], "Chaque ennemi qu'il tue : ‹25 % de chances de recevoir 1 or|50 % de chances de recevoir 2 or|vous recevez 2 or› au prochain tour.", "humain"],
 	"h_recruteur": ["Recruteur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.", "humain"],
 	"assassin": ["Assassin", 6, 3, 3, 3, [], "Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne {2/2} s'il le tue.", "humain"],
 	"martyr": ["Martyr", 4, 3, 3, 3, ["rale"], "À sa mort : donne un Bouclier à ‹1 allié|2 alliés|3 alliés› au hasard.", "humain"],
 	"h_veteran": ["Vétéran", 4, 4, 3, 3, ["rale"], "À sa mort : ajoute ‹1 sort|2 sorts|3 sorts› Technologie au hasard à votre main.", "humain"],
 	"h_sentinelle": ["Sentinelle", 3, 5, 3, 3, ["fin"], "Fin du tour : donne {1/1} à vos ‹2|4|4› serviteurs les plus à gauche.", "humain"],
-	"h_garde_nuit": ["Garde de Nuit", 2, 3, 2, 3, ["fin"], "Fin du tour : donne {1/1} à votre serviteur qui a le plus haut niveau de fusion.", "humain"],
+	"h_garde_nuit": ["Garde de Nuit", 2, 3, 2, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", "humain"],
 	"h_capitaine": ["Capitaine", 5, 6, 5, 4, ["rale"], "À sa mort : donne {2/2} à vos serviteurs qui ont fusionné au moins une fois.", "humain"],
 	"kamikaz": ["Kamikaz", 7, 3, 4, 3, ["rale"], "À sa mort : inflige [1] fois son ATQ à ‹1 ennemi|2 ennemis|3 ennemis› au hasard.", "humain"],
 	"jason": ["Jason", 6, 7, 6, 4, [], "Gagne {2/2} chaque fois que vous lancez un sort Technologie.", "humain"],
@@ -174,6 +174,7 @@ const MINIONS := {
 	"reroll4": ["Reroll IV", 4, 4, 4, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 4 à votre main.", ""],
 	"x_horloger": ["Horloger", 2, 5, 4, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (jusqu'à 3 en fusionnant).", ""],
 	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
+	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", ""],
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 6, 4, 4, ["rale"], "À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Chaque fois qu'un de vos serviteurs gagne un niveau de fusion : +1 or maximum.", ""],
@@ -216,23 +217,25 @@ const MINIONS := {
 const AIMED := {
 	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
 	"clone": "humain", "m_pretre": "", "k_boulon": "", "w_alchimiste": "", "m_rat": "", "heraut": "", "sp_double": "",
+	"h_garde_nuit": "", "x_sacrificateur": "",
 }
+## Visées facultatives : le joueur peut passer en jouant autre chose.
+const OPTIONAL := ["heraut", "h_garde_nuit", "x_sacrificateur"]
 
 ## Les Humains qui évoluent : [[nom au niveau 5, effet en plus], [nom au niveau 10, effet en plus]].
 ## Chaque évolution donne aussi +50 % d'ATQ et de PV.
 const EVOLUTIONS := {
 	"sniper": [["Tireur d'Élite", "Vise l'ennemi qui a le plus d'ATQ."], ["Fantôme", "Attaque deux fois."]],
-	"swat": [["Commandant Swat", "Son Bouclier annule 2 coups."], ["Forteresse", "Donne un Bouclier à ses voisins au début du combat."]],
+	"swat": [["Commandant Swat", "50 % de chances de recevoir 2 or par ennemi tué."], ["Chasseur de Primes", "Reçoit toujours 2 or par ennemi tué."]],
 	"assassin": [["Ombre", "A 50 % de chances d'infliger le double de dégâts."], ["Maître des Ombres", "Gagne son bonus 2 fois par ennemi tué."]],
 	"jason": [["Champion Jason", "Frappe aussi un voisin de l'ennemi attaqué."], ["Légende du Ring", "L'ennemi attaqué saute sa prochaine attaque (sauf un boss)."]],
-	"chope": [["Chope Dorée", "Donne {2/2} au lieu de son bonus de départ."], ["Tonneau Royal", "Donne {4/4} au lieu de son bonus de départ."]],
+	"chope": [["Chope Dorée", "Donne {2/2} à 4 autres serviteurs au hasard."], ["Tonneau Royal", "Donne {4/4} à tous vos autres serviteurs."]],
 	"martyr": [["Martyr Béni", "Donne un Bouclier à 2 alliés."], ["Saint Martyr", "Donne un Bouclier à 3 alliés."]],
 	"kamikaz": [["Artificier", "Frappe 2 ennemis au hasard."], ["Apocalypse", "Frappe 3 ennemis au hasard."]],
 	"h_scientifique": [["Chercheuse", "Ajoute 2 sorts."], ["Prix Nobel", "La Puissance gagne aussi +1/+1."]],
 	"moine": [["Maître Moine", "Donne son bonus 2 fois."], ["Grand Sage", "Donne son bonus 3 fois."]],
 	"paladin": [["Croisé", "Les sorts Technologie ont leur effet 2 fois de plus."], ["Champion de Lumière", "Les sorts Technologie ont leur effet 3 fois de plus."]],
 	"baron": [["Parrain", "Tire 3 balles."], ["Don", "Tire 4 balles."]],
-	"h_garde_nuit": [["Guetteur", "Donne aussi à ce serviteur +1/+1 par niveau de fusion qu'il a."], ["Gardien de l'Aube", "Tous les 2 tours, un serviteur au hasard gagne 1 niveau de fusion."]],
 	"h_veteran": [["Vétéran Décoré", "Ajoute 2 sorts."], ["Héros de Guerre", "Ajoute 3 sorts."]],
 	"h_sentinelle": [["Sentinelle d'Élite", "Donne son bonus à vos 4 serviteurs les plus à gauche."], ["Rempart", "Son bonus augmente de +1/+1 à chaque tour."]],
 	"h_capitaine": [["Commandant", "Gagne Renaissance."], ["Maréchal", "Donne aussi à chacun +1/+1 par niveau de fusion qu'il a."]],
@@ -557,9 +560,6 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"x_veilleur", "sp_midas", "sp_bourreau":
 			n = c.memo
 			every = 3
-		"h_garde_nuit":
-			n = c.memo
-			every = 2 if c.stars >= 10 else 0
 		"thor":
 			n = int(tally.get("spent", 0))
 			every = 5

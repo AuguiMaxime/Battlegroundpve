@@ -61,7 +61,7 @@ var shop_spell: CardInst = null
 var board: Array = []
 var hand: Array = []
 var power_used := false
-## Djinn : Puissance prêtée pour ce tour. Léo : serviteurs vendus depuis le dernier cadeau.
+## Puissance prêtée pour ce tour : ancien pouvoir du Djinn, encore rendu par les vieilles sauvegardes. Léo : serviteurs vendus depuis le dernier cadeau.
 var lent := 0
 var sold := 0
 const SOLD_FOR := 5
@@ -894,8 +894,8 @@ func _battlecry(card: CardInst, times: int) -> void:
 		# Le Clone devient une autre carte : le répéter ne changerait rien.
 		pending.append({"uid": card.uid, "times": 1 if card.id in ["clone", "sp_double"] else times * Cards.targets(card.stars), "done": []})
 		var n := valid_targets(card).size()
-		# Le Héraut laisse toujours le choix : renvoyer un serviteur n'est pas forcément voulu.
-		if auto_aim or n == 0 or (n == 1 and card.id != "heraut"):
+		# Renvoyer ou détruire un serviteur n'est pas forcément voulu : le joueur choisit toujours.
+		if auto_aim or n == 0 or (n == 1 and not card.id in Cards.OPTIONAL):
 			_settle()
 		else:
 			target_needed.emit()
@@ -919,7 +919,7 @@ func pick_target(target: CardInst) -> bool:
 	if src == null or not target in valid_targets(src):
 		return false
 	_hit(src, target)
-	if pending_card() == src and valid_targets(src).size() <= 1:
+	if pending_card() == src and valid_targets(src).size() <= int(not src.id in Cards.OPTIONAL):
 		_settle()
 	changed.emit()
 	if not pending.is_empty():
@@ -932,8 +932,8 @@ func _settle() -> void:
 	while pending_card() != null:
 		var src := pending_card()
 		var targets := valid_targets(src)
-		if targets.is_empty() or src.id == "heraut":
-			# Sans choix du joueur, le Héraut ne renvoie personne.
+		if targets.is_empty() or src.id in Cards.OPTIONAL:
+			# Sans choix du joueur, personne n'est renvoyé ni détruit.
 			pending.pop_front()
 		else:
 			# Tout seul, l'effet évite les serviteurs qui ont déjà ce qu'il donne.
@@ -976,6 +976,8 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			_rattle(t)
 		"heraut":
 			_return(t)
+		"h_garde_nuit", "x_sacrificateur":
+			_devour(t)
 		"sp_double":
 			# Copie exacte : stats, fusion, charges et bonus.
 			var copy := CardInst.from_dict(t.to_dict())
@@ -1002,6 +1004,17 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 				t.max_hp = maxi(1, a)
 				t.hp = t.max_hp
 				fx.emit(t.uid, "buff")
+
+
+## Détruit un serviteur : son ATQ et ses PV passent à un serviteur restant, au hasard.
+func _devour(t: CardInst) -> void:
+	var left := minions_on_board().filter(func(c: CardInst) -> bool: return c != t)
+	var heir: CardInst = _rnd(left)
+	if heir == null:
+		return
+	board[board.find(t)] = null
+	_buff(heir, t.atk, t.max_hp)
+	toast.emit("%s reçoit +%d/+%d de %s" % [heir.title(), t.atk, t.max_hp, t.title()], true)
 
 
 func _cry(card: CardInst) -> void:
@@ -1513,6 +1526,7 @@ func _auto_power() -> void:
 			var c: CardInst = _rnd(all)
 			_buff(c, turn + 1, turn + 1)
 			toast.emit("Galvaniser : %s gagne +%d/+%d" % [c.title(), turn + 1, turn + 1], true)
+		"djinn": add_power(1, 1)
 		"gingerina":
 			_add(_random_spell(mini(level, 6)))
 		"shen":
@@ -1567,9 +1581,6 @@ func use_power() -> bool:
 				_life(c)
 	elif hero == "lucky":
 		gold += 2 if rng.randf() < 0.5 else 1
-	elif hero == "djinn":
-		lent = turn
-		add_power(turn, turn)
 	else:
 		if hand.size() >= HAND:
 			return _fail("Votre main est pleine")
@@ -1831,12 +1842,12 @@ func _finale(c: CardInst) -> void:
 				lucky.wolves += m
 				fx.emit(lucky.uid, "buff")
 		"chope":
-			if c.stars >= 10:
-				_give_all(minions_on_board(), c, 4, 4, c)
-			elif c.stars >= 5:
-				_give_all(minions_on_board(), c, 2, 2, c)
-			else:
-				_give_all(minions_on_board(), c, 0, 1, c)
+			var others := minions_on_board().filter(func(a: CardInst) -> bool: return a != c)
+			var gift := Vector2i(4, 4) if c.stars >= 10 else Vector2i(2, 2) if c.stars >= 5 else Vector2i(0, 1)
+			for i in others.size() if c.stars >= 10 else mini(4 if c.stars >= 5 else 2, others.size()):
+				var lucky: CardInst = _rnd(others)
+				others.erase(lucky)
+				_give(lucky, c, gift.x, gift.y)
 		"moine":
 			for i in 1 + int(c.stars >= 5) + int(c.stars >= 10):
 				_give_all(minions_on_board(), c, 1, 1)
@@ -1851,18 +1862,6 @@ func _finale(c: CardInst) -> void:
 				_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
 		"x_tresorier":
 			_gold_max(m)
-		"h_garde_nuit":
-			var top: CardInst = null
-			for a in minions_on_board():
-				if top == null or a.stars > top.stars:
-					top = a
-			_give(top, c, 1, 1)
-			if c.stars >= 5 and top:
-				_buff(top, top.stars, top.stars)
-			if c.stars >= 10 and top:
-				c.memo += 1
-				if c.memo % 2 == 0:
-					_level_up(_rnd(minions_on_board()), 1)
 		"b_berger":
 			for i in m:
 				_add(random_card("bete|"))
@@ -1955,8 +1954,6 @@ func _keep_gains(sim: CombatSim) -> void:
 	for c in minions_on_board():
 		c.extra_rale = 0
 		c.temp_lives = 0
-		if c.id == "swat":
-			c.shield = true
 
 
 ## Tout ce qui a été gagné reste : stats, fusions, Fléau, Forêt, Puissance, cartes et or.

@@ -18,6 +18,7 @@ func _ready() -> void:
 	_sets_v2()
 	_limits()
 	_boons()
+	_requests()
 	_turns()
 	_economy()
 	_combat()
@@ -364,7 +365,7 @@ func _pack_and_discover() -> void:
 func _fused_cries() -> void:
 	var bad := []
 	for id: String in Cards.MINIONS:
-		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "w_alchimiste", "b_corbeau", "feu_follet", "n_dryade"]:
+		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "w_alchimiste", "b_corbeau", "feu_follet", "n_dryade"]:
 			continue
 		var got := []
 		for stars in [1, 2]:
@@ -537,11 +538,10 @@ func _heroes() -> void:
 		_expect(Cards.tier(Game.hand[0].id) == 3, "Mira : un serviteur du niveau de la taverne") if Cards.tier(Game.hand[0].id) != 3 else null
 	_expect(kinds.size() >= 5, "Mira pioche dans tous les sets %s" % [kinds.keys()])
 	_hero("djinn")
-	Game.turn = 3
-	Game.use_power()
-	_expect(Game.power_atk == 3 and Game.power_hp == 3, "Djinn : +3/+3 au tour 3")
-	Game._next_turn(true)
-	_expect(Game.power_atk == 0 and Game.power_hp == 0, "la Puissance du Djinn s'arrête à la fin du tour")
+	_expect(Game.power_atk == 1 and Game.power_hp == 1 and not Game.can_power(), "Djinn : +1/+1 de Puissance dès le tour 1, sans rien payer")
+	for i in 4:
+		Game._next_turn(true)
+	_expect(Game.power_atk == 5 and Game.power_hp == 5, "Djinn : la Puissance grandit à chaque tour et reste")
 	_hero("shen")
 	_put("chope", 0)
 	_put("ours", 1)
@@ -626,7 +626,8 @@ func _boons() -> void:
 		Game._start_of_turn()
 	_expect(got == 1 and Game.hand.size() + Game.waiting.size() >= 2 and not Game.boons.has("ev_relic"), "Fouiller dessous : 4 tours, puis plus rien")
 	_fresh()
-	# L'Arbre ne fusionne pas : ses copies se comptent une à une.
+	# L'Arbre ne fusionne pas : ses copies se comptent une à une. Tirages fixes : la synergie Nature peut en offrir un de plus.
+	Game.rng.seed = 11
 	_put("arbre", 0)
 	take.call("ev_bag")
 	for i in 5:
@@ -682,6 +683,48 @@ func _boons() -> void:
 		Game._next_turn(true)
 		Game.fight([_unit("golem", 1, 1)] as Array[CardInst])
 		_expect(Game.minions_on_board().size() + Game.hand.size() >= 1, "choix %s : la partie continue" % id)
+
+
+## Swat, Chope, Garde de Nuit et Sacrificateur.
+func _requests() -> void:
+	for step: Array in [[1, 0.25, 1], [5, 0.5, 2], [10, 1.0, 2]]:
+		var won := 0
+		for i in 200:
+			var sim := CombatSim.new()
+			var cop := _unit("swat", 50, 500)
+			cop.stars = step[0]
+			sim.run([cop], [_unit("golem", 0, 1), _unit("golem", 0, 1)], i + 1)
+			won += sim.gold_next
+		var hoped: float = 400 * step[1] * step[2]
+		_expect(absf(won - hoped) <= hoped * (0.3 if step[0] < 10 else 0.0), "Swat niveau %d : %d or pour 400 ennemis, %d attendus" % [step[0], won, hoped])
+	for step: Array in [[1, 2, 0, 1], [5, 4, 2, 2], [10, 6, 4, 4]]:
+		_fresh()
+		var beer := _put("chope", 0)
+		beer.stars = step[0]
+		var row: Array = Cards.row("x_tirelire")
+		for i in 6:
+			_put("x_tirelire", i + 1)
+		Game.end_of_turn()
+		var served := Game.minions_on_board().filter(func(c: CardInst) -> bool: return c != beer and c.max_hp > int(row[2])).size()
+		_expect(served == step[1], "Chope niveau %d : %d serviteurs servis (%d)" % [step[0], step[1], served])
+	for id: String in ["h_garde_nuit", "x_sacrificateur"]:
+		_fresh()
+		var a := _put("ours", 0)
+		a.buff(20, 30)
+		_put("chope", 1)
+		_put("zombie", 2)
+		var sum := func() -> int: return Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk + c.max_hp, 0)
+		var card := _hand(id)
+		var before: int = sum.call() + card.atk + card.max_hp
+		Game.play_minion(card)
+		_expect(Game.pending_card() == card and Game.pick_target(a) and not a in Game.board and sum.call() == before and Game.pending_card() == null, "%s : détruit la cible, et toutes ses stats passent à un autre" % id)
+		card = _hand(id)
+		card.stars = 2
+		Game.play_minion(card)
+		_expect(Game.targets_left() == 2 and Game.pick_target(Game.board[1]) and Game.pending_card() == card, "%s fusionné : deux serviteurs à détruire" % id)
+		var left := Game.minions_on_board().size()
+		Game.refresh()
+		_expect(Game.minions_on_board().size() == left and Game.pending_card() == null, "%s : on peut passer" % id)
 
 
 ## Combien de cartes ou d'invocations une carte donne vraiment, à ce niveau de fusion.
@@ -1439,7 +1482,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "w_alchimiste", "x_veilleur", "main"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "w_alchimiste", "x_veilleur", "main"]:
 				continue
 			count += 1
 			var got := []

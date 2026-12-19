@@ -5,7 +5,7 @@ par exemple x_banquier.webp, et déposez-le dans assets/cards. Le jeu le prend t
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin).
 
 
-SERVITEURS SANS IMAGE (64)
+SERVITEURS SANS IMAGE (65)
 
 Humains
 - Sergent Recruteur (code : h_sergent)
@@ -63,6 +63,7 @@ Neutres
 - Veilleur (code : x_veilleur)
 - Tavernier (code : x_tavernier)
 - Horloger (code : x_horloger)
+- Sacrificateur (code : x_sacrificateur) : un prêtre encapuchonné qui tient une dague rituelle
 - Prêtresse (code : x_pretresse) : une prêtresse en robe blanche entourée de lumière
 - Grand Maître (code : x_grand_maitre) : un maître d'arts martiaux à longue barbe
 - Urne Funéraire (code : x_urne)
