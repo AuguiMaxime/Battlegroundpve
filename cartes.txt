@@ -1,9 +1,10 @@
-﻿LISTE DES CARTES DE MINI BATTLEGROUND
-Ce fichier décrit les cartes telles qu'elles sont dans le jeu.
+﻿LISTE DES CARTES, SYNERGIES ET HÉROS DE MINI BATTLEGROUND
+Ce fichier décrit les héros, les synergies et les cartes telles qu'elles sont dans le jeu.
 
 COMMENT S'EN SERVIR
 - Modifiez ce que vous voulez après les deux-points, puis enregistrez (Ctrl+S).
 - Ne touchez pas à la ligne « Code ». Pour une carte ajoutée, écrivez « nouvelle ».
+- Les héros sont juste après ces règles. La synergie de chaque set est au début de sa section : vous pouvez changer les paliers et les effets.
 - Pour supprimer une carte, écrivez SUPPRIMER à côté de son nom.
 - Quand tout vous va, dites-le à Claude, qui mettra le jeu à jour.
 
@@ -20,7 +21,7 @@ LES RÈGLES GÉNÉRALES
 - Brann double les effets « Une fois posé », Titus les effets « À sa mort » et l'Horloger les Fins du tour. Fusionnés, ils les triplent (pas plus).
 - Toutes les cartes ont un effet qui grandit avec leur niveau de fusion. Les Humains en profitent plus que les autres.
 - Tous les bonus d'ATQ et de PV gagnés en combat sont gardés pour toute la partie.
-- Les synergies en pourcentage (Morts-vivants, Mécas) sont recalculées à chaque combat, sinon elles se multiplieraient entre elles à chaque manche.
+- Les synergies en pourcentage des Mécas sont recalculées à chaque combat, sinon elles se multiplieraient entre elles à chaque manche.
 - Les ennemis sont renforcés pour suivre, dans tous les modes.
 - Les sorts d'un set n'apparaissent que si ce set est dans la partie.
 - Niveau : de 1 à 7, le niveau de taverne où la carte apparaît. Le 8 se débloque avec le sort Temple.
@@ -56,6 +57,110 @@ Vie :
 Type : 
 Effet : 
 Image :
+
+
+============================================================
+HÉROS (14)
+============================================================
+Le pouvoir s'utilise une fois par tour, à la taverne. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.
+
+Nom : Raph
+Code : raph
+Titre : Le Protecteur
+Nom du pouvoir : Galvaniser
+Coût du pouvoir : 1
+Pouvoir : Un allié au hasard gagne +2/+2. Le bonus augmente tous les 2 tours.
+
+Nom : Le Sultan
+Code : sultan
+Titre : Maître des trésors
+Nom du pouvoir : Trésor royal
+Coût du pouvoir : 3
+Pouvoir : Ajoute un serviteur d'un niveau supérieur à votre taverne. Passif : +1 or au tour suivant une victoire.
+
+Nom : Gingerina
+Code : gingerina
+Titre : La Princesse rousse
+Nom du pouvoir : Enchantement
+Coût du pouvoir : 1
+Pouvoir : Ajoute un sort au hasard à votre main.
+
+Nom : Vlady
+Code : vlady
+Titre : Le Dompteur d'ours
+Nom du pouvoir : Appel de l'Ours
+Coût du pouvoir : 3
+Pouvoir : Ajoute un Ours à votre main.
+
+Nom : Léo
+Code : leo
+Titre : Le Roi des bêtes
+Nom du pouvoir : Rugissement
+Coût du pouvoir : 1
+Pouvoir : Vos serviteurs des deux extrémités gagnent +1/+1. Augmente tous les 4 tours.
+
+Nom : Lucky
+Code : lucky
+Titre : Le Gobelin verni
+Nom du pouvoir : Pile ou or
+Coût du pouvoir : 0
+Pouvoir : Gagnez 1 or, ou 2 avec de la chance.
+
+Nom : Kaito
+Code : kaito
+Titre : L'Ombre
+Nom du pouvoir : Lame cachée
+Coût du pouvoir : 1
+Pouvoir : Votre serviteur le plus à gauche gagne +3 ATQ. Augmente tous les 2 tours.
+
+Nom : Sylva
+Code : sylva
+Titre : La Guérisseuse
+Nom du pouvoir : Sève
+Coût du pouvoir : 1
+Pouvoir : Tous vos serviteurs gagnent +1 PV. Augmente tous les 4 tours.
+
+Nom : Mira
+Code : mira
+Titre : La Marchande
+Nom du pouvoir : Double commande
+Coût du pouvoir : 2
+Pouvoir : Ajoute à votre main une copie d'un serviteur de l'étal, au hasard.
+
+Nom : Tek
+Code : tek
+Titre : L'Armurier
+Nom du pouvoir : Plaque d'acier
+Coût du pouvoir : 1
+Pouvoir : Donne un Bouclier à un serviteur qui n'en a pas.
+
+Nom : Morgane
+Code : morgane
+Titre : La Reine des flammes
+Nom du pouvoir : Brasier
+Coût du pouvoir : 1
+Pouvoir : Tous vos serviteurs gagnent +1 ATQ. Augmente tous les 4 tours.
+
+Nom : Mortis
+Code : mortis
+Titre : Le Passeur
+Nom du pouvoir : Contrat d'outre-tombe
+Coût du pouvoir : 2
+Pouvoir : Donne Renaissance à un serviteur qui ne l'a pas.
+
+Nom : Djinn
+Code : djinn
+Titre : Le Maître des sorts
+Nom du pouvoir : Savoir ancien
+Coût du pouvoir : 2
+Pouvoir : Vos sorts de bonus donnent +1/+1 de plus, pour toute la partie.
+
+Nom : Shen
+Code : shen
+Titre : Le Moine patient
+Nom du pouvoir : Méditation
+Coût du pouvoir : 6
+Pouvoir : Récupérez 1 cœur. S'il ne vous en manque aucun, tous vos serviteurs gagnent +1/+1.
 
 
 ============================================================

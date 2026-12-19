@@ -22,7 +22,7 @@ func _init() -> void:
 			quit(1)
 			return
 		_old = FileAccess.get_file_as_string(OUT).replace("\r\n", "\n").trim_prefix("\uFEFF")
-	var t := _intro()
+	var t := _intro() + _heroes()
 	for s: String in Sets.LIST:
 		var info: Dictionary = Sets.LIST[s]
 		var ids := Sets.cards(s)
@@ -67,6 +67,17 @@ func _intro() -> String:
 		var types := Cards.KEYWORDS.values().map(func(k: Array) -> String: return "- %s : %s" % k)
 		t = t.substr(0, a) + "LES TYPES\n" + "\n".join(types) + t.substr(b)
 	return t.strip_edges(false, true) + "\n"
+
+
+## Les héros, avec les nombres du premier tour.
+func _heroes() -> String:
+	var t := _title("HÉROS (%d)" % Heroes.LIST.size())
+	t += "Le pouvoir s'utilise une fois par tour, à la taverne. Les nombres sont ceux du tour 1 ; « Augmente » veut dire +1 à chaque fois.\n"
+	for id: String in Heroes.LIST:
+		var h: Dictionary = Heroes.LIST[id]
+		var d := (h["desc"] as String).replace("{a}", "1").replace("{b}", "3").replace("{c}", "1")
+		t += "\nNom : %s\nCode : %s\nTitre : %s\nNom du pouvoir : %s\nCoût du pouvoir : %d\nPouvoir : %s\n" % [h["name"], id, h["title"], h["power"], h["cost"], d]
+	return t
 
 
 ## La ligne « Principe » de la section du fichier existant.
