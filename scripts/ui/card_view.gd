@@ -5,6 +5,7 @@ extends Control
 ## les événements rejoués.
 
 const SHADER := preload("res://assets/ui/card.gdshader")
+const GLASS := preload("res://assets/ui/glass.gdshader")
 const BASE_W := 130.0
 
 var card: CardInst
@@ -40,6 +41,9 @@ var _art: TextureRect
 var _frame: TextureRect
 var _back: TextureRect
 var _over: Control
+## Plaque de verre doré du Bouclier, créée au premier Bouclier. Un seul matériau pour toutes.
+var _glass: ColorRect
+static var _glass_mat: ShaderMaterial
 ## Un seul shader par carte, posé seulement quand un effet l'exige : sans lui, les cartes se
 ## dessinent groupées, ce qui compte sur téléphone.
 var _mat: ShaderMaterial
@@ -98,6 +102,7 @@ func resize_to(width: float) -> void:
 	_art.size = size * Vector2(0.85, 0.9)
 	if _mat:
 		_mat.set_shader_parameter("card_size", size)
+	_place_glass()
 	_place_shadow()
 	_redraw_layers()
 
@@ -140,6 +145,7 @@ func sync() -> void:
 
 func redraw() -> void:
 	_update_material()
+	_update_glass()
 	_redraw_layers()
 
 
@@ -159,6 +165,30 @@ func _update_material() -> void:
 	_mat.set_shader_parameter("flash", _flash)
 	_art.material = _mat
 	_frame.material = _mat
+
+
+func _update_glass() -> void:
+	if shield and _glass == null:
+		if _glass_mat == null:
+			_glass_mat = ShaderMaterial.new()
+			_glass_mat.shader = GLASS
+		_glass = ColorRect.new()
+		_glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_glass.material = _glass_mat
+		_glass.color = Color(fmod(card.uid * 0.37, 1.0), 1, 1)
+		add_child(_glass)
+		# Sur l'illustration et le cadre, sous les textes et les nombres.
+		move_child(_glass, _over.get_index())
+		_place_glass()
+	if _glass:
+		_glass.visible = shield
+
+
+func _place_glass() -> void:
+	if _glass:
+		var grow := size.x * 0.025
+		_glass.position = -Vector2(grow, grow)
+		_glass.size = size + Vector2(grow, grow) * 2.0
 
 
 func _redraw_layers() -> void:
@@ -359,7 +389,7 @@ func _draw_under() -> void:
 	if card.chief != "":
 		_glow(Color("ff4a2a"), 16 * k, 4.5 * k)
 	if shield:
-		_glow(Color("ffd25a"), 13 * k, 3.5 * k)
+		_glow(Color("ffa40f"), 20 * k, 4.5 * k)
 	if highlight.a > 0.0:
 		_glow(highlight, 15 * k, 4 * k)
 	# Épaisseur du carton, visible sous la carte
@@ -379,9 +409,6 @@ func _draw_over() -> void:
 	var w := size.x
 	var h := size.y
 	var spell := card.is_spell()
-	# Voile doré pour le Bouclier. La Renaissance se voit seulement à son icône.
-	if shield:
-		_veil(Color("ffc93a"), Color("fff0b0"), 2.5 * k, k)
 	if card.chief != "":
 		_crown(Vector2(w * 0.5, 4 * k), k)
 	if frozen:
@@ -442,15 +469,6 @@ func _draw_over() -> void:
 			_text(str(icons[i][2]), at + Vector2(7, 7) * k, int(11 * k), Color.WHITE)
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
-
-
-func _veil(tint: Color, rim: Color, grow: float, k: float) -> void:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(tint, 0.09)
-	s.border_color = Color(rim, 0.95)
-	s.set_border_width_all(maxi(2, int(2.5 * k)))
-	s.set_corner_radius_all(int(size.x * 0.11))
-	_over.draw_style_box(s, Rect2(Vector2.ZERO, size).grow(grow))
 
 
 ## Couronne du Chef de vague, posée sur le haut de la carte.
