@@ -821,10 +821,14 @@ func _sell_rects(c: CardInst) -> Dictionary:
 	var w := _board_w()
 	var left := _slot_pos(0).x - w * 0.25
 	var right := _slot_pos(Game.BOARD - 1).x + w * 1.25
-	out["left"] = Rect2(0, stall, left, size.y - stall)
-	out["right"] = Rect2(right, stall, size.x - right, size.y - stall)
+	# À hauteur de la main seulement : à hauteur du plateau, on veut replacer la carte, pas la vendre.
+	# Une carte posée garde en plus une marge sous le plateau.
+	var posed := c in Game.board
+	var low := _table_top() + (28.0 if posed else 0.0)
+	out["left"] = Rect2(0, low, left, size.y - low)
+	out["right"] = Rect2(right, low, size.x - right, size.y - low)
 	# Une carte posée se vend n'importe où sur la table, une carte de la main tout en bas.
-	var top := _table_top() if c in Game.board else size.y - 44.0
+	var top := low if posed else size.y - 44.0
 	out["bottom"] = Rect2(left, top, right - left, size.y - top)
 	return out
 
@@ -981,7 +985,7 @@ func _begin_drag(p: Vector2) -> void:
 		_hint.text = "Glissez sur un serviteur posé ou à vendre"
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 	elif not _in_shop(v.card):
-		_hint.text = "Glissez vers l'étal ou un bord de l'écran pour vendre (+%d or)" % Game.sell_value()
+		_hint.text = "Glissez vers l'étal ou le bas de l'écran pour vendre (+%d or)" % Game.sell_value()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
 

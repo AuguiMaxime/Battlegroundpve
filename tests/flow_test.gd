@@ -394,7 +394,7 @@ func _touch() -> void:
 ## Vendre vers les quatre bords, et double appui sur un sort ciblé.
 func _quick_gestures(gs: GameScreen) -> void:
 	var kept := [Game.board.duplicate(), Game.hand.duplicate()]
-	var mid: float = gs._slot_pos(3).y + 60
+	var mid: float = gs._hand_y() + 90
 	var ends := {"shop": Vector2(640, 170), "left": Vector2(20, mid), "right": Vector2(gs.size.x - 20, mid), "bottom": Vector2(640, gs.size.y - 8)}
 	for where: String in ends:
 		for from_hand in [false, true]:
@@ -420,6 +420,22 @@ func _quick_gestures(gs: GameScreen) -> void:
 			_finger(ends[where], false)
 			await _pause(0.4)
 			_expect(not c in Game.board and not c in Game.hand and Game.gold == gold + Game.sell_value(c), "glisser vers %s vend la carte %s" % [where, "de la main" if from_hand else "du plateau"])
+	# À hauteur du plateau, les bords replacent la carte au lieu de la vendre.
+	for edge: Array in [[20.0, 0], [gs.size.x - 20.0, Game.BOARD - 1]]:
+		Game.board.fill(null)
+		Game.hand.clear()
+		var moved := Game._new_card("chope")
+		Game.board[3] = moved
+		Game.changed.emit()
+		await _pause(0.5)
+		await _swipe(gs._views[moved.uid].center(), Vector2(edge[0], gs._slot_pos(3).y + 90))
+		await _pause(0.4)
+		_expect(Game.board[edge[1]] == moved, "au bord, à hauteur du plateau : la carte est replacée, pas vendue")
+	# Juste sous le plateau, rien ne se vend non plus.
+	var near: CardInst = Game.board[Game.BOARD - 1]
+	await _swipe(gs._views[near.uid].center(), Vector2(640, gs._table_top() + 14))
+	await _pause(0.4)
+	_expect(near in Game.board, "juste sous le plateau : la carte n'est pas vendue")
 	# Un petit mouvement dans la main ne vend rien.
 	Game.board.fill(null)
 	Game.hand.clear()

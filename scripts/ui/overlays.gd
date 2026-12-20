@@ -457,7 +457,7 @@ static func help() -> void:
 		["up", "Posez vos serviteurs sur le plateau. Améliorez la taverne pour de meilleures cartes."],
 		["star", "Trois serviteurs identiques fusionnent : leurs stats s'additionnent, leur effet devient plus fort et vous gagnez 3 or."],
 		["bolt", "Les sorts s'utilisent depuis la main. Glissez-les sur un serviteur s'ils ont besoin d'une cible, ou touchez-les deux fois vite pour viser au hasard."],
-		["sell", "Glissez une carte vers l'étal ou vers un bord de l'écran pour la vendre."],
+		["sell", "Glissez une carte vers l'étal ou vers le bas de l'écran pour la vendre."],
 		["paw", "Posez plusieurs serviteurs du même set : leur synergie s'active. Touchez les jauges à droite pour la lire."],
 		["eye", "Appui long (ou clic droit) sur une carte : tous ses détails."],
 		["sword", "Le combat est automatique. Chaque défaite coûte un cœur. À zéro, la partie est finie."],
