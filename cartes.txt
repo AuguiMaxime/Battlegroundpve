@@ -1100,8 +1100,8 @@ Niveau : 1
 Coût : 3
 Attaque : 2
 Vie : 4
-Type : Fin du tour
-Effet : Fin du tour : la Forêt gagne +[1] PV.
+Type : Début du tour
+Effet : Début du tour : la Forêt gagne +1 PV, jamais plus.
 
 Nom : Bonzaï
 Code : bonzai
@@ -1121,7 +1121,7 @@ Coût : 3
 Attaque : 3
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : invoque [1] Arbre (jusqu'à 4 en fusionnant).
+Effet : À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).
 
 Nom : Fée des Bois
 Code : n_fee
@@ -1162,7 +1162,7 @@ Coût : 3
 Attaque : 5
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : invoque [1] Arbre (jusqu'à 3 en fusionnant).
+Effet : À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).
 
 Nom : Jardinier
 Code : n_jardinier
@@ -1182,7 +1182,7 @@ Coût : 4
 Attaque : 2
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : ajoute [2] cartes Nature au hasard à votre main.
+Effet : Une fois posé : ajoute [1] carte Nature au hasard à votre main.
 
 Nom : Dryade
 Code : n_dryade
@@ -1192,7 +1192,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : Une fois posé
-Effet : Une fois posé : la Forêt gagne +[2]/+[2].
+Effet : Une fois posé : la Forêt gagne +[1]/+[1].
 
 Nom : Raz-de-marée
 Code : vague
@@ -1202,7 +1202,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : aucun
-Effet : Reçoit les bonus de Forêt, comme un Arbre. Chaque fois qu'il tue un ennemi : la Forêt gagne +[1]/+[1].
+Effet : Reçoit les bonus de Forêt, comme un Arbre. Tous les 3 ennemis qu'il tue : la Forêt gagne +[1]/+[1].
 
 Nom : Sylvain
 Code : sylvain
@@ -1212,7 +1212,7 @@ Coût : 4
 Attaque : 3
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : invoque [2] Arbres (jusqu'à 6 en fusionnant).
+Effet : À sa mort : invoque [2] Arbres (jusqu'à 3 en fusionnant).
 
 Nom : Vieux Chêne
 Code : chene

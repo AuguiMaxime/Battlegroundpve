@@ -1282,7 +1282,10 @@ func _on_kill(u: CardInst, victim: CardInst) -> void:
 			var n := (3 if u.id == "trex" else 2) * (1 + u.counter) * Cards.mult(u.stars, u.id)
 			_buff(u, n, n)
 		"vague":
-			_add_forest(u, 1, 1)
+			# Le compteur se garde d'un combat à l'autre.
+			_set_memo(u, u.memo + 1)
+			if u.memo % 3 == 0:
+				_add_forest(u, 1, 1)
 		"leviathan":
 			var n := 9 * Cards.mult(u.stars, u.id)
 			_buff(u, n, n)

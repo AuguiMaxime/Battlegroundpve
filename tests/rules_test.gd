@@ -1327,7 +1327,27 @@ func _requests() -> void:
 	_expect(Game.pending_card() == null, "Fée des Bois : rien à choisir quand le shop est vide")
 	_fresh()
 	Game.play_minion(_hand("n_dryade"))
-	_expect(Game.forest_atk == 2 and Game.forest_hp == 2 and Game.hand.is_empty(), "Dryade : la Forêt seulement, sans Arbre")
+	_expect(Game.forest_atk == 1 and Game.forest_hp == 1 and Game.hand.is_empty(), "Dryade : Forêt +1/+1, sans Arbre")
+	_fresh()
+	_put("n_goutte", 0).stars = 6
+	Game._start_of_turn()
+	_expect(Game.forest_atk == 0 and Game.forest_hp == 1, "Goutte de Rosée niveau 6 : +1 PV au début du tour")
+	Game.end_of_turn()
+	_expect(Game.forest_hp == 1, "et rien à la fin du tour")
+	var tide := CombatSim.new()
+	tide._place([_unit("vague", 3, 50)], 0)
+	tide._place([_unit("chope", 1, 50)], 1)
+	var surge: CardInst = tide.sides[0][0]
+	var rise := []
+	for i in 6:
+		tide._on_kill(surge, tide.sides[1][0])
+		rise.append(tide.forest_gain.x)
+	_expect(rise == [0, 0, 1, 1, 1, 2] and Cards.progress(surge, {}) == Vector2i(0, 3), "Raz-de-marée : Forêt +1/+1 tous les 3 ennemis tués %s" % [rise])
+	_fresh(["nature"])
+	Game.hand.clear()
+	Game.play_minion(_hand("n_semeuse"))
+	_expect(Game.hand.size() == 1, "Semeuse : une carte Nature")
+	_expect([Cards.amount("n_ecureuil", 1, 10), Cards.amount("sylvain", 2, 10), Cards.amount("sapin", 1, 10)] == [2, 3, 2], "Arbres invoqués : Écureuil 2, Sylvain 3, Sapin 2 au maximum")
 	# Sort Héritage : mêmes règles, et jamais perdu faute d'héritier.
 	_fresh()
 	var elder := _put("ours", 0)
@@ -1434,7 +1454,7 @@ func _limits() -> void:
 			if raw_sign.search(Cards.describe(id, stars)):
 				bad.append("%s niveau %d : %s" % [id, stars, Cards.describe(id, stars)])
 	_expect(limited >= 12 and bad.is_empty(), "limites et nombres écrits = ceux du jeu (%d cartes limitées, %d mesures) %s" % [limited, measured, bad])
-	_expect("invoque 6 Arbres (maximum atteint)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (jusqu'à 6 en fusionnant)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 6 Arbres, et le dit")
+	_expect("invoque 3 Arbres (maximum atteint)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (jusqu'à 3 en fusionnant)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 3 Arbres, et le dit")
 	_expect("invoque 3 Destriers" in Cards.describe("m_cavalier", 10), "le Cavalier s'arrête à 3 Destriers")
 	for id: String in ["dieu_nature", "w_archimage"]:
 		for stars in [1, 2, 3, 4, 10]:

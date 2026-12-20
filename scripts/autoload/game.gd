@@ -23,7 +23,7 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
-const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
+const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 1], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
 const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
 
@@ -1112,8 +1112,10 @@ func _cry(card: CardInst) -> void:
 			_give_all(minions_on_board(), card, 2, 2, card)
 		"champi":
 			_forest_add(card, 1, 1)
-		"chamane", "n_dryade":
+		"chamane":
 			_forest_add(card, 2, 2)
+		"n_dryade":
+			_forest_add(card, 1, 1)
 		"b_corbeau", "feu_follet":
 			for i in m:
 				_invoke(card.id)
@@ -2075,8 +2077,6 @@ func _finale(c: CardInst) -> void:
 		"b_hurleur":
 			if last_dead > 0:
 				_give_all(minions_on_board(), c, last_dead, last_dead)
-		"n_goutte":
-			_forest_add(c, 0, 1)
 		"n_druide_lune":
 			for i in m:
 				_add(random_card("nature|"))
@@ -2368,6 +2368,9 @@ func _start_of_turn() -> void:
 			"x_mecene":
 				for i in Cards.amount(c.id, 1, c.stars):
 					_discover_spell()
+			"n_goutte":
+				# Jamais plus de +1 PV, même fusionnée.
+				add_forest(0, 1)
 			"x_herboriste":
 				add_power(0, m)
 			"x_grand_maitre":

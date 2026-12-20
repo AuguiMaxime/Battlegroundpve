@@ -71,17 +71,17 @@ const MINIONS := {
 	"nuage": ["Nuage", 3, 4, 1, 3, ["vente"], "Vente : la Forêt gagne {1/1}.", "nature"],
 	"n_graine": ["Graine Volante", 2, 1, 1, 3, ["rale"], "À sa mort : la Forêt gagne {1/0}.", "nature"],
 	"bonzai": ["Bonzaï", 2, 5, 2, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1}.", "nature"],
-	"sapin": ["Sapin", 3, 1, 2, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 4 en fusionnant).", "nature"],
+	"sapin": ["Sapin", 3, 1, 2, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).", "nature"],
 	"n_fee": ["Fée des Bois", 3, 4, 2, 3, ["cri"], "Une fois posé : donne ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix› l'ATQ et les PV du serviteur le plus fort à vendre.", "nature"],
 	"chamane": ["Chamane", 3, 6, 3, 3, ["cri"], "Une fois posé : la Forêt gagne {2/2}.", "nature"],
 	"golem": ["Golem", 4, 8, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.", "nature"],
-	"n_ecureuil": ["Écureuil", 5, 1, 3, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 3 en fusionnant).", "nature"],
+	"n_ecureuil": ["Écureuil", 5, 1, 3, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).", "nature"],
 	"n_jardinier": ["Jardinier", 3, 7, 3, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1} pour chaque Arbre sur votre plateau (3 Arbres comptés au maximum).", "nature"],
-	"n_goutte": ["Goutte de Rosée", 2, 4, 1, 3, ["fin"], "Fin du tour : la Forêt gagne {0/1}.", "nature"],
+	"n_goutte": ["Goutte de Rosée", 2, 4, 1, 3, ["tour"], "Début du tour : la Forêt gagne +1 PV, jamais plus.", "nature"],
 	"n_druide_lune": ["Druide de Lune", 4, 6, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte Nature au hasard à votre main.", "nature"],
-	"sylvain": ["Sylvain", 3, 1, 4, 4, ["rale"], "À sa mort : invoque [2] Arbres (jusqu'à 6 en fusionnant).", "nature"],
-	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Chaque fois qu'il tue un ennemi : la Forêt gagne {1/1}.", "nature"],
-	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Une fois posé : la Forêt gagne {2/2}.", "nature"],
+	"sylvain": ["Sylvain", 3, 1, 4, 4, ["rale"], "À sa mort : invoque [2] Arbres (jusqu'à 3 en fusionnant).", "nature"],
+	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Tous les 3 ennemis qu'il tue : la Forêt gagne {1/1}.", "nature"],
+	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Une fois posé : la Forêt gagne {1/1}.", "nature"],
 	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Après chacune de ses attaques : rend à 2 alliés blessés [1] fois son ATQ en PV.", "nature"],
 	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Gèle les ennemis qu'il attaque ou qui l'attaquent : ils sautent leur prochaine attaque (sauf les boss).", "nature"],
 	"n_marais": ["Esprit du Marais", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] carte Nature au hasard à votre main.", "nature"],
@@ -226,7 +226,7 @@ const MINIONS := {
 	"w_conjurateur": ["Conjurateur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier au hasard à votre main.", "sorcier"],
 	"h_sergent": ["Sergent Recruteur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [1] Humain au hasard à votre main.", "humain"],
 	"b_maitre": ["Maître des Bêtes", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Bêtes au hasard à votre main.", "bete"],
-	"n_semeuse": ["Semeuse", 2, 5, 4, 4, ["cri"], "Une fois posé : ajoute [2] cartes Nature au hasard à votre main.", "nature"],
+	"n_semeuse": ["Semeuse", 2, 5, 4, 4, ["cri"], "Une fois posé : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"m_crypte": ["Gardien de Crypte", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Morts-vivants au hasard à votre main.", "mort"],
 	"k_contremaitre": ["Contremaître", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Mécas au hasard à votre main.", "meca"],
 	"w_convocateur": ["Mage Convocateur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Sorciers au hasard à votre main.", "sorcier"],
@@ -600,7 +600,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"w_apprentie", "naga", "poseidon":
 			n = c.memo
 			every = 5
-		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur":
+		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur", "vague":
 			n = c.memo
 			every = 3
 		"b_fenrir":
@@ -678,7 +678,7 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
-const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 2, "n_ecureuil": 2, "sylvain": 3, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
 	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_mecene": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.
