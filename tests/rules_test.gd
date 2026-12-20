@@ -777,7 +777,7 @@ func _big_units() -> void:
 		s._resolve_deaths())
 	_expect(r[0][0] >= 2, "Fenrir : +1/+1 à chaque mort, des deux camps %s" % [r[0]])
 	r = arena.call("b_hydre", [], none, func(s: CombatSim) -> void: s._side_attack(0))
-	_expect(r[0] == [4] and r[1].events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack").size() == 2, "Hydre : deux attaques, +2/+2 chacune")
+	_expect(r[0] == [12] and r[1].events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack").size() == 2, "Hydre : deux attaques, +6/+6 chacune")
 	r = arena.call("b_matriarche", ["chope"], none, func(s: CombatSim) -> void:
 		s.sides[0][0].hp = 0
 		s._resolve_deaths())
@@ -936,6 +936,17 @@ func _titanic_fixes() -> void:
 		var first_kill := hero.atk - 1
 		den._on_kill(hero, den.sides[1][0])
 		_expect(first_kill == row[1] and hero.atk - 1 == row[2], "%s : bonus sans la Puissance (%d puis %d)" % [row[0], first_kill, hero.atk - 1])
+	_expect("25 %" in Cards.describe("mecagodzilla", 1) and "50 %" in Cards.describe("dino", 1), "Mécagodzilla 25 %, Dino Méca 50 %")
+	_fresh(["humain"])
+	var champ := _put("jason", 0)
+	var champ_atk: int = champ.atk
+	var other := _put("sniper", 1)
+	Game.cast(_hand("t_lame"), other)
+	_expect(champ.atk == champ_atk + 4, "Jason : +4/+4 par sort Technologie (%d)" % [champ.atk - champ_atk])
+	_fresh(["mort"])
+	_put("vlad", 0)
+	var called: CardInst = Game._invoke("squelette")
+	_expect(called.atk == Cards.row("squelette")[1] + 2, "Vlad : +2/+2 par serviteur invoqué (%d)" % called.atk)
 	# Thor : une fois tous les 10 or. Usine : une seule fois. Turbine : +1/+1 de Puissance.
 	_fresh(["sorcier"])
 	Game.spent = 0
@@ -1691,7 +1702,7 @@ func _new_rules() -> void:
 	sim.sides[0][0].hp = 0
 	sim._resolve_deaths()
 	var cubs := sim._alive(0).filter(func(u: CardInst) -> bool: return u.id == "b_louveteau")
-	_expect(cubs.size() == 2 and cubs[0].atk == 3 and sim._alive(0).any(func(u: CardInst) -> bool: return u.id == "vampire" and u.atk == 3), "Gorille double les Louveteaux, Vlad leur donne +1/+1, le Vampire grandit")
+	_expect(cubs.size() == 2 and cubs[0].atk == 4 and sim._alive(0).any(func(u: CardInst) -> bool: return u.id == "vampire" and u.atk == 3), "Gorille double les Louveteaux, Vlad leur donne +2/+2, le Vampire grandit")
 	sim = CombatSim.new()
 	sim.run([_unit("geant_glace", 1, 60)], [_unit("chope", 2, 60)], 1)
 	_expect(_count(sim, "stun") >= 1, "le Géant de Glace gèle")

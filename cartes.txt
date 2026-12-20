@@ -530,7 +530,7 @@ Coût : 4
 Attaque : 6
 Vie : 7
 Type : aucun
-Effet : Gagne +[2]/+[2] chaque fois que vous lancez un sort Technologie.
+Effet : Gagne +[4]/+[4] chaque fois que vous lancez un sort Technologie.
 Évolution au niveau 5 : Champion Jason : Frappe aussi un voisin de l'ennemi attaqué.
 Évolution au niveau 10 : Légende du Ring : L'ennemi attaqué saute sa prochaine attaque (sauf un boss).
 
@@ -956,7 +956,7 @@ Coût : 6
 Attaque : 6
 Vie : 9
 Type : aucun
-Effet : Attaque deux fois. Après chacune de ses attaques : gagne +[2]/+[2].
+Effet : Attaque deux fois. Après chacune de ses attaques : gagne +[6]/+[6], sans la Puissance.
 
 Nom : Dragon
 Code : dragon
@@ -1642,7 +1642,7 @@ Coût : 6
 Attaque : 8
 Vie : 6
 Type : Aura
-Effet : Aura : vos serviteurs invoqués gagnent +[1]/+[1], et +1/+1 de plus toutes les 5 invocations de la partie.
+Effet : Aura : vos serviteurs invoqués gagnent +[2]/+[2], et +1/+1 de plus toutes les 5 invocations de la partie.
 
 Nom : Roi des Os
 Code : m_roi_os
@@ -1916,7 +1916,7 @@ Coût : 4
 Attaque : 7
 Vie : 9
 Type : aucun
-Effet : Inflige aussi [30] % de son ATQ aux voisins de l'ennemi attaqué.
+Effet : Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué.
 
 Nom : Générateur
 Code : k_generateur
@@ -1997,7 +1997,7 @@ Coût : 4
 Attaque : 6
 Vie : 9
 Type : aucun
-Effet : À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.
+Effet : À chaque attaque : inflige aussi [25] % de son ATQ à tous les autres ennemis.
 
 Nom : Vaisseau-Mère
 Code : k_vaisseau

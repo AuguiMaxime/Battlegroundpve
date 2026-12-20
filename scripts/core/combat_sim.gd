@@ -407,7 +407,7 @@ func _arrival(c: CardInst) -> void:
 		c.buff(c.atk * _beast_boost[c.side], c.max_hp * _beast_boost[c.side])
 	for a in _alive(c.side):
 		if a.id == "vlad":
-			var v := amount(a, 1, 1)
+			var v := amount(a, 2, 2)
 			var more := floori(count["summons"] / 5.0)
 			c.buff(v.x + more, v.y + more)
 
@@ -822,7 +822,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 				_damage(f, ceili(u.atk * u.area_k), u)
 	match u.id:
 		"mecagodzilla":
-			_splash(u, target, ceili(u.atk * Cards.amount(u.id, 10, u.stars) / 100.0))
+			_splash(u, target, ceili(u.atk * Cards.amount(u.id, 25, u.stars) / 100.0))
 		"dragon", "n_treant":
 			var n := ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0)
 			var near := _neighbours(target)
@@ -834,7 +834,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			if not target.id.begins_with("boss_"):
 				_stun(target)
 		"dino":
-			var n := ceili(u.atk * Cards.amount(u.id, 30, u.stars) / 100.0)
+			var n := ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0)
 			for f in _neighbours(target):
 				_damage(f, n, u)
 		"boss_satan":
@@ -864,7 +864,9 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 		_rage()
 	match u.id:
 		"b_hydre":
-			_give(u, u, 2, 2)
+			# Sans la Puissance, comme le T-Rex.
+			var n := 6 * Cards.mult(u.stars, u.id)
+			_buff(u, n, n)
 		"chene":
 			var hurt := _alive(u.side).filter(func(a: CardInst) -> bool: return a.hp < a.max_hp)
 			hurt.shuffle()

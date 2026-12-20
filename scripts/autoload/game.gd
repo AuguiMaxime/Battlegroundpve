@@ -679,7 +679,7 @@ func _settle_in(c: CardInst, counted := false) -> CardInst:
 		tally["summons"] += 1
 		for v in minions_on_board():
 			if v.id == "vlad" and v != c:
-				var gift := bonus(v.id, v.stars, 1, 1, c)
+				var gift := bonus(v.id, v.stars, 2, 2, c)
 				var more := floori(int(tally["summons"]) / 5.0)
 				_buff(c, gift.x + more, gift.y + more)
 		for v in minions_on_board():
@@ -1436,7 +1436,7 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 					_give_all(minions_on_board(), c, 1, 1)
 			"jason":
 				if tech:
-					_give(c, c, 2, 2)
+					_give(c, c, 4, 4)
 	_check_fusion()
 	changed.emit()
 	return true
