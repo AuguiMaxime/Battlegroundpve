@@ -23,7 +23,7 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
-const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 2], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
+const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 2], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 2], "w_convocateur": ["sorcier", 2]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
 const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
 
@@ -204,6 +204,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	over = false
 	last_outcome = ""
 	spells_turn = 0
+	treasure_turn = 0
 	half_gold = 0
 	spells_last_turn = 0
 	tech_turn = 0
@@ -567,6 +568,8 @@ func sell_halves(card: CardInst = null) -> int:
 
 ## Demi-pièce gardée jusqu'à la prochaine vente du tour : deux cartes créées rapportent 1 or.
 var half_gold := 0
+## Dernier tour où un Trésorier Royal a payé : 1 or maximum par tour, tous Trésoriers confondus.
+var treasure_turn := 0
 
 
 ## Pièces entières que cette vente ajoute tout de suite.
@@ -610,6 +613,9 @@ func sell(card: CardInst) -> bool:
 			var mine := minions_on_board()
 			if not mine.is_empty():
 				_buff(mine[-1], card.atk, card.max_hp)
+		"x_decouv3", "x_decouv7":
+			for k in Cards.targets(card.stars):
+				discover(Cards.tier(card.id))
 		"x_banquier":
 			gold_next += 5 * m
 			toast.emit("+%d or au prochain tour" % (5 * m), true)
@@ -1079,6 +1085,10 @@ func _cry(card: CardInst) -> void:
 		for i in g[1] * m:
 			_add(random_card(g[0] + "|"))
 		return
+	if card.id == "x_decouv6":
+		for i in m:
+			_discover_spell()
+		return
 	if card.id.begins_with("x_decouv"):
 		for i in m:
 			discover(Cards.tier(card.id))
@@ -1145,9 +1155,9 @@ func _cry(card: CardInst) -> void:
 			gold += m
 		"x_maitre_armes":
 			add_power(m, 0)
-		"x_herboriste", "w_alchimiste":
+		"w_alchimiste":
 			add_power(0, m)
-		"x_grand_maitre", "x_crieur":
+		"x_crieur":
 			add_power(m, m)
 		"x_medium":
 			for i in m:
@@ -1468,8 +1478,6 @@ func _spell_repeats(card: CardInst, target: CardInst) -> Dictionary:
 				out["paladin"] = maxi(out.get("paladin", 0), 1 + int(c.stars >= 5) + int(c.stars >= 10))
 	if "{" in Cards.SPELLS[card.id][4]:
 		out["w_archimage"] = _aura("w_archimage")
-	if target:
-		out["x_roi_voleurs"] = _aura("x_roi_voleurs")
 	out["w_sorciere"] = _first_spells("w_sorciere", 1)
 	out["sp_merlin"] = _first_spells("sp_merlin", 3)
 	for id: String in out.keys():
@@ -1759,6 +1767,11 @@ func use_power() -> bool:
 ## Découverte : deux serviteurs d'un niveau sont proposés, le joueur en garde un.
 func discover(t: int) -> void:
 	_discover(_pool(t, t))
+
+
+## Découverte d'un sort, de votre niveau de taverne ou moins.
+func _discover_spell() -> void:
+	_discover(Cards.spells(level, sets).filter(func(id: String) -> bool: return not id in removed))
 
 
 func _discover(pool: Array) -> void:
@@ -2053,7 +2066,9 @@ func _finale(c: CardInst) -> void:
 			_give_all(minions_on_board(), c, 1, 1)
 			_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
 		"x_tresorier":
-			_gold_max(m)
+			if treasure_turn != turn:
+				treasure_turn = turn
+				_gold_max(1)
 		"b_berger":
 			for i in m:
 				_add(random_card("bete|"))
@@ -2351,9 +2366,12 @@ func _start_of_turn() -> void:
 		var m := Cards.mult(c.stars, c.id)
 		match c.id:
 			"x_mecene":
-				var spells := Cards.spells(level, sets).filter(func(id: String) -> bool: return not id in removed)
-				for i in Cards.repeats(c.id, c.stars):
-					_discover(spells)
+				for i in Cards.amount(c.id, 1, c.stars):
+					_discover_spell()
+			"x_herboriste":
+				add_power(0, m)
+			"x_grand_maitre":
+				add_power(m, m)
 			"l":
 				_gold_max(m)
 				gold += m
@@ -2432,7 +2450,7 @@ func abandon() -> void:
 const SAVED_INTS := ["turn", "hp", "gold", "gold_bonus", "gold_next", "free_rerolls", "level", "upgrade_cost",
 	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "drill", "sell_bonus", "run_seed", "spells_turn",
 	"spells_last_turn", "tech_turn", "tech_total", "spent", "echo", "last_beasts", "last_dead", "nature_turn",
-	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn", "half_gold"]
+	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn", "half_gold", "treasure_turn"]
 const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried", "_fusions_held"]
 
 

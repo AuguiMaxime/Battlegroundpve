@@ -31,8 +31,8 @@ const MINIONS := {
 	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs‹|, 2 fois|, 3 fois›.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fois que vous fusionnez des cartes : donne {3/3} à tous vos serviteurs.", "humain"],
 	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : ajoute [1] sort Renforts à votre main. Renforts pose 2 Humains au hasard sur votre plateau.", "humain"],
-	"h_championne": ["Championne", 7, 8, 6, 5, [], "Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).", "humain"],
-	"h_stratege": ["Stratège", 8, 10, 7, 6, ["combat"], "Début du combat : donne [1] fois l'Entraînement à tous vos autres serviteurs, pour ce combat (jusqu'à 3 en fusionnant).", "humain"],
+	"h_championne": ["Championne", 7, 8, 7, 5, [], "Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).", "humain"],
+	"h_stratege": ["Stratège", 8, 1, 7, 6, ["rale"], "À sa mort : ajoute [1] carte spéciale à votre main (jusqu'à 3 en fusionnant).", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 1, 6, 5, ["rale"], "À sa mort : un allié au hasard gagne ‹1 niveau|2 niveaux|3 niveaux› de fusion pour toute la partie.", "humain"],
 	"paladin": ["Paladin", 10, 14, 7, 5, ["bouclier", "aura"], "Aura : vos sorts Technologie ont leur effet ‹une fois|2 fois|3 fois› de plus.", "humain"],
 	"baron": ["Baron", 13, 11, 8, 5, ["distance"], "Tire ‹2|3|4› balles sur des ennemis au hasard, sans subir de riposte. Chaque balle inflige [50] % de son ATQ.", "humain"],
@@ -180,7 +180,7 @@ const MINIONS := {
 	"x_banquier": ["Banquier", 1, 4, 2, 3, ["vente"], "Vente : vous recevez [5] or au prochain tour.", ""],
 	"x_porte": ["Porte-Étendard", 2, 4, 2, 3, ["cri"], "Une fois posé : donne Cible et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
 	"x_maitre_armes": ["Maître d'Armes", 3, 3, 2, 3, ["cri"], "Une fois posé : la Puissance gagne +[1] ATQ.", ""],
-	"x_herboriste": ["Herboriste", 1, 5, 2, 3, ["cri"], "Une fois posé : la Puissance gagne +[1] PV.", ""],
+	"x_herboriste": ["Herboriste", 1, 5, 2, 3, ["tour"], "Début du tour : la Puissance gagne +[1] PV.", ""],
 	"x_crieur": ["Crieur Public", 2, 3, 2, 3, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
 	"x_tirelire": ["Tirelire", 0, 4, 2, 3, ["vente"], "Vente : rapporte [1] or de plus pour chaque tour passé sur le plateau.", ""],
 	"x_colporteur": ["Colporteur", 2, 1, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
@@ -196,7 +196,7 @@ const MINIONS := {
 	"x_horloger": ["Horloger", 2, 5, 5, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
 	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", ""],
-	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
+	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["tour"], "Début du tour : la Puissance gagne +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 1, 4, 4, ["rale"], "À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Toutes les 3 fusions de vos serviteurs : +1 or maximum, 1 fois par tour au plus.", ""],
 	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Une fois posé : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (sauf une Photocopieuse ou un Héraut).", ""],
@@ -209,22 +209,22 @@ const MINIONS := {
 	"titus": ["Titus", 5, 7, 5, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_ange": ["Ange Gardien", 5, 8, 6, 5, [], "En combat, toutes les 3 morts d'alliés : invoque à sa gauche [1] serviteur au hasard de niveau 1.", ""],
 	"x_oracle": ["Oracle", 3, 1, 6, 5, ["rale"], "À sa mort : la Puissance gagne +2/+2.", ""],
-	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos sorts qui visent un serviteur ont leur effet [1] fois de plus (jusqu'à 3 en fusionnant).", ""],
+	"x_roi_voleurs": ["Roi des Voleurs", 4, 1, 6, 5, ["rale"], "À sa mort : donne +[1]/+[1] à tous vos serviteurs, sans la Puissance. À chaque déclenchement, ce bonus augmente de +[1]/+[1] pour toute la partie.", ""],
 	"reroll7": ["Reroll VII", 7, 7, 7, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 7 à votre main.", ""],
-	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["fin"], "Fin du tour : +[1] or maximum.", ""],
-	"x_mecene": ["Mécène", 5, 9, 7, 5, ["tour"], "Début du tour : découvrez § sorts (jusqu'à 5 en fusionnant).", ""],
+	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["fin"], "Fin du tour : +1 or maximum. Jamais plus par tour, même avec l'Horloger, en fusionnant ou avec un autre Trésorier Royal.", ""],
+	"x_mecene": ["Mécène", 5, 9, 7, 5, ["tour"], "Début du tour : découvrez [1] sort (jusqu'à 3 en fusionnant).", ""],
 	"reroll8": ["Reroll VIII", 8, 8, 8, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 8 à votre main.", ""],
 	"l": ["L", 3, 8, 8, 3, ["tour"], "Début du tour : +[1] or maximum, et un commentaire désobligeant.", ""],
 	"x_decouv1": ["Fouineur", 1, 3, 1, 3, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 1 (2 en fusionnant)|2 serviteurs de niveau 1›.", ""],
 	"x_decouv2": ["Pisteur", 2, 3, 2, 3, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 2 (2 en fusionnant)|2 serviteurs de niveau 2›.", ""],
-	"x_decouv3": ["Cartographe", 2, 4, 3, 3, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 3 (2 en fusionnant)|2 serviteurs de niveau 3›.", ""],
+	"x_decouv3": ["Cartographe", 2, 4, 3, 3, ["vente"], "Vente : découvrez ‹un serviteur de niveau 3 (2 en fusionnant)|2 serviteurs de niveau 3›.", ""],
 	"x_decouv4": ["Explorateur", 3, 5, 4, 4, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 4 (2 en fusionnant)|2 serviteurs de niveau 4›.", ""],
 	"x_decouv5": ["Aventurière", 4, 6, 5, 5, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 5 (2 en fusionnant)|2 serviteurs de niveau 5›.", ""],
-	"x_decouv6": ["Chasseur de Trésors", 5, 7, 6, 5, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 6 (2 en fusionnant)|2 serviteurs de niveau 6›.", ""],
-	"x_decouv7": ["Archéologue", 6, 9, 7, 5, ["cri"], "Une fois posé : découvrez ‹un serviteur de niveau 7 (2 en fusionnant)|2 serviteurs de niveau 7›.", ""],
+	"x_decouv6": ["Chasseur de Trésors", 5, 7, 6, 5, ["cri"], "Une fois posé : découvrez ‹un sort de votre niveau de taverne ou moins (2 en fusionnant)|2 sorts de votre niveau de taverne ou moins›.", ""],
+	"x_decouv7": ["Archéologue", 6, 9, 7, 5, ["vente"], "Vente : découvrez ‹un serviteur de niveau 7 (2 en fusionnant)|2 serviteurs de niveau 7›.", ""],
 	"b_dresseuse": ["Dresseuse", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"w_conjurateur": ["Conjurateur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier au hasard à votre main.", "sorcier"],
-	"h_sergent": ["Sergent Recruteur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Humains au hasard à votre main.", "humain"],
+	"h_sergent": ["Sergent Recruteur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [1] Humain au hasard à votre main.", "humain"],
 	"b_maitre": ["Maître des Bêtes", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Bêtes au hasard à votre main.", "bete"],
 	"n_semeuse": ["Semeuse", 2, 5, 4, 4, ["cri"], "Une fois posé : ajoute [2] cartes Nature au hasard à votre main.", "nature"],
 	"m_crypte": ["Gardien de Crypte", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Morts-vivants au hasard à votre main.", "mort"],
@@ -398,7 +398,7 @@ const KEYWORDS := {
 
 ## Cartes qui en créent d'autres : jamais tirées par une autre carte, sinon les chaînes ne
 ## finiraient jamais.
-const MAKERS := ["h_recruteur", "h_instructeur", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_assembleur", "w_invocatrice",
+const MAKERS := ["h_recruteur", "h_instructeur", "h_stratege", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_assembleur", "w_invocatrice",
 	"grimoire", "w_familier", "w_erudit", "x_medium", "x_urne", "x_colporteur", "x_menestrel",
 	"photocopieuse", "x_collectionneuse", "h_veteran", "h_scientifique", "n_marais", "m_banshee",
 	"n_mere", "reroll1", "reroll2", "reroll3", "reroll4", "reroll5", "reroll6", "reroll7", "reroll8",
@@ -674,12 +674,12 @@ static func evolution(id: String, i: int) -> String:
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
 const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
-	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_roi_voleurs": 3,
+	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_mecene": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.
 const COUNT_CAPS := {"m_cavalier": 3}
 ## Nombre de fois (§ dans les textes) : [au départ, maximum]. Chaque niveau de fusion en ajoute une.
-const REPEATS := {"k_grue": [2, 3], "x_mecene": [3, 5], "brann": [2, 3], "titus": [2, 3], "x_horloger": [2, 3]}
+const REPEATS := {"k_grue": [2, 3], "brann": [2, 3], "titus": [2, 3], "x_horloger": [2, 3]}
 ## Entraînement gagné à chaque fusion d'un Humain : l'Humain qui fusionne reçoit ensuite tout le compteur.
 const DRILL_STEP := 3
 ## Mots expliqués sous la description d'une carte qui les emploie : [mot cherché, titre, explication].

@@ -609,7 +609,7 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 	await get_tree().process_frame
 
 
-## Brann fusionné et un Cartographe fusionné : 6 Découvertes, une seule fenêtre à la fois, 6 cartes reçues.
+## Brann fusionné et un Explorateur fusionné : 6 Découvertes, une seule fenêtre à la fois, 6 cartes reçues.
 func _discoveries() -> void:
 	var kept := [Game.board.duplicate(), Game.hand.duplicate(), Game.waiting.duplicate(), Game.level]
 	Game.board.fill(null)
@@ -618,13 +618,13 @@ func _discoveries() -> void:
 	var b := Game._new_card("brann")
 	b.stars = 5
 	Game.board[0] = b
-	var f := Game._new_card("x_decouv3")
+	var f := Game._new_card("x_decouv4")
 	f.stars = 2
 	Game.hand.append(f)
 	Game.cried = true
 	Game.play_minion(f)
 	var total := Game.choices.size()
-	_expect(total == 6, "Brann et le Cartographe fusionnés : 6 Découvertes (%d)" % total)
+	_expect(total == 6, "Brann et le Explorateur fusionnés : 6 Découvertes (%d)" % total)
 	var got := 0
 	for i in total:
 		await _pause(0.7)

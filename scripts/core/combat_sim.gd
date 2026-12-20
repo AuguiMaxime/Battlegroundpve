@@ -638,13 +638,6 @@ func _start_of_combat() -> void:
 						plates += a.shields
 					var n := 2 * plates * Cards.mult(u.stars, u.id)
 					_buff(u, n, n)
-				"h_stratege":
-					var n := (drill if side == 0 else 0) * Cards.amount(u.id, 1, u.stars)
-					if n > 0:
-						_say(u, "En formation !")
-						for a in _alive(side):
-							if a != u:
-								_buff(a, n, n, false)
 				"n_gaia":
 					var k := Cards.amount(u.id, 50, u.stars) / 100.0
 					var gift := forest if side == 0 else Vector2i.ZERO
@@ -1369,6 +1362,13 @@ func _on_death(u: CardInst) -> void:
 				_give(a, u, 3, 3)
 		"m_roi_os":
 			_add_plague(side, 2 * m, 2 * m)
+		"h_stratege":
+			_loot(u, "special", Cards.amount(u.id, 1, u.stars))
+		"x_roi_voleurs":
+			# Comme le Mammouth : sans la Puissance, seul son propre bonus grandit.
+			for a in _alive(side):
+				_buff(a, m + u.memo, m + u.memo)
+			_set_memo(u, u.memo + m)
 		"b_mammouth":
 			# Sans la Puissance : seul son propre bonus grandit.
 			for a in _alive(side):

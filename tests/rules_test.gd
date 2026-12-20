@@ -238,8 +238,11 @@ func _fusion() -> void:
 
 func _power() -> void:
 	_fresh()
-	Game.play_minion(_hand("x_grand_maitre"))
-	_expect(Game.power_atk == 1 and Game.power_hp == 1, "le Grand Maître donne Puissance +1/+1")
+	_put("x_grand_maitre", 0)
+	_put("x_herboriste", 1)
+	Game._start_of_turn()
+	_expect(Game.power_atk == 1 and Game.power_hp == 2, "Début du tour : Grand Maître +1/+1, Herboriste +1 PV")
+	Game.power_hp = 1
 	var t := _put("chat", 3)
 	Game.cast(_hand("s_benediction"), t)
 	_expect(t.atk == 1 + 2 and t.max_hp == 1 + 2, "la Puissance s'ajoute aux sorts de stats")
@@ -602,7 +605,6 @@ func _afternoon() -> void:
 	Game._spell(CardInst.make("t_super"), all[0])
 	_expect(all[0].atk == CardInst.make("chope").atk + 6 and all[0].shields == 1 and all[1].atk == atk, "Super-Soldat : +6/+6 et Bouclier à un seul serviteur")
 	# Les cartes qui relancent les sorts ne doublent pas les niveaux de fusion.
-	_put("x_roi_voleurs", 2)
 	_put("paladin", 3)
 	var exo := _hand("t_exo")
 	Game.cast(exo, all[0])
@@ -612,7 +614,7 @@ func _afternoon() -> void:
 	Game.toast.connect(hear)
 	Game.cast(_hand("t_super"), all[1])
 	Game.toast.disconnect(hear)
-	_expect("Roi des Voleurs" in said[0] and "Paladin" in said[0] and "×3" in said[0], "un message dit pourquoi un sort est relancé")
+	_expect("Paladin" in said[0] and "×2" in said[0], "un message dit pourquoi un sort est relancé")
 	# Métamorphose à la taverne
 	_fresh()
 	Game.shop.resize(5)
@@ -770,7 +772,7 @@ func _closing() -> void:
 
 ## Les unités de taverne 5, 6 et 7 ajoutées le 20/12, et le Démolisseur.
 func _big_units() -> void:
-	var big := {"bete": ["b_matriarche", "b_fenrir", "b_hydre"], "humain": ["h_instructeur", "h_championne", "h_stratege"], "meca": ["k_forteresse", "k_colosse", "k_vaisseau"],
+	var big := {"bete": ["b_matriarche", "b_fenrir", "b_hydre"], "humain": ["h_instructeur", "h_ingenieure", "h_stratege"], "meca": ["k_forteresse", "k_colosse", "k_vaisseau"],
 		"mort": ["m_reine", "m_abomination", "m_roi_os"], "nature": ["n_gardienne", "n_treant", "n_gaia"], "sorcier": ["w_runiste", "w_archonte", "w_dame"]}
 	for g: String in big:
 		_expect(range(3).all(func(i: int) -> bool: return Cards.tier(big[g][i]) == 5 + i and Cards.genre(big[g][i]) == g), "%s : une unité de plus en taverne 5, 6 et 7" % g)
@@ -805,8 +807,43 @@ func _big_units() -> void:
 		s.sides[0][0].hp = 0
 		s._resolve_deaths())
 	_expect(r[0][1] == 2 and r[1]._alive(0).any(func(c: CardInst) -> bool: return c.id == "b_loup" and c.atk == 4), "Matriarche : +2/+2 et un Loup 4/4")
-	r = arena.call("h_stratege", ["chope"], func(s: CombatSim) -> void: s.drill = 9, start)
-	_expect(r[0] == [0, 9] and r[1].gains.is_empty(), "Stratège : l'Entraînement à ses alliés, pour ce combat")
+	_expect(Cards.tier("h_championne") == 7, "Championne en taverne 7")
+	r = arena.call("h_stratege", ["chope"], none, func(s: CombatSim) -> void:
+		s.sides[0][0].hp = 0
+		s._resolve_deaths())
+	_expect(r[1].loot == ["special"], "Stratège : une carte spéciale à sa mort %s" % [r[1].loot])
+	r = arena.call("x_roi_voleurs", ["chope"], func(s: CombatSim) -> void: s.power = Vector2i(50, 50), func(s: CombatSim) -> void:
+		s._on_death(s.sides[0][0])
+		s._on_death(s.sides[0][0])
+		s.sides[0][0].dead = true)
+	_expect(r[0][1] == 1 + 2, "Roi des Voleurs : +1/+1, puis +2/+2, sans la Puissance %s" % [r[0]])
+	# Découvertes à la vente, sorts découverts, Trésorier limité.
+	for row: Array in [["x_decouv3", 3], ["x_decouv7", 7]]:
+		_fresh()
+		Game.choices.clear()
+		Game.sell(_hand(row[0]))
+		_expect(Game.choices.size() == 1 and Game.choices[0]["options"].all(func(o: String) -> bool: return Cards.tier(o) == row[1]), "%s : découvre un serviteur de niveau %d à la vente" % row)
+	_fresh()
+	Game.choices.clear()
+	Game.level = 3
+	Game.play_minion(_hand("x_decouv6"))
+	_expect(Game.choices.size() == 1 and Game.choices[0]["options"].all(func(o: String) -> bool: return Cards.is_spell(o) and Cards.tier(o) <= 3), "Chasseur de Trésors : découvre un sort de la taverne ou moins")
+	for row: Array in [[1, 1], [10, 3]]:
+		_fresh()
+		Game.choices.clear()
+		_put("x_mecene", 0).stars = row[0]
+		Game._start_of_turn()
+		_expect(Game.choices.size() == row[1], "Mécène niveau %d : %d sort(s) à découvrir" % row)
+	_fresh()
+	_put("x_tresorier", 0).stars = 6
+	_put("x_tresorier", 1)
+	_put("x_horloger", 2)
+	var vault: int = Game.gold_bonus
+	Game.end_of_turn()
+	_expect(Game.gold_bonus == vault + 1, "Trésorier Royal : 1 or maximum par tour au plus")
+	Game.turn += 1
+	Game.end_of_turn()
+	_expect(Game.gold_bonus == vault + 2, "et de nouveau 1 au tour suivant")
 	r = arena.call("k_colosse", ["robot"], func(s: CombatSim) -> void:
 		s.sides[0][0].shields = 2
 		s.sides[0][1].shields = 3, start)
@@ -1133,10 +1170,10 @@ func _boons() -> void:
 	_expect(Game.gold == before + 3, "et seulement le premier")
 	_fresh()
 	take.call("all_hp")
-	_put("x_tresorier", 0)
-	before = Game.gold_bonus
+	_put("x_tavernier", 0)
+	before = Game.power_hp
 	Game.end_of_turn()
-	_expect(Game.gold_bonus == before + 2, "Fortification Générale : une Fin du tour de plus")
+	_expect(Game.power_hp == before + 4, "Fortification Générale : une Fin du tour de plus")
 	_fresh()
 	Game.upgrade_cost = 9
 	take.call("tavern_up")
@@ -1398,7 +1435,7 @@ func _limits() -> void:
 	_expect(limited >= 12 and bad.is_empty(), "limites et nombres écrits = ceux du jeu (%d cartes limitées, %d mesures) %s" % [limited, measured, bad])
 	_expect("invoque 6 Arbres (maximum atteint)" in Cards.describe("sylvain", 7) and "invoque 2 Arbres (jusqu'à 6 en fusionnant)" in Cards.describe("sylvain", 1), "le Sylvain s'arrête à 6 Arbres, et le dit")
 	_expect("invoque 3 Destriers" in Cards.describe("m_cavalier", 10), "le Cavalier s'arrête à 3 Destriers")
-	for id: String in ["dieu_nature", "w_archimage", "x_roi_voleurs"]:
+	for id: String in ["dieu_nature", "w_archimage"]:
 		for stars in [1, 2, 3, 4, 10]:
 			_fresh()
 			_put(id, 0).stars = stars
@@ -1593,10 +1630,6 @@ func _new_rules() -> void:
 	Game.cast(_hand("s_benediction"), a)
 	Game.cast(_hand("s_benediction"), a)
 	_expect(a.atk == (Cards.row("chope")[1] as int) + 3, "la Sorcière relance seulement le premier sort du tour")
-	_put("x_roi_voleurs", 2)
-	Game.cast(_hand("s_benediction"), a)
-	Game.cast(_hand("s_canard"))
-	_expect(a.atk == (Cards.row("chope")[1] as int) + 5 and Game.gold == 102, "le Roi des Voleurs relance les sorts ciblés seulement")
 	# Sorts à retardement
 	_fresh()
 	Game.hand.clear()
@@ -2201,7 +2234,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main", "x_eclaireur"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main", "x_eclaireur", "x_tresorier"]:
 				continue
 			count += 1
 			var got := []
