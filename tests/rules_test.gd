@@ -94,7 +94,16 @@ func _scaling() -> void:
 	_expect(absi(h.atk - 3600) < 2 and absi(h.max_hp - 3600) < 2, "un Humain gagne 80 %% aux premières fusions (%d)" % h.atk)
 	h.stars = 5
 	Game._level_up(h, 1)
-	_expect(absi(h.atk - 4860) < 3, "puis gagne 35 %% par niveau (%d)" % h.atk)
+	_expect(absi(h.atk - 4708) < 3, "puis 31 %% au niveau 6 (%d)" % h.atk)
+	var slower := true
+	for s in range(3, 60):
+		slower = slower and Cards.human_fusion(s) < Cards.human_fusion(s - 1)
+	_expect(slower and is_equal_approx(Cards.human_fusion(2), 0.8), "chaque niveau de fusion donne moins que le précédent à un Humain")
+	# Plusieurs niveaux d'un coup, en combat, valent autant qu'un par un.
+	var ring := CombatSim.new()
+	ring._place([_unit("sniper", 1000, 1000)], 0)
+	ring._raise(ring.sides[0][0], 3)
+	_expect(absi(ring.sides[0][0].atk - 4086) < 4, "3 niveaux d'un coup en combat suivent la même baisse (%d)" % ring.sides[0][0].atk)
 	# Mécas : 5 Boucliers au maximum, les autres s'arrêtent à 3.
 	_fresh(["meca"])
 	var bot := _put("robot", 0)
@@ -1325,9 +1334,16 @@ func _new_rules() -> void:
 		Game.end_of_turn()
 	_expect(Game.gold_bonus == 2 and watch.memo == 6, "Veilleur : +1 or maximum tous les 3 tours")
 	_fresh()
-	_put("x_investisseur", 0)
-	Game._spell(CardInst.make("s_fusion"), _put("chope", 1))
-	_expect(Game.gold_bonus == 1, "Investisseur : +1 or maximum par niveau de fusion gagné")
+	var banker := _put("x_investisseur", 0)
+	var fed := _put("robot", 1)
+	var seen := []
+	for i in 8:
+		Game._level_up(fed, 1)
+		seen.append([Game.gold_bonus, Game.progress(banker).x])
+	_expect(seen == [[0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [1, 2], [1, 2], [1, 2]], "Investisseur : +1 or maximum à la 3e fusion, une fois par tour %s" % [seen])
+	Game._next_turn(true)
+	Game._level_up(fed, 1)
+	_expect(Game.gold_bonus == 2 and Game.progress(banker) == Vector2i(0, 3), "Investisseur : de nouveau prêt au tour suivant")
 	# Combat
 	_fresh()
 	var zeus := _put("zeus", 0)

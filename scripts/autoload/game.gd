@@ -1165,7 +1165,20 @@ func _level_up(c: CardInst, n: int) -> void:
 		if s.id == "megastattam":
 			_give_all(minions_on_board(), s, 3 * n, 3 * n)
 		elif s.id == "x_investisseur":
-			_gold_max(n)
+			_invest(s, n)
+
+
+## Investisseur : +1 or maximum toutes les 3 fusions, une fois par tour. Les fusions de trop
+## rechargent le compteur jusqu'à 2 sur 3. memo : 10 × dernier tour payé + charges.
+func _invest(c: CardInst, n: int) -> void:
+	var paid := floori(c.memo / 10.0)
+	var charges := c.memo % 10 + n
+	if charges >= 3 and paid != turn:
+		charges -= 3
+		paid = turn
+		_gold_max(1)
+		fx.emit(c.uid, "buff")
+	c.memo = paid * 10 + mini(charges, 2)
 
 
 ## Une copie de niveau 1 rejoint l'exemplaire déjà fusionné ; trois copies de niveau 1 fusionnent.

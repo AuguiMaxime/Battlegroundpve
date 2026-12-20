@@ -180,7 +180,7 @@ const MINIONS := {
 	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", ""],
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 1, 4, 4, ["rale"], "À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
-	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Chaque fois qu'un de vos serviteurs gagne un niveau de fusion : +1 or maximum.", ""],
+	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Toutes les 3 fusions de vos serviteurs : +1 or maximum, 1 fois par tour au plus.", ""],
 	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Une fois posé : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (sauf une Photocopieuse ou un Héraut).", ""],
 	"reroll5": ["Reroll V", 5, 5, 5, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 5 à votre main.", ""],
 	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos effets « Une fois posé » se déclenchent § fois (jusqu'à 3 en fusionnant).", ""],
@@ -509,10 +509,11 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
-## Part d'ATQ et de PV gagnée par un Humain qui atteint ce niveau de fusion : forte aux premiers
-## niveaux, plus douce ensuite car les pourcentages se multiplient.
+## Part d'ATQ et de PV gagnée par un Humain qui atteint ce niveau de fusion. Elle baisse à chaque
+## niveau (80 %, 57 %, 44 %, 36 %... 19 % au niveau 10), sinon les pourcentages s'emballent : il n'y
+## a pas de niveau maximum.
 static func human_fusion(stars: int) -> float:
-	return 0.8 if stars <= 4 else 0.35
+	return 2.0 / (maxi(stars, 2) + 0.5)
 
 
 ## Multiplicateur d'un niveau de fusion : chaque niveau ajoute un pas, plus grand pour les cartes
@@ -577,6 +578,9 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 			every = 3
 		"x_veilleur", "sp_midas", "sp_bourreau", "w_apprentie", "naga":
 			n = c.memo
+			every = 3
+		"x_investisseur":
+			n = c.memo % 10
 			every = 3
 		"thor":
 			n = int(tally.get("spent", 0))

@@ -300,7 +300,7 @@ Effet : Ajoute 1 carte spéciale au hasard à votre main.
 ============================================================
 SET : HUMAINS (23 cartes, 9 sorts)
 ============================================================
-Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Chaque niveau de fusion donne +10 % d'ATQ et de PV à un Humain, et les niveaux 5 et 10 lui donnent chacun une compétence de plus (une évolution), avec +50 % d'ATQ et de PV.
+Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Chaque niveau de fusion augmente l'ATQ et les PV d'un Humain, un peu moins à chaque fois, et les niveaux 5 et 10 lui donnent chacun une compétence de plus (une évolution), avec +50 % d'ATQ et de PV.
 
 Synergie « Discipline » : De bonnes unités, des sorts Technologie et des évolutions aux niveaux 5 et 10.
 - 1 Humains sur le plateau : Chaque fusion a 25 % de chances de donner 1 niveau de plus.
@@ -2549,7 +2549,7 @@ Coût : 5
 Attaque : 3
 Vie : 4
 Type : aucun
-Effet : Chaque fois qu'un de vos serviteurs gagne un niveau de fusion : +1 or maximum.
+Effet : Toutes les 3 fusions de vos serviteurs : +1 or maximum, 1 fois par tour au plus.
 
 Nom : Photocopieuse
 Code : photocopieuse
