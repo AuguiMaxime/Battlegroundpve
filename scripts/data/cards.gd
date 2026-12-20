@@ -58,7 +58,7 @@ const MINIONS := {
 	"b_serpent": ["Serpent à Deux Têtes", 4, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Serpents [3]/[3].", "bete"],
 	"ours_alpha": ["Ours Alpha", 4, 1, 6, 5, ["cri", "rale"], "Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"phenix": ["Phénix", 5, 5, 7, 5, ["renaissance"], "Quand il renaît : réanime aussi ‹votre dernière Bête morte|vos [1] dernières Bêtes mortes›, avec la moitié des PV.", "bete"],
-	"b_mammouth": ["Mammouth", 6, 1, 6, 5, ["rale"], "À sa mort : donne {3/3} à tous vos serviteurs. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.", "bete"],
+	"b_mammouth": ["Mammouth", 6, 1, 6, 5, ["rale"], "À sa mort : donne +[3]/+[3] à tous vos serviteurs, sans la Puissance. À chaque déclenchement, ce bonus augmente de +[1]/+[1] pour toute la partie.", "bete"],
 	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue l'ennemi attaqué : gagne {3/3} et attaque encore.", "bete"],
 	"b_matriarche": ["Matriarche", 5, 1, 5, 4, ["rale"], "À sa mort : donne {2/2} à tous vos serviteurs, puis invoque <1> Loup [4]/[4].", "bete"],
 	"b_fenrir": ["Fenrir", 6, 7, 6, 5, [], "En combat, chaque fois qu'un allié ou un ennemi meurt : gagne {1/1}.", "bete"],

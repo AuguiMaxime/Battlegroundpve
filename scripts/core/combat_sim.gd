@@ -1360,9 +1360,9 @@ func _on_death(u: CardInst) -> void:
 		"m_roi_os":
 			_add_plague(side, 2 * m, 2 * m)
 		"b_mammouth":
+			# Sans la Puissance : seul son propre bonus grandit.
 			for a in _alive(side):
-				_give(a, u, 3, 3)
-				_buff(a, u.memo, u.memo)
+				_buff(a, 3 * m + u.memo, 3 * m + u.memo)
 			_set_memo(u, u.memo + m)
 		# Nature
 		"n_graine":

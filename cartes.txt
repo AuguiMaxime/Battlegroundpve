@@ -915,7 +915,7 @@ Coût : 5
 Attaque : 6
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : donne +[3]/+[3] à tous vos serviteurs. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.
+Effet : À sa mort : donne +[3]/+[3] à tous vos serviteurs, sans la Puissance. À chaque déclenchement, ce bonus augmente de +[1]/+[1] pour toute la partie.
 
 Nom : Fenrir
 Code : b_fenrir

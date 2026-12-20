@@ -907,6 +907,16 @@ func _titanic_fixes() -> void:
 		pack._resolve_deaths()
 		gains.append(wolf.atk - had)
 	_expect(gains == [1, 1, 2, 2, 2, 3] and Cards.progress(wolf, {}) == Vector2i(0, 3), "Loup-Garou : le bonus grandit tous les 3 morts, sans la Puissance %s" % [gains])
+	# Mammouth : +3/+3, puis +1/+1 de plus à chaque déclenchement, sans la Puissance.
+	var herd := CombatSim.new()
+	herd.power = Vector2i(50, 50)
+	herd._place([_unit("b_mammouth", 6, 1), _unit("chope", 1, 500)], 0)
+	var steps_up := []
+	for i in 3:
+		var was_at: int = herd.sides[0][1].atk
+		herd._on_death(herd.sides[0][0])
+		steps_up.append(herd.sides[0][1].atk - was_at)
+	_expect(steps_up == [3, 4, 5] and herd.memos.values() == [3], "Mammouth : +3, +4, +5, sans la Puissance, et gardé pour la partie %s" % [steps_up])
 	# Assassin : sans la Puissance.
 	var sim := CombatSim.new()
 	sim.power = Vector2i(50, 50)
