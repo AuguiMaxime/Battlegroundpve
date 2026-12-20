@@ -2212,7 +2212,7 @@ Coût : 4
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : ajoute [2] Sorciers au hasard à votre main.
+Effet : Une fois posé : ajoute [1] Sorcier au hasard à votre main.
 
 Nom : Sablier Enchanté
 Code : w_sablier

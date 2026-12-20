@@ -23,7 +23,7 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
-const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 1], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 1], "w_convocateur": ["sorcier", 2]}
+const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 1], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 1], "w_convocateur": ["sorcier", 1]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
 const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
 

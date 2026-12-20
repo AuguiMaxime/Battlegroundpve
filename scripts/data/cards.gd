@@ -229,7 +229,7 @@ const MINIONS := {
 	"n_semeuse": ["Semeuse", 2, 5, 4, 4, ["cri"], "Une fois posé : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"m_crypte": ["Gardien de Crypte", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Morts-vivants au hasard à votre main.", "mort"],
 	"k_contremaitre": ["Contremaître", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [1] Méca au hasard à votre main.", "meca"],
-	"w_convocateur": ["Mage Convocateur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Sorciers au hasard à votre main.", "sorcier"],
+	"w_convocateur": ["Mage Convocateur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [1] Sorcier au hasard à votre main.", "sorcier"],
 	"x_dragon_or": ["Dragon d'Or", 8, 12, 8, 6, ["fin"], "Fin du tour : un de vos serviteurs au hasard gagne « À sa mort : invoque [1] Loup » pour toute la partie. Cet effet se cumule.", ""],
 }
 
