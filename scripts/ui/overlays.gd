@@ -264,6 +264,7 @@ static func choice() -> void:
 	v.add_child(row)
 	var dim := Main.I.open(v, false)
 	_choice_dim = dim
+	_peek_button(dim)
 	if c["kind"] == "discover":
 		# Trois cartes tiennent côte à côte si elles sont plus étroites.
 		var slim: bool = c["options"].size() > 2
@@ -338,6 +339,47 @@ static func choice() -> void:
 		var tw := b.create_tween()
 		tw.tween_interval(0.15 + 0.09 * row.get_child_count())
 		tw.tween_property(b, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Cache le choix pour revoir son plateau, puis le réaffiche. Pendant ce temps on ne peut rien
+## jouer, mais toucher une carte montre sa description.
+static func _peek_button(dim: ColorRect) -> void:
+	var gs := Main.I.screen as GameScreen
+	if gs == null:
+		return
+	var content: Control = dim.get_child(0)
+	var shade := dim.color
+	var hide := UiKit.NeonButton.make("Voir mon plateau", "eye", 20, Vector2(260, 54)).paint("blue")
+	hide.set_meta("peek", "hide")
+	dim.add_child(hide)
+	# La largeur vient du texte, connue plus tard : le bouton grandit autour du milieu.
+	hide.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hide.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hide.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hide.offset_left = 0
+	hide.offset_right = 0
+	hide.offset_top = -24
+	hide.offset_bottom = -24
+	var show := UiKit.NeonButton.make("Revenir\nau choix", "eye", 22, gs._fight.size, true).paint("green")
+	show.set_meta("peek", "show")
+	dim.add_child(show)
+	show.visible = false
+	var peek := func(on: bool) -> void:
+		if dim.has_meta("closing"):
+			return
+		Sfx.play("click")
+		dim.color = Color(shade, 0.0) if on else shade
+		content.visible = not on
+		hide.visible = not on
+		show.visible = on
+		show.global_position = gs._fight.global_position
+	hide.pressed.connect(peek.bind(true))
+	show.pressed.connect(peek.bind(false))
+	dim.gui_input.connect(func(e: InputEvent) -> void:
+		if show.visible and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			var v := gs._pick(e.position)
+			if v:
+				card_info(v.card, []))
 
 
 static func _slider(parent: Control, text: String, key: String) -> void:

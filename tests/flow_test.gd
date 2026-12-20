@@ -388,6 +388,7 @@ func _touch() -> void:
 	await _pause(0.6)
 	_expect(Game.board[slot] == c and gs._views[c.uid].position.distance_to(gs._slot_pos(slot)) < 12 and not gs._dragging, "un glisser interrompu ramène la carte")
 	await _quick_gestures(gs)
+	await _peek(gs)
 
 
 ## Vendre vers les quatre bords, et double appui sur un sort ciblé.
@@ -455,6 +456,46 @@ func _quick_gestures(gs: GameScreen) -> void:
 	Game.hand = kept[1]
 	Game.changed.emit()
 	await _pause(0.4)
+
+
+## Cacher un choix de bonus pour revoir son plateau, puis le réafficher.
+func _peek(gs: GameScreen) -> void:
+	var kept := [Game.board.duplicate(), Game.hand.duplicate()]
+	for i in 3:
+		Game.board[i] = Game._new_card(["chope", "golem", "chat"][i])
+	Game.changed.emit()
+	Game._offer("bonus", ["sell", "spell_atk", "spell_hp", "all_hp"])
+	await _pause(1.0)
+	var dim: Control = _main._top()
+	var find := func(text: String) -> Control:
+		for b: Node in dim.get_children():
+			if b is UiKit.NeonButton and (b as Control).visible and text in str(b.get_meta("peek", "")):
+				return b
+		return null
+	var hide: Control = find.call("hide")
+	_expect(hide != null, "le choix a un bouton pour revoir le plateau")
+	await _snap("28_choix")
+	await _tap(hide.global_position + hide.size * 0.5)
+	await _pause(0.3)
+	await _snap("28_choix_cache")
+	var show: Control = find.call("show")
+	_expect(show != null and not dim.get_child(0).visible and Game.choices.size() == 1, "le choix est caché, pas perdu")
+	# On peut lire une carte, pas jouer.
+	var before := [Game.gold, Game.hand.size(), Game.minions_on_board().size()]
+	await _tap(gs._views[Game.shop.filter(func(c: CardInst) -> bool: return c != null)[0].uid].center())
+	await _pause(0.4)
+	_expect(_main._top() != dim and before == [Game.gold, Game.hand.size(), Game.minions_on_board().size()], "toucher une carte montre sa description sans rien acheter")
+	_main.close()
+	await _pause(0.4)
+	await _tap(show.global_position + show.size * 0.5)
+	await _pause(0.3)
+	_expect(_main._top() == dim and dim.get_child(0).visible and _main.screen == gs and not Game.closing, "le choix se réaffiche, sans lancer le combat")
+	Game.choices.clear()
+	_main.close_all()
+	Game.board = kept[0]
+	Game.hand = kept[1]
+	Game.changed.emit()
+	await _pause(0.5)
 
 
 func _numbers() -> void:
