@@ -6,6 +6,8 @@ extends Control
 
 const HOLD_TIME := 0.38
 const DRAG_DIST := 14.0
+## Deux appuis plus proches que ça (en ms) sur un sort ciblé : il part sur un serviteur au hasard.
+const DOUBLE_TAP := 400
 const GAP := 8.0
 const AWNING := 62.0
 ## Largeur réservée de chaque côté de l'étal pour ses boutons.
@@ -60,6 +62,7 @@ var _drag_offset := Vector2.ZERO
 var _drag_pos := Vector2.ZERO
 var _hover: CardView
 var _targeting: CardInst
+var _targeting_at := 0
 var _first := true
 var _leaving := false
 var _time := 0.0
@@ -559,7 +562,7 @@ func _update_hint() -> void:
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 		return
 	if _targeting:
-		_hint.text = "%s : touchez un serviteur du plateau, ou ailleurs pour annuler" % _targeting.title()
+		_hint.text = "%s : touchez un serviteur, ou ailleurs pour annuler (deux appuis rapides : au hasard)" % _targeting.title()
 		_hint.add_theme_color_override("font_color", Color("e0a8ff"))
 		return
 	_hint.add_theme_color_override("font_color", UiKit.TEXT)
@@ -725,7 +728,7 @@ func _draw_table() -> void:
 	_strip(t, "hand_table", Rect2(0, desk, size.x, size.y - desk))
 	var drag_card: CardInst = _press_view.card if _dragging and _press_view else null
 	var zone := _zone(_drag_pos) if drag_card else ""
-	var hot := _slot_at(_drag_pos) if zone == "board" and not drag_card.is_spell() else -1
+	var hot := _slot_at(_drag_pos) if zone == "board" and not drag_card.is_spell() and (_in_shop(drag_card) or _sell_zone(drag_card, _drag_pos) == "") else -1
 	for i in Game.BOARD:
 		var r := Rect2(_slot_pos(i), Vector2(_board_w(), _board_w() * 1.5))
 		if i == hot:
@@ -738,20 +741,72 @@ func _draw_table() -> void:
 		t.draw_texture_rect(UiKit.tex("slot"), r, false, Color(1.5, 1.35, 0.9) if i == hot else Color.WHITE)
 
 
-## Par-dessus les cartes de l'étal : la zone de vente pendant un glisser.
+## Pendant un glisser : les zones de vente, l'étal et les bords gauche, droit et bas de l'écran.
 func _draw_veil() -> void:
-	var v := _veil
+	if not _dragging or _press_view == null or _in_shop(_press_view.card):
+		return
+	var c := _press_view.card
+	var hot := _sell_zone(c, _drag_pos)
+	var zones := _sell_rects(c)
+	for id: String in zones:
+		var r: Rect2 = zones[id]
+		var on := id == hot
+		_veil.draw_rect(r, Color(0.08, 0.04, 0, 0.78 if on else 0.4))
+		if on:
+			_veil.draw_rect(r.grow(-3), UiKit.GOLD, false, 4.0)
+		var price := "+%d or" % Game.sell_value(c)
+		if id in ["left", "right"]:
+			_veil_text("Vendre", r.get_center() - Vector2(0, 18), 34 if on else 28, on)
+			_veil_text(price, r.get_center() + Vector2(0, 22), 30 if on else 24, on)
+		else:
+			var fs := (58 if on else 46) if r.size.y > 80 else (32 if on else 26)
+			_veil_text("Vendre  " + price, r.get_center(), fs, on)
+
+
+func _veil_text(s: String, center: Vector2, fs: int, on: bool) -> void:
+	var font := UiKit.bold()
+	var at := center + Vector2(-font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, fs * 0.3)
+	_veil.draw_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 14, Color(0.09, 0.035, 0.01))
+	_veil.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.GOLD if on else Color(UiKit.GOLD, 0.85))
+
+
+## Zones où lâcher cette carte la vend : {nom: rectangle}.
+func _sell_rects(c: CardInst) -> Dictionary:
+	var out := {}
 	var stall := _stall_bottom()
-	if _dragging and _press_view and not _in_shop(_press_view.card) and _press_view.card.id != "s_metamorphose":
-		var on := _zone(_drag_pos) == "shop"
-		v.draw_rect(Rect2(0, AWNING - 4, size.x, stall - AWNING + 4), Color(0.08, 0.04, 0, 0.72 if on else 0.4))
-		var s := "Vendre  +%d or" % Game.sell_value()
-		var fs := 58 if on else 46
-		var font := UiKit.bold()
-		var tw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var at := Vector2((size.x - tw) * 0.5, (AWNING + stall) * 0.5 + fs * 0.3)
-		v.draw_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 16, Color(0.09, 0.035, 0.01))
-		v.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.GOLD if on else Color(UiKit.GOLD, 0.8))
+	if c.id != "s_metamorphose":
+		out["shop"] = Rect2(0, AWNING - 4, size.x, stall - AWNING + 4)
+	# Le tutoriel apprend d'abord à poser les cartes : seulement l'étal.
+	if Game.mode == "tuto":
+		return out
+	var w := _board_w()
+	var left := _slot_pos(0).x - w * 0.25
+	var right := _slot_pos(Game.BOARD - 1).x + w * 1.25
+	out["left"] = Rect2(0, stall, left, size.y - stall)
+	out["right"] = Rect2(right, stall, size.x - right, size.y - stall)
+	# Une carte posée se vend n'importe où sur la table, une carte de la main tout en bas.
+	var top := _table_top() if c in Game.board else size.y - 44.0
+	out["bottom"] = Rect2(left, top, right - left, size.y - top)
+	return out
+
+
+## Zone de vente sous ce point, ou "". Une carte de la main à peine déplacée n'est jamais vendue.
+func _sell_zone(c: CardInst, p: Vector2) -> String:
+	if p.y < _stall_bottom():
+		return "shop" if c.id != "s_metamorphose" else ""
+	var zones := _sell_rects(c)
+	for id: String in zones:
+		var r: Rect2 = zones[id]
+		# Un doigt qui sort de l'écran compte comme le bord.
+		if not r.has_point(p.clamp(Vector2.ZERO, size - Vector2.ONE)):
+			continue
+		if c in Game.hand:
+			if id == "bottom" and p.y - _press_pos.y < 50.0:
+				return ""
+			if id in ["left", "right"] and r.has_point(_press_pos) and p.x > 40.0 and p.x < size.x - 40.0:
+				return ""
+		return id
+	return ""
 
 
 func _zone(p: Vector2) -> String:
@@ -887,7 +942,7 @@ func _begin_drag(p: Vector2) -> void:
 		_hint.text = "Glissez sur un serviteur posé ou à vendre"
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 	elif not _in_shop(v.card):
-		_hint.text = "Glissez vers l'étal pour vendre (+%d or)" % Game.sell_value()
+		_hint.text = "Glissez vers l'étal ou un bord de l'écran pour vendre (+%d or)" % Game.sell_value()
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
 
@@ -932,17 +987,14 @@ func _drop(c: CardInst, p: Vector2) -> void:
 			elif Cards.needs_target(c.id) and Game.board[_slot_at(p)] != null:
 				Game.cast(c, Game.board[_slot_at(p)])
 		return
-	if zone == "shop":
-		var goods := _shop_target(c, p)
-		if goods:
-			Game.cast(c, goods)
-		elif c.id == "s_metamorphose":
-			# Lâchée à côté d'une carte à vendre : elle revient en main au lieu d'être vendue.
-			return
-		elif c.is_spell() and not Cards.needs_target(c.id):
-			Game.cast(c)
-		else:
-			_sell(c)
+	var goods := _shop_target(c, p) if zone == "shop" else null
+	if goods:
+		Game.cast(c, goods)
+	elif _sell_zone(c, p) != "":
+		_sell(c)
+	elif zone == "shop":
+		# Métamorphose lâchée à côté d'une carte à vendre : elle revient en main.
+		return
 	elif c in Game.board:
 		if zone == "board":
 			Game.move(c, _slot_at(p))
@@ -972,7 +1024,11 @@ func _tap(c: CardInst) -> void:
 		return
 	if _targeting:
 		var spell := _targeting
+		var quick := c == spell and Time.get_ticks_msec() - _targeting_at < DOUBLE_TAP
 		_set_targeting(null)
+		if quick:
+			_cast_random(spell)
+			return
 		if c in Game.spell_targets(spell) or c in Game.board:
 			Game.cast(spell, c)
 		return
@@ -989,8 +1045,21 @@ func _tap(c: CardInst) -> void:
 		else:
 			Sfx.play("click")
 			_set_targeting(c)
+			_targeting_at = Time.get_ticks_msec()
 	else:
 		Game.cast(c)
+
+
+## Double appui : le sort part sur un de vos serviteurs au hasard parmi ses cibles possibles.
+func _cast_random(spell: CardInst) -> void:
+	var all := Game.spell_targets(spell)
+	var mine := all.filter(func(t: CardInst) -> bool: return t in Game.board)
+	var t: CardInst = Game._rnd(all if mine.is_empty() else mine)
+	if t and Game.cast(spell, t):
+		var v: CardView = _views.get(t.uid)
+		if v:
+			v.pop(1.25)
+			_fx.ring(v.home + v.size * 0.5, UiKit.SPELL, v.size.x * 1.2, 0.4)
 
 
 func _sell(c: CardInst) -> void:
@@ -1064,7 +1133,7 @@ func _mark_spell_target() -> void:
 	var c := _press_view.card
 	if not Cards.needs_target(c.id):
 		return
-	var on: CardInst = Game.board[_slot_at(_drag_pos)] if _zone(_drag_pos) == "board" else null
+	var on: CardInst = Game.board[_slot_at(_drag_pos)] if _zone(_drag_pos) == "board" and (_in_shop(c) or _sell_zone(c, _drag_pos) == "") else null
 	var ok := Game.spell_targets(c)
 	if on == null:
 		on = _shop_target(c, _drag_pos)

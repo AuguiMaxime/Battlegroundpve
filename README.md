@@ -27,7 +27,8 @@ Ouvrez le dossier dans Godot 4.7, puis appuyez sur F5.
 | Toucher une carte de l'étal | L'acheter |
 | Toucher une carte en main | La poser, ou lancer le sort |
 | Glisser une carte | Acheter, poser, déplacer, cibler |
-| Glisser vers l'étal | Vendre |
+| Glisser vers l'étal ou un bord de l'écran (gauche, droite, bas) | Vendre |
+| Deux appuis rapides sur un sort ciblé | Le lancer sur un serviteur au hasard |
 | Appui long (aussi en combat) ou clic droit | Lire la description de la carte |
 
 ## Organisation

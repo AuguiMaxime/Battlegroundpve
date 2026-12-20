@@ -353,8 +353,8 @@ func _touch() -> void:
 	_main.close_all()
 	await _pause(0.3)
 	var slot := Game.board.find(c)
-	# Lâcher dans le vide
-	await _swipe(gs._views[c.uid].center(), Vector2(gs._play_left() + 4, gs.size.y - 6))
+	# Lâcher sur sa propre place
+	await _swipe(gs._views[c.uid].center(), gs._views[c.uid].center() + Vector2(18, 22))
 	await _pause(0.5)
 	_expect(Game.board[slot] == c and gs._views[c.uid].position.distance_to(gs._slot_pos(slot)) < 12, "lâcher hors zone ramène la carte")
 	# Second doigt pendant le glisser
@@ -387,6 +387,74 @@ func _touch() -> void:
 	_finger(from, false)
 	await _pause(0.6)
 	_expect(Game.board[slot] == c and gs._views[c.uid].position.distance_to(gs._slot_pos(slot)) < 12 and not gs._dragging, "un glisser interrompu ramène la carte")
+	await _quick_gestures(gs)
+
+
+## Vendre vers les quatre bords, et double appui sur un sort ciblé.
+func _quick_gestures(gs: GameScreen) -> void:
+	var kept := [Game.board.duplicate(), Game.hand.duplicate()]
+	var mid: float = gs._slot_pos(3).y + 60
+	var ends := {"shop": Vector2(640, 170), "left": Vector2(20, mid), "right": Vector2(gs.size.x - 20, mid), "bottom": Vector2(640, gs.size.y - 8)}
+	for where: String in ends:
+		for from_hand in [false, true]:
+			Game.board.fill(null)
+			Game.hand.clear()
+			var c := Game._new_card("chope")
+			if from_hand:
+				Game.hand.append(c)
+			else:
+				Game.board[3] = c
+			Game.changed.emit()
+			await _pause(0.5)
+			var gold := Game.gold
+			var from: Vector2 = gs._views[c.uid].center()
+			_finger(from, true)
+			await get_tree().process_frame
+			for i in range(1, 13):
+				_move(from, from.lerp(ends[where], i / 12.0))
+				await get_tree().process_frame
+			if where == "right":
+				await _pause(0.15)
+				await _snap("27_vente_%s" % ("main" if from_hand else "plateau"))
+			_finger(ends[where], false)
+			await _pause(0.4)
+			_expect(not c in Game.board and not c in Game.hand and Game.gold == gold + Game.sell_value(c), "glisser vers %s vend la carte %s" % [where, "de la main" if from_hand else "du plateau"])
+	# Un petit mouvement dans la main ne vend rien.
+	Game.board.fill(null)
+	Game.hand.clear()
+	var safe := Game._new_card("chope")
+	Game.hand.append(safe)
+	Game.changed.emit()
+	await _pause(0.5)
+	await _swipe(gs._views[safe.uid].center() + Vector2(0, 40), gs._views[safe.uid].center() + Vector2(30, 60))
+	await _pause(0.4)
+	_expect(safe in Game.hand, "un petit glisser dans la main ne vend pas")
+	# Double appui
+	Game.hand.clear()
+	# Trois cartes différentes : trois copies fusionneraient.
+	for i in 3:
+		Game.board[i] = Game._new_card(["chope", "golem", "chat"][i])
+	for slow in [true, false]:
+		Game.hand.clear()
+		var spell := Game._new_card("s_bouclier")
+		Game.hand.append(spell)
+		Game.changed.emit()
+		await _pause(0.5)
+		var at: Vector2 = gs._views[spell.uid].center()
+		await _tap(at)
+		if slow:
+			await _pause(0.6)
+		await _tap(at)
+		await _pause(0.4)
+		var shielded := Game.minions_on_board().filter(func(m: CardInst) -> bool: return m.shield).size()
+		if slow:
+			_expect(spell in Game.hand and shielded == 0 and gs._targeting == null, "deux appuis lents annulent le sort")
+		else:
+			_expect(not spell in Game.hand and shielded == 1, "deux appuis rapides lancent le sort sur un serviteur au hasard")
+	Game.board = kept[0]
+	Game.hand = kept[1]
+	Game.changed.emit()
+	await _pause(0.4)
 
 
 func _numbers() -> void:
