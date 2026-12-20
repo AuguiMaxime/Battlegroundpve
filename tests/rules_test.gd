@@ -22,6 +22,7 @@ func _ready() -> void:
 	_boons()
 	_closing()
 	_late_fusions()
+	_first_turn()
 	_requests()
 	_turns()
 	_economy()
@@ -719,6 +720,23 @@ func _closing() -> void:
 		_expect(not Game.closing and (not early or seen == Game.gold_bonus), "le combat ne rejoue pas la fin du tour")
 		ends.append([Game.gold_bonus, Game.minions_on_board().map(func(c: CardInst) -> Array: return [c.atk, c.max_hp])])
 	_expect(ends[0] == ends[1], "même résultat en taverne ou juste avant le combat %s" % [ends])
+
+
+## Au premier tour, on peut toujours acheter deux serviteurs, dans tous les modes.
+func _first_turn() -> void:
+	for m: String in ["campagne", "marathon", "survie"]:
+		for d: String in Campaign.DIFFICULTIES if m == "campagne" else ["moyen"]:
+			for set_id: String in Sets.LIST:
+				Game.new_run("leo", m, d, [set_id])
+				var start := Game.gold
+				var units := Game.shop.filter(func(c: CardInst) -> bool: return c != null and not c.is_spell())
+				_expect(start >= 6 and units.size() >= 2 and Game.buy(units[0]) and Game.buy(units[1]), "%s %s, %s : deux serviteurs au tour 1 (%d or)" % [m, d, set_id, start])
+	Game.new_run("leo", "campagne", "moyen", ["humain"])
+	var golds := []
+	for t in range(1, 11):
+		Game.turn = t
+		golds.append(Game.max_gold())
+	_expect(golds == [6, 6, 6, 6, 7, 8, 9, 10, 10, 10], "l'or ne baisse jamais ensuite %s" % [golds])
 
 
 ## Les fusions des cartes gagnées en combat attendent la taverne, une par une.

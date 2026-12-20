@@ -230,8 +230,11 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	changed.emit()
 
 
+## Or du premier tour : de quoi acheter deux serviteurs. Le tutoriel garde son propre départ.
+const START_GOLD := 6
+
 func max_gold() -> int:
-	return mini(10, 2 + turn) + gold_bonus + (int(Campaign.DIFFICULTIES[difficulty]["gold"]) if mode == "campagne" else floori(turn / 10.0) if mode == "marathon" else 0)
+	return clampi(2 + turn, 0 if mode == "tuto" else START_GOLD, 10) + gold_bonus + (int(Campaign.DIFFICULTIES[difficulty]["gold"]) if mode == "campagne" else floori(turn / 10.0) if mode == "marathon" else 0)
 
 
 func enemy_team() -> Array[CardInst]:
