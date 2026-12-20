@@ -705,7 +705,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : aucun
-Effet : Gagne +[1] PV chaque fois qu'une autre de vos Bêtes meurt.
+Effet : Gagne +[2] PV chaque fois qu'une autre de vos Bêtes meurt, sans la Puissance.
 
 Nom : Corbeau
 Code : b_corbeau
@@ -925,7 +925,7 @@ Coût : 5
 Attaque : 6
 Vie : 7
 Type : aucun
-Effet : En combat, chaque fois qu'un allié ou un ennemi meurt : gagne +[1]/+[1].
+Effet : En combat, chaque fois qu'un allié ou un ennemi meurt : gagne +[1]/+[1], sans la Puissance. Tous les 5 morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.
 
 Nom : Phénix
 Code : phenix
@@ -966,7 +966,7 @@ Coût : 6
 Attaque : 8
 Vie : 10
 Type : aucun
-Effet : Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué. Gagne +[2]/+[2] chaque fois qu'une de vos Bêtes meurt.
+Effet : Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué. Gagne +[4]/+[4] chaque fois qu'une de vos Bêtes meurt, sans la Puissance.
 
 --- sorts des Bêtes ---
 

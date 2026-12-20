@@ -1136,10 +1136,12 @@ func _watchers(u: CardInst) -> void:
 		loot.append("mort|")
 	if army >= 3 and side == 0 and ally_deaths % 5 == 0:
 		_add_plague(0, 1)
-	# Fenrir compte les morts des deux camps.
+	# Fenrir compte les morts des deux camps. Sans la Puissance : elle s'ajoutait 30 fois par combat.
 	for a in _alive(0) + _alive(1):
 		if a.id == "b_fenrir":
-			_give(a, a, 1, 1)
+			a.counter += 1
+			var n := Cards.mult(a.stars, a.id) * (1 + a.counter / 5)
+			_buff(a, n, n)
 	for a in _alive(side):
 		var m := Cards.mult(a.stars, a.id)
 		match a.id:
@@ -1180,10 +1182,12 @@ func _watchers(u: CardInst) -> void:
 		for i in times:
 			for a in _alive(side):
 				match a.id:
+					# Sans la Puissance, comme Fenrir.
 					"croco":
-						_give(a, a, 0, 1)
+						_buff(a, 0, 2 * Cards.mult(a.stars, a.id))
 					"dragon":
-						_give(a, a, 2, 2)
+						var n := 4 * Cards.mult(a.stars, a.id)
+						_buff(a, n, n)
 		_pack_law(times)
 	else:
 		_pack_law(1)

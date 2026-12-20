@@ -39,7 +39,7 @@ const MINIONS := {
 
 	# --- Bêtes : faibles seules, elles grandissent quand les autres meurent ---
 	"chat": ["Chat", 1, 1, 1, 3, ["renaissance", "rale"], "À sa mort : donne {1/0} à vos autres serviteurs.", "bete"],
-	"croco": ["Croco", 2, 4, 1, 3, [], "Gagne {0/1} chaque fois qu'une autre de vos Bêtes meurt.", "bete"],
+	"croco": ["Croco", 2, 4, 1, 3, [], "Gagne +[2] PV chaque fois qu'une autre de vos Bêtes meurt, sans la Puissance.", "bete"],
 	"b_corbeau": ["Corbeau", 2, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Corbeau sur votre plateau.", "bete"],
 	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : donne {1/1} à vos serviteurs.", "bete"],
 	"b_louve": ["Louve", 2, 1, 2, 3, ["rale"], "À sa mort : invoque <2> Louveteaux [1]/[1].", "bete"],
@@ -61,9 +61,9 @@ const MINIONS := {
 	"b_mammouth": ["Mammouth", 6, 1, 6, 5, ["rale"], "À sa mort : donne +[3]/+[3] à tous vos serviteurs, sans la Puissance. À chaque déclenchement, ce bonus augmente de +[1]/+[1] pour toute la partie.", "bete"],
 	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue l'ennemi attaqué : gagne {3/3} et attaque encore.", "bete"],
 	"b_matriarche": ["Matriarche", 5, 1, 5, 4, ["rale"], "À sa mort : donne {2/2} à tous vos serviteurs, puis invoque <1> Loup [4]/[4].", "bete"],
-	"b_fenrir": ["Fenrir", 6, 7, 6, 5, [], "En combat, chaque fois qu'un allié ou un ennemi meurt : gagne {1/1}.", "bete"],
+	"b_fenrir": ["Fenrir", 6, 7, 6, 5, [], "En combat, chaque fois qu'un allié ou un ennemi meurt : gagne +[1]/+[1], sans la Puissance. Tous les 5 morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.", "bete"],
 	"b_hydre": ["Hydre", 6, 9, 7, 6, [], "Attaque deux fois. Après chacune de ses attaques : gagne {2/2}.", "bete"],
-	"dragon": ["Dragon", 8, 10, 8, 6, [], "Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué. Gagne {2/2} chaque fois qu'une de vos Bêtes meurt.", "bete"],
+	"dragon": ["Dragon", 8, 10, 8, 6, [], "Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué. Gagne +[4]/+[4] chaque fois qu'une de vos Bêtes meurt, sans la Puissance.", "bete"],
 
 	# --- Nature : tout fait grandir la Forêt, c'est-à-dire tous vos Arbres ---
 	"arbre": ["Arbre", 1, 3, 1, 3, [], "Reçoit tous les bonus de Forêt. Chaque Arbre posé, ou invoqué en combat, donne +1/+1 à la Forêt. Les Arbres ne fusionnent pas : posez-en le plus possible.", "nature"],
@@ -597,6 +597,9 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur":
 			n = c.memo
 			every = 3
+		"b_fenrir":
+			n = c.counter
+			every = 5
 		"loup_garou":
 			# Compteur du combat : il repart à zéro en taverne.
 			n = c.counter

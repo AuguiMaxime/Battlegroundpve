@@ -904,6 +904,23 @@ func _titanic_fixes() -> void:
 		pack._resolve_deaths()
 		gains.append(wolf.atk - had)
 	_expect(gains == [1, 1, 2, 2, 2, 3] and Cards.progress(wolf, {}) == Vector2i(0, 3), "Loup-Garou : le bonus grandit tous les 3 morts, sans la Puissance %s" % [gains])
+	# Fenrir, Croco et Dragon : sans la Puissance.
+	var lair := CombatSim.new()
+	lair.power = Vector2i(100, 100)
+	var prey: Array = [_unit("b_fenrir", 1, 500), _unit("croco", 1, 500), _unit("dragon", 1, 500)]
+	for i in 6:
+		prey.append(_unit("b_louveteau", 1, 1))
+	lair._place(prey, 0)
+	lair._place([_unit("chope", 1, 9000)], 1)
+	var trio: Array = lair.sides[0].slice(0, 3)
+	var fen := []
+	for i in 6:
+		var had_atk: int = trio[0].atk
+		lair.sides[0][3].hp = 0
+		lair._resolve_deaths()
+		fen.append(trio[0].atk - had_atk)
+	_expect(fen == [1, 1, 1, 1, 2, 2] and Cards.progress(trio[0], {}) == Vector2i(1, 5), "Fenrir : +1/+1 par mort, +1/+1 de plus tous les 5, sans la Puissance %s" % [fen])
+	_expect(trio[1].atk == 1 and trio[1].max_hp == 512 and trio[2].atk == 25 and trio[2].max_hp == 524, "Croco +2 PV et Dragon +4/+4 par Bête morte, sans la Puissance %s" % [[trio[1].max_hp, trio[2].atk]])
 	# Mammouth : +3/+3, puis +1/+1 de plus à chaque déclenchement, sans la Puissance.
 	var herd := CombatSim.new()
 	herd.power = Vector2i(50, 50)
@@ -1556,7 +1573,7 @@ func _new_rules() -> void:
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur", "loup_garou"]:
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur", "loup_garou", "b_fenrir"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
