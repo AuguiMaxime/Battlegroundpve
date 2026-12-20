@@ -1459,6 +1459,9 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 				c.memo += 1
 				if c.memo % 5 == 0:
 					_give_all(minions_on_board(), c, 1, 1)
+			"chene":
+				var grow := Cards.amount(c.id, 1, c.stars)
+				add_forest(grow, grow)
 			"jason":
 				if tech:
 					_give(c, c, 4, 4)

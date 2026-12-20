@@ -82,7 +82,7 @@ const MINIONS := {
 	"sylvain": ["Sylvain", 3, 1, 4, 4, ["rale"], "À sa mort : invoque [2] Arbres (jusqu'à 3 en fusionnant).", "nature"],
 	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Tous les 3 ennemis qu'il tue : la Forêt gagne {1/1}.", "nature"],
 	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Une fois posé : la Forêt gagne {1/1}.", "nature"],
-	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Après chacune de ses attaques : rend à 2 alliés blessés [1] fois son ATQ en PV.", "nature"],
+	"chene": ["Vieux Chêne", 3, 10, 5, 4, ["aura"], "Reçoit les bonus de Forêt, comme un Arbre. Aura : chaque fois que vous lancez un sort, la Forêt gagne +[1]/+[1] (jusqu'à 2 en fusionnant).", "nature"],
 	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Gèle les ennemis qu'il attaque ou qui l'attaquent : ils sautent leur prochaine attaque (sauf les boss).", "nature"],
 	"n_marais": ["Esprit du Marais", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"n_mere": ["Mère Forêt", 5, 9, 6, 5, ["aura"], "Aura : les cartes Nature coûtent [1] or de moins à la taverne.", "nature"],
@@ -678,7 +678,7 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
-const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 2, "n_ecureuil": 2, "sylvain": 3, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "chene": 2, "sapin": 2, "n_ecureuil": 2, "sylvain": 3, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
 	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_mecene": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.

@@ -1334,6 +1334,11 @@ func _requests() -> void:
 	_expect(Game.forest_atk == 0 and Game.forest_hp == 1, "Goutte de Rosée niveau 6 : +1 PV au début du tour")
 	Game.end_of_turn()
 	_expect(Game.forest_hp == 1, "et rien à la fin du tour")
+	for row: Array in [[1, 1], [2, 2], [10, 2]]:
+		_fresh()
+		_put("chene", 0).stars = row[0]
+		Game.cast(_hand("s_canard"))
+		_expect(Game.forest_atk == row[1] and Game.forest_hp == row[1], "Vieux Chêne niveau %d : Forêt +%d par sort lancé" % row)
 	var tide := CombatSim.new()
 	tide._place([_unit("vague", 3, 50)], 0)
 	tide._place([_unit("chope", 1, 50)], 1)

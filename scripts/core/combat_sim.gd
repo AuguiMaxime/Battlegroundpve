@@ -861,11 +861,6 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			# Sans la Puissance, comme le T-Rex.
 			var n := 6 * Cards.mult(u.stars, u.id)
 			_buff(u, n, n)
-		"chene":
-			var hurt := _alive(u.side).filter(func(a: CardInst) -> bool: return a.hp < a.max_hp)
-			hurt.shuffle()
-			for a: CardInst in hurt.slice(0, 2):
-				_heal(a, u.atk * Cards.mult(u.stars, u.id))
 		"mecaange":
 			var worst: CardInst = null
 			for a in _alive(u.side):

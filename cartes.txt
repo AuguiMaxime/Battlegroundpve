@@ -1221,8 +1221,8 @@ Niveau : 5
 Coût : 4
 Attaque : 3
 Vie : 10
-Type : aucun
-Effet : Reçoit les bonus de Forêt, comme un Arbre. Après chacune de ses attaques : rend à 2 alliés blessés [1] fois son ATQ en PV.
+Type : Aura
+Effet : Reçoit les bonus de Forêt, comme un Arbre. Aura : chaque fois que vous lancez un sort, la Forêt gagne +[1]/+[1] (jusqu'à 2 en fusionnant).
 
 Nom : Géant de Glace
 Code : geant_glace
