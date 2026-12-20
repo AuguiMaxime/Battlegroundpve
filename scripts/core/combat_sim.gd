@@ -1454,7 +1454,8 @@ func _on_death(u: CardInst) -> void:
 		"w_erudit":
 			_loot(u, "spell|", 2 * m)
 		"x_oracle":
-			_add_power(side, 3 * m, 3 * m)
+			# Jamais plus de +2/+2, même fusionné.
+			_add_power(side, 2, 2)
 		"x_urne":
 			_loot(u, "|rale", m)
 		# Cartes spéciales

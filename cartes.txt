@@ -508,7 +508,7 @@ Coût : 4
 Attaque : 4
 Vie : 7
 Type : Fin du tour
-Effet : Fin du tour : l'Entraînement gagne +[3]/+[3] pour toute la partie. Chaque Humain qui fusionne reçoit tout l'Entraînement en ATQ et en PV.
+Effet : Fin du tour : ajoute [1] sort Renforts à votre main. Renforts pose 2 Humains au hasard sur votre plateau.
 
 Nom : Capitaine
 Code : h_capitaine
@@ -2854,7 +2854,7 @@ Coût : 5
 Attaque : 3
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : la Puissance gagne +[3]/+[3].
+Effet : À sa mort : la Puissance gagne +2/+2.
 
 Nom : Roi des Voleurs
 Code : x_roi_voleurs

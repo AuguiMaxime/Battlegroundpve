@@ -840,9 +840,19 @@ func _big_units() -> void:
 	Game._level_up(pal, 2)
 	_expect(champ.atk == was + 3 * Cards.DRILL_STEP, "Championne : gagne l'Entraînement quand un autre Humain fusionne")
 	var keep := Game.drill
+	Game.hand.clear()
 	_put("h_instructeur", 2)
 	Game.end_of_turn()
-	_expect(Game.drill == keep + 3, "Instructeur : l'Entraînement monte de 3 en fin de tour")
+	_expect(Game.drill == keep and Game.hand.size() == 1 and Game.hand[0].id == "h_renforts", "Instructeur : un sort Renforts en fin de tour")
+	var seer := CombatSim.new()
+	var oracle := _unit("x_oracle", 1, 1)
+	oracle.stars = 6
+	seer._place([oracle], 0)
+	seer._place([_unit("chope", 1, 900)], 1)
+	oracle.hp = 0
+	seer.sides[0][0].hp = 0
+	seer._resolve_deaths()
+	_expect(seer.power_gain == Vector2i(2, 2), "Oracle niveau 6 : +2/+2 de Puissance %s" % seer.power_gain)
 	_fresh(["nature"])
 	Game.add_forest(3, 4)
 	_hand("chope")
@@ -1205,7 +1215,7 @@ func _boons() -> void:
 	_put("x_oracle", 0)
 	take.call("ev_train")
 	Game.fight([_unit("golem", 900, 900)] as Array[CardInst])
-	_expect(Game.power_atk == 6 and Game.board[0].extra_rale == 0, "S'entraîner : un « À sa mort » joue une fois de plus")
+	_expect(Game.power_atk == 4 and Game.board[0].extra_rale == 0, "S'entraîner : un « À sa mort » joue une fois de plus")
 	# Appel des Maîtres
 	_fresh()
 	Game.cast(_hand("s_maitres"))

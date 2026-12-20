@@ -1996,8 +1996,8 @@ func _finale(c: CardInst) -> void:
 			if c.stars >= 10:
 				c.memo += 1
 		"h_instructeur":
-			drill += 3 * m
-			fx.emit(c.uid, "buff")
+			for i in m:
+				_add("h_renforts")
 		"m_reine":
 			add_plague(m, m)
 		"w_dame":

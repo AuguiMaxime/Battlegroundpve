@@ -30,7 +30,7 @@ const MINIONS := {
 	"clone": ["Clone", 5, 5, 5, 6, ["cri"], "Une fois posé : devient une copie d'un autre Humain de votre choix, mais garde ses propres stats. Il peut fusionner avec lui.", "humain"],
 	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs‹|, 2 fois|, 3 fois›.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fois que vous fusionnez des cartes : donne {3/3} à tous vos serviteurs.", "humain"],
-	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : l'Entraînement gagne +[3]/+[3] pour toute la partie. Chaque Humain qui fusionne reçoit tout l'Entraînement en ATQ et en PV.", "humain"],
+	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : ajoute [1] sort Renforts à votre main. Renforts pose 2 Humains au hasard sur votre plateau.", "humain"],
 	"h_championne": ["Championne", 7, 8, 6, 5, [], "Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).", "humain"],
 	"h_stratege": ["Stratège", 8, 10, 7, 6, ["combat"], "Début du combat : donne [1] fois l'Entraînement à tous vos autres serviteurs, pour ce combat (jusqu'à 3 en fusionnant).", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 1, 6, 5, ["rale"], "À sa mort : un allié au hasard gagne ‹1 niveau|2 niveaux|3 niveaux› de fusion pour toute la partie.", "humain"],
@@ -208,7 +208,7 @@ const MINIONS := {
 	"reroll6": ["Reroll VI", 6, 6, 6, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 6 à votre main.", ""],
 	"titus": ["Titus", 5, 7, 5, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_ange": ["Ange Gardien", 5, 8, 6, 5, [], "En combat, toutes les 3 morts d'alliés : invoque à sa gauche [1] serviteur au hasard de niveau 1.", ""],
-	"x_oracle": ["Oracle", 3, 1, 6, 5, ["rale"], "À sa mort : la Puissance gagne +[3]/+[3].", ""],
+	"x_oracle": ["Oracle", 3, 1, 6, 5, ["rale"], "À sa mort : la Puissance gagne +2/+2.", ""],
 	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos sorts qui visent un serviteur ont leur effet [1] fois de plus (jusqu'à 3 en fusionnant).", ""],
 	"reroll7": ["Reroll VII", 7, 7, 7, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 7 à votre main.", ""],
 	"x_tresorier": ["Trésorier Royal", 4, 10, 7, 5, ["fin"], "Fin du tour : +[1] or maximum.", ""],
@@ -398,7 +398,7 @@ const KEYWORDS := {
 
 ## Cartes qui en créent d'autres : jamais tirées par une autre carte, sinon les chaînes ne
 ## finiraient jamais.
-const MAKERS := ["h_recruteur", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_assembleur", "w_invocatrice",
+const MAKERS := ["h_recruteur", "h_instructeur", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_assembleur", "w_invocatrice",
 	"grimoire", "w_familier", "w_erudit", "x_medium", "x_urne", "x_colporteur", "x_menestrel",
 	"photocopieuse", "x_collectionneuse", "h_veteran", "h_scientifique", "n_marais", "m_banshee",
 	"n_mere", "reroll1", "reroll2", "reroll3", "reroll4", "reroll5", "reroll6", "reroll7", "reroll8",
