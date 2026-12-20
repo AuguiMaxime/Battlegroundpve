@@ -1320,7 +1320,7 @@ func _on_death(u: CardInst) -> void:
 			for i in Cards.amount(u.id, 2, u.stars):
 				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
 		"n_marais":
-			_loot(u, "nature|", m)
+			_loot(u, "nature|", Cards.amount(u.id, 1, u.stars))
 		"n_cerf":
 			_add_forest(u, 3, 3)
 		"dieu_nature":

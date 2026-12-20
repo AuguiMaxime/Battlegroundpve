@@ -638,7 +638,7 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
-const CAPS := {"m_banshee": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+const CAPS := {"m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
 	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_roi_voleurs": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.

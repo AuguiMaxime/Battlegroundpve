@@ -1952,7 +1952,7 @@ func _finale(c: CardInst) -> void:
 			for i in m:
 				_add(random_card("special"))
 		"x_menestrel":
-			for i in m:
+			for i in Cards.amount(c.id, 1, c.stars):
 				_add(random_card("|cri"))
 		"x_dragon_or":
 			var lucky: CardInst = _rnd(minions_on_board())

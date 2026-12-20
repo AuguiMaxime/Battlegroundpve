@@ -1345,6 +1345,20 @@ func _new_rules() -> void:
 	Game.end_of_turn()
 	_expect(Game.power_atk == 0 and Game.power_hp == 0 and Game.hand.size() == 1 and Game.hand[0].is_spell(), "Chef de Meute : un sort, sans Puissance")
 	_fresh()
+	# Ménestrel et Esprit du Marais : 2 cartes au plus.
+	for stars in [1, 2, 5, 10]:
+		_fresh()
+		_put("x_menestrel", 0).stars = stars
+		Game.end_of_turn()
+		var most := mini(stars, 2)
+		_expect(Game.hand.size() + Game.waiting.size() == most, "Ménestrel niveau %d : %d carte(s)" % [stars, Game.hand.size()])
+		var swamp := _unit("n_marais", 1, 1)
+		swamp.stars = stars
+		var bog := CombatSim.new()
+		bog.run([swamp], [_unit("chope", 50, 500)], 3)
+		_expect(bog.loot.size() == most, "Esprit du Marais niveau %d : %d carte(s)" % [stars, bog.loot.size()])
+		_expect(stars < 5 or "2 cartes" in Cards.describe("x_menestrel", stars) and "2 cartes" in Cards.describe("n_marais", stars), "leur texte affiche 2 cartes au niveau %d" % stars)
+	_fresh()
 	var watch := _put("x_veilleur", 0)
 	for i in 6:
 		Game.end_of_turn()
