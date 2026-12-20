@@ -95,7 +95,7 @@ const MINIONS := {
 
 	# --- Morts-vivants : peu de PV, beaucoup d'effets « À sa mort », et le Fléau ---
 	"tombe": ["Tombe", 1, 1, 1, 3, ["rale"], "À sa mort : invoque un Squelette [2]/[1].", "mort"],
-	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : +1 or maximum toutes les 10 morts de vos Mains Maudites.", "mort"],
+	"main": ["Main Maudite", 2, 1, 1, 3, ["rale"], "À sa mort : donne +[1] ATQ à tous vos Morts-vivants, sans la Puissance.", "mort"],
 	"m_rat": ["Rat Pestiféré", 1, 3, 2, 3, ["cri"], "Une fois posé : déclenche tout de suite l'effet « À sa mort » ‹d'un autre serviteur de votre choix (2 en fusionnant)|de 2 autres serviteurs de votre choix›.", "mort"],
 	"box": ["Boîte à Clown", 1, 1, 2, 3, ["rale"], "À sa mort : invoque un Clown [2]/[2].", "mort"],
 	"zombie": ["Zombie", 2, 1, 2, 3, ["renaissance", "rale"], "À sa mort : invoque un Petit Zombie [1]/[1].", "mort"],
@@ -576,9 +576,6 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 	var n := 0
 	var every := 0
 	match c.id:
-		"main":
-			n = int(tally.get("mains", 0))
-			every = 10
 		"vlad":
 			n = int(tally.get("summons", 0))
 			every = 5

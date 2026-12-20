@@ -1710,14 +1710,21 @@ func _new_rules() -> void:
 	Game.fight([_unit("zombie3", 1, 1)] as Array[CardInst])
 	_expect(Game.gold_bonus == 1, "Gobelin : +1 or maximum au 20e ennemi mort depuis qu'il est posé")
 	_fresh()
-	_put("main", 0).stars = 10
-	Game.tally["mains"] = 9
-	Game.fight([_unit("chope", 50, 500)] as Array[CardInst])
-	_expect(Game.gold_bonus == 1, "Main Maudite : +1 or maximum à la 10e mort, même fusionnée")
+	for row: Array in [[1, 1], [10, 3]]:
+		var tomb := CombatSim.new()
+		tomb.power = Vector2i(50, 50)
+		var hand := _unit("main", 2, 1)
+		hand.stars = row[0]
+		tomb._place([hand, _unit("m_goule", 5, 50), _unit("chope", 5, 50)], 0)
+		tomb._place([_unit("chope", 1, 50)], 1)
+		var kin: Array = tomb.sides[0].duplicate()
+		kin[0].hp = 0
+		tomb._resolve_deaths()
+		_expect(kin[1].atk == 5 + row[1] and kin[1].hp == 50 and kin[2].atk == 5 and tomb.gold_max_gain == 0, "Main Maudite niveau %d : +%d ATQ aux Morts-vivants seulement" % row)
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur", "loup_garou", "b_fenrir"]:
+	for id: String in ["vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur", "loup_garou", "b_fenrir"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
@@ -2215,7 +2222,8 @@ func _death_gain(id: String, stars: int) -> Array:
 	var titus := _unit("titus", 1, 500)
 	titus.stars = stars
 	var x := _unit(id, 4, 5)
-	var hurt := _unit("robot" if id == "k_vaisseau" else "golem", 1, 500)
+	# Un allié que son effet peut viser.
+	var hurt := _unit({"k_vaisseau": "robot", "main": "m_goule"}.get(id, "golem"), 1, 500)
 	hurt.stars = 2
 	sim._place([x, titus, hurt, _unit("golem", 1, 500)], 0)
 	for i in 3:
@@ -2260,7 +2268,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main", "x_eclaireur", "x_tresorier"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "x_eclaireur", "x_tresorier"]:
 				continue
 			count += 1
 			var got := []

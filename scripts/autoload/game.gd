@@ -158,7 +158,7 @@ func _clear() -> void:
 	forge_turn = 0
 	blocked = false
 	cried = false
-	tally = {"allies": 0, "foes": 0, "mains": 0, "shields": 0, "summons": 0}
+	tally = {"allies": 0, "foes": 0, "shields": 0, "summons": 0}
 
 
 func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", run_sets: Array = [], run_removed: Array = []) -> void:

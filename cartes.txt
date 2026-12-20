@@ -1427,7 +1427,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : +1 or maximum toutes les 10 morts de vos Mains Maudites.
+Effet : À sa mort : donne +[1] ATQ à tous vos Morts-vivants, sans la Puissance.
 
 Nom : Rat Pestiféré
 Code : m_rat

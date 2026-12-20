@@ -40,7 +40,7 @@ var mirror := 0
 ## Sets de la partie, pour les serviteurs tirés au hasard.
 var sets: Array = []
 ## Compteurs de toute la partie : alliés et ennemis morts, Mains Maudites, Boucliers perdus, invocations.
-var tally := {"allies": 0, "foes": 0, "mains": 0, "shields": 0, "summons": 0}
+var tally := {"allies": 0, "foes": 0, "shields": 0, "summons": 0}
 ## Pousse Sauvage : une carte Nature par mort, une fois sur deux.
 var sprout := false
 
@@ -80,7 +80,7 @@ var _foe_swings := 0
 var _poison := false
 var _beast_seen := false
 ## Mêmes compteurs pour le camp ennemi, le temps du combat.
-var _foe_tally := {"allies": 0, "foes": 0, "mains": 0, "shields": 0, "summons": 0}
+var _foe_tally := {"allies": 0, "foes": 0, "shields": 0, "summons": 0}
 ## Gorille : bonus des prochaines Bêtes invoquées, 1 = +100 %.
 var _beast_boost := [0, 0]
 ## Alliés qui ont déjà reçu la Renaissance d'un Clown : deux Clowns se relèveraient sans fin.
@@ -1396,9 +1396,9 @@ func _on_death(u: CardInst) -> void:
 		"tombe":
 			_summon("squelette", side, at, 2 * m, m, u)
 		"main":
-			_counts(side)["mains"] += 1
-			if side == 0 and int(tally["mains"]) % 10 == 0:
-				gold_max_gain += 1
+			# Sans la Puissance : elle meurt souvent plusieurs fois par combat.
+			for b in _kin(side, "mort"):
+				_buff(b, m, 0)
 		"box":
 			_summon("clown", side, at, 2 * m, 2 * m, u)
 		"zombie":
