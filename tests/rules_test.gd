@@ -731,6 +731,15 @@ func _first_turn() -> void:
 				var start := Game.gold
 				var units := Game.shop.filter(func(c: CardInst) -> bool: return c != null and not c.is_spell())
 				_expect(start >= 6 and units.size() >= 2 and Game.buy(units[0]) and Game.buy(units[1]), "%s %s, %s : deux serviteurs au tour 1 (%d or)" % [m, d, set_id, start])
+	# Même avec toutes les récompenses de niveau : 6 or, et la Bourse donne 2 relances.
+	var xp := Profile.xp
+	Profile.xp = 10000000
+	Game.autosave = true
+	for m: String in ["campagne", "marathon"]:
+		Game.new_run("leo", m, "titan", ["humain"])
+		_expect(Profile.unlocked("perk", "bourse") and Game.gold == 6 and Game.free_rerolls == 2, "%s, Bourse pleine : %d or et %d relances gratuites" % [m, Game.gold, Game.free_rerolls])
+	Game.autosave = false
+	Profile.xp = xp
 	Game.new_run("leo", "campagne", "moyen", ["humain"])
 	var golds := []
 	for t in range(1, 11):

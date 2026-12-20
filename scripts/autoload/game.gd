@@ -219,7 +219,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	run_seed = rng.randi() % 1000000
 	gold = max_gold()
 	if autosave and mode != "tuto" and Profile.unlocked("perk", "bourse"):
-		gold += 2
+		free_rerolls += 2
 	_roll_shop()
 	if mode == "tuto":
 		_tuto_shop()

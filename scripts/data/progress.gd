@@ -42,7 +42,7 @@ const BOARDS := {
 	"or": ["Salle du trône", Color(2.5, 1.75, 0.8)],
 }
 
-const PERKS := {"bourse": ["Bourse pleine", "Vous commencez chaque partie avec 2 or de plus."]}
+const PERKS := {"bourse": ["Bourse pleine", "Vous commencez chaque partie avec 2 relances gratuites."]}
 
 const WIN_XP := 10
 const LOSE_XP := 4
