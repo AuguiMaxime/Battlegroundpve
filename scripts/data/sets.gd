@@ -41,7 +41,7 @@ const LIST := {
 	},
 	"meca": {
 		"name": "Mécas", "icon": "chip", "color": Color("7fc8ff"), "art": "mecafeu",
-		"desc": "Des Boucliers qui se cumulent sans limite, et des effets « À sa mort ».", "power": "Assemblage",
+		"desc": "Des Boucliers qui se cumulent jusqu'à 5, et des effets « À sa mort ».", "power": "Assemblage",
 		"synergy": "Début du combat : vos Mécas gagnent +{v} % d'ATQ et de PV.", "values": [10, 20, 40], "steps": [1, 3, 5],
 	},
 	"sorcier": {

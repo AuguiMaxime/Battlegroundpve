@@ -656,9 +656,8 @@ func _settle_in(c: CardInst, counted := false) -> CardInst:
 
 ## Donne un Bouclier pour toute la partie. Les Démolisseurs le remarquent.
 func _shield_up(c: CardInst) -> void:
-	if c == null or (c.shield and not c.stacks_shields()):
+	if c == null or (c.shield and not c.stacks_shields()) or not c.add_shields():
 		return
-	c.add_shields()
 	fx.emit(c.uid, "buff")
 	for a in minions_on_board():
 		if a.id == "demolisseur":
@@ -1617,7 +1616,7 @@ func use_power() -> bool:
 					_buff(c, turn, 0)
 			"tek":
 				var open := all.filter(func(c: CardInst) -> bool: return not c.shield)
-				all = open if not open.is_empty() else all.filter(func(c: CardInst) -> bool: return c.stacks_shields())
+				all = open if not open.is_empty() else all.filter(func(c: CardInst) -> bool: return c.stacks_shields() and c.can_gain_shield())
 				if all.is_empty():
 					return _fail("Tous vos serviteurs ont un Bouclier")
 				_shield_up(_rnd(all))
@@ -1964,7 +1963,7 @@ func _finale(c: CardInst) -> void:
 					break
 				_shield_up(_rnd(bare))
 		"k_generateur":
-			var lucky: CardInst = _rnd(_kin("meca"))
+			var lucky: CardInst = _rnd(_kin("meca").filter(func(a: CardInst) -> bool: return a.can_gain_shield()))
 			_shield_up(lucky)
 			for a in _kin("meca"):
 				_buff(a, a.shields * (1 + c.memo), a.shields * (1 + c.memo))

@@ -89,20 +89,21 @@ func _scaling() -> void:
 	h.stars = 5
 	Game._level_up(h, 1)
 	_expect(absi(h.atk - 4860) < 3, "puis gagne 35 %% par niveau (%d)" % h.atk)
-	# Mécas : Boucliers sans limite, les autres s'arrêtent à 3.
+	# Mécas : 5 Boucliers au maximum, les autres s'arrêtent à 3.
 	_fresh(["meca"])
 	var bot := _put("robot", 0)
 	var man := _put("chope", 1)
 	for i in 6:
 		Game._shield_up(bot)
 		man.add_shields()
-	_expect(bot.shields == 7 and man.shields == 3, "les Mécas cumulent les Boucliers (%d et %d)" % [bot.shields, man.shields])
+	_expect(bot.shields == 5 and man.shields == 3, "les Mécas cumulent 5 Boucliers (%d et %d)" % [bot.shields, man.shields])
 	var other := _put("dogmeca", 2)
 	var cell := _hand("k_condensateur")
 	Game.play_minion(cell)
 	_expect(Game.pending_card() == cell and Game.valid_targets(cell) == [bot, other], "Condensateur : attend le choix d'un autre Méca")
+	bot.shields = 4
 	Game.pick_target(bot)
-	_expect(bot.shields == 8 and other.shields == 0 and man.shields == 3 and Game.pending_card() == null, "Condensateur : un Bouclier à un seul Méca")
+	_expect(bot.shields == 5 and other.shields == 0 and man.shields == 3 and Game.pending_card() == null, "Condensateur : un Bouclier à un seul Méca")
 	Game.board.fill(null)
 	var g := _put("k_generateur", 0)
 	Game.end_of_turn()
@@ -114,7 +115,7 @@ func _scaling() -> void:
 	_expect(g.shields == 3, "Générateur fusionné : toujours 1 seule charge")
 	var arena := CombatSim.new()
 	arena.run([bot], [_unit("chope", 1, 5000)], 1)
-	_expect(arena.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shield" and e["u"] == bot.uid).size() == 8, "chaque charge de Bouclier annule un coup")
+	_expect(arena.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shield" and e["u"] == bot.uid).size() == 5, "chaque charge de Bouclier annule un coup")
 	# Forêt : jamais de Puissance, même en combat, et une fusion qui compte.
 	_fresh(["nature"])
 	Game.add_power(50, 50)
@@ -580,7 +581,19 @@ func _afternoon() -> void:
 	var butcher := _unit("boucher", 5, 1)
 	sim.run([butcher], [_unit("chope", 5, 900), _unit("chope", 5, 900), _unit("chope", 5, 900)], 1)
 	var shots := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "shot")
-	_expect(shots.size() == 2 and shots[0]["d"] != shots[1]["d"], "le Boucher touche 2 ennemis différents à sa mort")
+	_expect(shots.size() == 1, "le Boucher touche un seul ennemi à sa mort")
+	for stars in [1, 2, 10]:
+		sim = CombatSim.new()
+		var wail := _unit("m_banshee", 5, 1)
+		wail.stars = stars
+		sim.run([wail], [_unit("chope", 5, 900)], 1)
+		_expect(sim.loot.count("mort|") == mini(stars, 2), "Banshee niveau %d : %d Morts-vivants" % [stars, sim.loot.size()])
+	# Le Boucher aux 26 Renaissances d'une ancienne partie est ramené à 5.
+	var old := CardInst.from_dict({"id": "boucher", "reborn": 26, "shield": 9, "atk": 5, "hp": 1})
+	sim = CombatSim.new()
+	old.temp_lives = 1
+	sim.run([old], [_unit("chope", 5, 90000)], 1)
+	_expect(old.lives == 5 and old.shields == 5 and _count(sim, "revive") == 5, "5 Renaissances au maximum, même avec Traque (%d)" % _count(sim, "revive"))
 	# Bonus entre deux combats
 	_expect(not Bonuses.LIST.has("gold_cap") and Bonuses.LIST.keys().all(func(id: String) -> bool: return not "or maximum" in Bonuses.info(id)[1]), "plus d'or maximum dans les bonus")
 	for e: String in Events.LIST:
@@ -1076,14 +1089,14 @@ func _new_rules() -> void:
 	var had := z.lives
 	for i in 3:
 		Game._spell(CardInst.make("m_offrande"), z)
-	_expect(z.lives == had + 3, "un Mort-vivant cumule les Renaissances sans limite")
+	_expect(z.lives == had + 3, "un Mort-vivant cumule les Renaissances")
 	a = z
 	Game._spell(CardInst.make("m_nuit"), a)
 	Game._level_up(a, 2)
-	_expect(a.lives == had + 6, "Nuit Éternelle donne une charge par fusion")
+	_expect(a.lives == 5 and not a.can_gain_life() and not a.add_lives(), "Nuit Éternelle donne une charge par fusion, 5 au maximum")
 	_expect(not Game.board[0] in Game.spell_targets(CardInst.make("m_nuit")) and a in Game.spell_targets(CardInst.make("m_nuit")), "Nuit Éternelle ne vise que les Morts-vivants")
 	var back := CardInst.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
-	_expect(back.lives == had + 6 and back.eternal, "les charges sont sauvegardées")
+	_expect(back.lives == 5 and back.eternal, "les charges sont sauvegardées")
 	_expect(CardInst.from_dict({"id": "chat", "reborn": true, "shield": true}).lives == 1, "les anciennes sauvegardes se lisent")
 	sim = CombatSim.new()
 	var many := _unit("chope", 1, 1)

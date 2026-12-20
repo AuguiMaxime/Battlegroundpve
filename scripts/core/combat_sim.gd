@@ -254,7 +254,7 @@ func _drilled(u: CardInst, step: int) -> bool:
 
 
 ## Donne un Bouclier. `stack` : ajoute une charge même s'il en a déjà un. Les Mécas du joueur
-## cumulent toujours.
+## cumulent toujours, jusqu'à CardInst.MAX_STACK.
 func _give_shield(u: CardInst, stack := false) -> void:
 	if u == null or (u.shield and not stack and not (u.side == 0 and u.stacks_shields())) or not u.add_shields():
 		return
@@ -1338,13 +1338,13 @@ func _on_death(u: CardInst) -> void:
 			for i in Cards.count(2, u.stars):
 				_summon("spectre", side, at, 2 * m, 2 * m, u)
 		"boucher":
-			_burst(u, 2, u.atk * m)
+			_burst(u, 1, u.atk * m)
 		"demon":
 			var first: Array = _fallen[side].filter(func(d: CardInst) -> bool: return d.genre() == "mort" and d.id != "demon")
 			for d: CardInst in first.slice(0, Cards.amount(u.id, 1, u.stars)):
 				_clone(d, side, at)
 		"m_banshee":
-			_loot(u, "mort|", m)
+			_loot(u, "mort|", Cards.amount(u.id, 1, u.stars))
 		"m_cavalier":
 			for i in Cards.units(u.id, 1, u.stars):
 				_summon("m_destrier", side, at, 4 * m, 4 * m, u)

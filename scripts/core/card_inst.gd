@@ -8,6 +8,8 @@ const MAX_STAT := 1_000_000_000_000_000
 ## Charges de Renaissance et de Bouclier au maximum.
 const MAX_LIVES := 2
 const MAX_SHIELDS := 3
+## Renaissances d'un Mort-vivant et Boucliers d'un Méca : ils en cumulent plus que les autres.
+const MAX_STACK := 5
 
 var uid := 0
 var id := ""
@@ -110,7 +112,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.stars = stars
 	c.cost = cost
 	c.shields = shields
-	c.lives = lives + temp_lives
+	c.lives = mini(lives + temp_lives, MAX_STACK)
 	c.eternal = eternal
 	c.wolves = wolves
 	c.trees = trees
@@ -156,26 +158,38 @@ func buff(a: int, h: int) -> void:
 	max_hp = mini(max_hp + h, MAX_STAT)
 
 
-## Les Morts-vivants cumulent les charges de Renaissance sans limite.
+## Les Morts-vivants cumulent plus de charges de Renaissance que les autres.
+func max_lives() -> int:
+	return MAX_STACK if eternal or genre() == "mort" else MAX_LIVES
+
+
 func can_gain_life() -> bool:
-	return eternal or genre() == "mort" or lives < MAX_LIVES
+	return lives < max_lives()
 
 
-## Ajoute des charges de Renaissance, 2 au maximum sauf pour un Mort-vivant. Faux si rien n'a changé.
+## Ajoute des charges de Renaissance, jusqu'au maximum. Faux si rien n'a changé.
 func add_lives(n := 1) -> bool:
 	var before := lives
-	lives = lives + n if eternal or genre() == "mort" else maxi(lives, mini(lives + n, MAX_LIVES))
+	lives = maxi(lives, mini(lives + n, max_lives()))
 	return lives > before
 
 
-## Les Mécas cumulent les charges de Bouclier sans limite.
+## Les Mécas cumulent plus de charges de Bouclier que les autres.
 func stacks_shields() -> bool:
 	return not is_spell() and genre() == "meca"
 
 
+func max_shields() -> int:
+	return MAX_STACK if stacks_shields() else MAX_SHIELDS
+
+
+func can_gain_shield() -> bool:
+	return shields < max_shields()
+
+
 func add_shields(n := 1) -> bool:
 	var before := shields
-	shields = shields + n if stacks_shields() else maxi(shields, mini(shields + n, MAX_SHIELDS))
+	shields = maxi(shields, mini(shields + n, max_shields()))
 	return shields > before
 
 
@@ -220,8 +234,8 @@ static func from_dict(d: Variant) -> CardInst:
 	c.stars = mini(int(d.get("stars", 1)), Cards.max_stars(c.id))
 	c.cost = int(d.get("cost", c.cost))
 	# Les anciennes sauvegardes ont un oui ou non à la place du nombre de charges.
-	c.shields = int(d.get("shield", 0))
-	c.lives = int(d.get("reborn", 0))
+	c.shields = mini(int(d.get("shield", 0)), MAX_STACK)
+	c.lives = mini(int(d.get("reborn", 0)), MAX_STACK)
 	c.eternal = bool(d.get("eternal", false))
 	c.temp_lives = int(d.get("temp_lives", 0))
 	c.wolves = int(d.get("wolves", 0))

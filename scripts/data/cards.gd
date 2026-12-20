@@ -97,11 +97,11 @@ const MINIONS := {
 	"m_croque": ["Croque-mort", 2, 3, 2, 3, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (jusqu'à 3 en fusionnant).", "mort"],
 	"m_glas": ["Sonneur de Glas", 5, 4, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.", "mort"],
 	"liche": ["Liche", 3, 1, 4, 4, ["rale"], "À sa mort : invoque <2> Spectres [2]/[2].", "mort"],
-	"boucher": ["Le Boucher", 5, 1, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à 2 ennemis au hasard.", "mort"],
+	"boucher": ["Le Boucher", 5, 1, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.", "mort"],
 	"m_pretre": ["Prêtre Noir", 3, 4, 4, 4, ["cri"], "Une fois posé : donne Renaissance ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "mort"],
 	"demon": ["Démon", 6, 1, 5, 4, ["rale"], "À sa mort : invoque une copie ‹de votre premier Mort-vivant mort|de vos [1] premiers Morts-vivants morts› pendant ce combat (jusqu'à 3 en fusionnant). Les Démons ne comptent pas.", "mort"],
 	"vampire": ["Vampire", 5, 4, 5, 4, [], "Gagne {1/1} chaque fois qu'un allié est invoqué.", "mort"],
-	"m_banshee": ["Banshee", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] Mort-vivant au hasard à votre main.", "mort"],
+	"m_banshee": ["Banshee", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] Mort-vivant au hasard à votre main (jusqu'à 2 en fusionnant).", "mort"],
 	"necromancien": ["Nécromancien", 4, 5, 6, 5, [], "En combat : réanime ‹votre premier Mort-vivant mort|vos [1] premiers Morts-vivants morts› avec 1 PV et Renaissance.", "mort"],
 	"m_cavalier": ["Cavalier Sans Tête", 6, 1, 6, 5, ["rale"], "À sa mort : invoque <1> Destrier [4]/[4] avec Renaissance (jusqu'à 3 en fusionnant).", "mort"],
 	"vlad": ["Vlad", 8, 6, 7, 6, ["aura"], "Aura : vos serviteurs invoqués gagnent {1/1}, et +1/+1 de plus toutes les 5 invocations de la partie.", "mort"],
@@ -370,8 +370,8 @@ const KEYWORDS := {
 	"fin": ["Fin du tour", "Se déclenche quand vous lancez le combat."],
 	"combat": ["Début du combat", "Se déclenche avant la première attaque."],
 	"provocation": ["Cible", "Les ennemis doivent attaquer ce serviteur en premier."],
-	"bouclier": ["Bouclier", "Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, sans limite pour les Mécas)."],
-	"renaissance": ["Renaissance", "À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, sans limite pour les Morts-vivants)."],
+	"bouclier": ["Bouclier", "Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, 5 pour les Mécas)."],
+	"renaissance": ["Renaissance", "À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, 5 pour les Morts-vivants)."],
 	"distance": ["Distance", "Attaque sans subir de riposte."],
 	"vente": ["Vente", "Se déclenche quand vous vendez la carte."],
 	"aura": ["Aura", "Actif tant que la carte est sur le plateau."],
@@ -641,7 +641,7 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
-const CAPS := {"sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+const CAPS := {"m_banshee": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
 	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_roi_voleurs": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.

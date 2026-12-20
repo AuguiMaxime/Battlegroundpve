@@ -36,8 +36,8 @@ LES TYPES
 - Fin du tour : Se déclenche quand vous lancez le combat.
 - Début du combat : Se déclenche avant la première attaque.
 - Cible : Les ennemis doivent attaquer ce serviteur en premier.
-- Bouclier : Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, sans limite pour les Mécas).
-- Renaissance : À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, sans limite pour les Morts-vivants).
+- Bouclier : Annule le prochain coup reçu. Chaque charge annule un coup (3 au maximum, 5 pour les Mécas).
+- Renaissance : À sa mort, revient en combat avec 1 PV. Chaque charge sert une fois par combat (2 au maximum, 5 pour les Morts-vivants).
 - Distance : Attaque sans subir de riposte.
 - Vente : Se déclenche quand vous vendez la carte.
 - Aura : Actif tant que la carte est sur le plateau.
@@ -1449,7 +1449,7 @@ Coût : 4
 Attaque : 5
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : inflige [1] fois son ATQ à 2 ennemis au hasard.
+Effet : À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.
 
 Nom : Liche
 Code : liche
@@ -1490,7 +1490,7 @@ Coût : 4
 Attaque : 4
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : ajoute [1] Mort-vivant au hasard à votre main.
+Effet : À sa mort : ajoute [1] Mort-vivant au hasard à votre main (jusqu'à 2 en fusionnant).
 
 Nom : Sonneur de Glas
 Code : m_glas
@@ -1631,7 +1631,7 @@ SET : MÉCAS (24 cartes, 9 sorts)
 ============================================================
 Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques effets Mort, quelques invocations, des Boucliers.
 
-Synergie « Assemblage » : Des Boucliers qui se cumulent sans limite, et des effets « À sa mort ».
+Synergie « Assemblage » : Des Boucliers qui se cumulent jusqu'à 5, et des effets « À sa mort ».
 - 1 Mécas sur le plateau : Début du combat : vos Mécas gagnent +10 % d'ATQ et de PV.
 - 3 Mécas sur le plateau : Début du combat : vos Mécas gagnent +20 % d'ATQ et de PV.
 - 5 Mécas sur le plateau : Début du combat : vos Mécas gagnent +40 % d'ATQ et de PV.
