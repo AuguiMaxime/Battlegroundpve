@@ -262,7 +262,7 @@ const TOKENS := {
 ## Cartes spéciales, très fortes : jamais à la taverne ni tirées au hasard. Seuls le Génie, l'Aubergiste,
 ## le sort Spéciale et le Maître du Jeu en donnent. Même format que les serviteurs.
 const SPECIALS := {
-	"sp_midas": ["Roi Midas", 8, 12, 8, 3, [], "Tous les 3 ennemis qu'il tue : +[1] or maximum.", ""],
+	"sp_midas": ["Roi Midas", 8, 12, 8, 3, [], "Tous les 3 ennemis qu'il tue : +1 or maximum, 1 fois par tour au plus.", ""],
 	"sp_bourreau": ["Bourreau Arcanique", 10, 10, 8, 3, [], "Tous les 3 ennemis qu'il tue : la Puissance gagne +[1]/+[1].", ""],
 	"sp_ravisseur": ["Ravisseur d'Âmes", 12, 1, 8, 3, ["rale"], "À sa mort : invoque de votre côté une copie de chaque ennemi qu'il a tué pendant ce combat (sauf les boss).", ""],
 	"sp_maitre": ["Maître du Jeu", 6, 10, 8, 3, ["fin"], "Fin du tour : ajoute [1] carte spéciale à votre main.", ""],

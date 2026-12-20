@@ -2969,7 +2969,7 @@ Set : Neutre
 Attaque : 8
 Vie : 12
 Type : aucun
-Effet : Tous les 3 ennemis qu'il tue : +[1] or maximum.
+Effet : Tous les 3 ennemis qu'il tue : +1 or maximum, 1 fois par tour au plus.
 
 Nom : Bourreau Arcanique
 Code : sp_bourreau

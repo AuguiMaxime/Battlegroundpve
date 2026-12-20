@@ -60,6 +60,8 @@ var levels := {}
 var fallen_undead: Array[String] = []
 ## Martyr évolué : or maximum et Puissance gagnés.
 var gold_max_gain := 0
+## Roi Midas : +1 or maximum par combat au plus, même à plusieurs et fusionnés.
+var _midas_paid := false
 var power_gain := Vector2i.ZERO
 
 var _plague_now := [0, 0]
@@ -992,15 +994,19 @@ func _victim(k: CardInst, u: CardInst) -> void:
 				gold_next += prize
 				if not k.dead:
 					_say(k, "+%d or !" % prize)
-		"sp_midas", "sp_bourreau":
-			_set_memo(k, k.memo + 1)
-			if k.memo % 3 == 0 and k.side == 0:
-				if k.id == "sp_midas":
-					gold_max_gain += m
+		"sp_midas":
+			# Déjà payé : le compteur attend le prochain combat à 2 sur 3.
+			if not (_midas_paid and k.memo % 3 == 2):
+				_set_memo(k, k.memo + 1)
+				if k.memo % 3 == 0 and k.side == 0:
+					_midas_paid = true
+					gold_max_gain += 1
 					if not k.dead:
 						_say(k, "De l'or !")
-				else:
-					_add_power(0, m, m)
+		"sp_bourreau":
+			_set_memo(k, k.memo + 1)
+			if k.memo % 3 == 0 and k.side == 0:
+				_add_power(0, m, m)
 		"sp_ravisseur":
 			if not _victims.has(k.uid):
 				_victims[k.uid] = []

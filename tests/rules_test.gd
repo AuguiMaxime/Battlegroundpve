@@ -1392,6 +1392,21 @@ func _specials() -> void:
 		_put(pair[0], 0).buff(100, 5000)
 		Game.fight([_unit("zombie3", 1, 1), _unit("zombie3", 1, 1), _unit("zombie3", 1, 1)] as Array[CardInst])
 		_expect((Game.gold_bonus == 1) if pair[1] == "or" else (Game.power_atk == 1 and Game.power_hp == 1), "%s récompense 3 victimes" % Cards.card_name(pair[0]))
+	_fresh()
+	var kings := [_put("sp_midas", 0), _put("sp_midas", 1)]
+	for king: CardInst in kings:
+		king.stars = 5
+		king.buff(100, 50000)
+	for round_n in [1, 2]:
+		# 11 victimes chacun : les deux sont prêts à payer.
+		for king: CardInst in kings:
+			king.memo = 11
+		var crowd: Array[CardInst] = []
+		for i in 7:
+			crowd.append(_unit("zombie3", 1, 1))
+		Game.fight(crowd)
+		_expect(Game.gold_bonus == round_n, "Roi Midas : +1 or maximum par combat, même à deux et au niveau 5 (%d)" % Game.gold_bonus)
+	_expect(kings.all(func(k: CardInst) -> bool: return Game.progress(k).y == 3), "Roi Midas garde son compteur")
 	var sim := CombatSim.new()
 	var thief := _unit("sp_ravisseur", 50, 1)
 	sim.run([thief, _unit("chope", 0, 5000)], [_unit("ours", 5, 5), _unit("chope", 0, 900)], 3)
