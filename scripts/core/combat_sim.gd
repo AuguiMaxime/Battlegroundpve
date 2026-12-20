@@ -90,6 +90,8 @@ var _victims := {}
 var _all_deaths := 0
 ## Dernier compteur annoncé pour chaque carte : {uid: [où elle en est, X]}.
 var _shown := {}
+## Morts-vivants déjà comptés par la Colère de Satan (voir _feeds_rage).
+var _fed := {}
 var _necro_left := {}
 ## Titus n'annonce sa répétition qu'une fois par combat.
 var _titus_spoke := [false, false]
@@ -888,6 +890,16 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 					_say(u, "Relève-toi !")
 
 
+## Satan : les Morts-vivants meurent 30 fois par combat, ce qui triplait ses PV. Chacun des vôtres ne
+## nourrit sa Colère qu'à sa première mort, et ceux que vous invoquez jamais.
+func _feeds_rage(u: CardInst) -> bool:
+	if _boss == null or _boss.id != "boss_satan" or u.genre() != "mort":
+		return true
+	var first := u.origin > 0 and not _fed.has(u.uid)
+	_fed[u.uid] = true
+	return first
+
+
 ## Colère des boss de campagne : ils grandissent tant que le combat dure, et plus encore face aux
 ## équipes qui invoquent sans arrêt.
 func _rage() -> void:
@@ -1107,7 +1119,8 @@ func _watchers(u: CardInst) -> void:
 	_all_deaths += 1
 	var fallen: int = count["allies"]
 	if side == 0:
-		_rage()
+		if _feeds_rage(u):
+			_rage()
 		ally_deaths += 1
 		if ally_deaths == 1:
 			for i in mirror:

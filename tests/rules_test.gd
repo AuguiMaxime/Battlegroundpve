@@ -1997,6 +1997,23 @@ func _bosses() -> void:
 	sim.run([_unit("chope", 1, 1), _unit("chope", 1, 1)], [angry], 1)
 	var grown := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "buff" and e["u"] == angry.uid)
 	_expect(grown.size() >= 3 and grown[0]["h"] == 250, "Colère : le boss grandit à chaque attaque et à chaque serviteur mort (%d fois)" % grown.size())
+	for row: Array in [["boss_satan", "zombie", 1], ["boss_satan", "chope", 3], ["boss_croco", "zombie", 3]]:
+		var fury := CombatSim.new()
+		var lord := _unit(row[0], 10, 100000)
+		lord.rage = 0.05
+		var many := _unit(row[1], 1, 1)
+		many.lives = 2
+		fury._place([many, _unit("chope", 1, 500)], 0)
+		fury._place([lord], 1)
+		fury._boss = fury.sides[1][0]
+		fury._boss_base = Vector2i(10, 100000)
+		for i in 3:
+			for a: CardInst in fury._alive(0):
+				if a.uid == many.uid:
+					a.hp = 0
+			fury._resolve_deaths()
+		var fed: int = roundi((fury._boss.max_hp - 100000) / 5000.0)
+		_expect(fed == row[2], "Colère de %s : %s compté %d fois (%d)" % [row[0], row[1], row[2], fed])
 	var t12 := Campaign.team(12, "difficile", 3)
 	_expect(t12.any(func(c: CardInst) -> bool: return c.chief != "") and t12.any(func(c: CardInst) -> bool: return c.taunt), "en Difficile, le Chef a un garde avec Cible")
 

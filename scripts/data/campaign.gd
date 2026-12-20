@@ -229,8 +229,9 @@ static func has_rage(turn: int) -> bool:
 
 
 ## Ce que fait la Colère d'un boss de campagne, pour l'affichage.
-static func rage_text(difficulty: String) -> String:
-	return "Colère : +%d %% d'ATQ et de PV après chacune de ses attaques, et chaque fois qu'un de vos serviteurs meurt." % int(DIFFICULTIES[difficulty]["rage"])
+static func rage_text(difficulty: String, boss_id := "") -> String:
+	var s := "Colère : +%d %% d'ATQ et de PV après chacune de ses attaques, et chaque fois qu'un de vos serviteurs meurt." % int(DIFFICULTIES[difficulty]["rage"])
+	return s + (" Vos Morts-vivants ne comptent qu'à leur première mort, et jamais ceux que vous invoquez." if boss_id == "boss_satan" else "")
 
 
 ## Une créature : sa part du total, puis l'ATQ et les PV selon son rôle.
