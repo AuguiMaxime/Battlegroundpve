@@ -2619,16 +2619,6 @@ Vie : 4
 Type : Aura
 Effet : Aura : +[1] or maximum tous les 20 ennemis morts depuis qu'il est posé.
 
-Nom : Éclaireur
-Code : x_eclaireur
-Set : Neutre
-Niveau : 3
-Coût : 6
-Attaque : 3
-Vie : 3
-Type : Une fois posé
-Effet : Une fois posé : +[1] or maximum.
-
 Nom : Médium
 Code : x_medium
 Set : Neutre
@@ -2886,6 +2876,16 @@ Vie : 7
 Type : Une fois posé
 Effet : Une fois posé : découvrez un serviteur de niveau 6 (2 en fusionnant).
 Effet fusionné : Une fois posé : découvrez 2 serviteurs de niveau 6.
+
+Nom : Éclaireur
+Code : x_eclaireur
+Set : Neutre
+Niveau : 7
+Coût : 6
+Attaque : 5
+Vie : 8
+Type : Une fois posé
+Effet : Une fois posé : +[1] or maximum.
 
 Nom : Aubergiste
 Code : x_aubergiste

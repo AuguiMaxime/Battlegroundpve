@@ -186,7 +186,7 @@ const MINIONS := {
 	"x_colporteur": ["Colporteur", 2, 1, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll3": ["Reroll III", 3, 3, 3, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 3 à votre main.", ""],
 	"gobelin": ["Gobelin", 2, 4, 3, 3, ["aura"], "Aura : +[1] or maximum tous les 20 ennemis morts depuis qu'il est posé.", ""],
-	"x_eclaireur": ["Éclaireur", 3, 3, 3, 6, ["cri"], "Une fois posé : +[1] or maximum.", ""],
+	"x_eclaireur": ["Éclaireur", 5, 8, 7, 6, ["cri"], "Une fois posé : +[1] or maximum.", ""],
 	"x_medium": ["Médium", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_contrebandier": ["Contrebandier", 3, 3, 5, 3, ["fin"], "Fin du tour : la Puissance gagne +[3]/+[3].", ""],
 	"x_aubergiste": ["Aubergiste", 2, 5, 7, 3, ["fin"], "Fin du tour : ajoute [1] carte spéciale à votre main.", ""],
