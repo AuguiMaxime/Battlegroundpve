@@ -44,7 +44,7 @@ const MINIONS := {
 	"lion": ["Lion", 3, 3, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.", "bete"],
 	"cameleon": ["Caméléon", 1, 5, 3, 3, ["combat"], "Début du combat : devient une copie de votre serviteur le plus à gauche, avec son niveau de fusion, mais garde ses propres stats. Redevient Caméléon après le combat.", "bete"],
 	"ours": ["Ours", 2, 1, 3, 3, ["rale"], "À sa mort : invoque <2> Chats, qui gagnent {1/1}.", "bete"],
-	"b_chef": ["Chef de Meute", 3, 4, 3, 3, ["fin"], "Fin du tour : ajoute [1] sort au hasard à votre main, et la Puissance gagne +[1]/+[1].", "bete"],
+	"b_chef": ["Chef de Meute", 3, 4, 3, 3, ["fin"], "Fin du tour : ajoute [1] sort au hasard à votre main.", "bete"],
 	"b_berger": ["Berger", 2, 4, 2, 3, ["fin"], "Fin du tour : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"b_hurleur": ["Hurleur", 5, 5, 5, 4, ["fin"], "Fin du tour : donne à tous vos serviteurs +[1]/+[1] pour chaque allié mort au dernier combat, puis ajoute votre Puissance une fois.", "bete"],
 	"gorille": ["Gorille", 3, 1, 4, 4, ["rale"], "À sa mort : jusqu'à la fin du combat, les Bêtes que vous invoquez ont +[100] % d'ATQ et de PV.", "bete"],

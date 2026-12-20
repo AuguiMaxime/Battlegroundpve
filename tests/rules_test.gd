@@ -1341,6 +1341,10 @@ func _new_rules() -> void:
 	var steps := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "count" and e["u"] == gob.uid).map(func(e: Dictionary) -> int: return e["n"].x)
 	_expect(steps == [18, 19, 0, 1] and Game.progress(gob) == Vector2i(1, 20), "le compteur avance pendant le combat et repart à 0 %s" % [steps])
 	_fresh()
+	_put("b_chef", 0)
+	Game.end_of_turn()
+	_expect(Game.power_atk == 0 and Game.power_hp == 0 and Game.hand.size() == 1 and Game.hand[0].is_spell(), "Chef de Meute : un sort, sans Puissance")
+	_fresh()
 	var watch := _put("x_veilleur", 0)
 	for i in 6:
 		Game.end_of_turn()

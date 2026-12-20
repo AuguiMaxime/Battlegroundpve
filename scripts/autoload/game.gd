@@ -1932,7 +1932,6 @@ func _finale(c: CardInst) -> void:
 		"b_chef":
 			for i in m:
 				_add(random_card("spell|"))
-			add_power(m, m)
 		"n_jardinier":
 			var n := mini(minions_on_board().filter(func(a: CardInst) -> bool: return a.id == "arbre").size(), 3)
 			for i in n:
