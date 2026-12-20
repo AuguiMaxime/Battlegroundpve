@@ -41,7 +41,7 @@ const MINIONS := {
 	"chat": ["Chat", 1, 1, 1, 3, ["renaissance", "rale"], "À sa mort : donne {1/0} à vos autres serviteurs.", "bete"],
 	"croco": ["Croco", 2, 4, 1, 3, [], "Gagne +[2] PV chaque fois qu'une autre de vos Bêtes meurt, sans la Puissance.", "bete"],
 	"b_corbeau": ["Corbeau", 2, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Corbeau sur votre plateau.", "bete"],
-	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : donne {1/1} à vos serviteurs.", "bete"],
+	"porkipic": ["Porkipic", 1, 6, 2, 3, [], "Chaque fois qu'il est frappé : donne +[1]/+[1] à vos serviteurs, sans la Puissance.", "bete"],
 	"b_louve": ["Louve", 2, 1, 2, 3, ["rale"], "À sa mort : invoque <2> Louveteaux [1]/[1].", "bete"],
 	"b_hyene": ["Hyène", 3, 1, 2, 3, ["rale"], "À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.", "bete"],
 	"lion": ["Lion", 3, 3, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.", "bete"],
@@ -51,15 +51,15 @@ const MINIONS := {
 	"b_berger": ["Berger", 2, 4, 2, 3, ["fin"], "Fin du tour : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"b_hurleur": ["Hurleur", 5, 5, 5, 4, ["fin"], "Fin du tour : donne à tous vos serviteurs +[1]/+[1] pour chaque allié mort au dernier combat, puis ajoute votre Puissance une fois.", "bete"],
 	"gorille": ["Gorille", 3, 1, 4, 4, ["rale"], "À sa mort : jusqu'à la fin du combat, les Bêtes que vous invoquez ont +[100] % d'ATQ et de PV.", "bete"],
-	"rhyno": ["Rhyno", 4, 5, 4, 4, ["combat"], "Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Gagne {2/2} pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.", "bete"],
+	"rhyno": ["Rhyno", 4, 5, 4, 4, ["combat"], "Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Gagne +[4]/+[4] pour son premier ennemi tué, puis +[2]/+[2] de plus à chaque nouvel ennemi tué pendant ce combat, sans la Puissance.", "bete"],
 	"b_sanglier": ["Sanglier", 4, 4, 2, 4, ["cri"], "Une fois posé : donne {2/2} à tous vos autres serviteurs.", "bete"],
-	"trex": ["T-Rex", 5, 5, 5, 4, [], "Attaque l'ennemi qui a le moins de PV. Gagne {2/2} pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.", "bete"],
+	"trex": ["T-Rex", 5, 5, 5, 4, [], "Attaque l'ennemi qui a le moins de PV. Gagne +[6]/+[6] pour son premier ennemi tué, puis +[3]/+[3] de plus à chaque nouvel ennemi tué pendant ce combat, sans la Puissance.", "bete"],
 	"loup_garou": ["Loup-Garou", 4, 5, 5, 4, [], "Chaque fois qu'un allié meurt : donne +[1]/+[1] à tous vos serviteurs, sans la Puissance. Tous les 3 alliés morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.", "bete"],
 	"b_serpent": ["Serpent à Deux Têtes", 4, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Serpents [3]/[3].", "bete"],
 	"ours_alpha": ["Ours Alpha", 4, 1, 6, 5, ["cri", "rale"], "Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"phenix": ["Phénix", 5, 5, 7, 5, ["renaissance"], "Quand il renaît : réanime aussi ‹votre dernière Bête morte|vos [1] dernières Bêtes mortes›, avec la moitié des PV.", "bete"],
 	"b_mammouth": ["Mammouth", 6, 1, 6, 5, ["rale"], "À sa mort : donne +[3]/+[3] à tous vos serviteurs, sans la Puissance. À chaque déclenchement, ce bonus augmente de +[1]/+[1] pour toute la partie.", "bete"],
-	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue l'ennemi attaqué : gagne {3/3} et attaque encore.", "bete"],
+	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue l'ennemi attaqué : gagne +[9]/+[9], sans la Puissance, et attaque encore.", "bete"],
 	"b_matriarche": ["Matriarche", 5, 1, 5, 4, ["rale"], "À sa mort : donne {2/2} à tous vos serviteurs, puis invoque <1> Loup [4]/[4].", "bete"],
 	"b_fenrir": ["Fenrir", 6, 7, 6, 5, [], "En combat, chaque fois qu'un allié ou un ennemi meurt : gagne +[1]/+[1], sans la Puissance. Tous les 5 morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.", "bete"],
 	"b_hydre": ["Hydre", 6, 9, 7, 6, [], "Attaque deux fois. Après chacune de ses attaques : gagne {2/2}.", "bete"],
@@ -130,12 +130,12 @@ const MINIONS := {
 	"k_drone": ["Drone Réparateur", 2, 1, 3, 3, ["rale"], "À sa mort : donne {2/2} à un allié au hasard et lui rend [1] fois son ATQ en PV.", "meca"],
 	"k_mine": ["Mine", 1, 1, 3, 3, ["rale"], "À sa mort : donne [1] charge de Bouclier à un allié au hasard (jusqu'à 3 en fusionnant).", "meca"],
 	"dino": ["Dino Méca", 7, 9, 4, 4, [], "Inflige aussi [30] % de son ATQ aux voisins de l'ennemi attaqué.", "meca"],
-	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, § fois (jusqu'à 4 en fusionnant). Ceux qui ont un Bouclier reçoivent le double.", "meca"],
+	"k_usine": ["Usine", 2, 7, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs. Ceux qui ont un Bouclier reçoivent le double.", "meca"],
 	"k_grue": ["Grue", 4, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à vos serviteurs qui ont un Bouclier, § fois (jusqu'à 3 en fusionnant).", "meca"],
 	"k_soudeur": ["Soudeur", 2, 4, 2, 3, ["fin"], "Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.", "meca"],
 	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne 1 charge de Bouclier ‹à un autre Méca de votre choix (2 en fusionnant)|à 2 autres Mécas de votre choix›.", "meca"],
-	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +1/+1 par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.", "meca"],
-	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +[1]/+[1].", "meca"],
+	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +[1]/+[1] par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +1/+1 pour toute la partie.", "meca"],
+	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +1/+1.", "meca"],
 	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].", "meca"],
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 7, 4, [], "À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.", "meca"],
 	"k_tank": ["Tank", 5, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.", "meca"],
@@ -164,7 +164,7 @@ const MINIONS := {
 	"w_temps": ["Mage du Temps", 3, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque sort lancé ce tour.", "sorcier"],
 	"w_astrologue": ["Astrologue", 2, 3, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
 	"w_sablier": ["Sablier Enchanté", 4, 6, 4, 4, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
-	"thor": ["Thor", 4, 8, 5, 4, [], "Chaque fois que vous avez dépensé 5 or : donne {1/1} à tous vos serviteurs, 2 fois.", "sorcier"],
+	"thor": ["Thor", 4, 8, 5, 4, [], "Chaque fois que vous avez dépensé 10 or : donne {1/1} à tous vos serviteurs.", "sorcier"],
 	"w_enchanteresse": ["Enchanteresse", 4, 7, 5, 4, ["cri"], "Une fois posé : donne {3/3} à tous vos autres serviteurs.", "sorcier"],
 	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Tous les 5 sorts que vous lancez : donne {1/1} à tous vos serviteurs.", "sorcier"],
 	"w_erudit": ["Fantôme Érudit", 5, 1, 6, 5, ["rale"], "À sa mort : ajoute [2] sorts au hasard à votre main.", "sorcier"],
@@ -609,7 +609,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 			every = 3
 		"thor":
 			n = int(tally.get("spent", 0))
-			every = 5
+			every = 10
 		"t_omega":
 			n = int(tally.get("tech", 0))
 			every = 5
@@ -678,7 +678,7 @@ const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100,
 ## Maximum du nombre d'unités <n>.
 const COUNT_CAPS := {"m_cavalier": 3}
 ## Nombre de fois (§ dans les textes) : [au départ, maximum]. Chaque niveau de fusion en ajoute une.
-const REPEATS := {"k_usine": [2, 4], "k_grue": [2, 3], "x_mecene": [3, 5], "brann": [2, 3], "titus": [2, 3], "x_horloger": [2, 3]}
+const REPEATS := {"k_grue": [2, 3], "x_mecene": [3, 5], "brann": [2, 3], "titus": [2, 3], "x_horloger": [2, 3]}
 ## Entraînement gagné à chaque fusion d'un Humain : l'Humain qui fusionne reçoit ensuite tout le compteur.
 const DRILL_STEP := 3
 ## Mots expliqués sous la description d'une carte qui les emploie : [mot cherché, titre, explication].

@@ -519,16 +519,15 @@ func progress(c: CardInst) -> Vector2i:
 	return Cards.progress(c, all)
 
 
-## Dépense de l'or : Thor compte chaque tranche de 5.
+## Dépense de l'or : Thor compte chaque tranche de 10.
 func _spend(n: int) -> void:
 	gold -= n
-	var before := floori(spent / 5.0)
+	var before := floori(spent / 10.0)
 	spent += n
-	for i in floori(spent / 5.0) - before:
+	for i in floori(spent / 10.0) - before:
 		for c in minions_on_board():
 			if c.id == "thor":
-				for k in 2:
-					_give_all(minions_on_board(), c, 1, 1)
+				_give_all(minions_on_board(), c, 1, 1)
 
 
 func buy(card: CardInst) -> bool:
@@ -2038,9 +2037,8 @@ func _finale(c: CardInst) -> void:
 			if c.stars >= 10:
 				add_power(1, 1)
 		"k_usine":
-			for i in Cards.repeats(c.id, c.stars):
-				_give_all(minions_on_board(), c, 1, 1)
-				_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
+			_give_all(minions_on_board(), c, 1, 1)
+			_give_all(minions_on_board().filter(func(a: CardInst) -> bool: return a.shield), c, 1, 1)
 		"x_tresorier":
 			_gold_max(m)
 		"b_berger":
@@ -2070,14 +2068,14 @@ func _finale(c: CardInst) -> void:
 			var lucky: CardInst = _rnd(_kin("meca").filter(func(a: CardInst) -> bool: return a.can_gain_shield()))
 			_shield_up(lucky)
 			for a in _kin("meca"):
-				_buff(a, a.shields * (1 + c.memo), a.shields * (1 + c.memo))
-			c.memo += m
+				_buff(a, a.shields * (m + c.memo), a.shields * (m + c.memo))
+			c.memo += 1
 		"k_turbine":
 			for i in m:
 				# Les copies peuvent fusionner et quitter le plateau pendant la boucle.
 				var mecas := _kin("meca")
 				_add(c.id if mecas.is_empty() else _rnd(mecas).id)
-			add_power(m, m)
+			add_power(1, 1)
 		"w_astrologue", "w_sablier":
 			add_power(m, m)
 		"x_veilleur":

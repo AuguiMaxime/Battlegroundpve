@@ -765,7 +765,7 @@ Coût : 3
 Attaque : 1
 Vie : 6
 Type : aucun
-Effet : Chaque fois qu'il est frappé : donne +[1]/+[1] à vos serviteurs.
+Effet : Chaque fois qu'il est frappé : donne +[1]/+[1] à vos serviteurs, sans la Puissance.
 
 Nom : Louve
 Code : b_louve
@@ -835,7 +835,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : Début du combat
-Effet : Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Gagne +[2]/+[2] pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.
+Effet : Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Gagne +[4]/+[4] pour son premier ennemi tué, puis +[2]/+[2] de plus à chaque nouvel ennemi tué pendant ce combat, sans la Puissance.
 
 Nom : Gorille
 Code : gorille
@@ -855,7 +855,7 @@ Coût : 4
 Attaque : 5
 Vie : 5
 Type : aucun
-Effet : Attaque l'ennemi qui a le moins de PV. Gagne +[2]/+[2] pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.
+Effet : Attaque l'ennemi qui a le moins de PV. Gagne +[6]/+[6] pour son premier ennemi tué, puis +[3]/+[3] de plus à chaque nouvel ennemi tué pendant ce combat, sans la Puissance.
 
 Nom : Loup-Garou
 Code : loup_garou
@@ -946,7 +946,7 @@ Coût : 6
 Attaque : 7
 Vie : 9
 Type : aucun
-Effet : Chaque fois qu'il tue l'ennemi attaqué : gagne +[3]/+[3] et attaque encore.
+Effet : Chaque fois qu'il tue l'ennemi attaqué : gagne +[9]/+[9], sans la Puissance, et attaque encore.
 
 Nom : Hydre
 Code : b_hydre
@@ -1906,7 +1906,7 @@ Coût : 4
 Attaque : 2
 Vie : 7
 Type : Fin du tour
-Effet : Fin du tour : donne +[1]/+[1] à tous vos serviteurs, 2 fois (jusqu'à 4 en fusionnant). Ceux qui ont un Bouclier reçoivent le double.
+Effet : Fin du tour : donne +[1]/+[1] à tous vos serviteurs. Ceux qui ont un Bouclier reçoivent le double.
 
 Nom : Dino Méca
 Code : dino
@@ -1926,7 +1926,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : Fin du tour
-Effet : Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +1/+1 par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.
+Effet : Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +[1]/+[1] par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +1/+1 pour toute la partie.
 
 Nom : Turbine
 Code : k_turbine
@@ -1936,8 +1936,8 @@ Coût : 4
 Attaque : 6
 Vie : 6
 Type : Fin du tour
-Effet : Fin du tour : ajoute à votre main [1] copie d'un de vos Mécas, au hasard, et la Puissance gagne +[1]/+[1].
-Effet fusionné : Fin du tour : ajoute à votre main [1] copies de vos Mécas, au hasard, et la Puissance gagne +[1]/+[1].
+Effet : Fin du tour : ajoute à votre main [1] copie d'un de vos Mécas, au hasard, et la Puissance gagne +1/+1.
+Effet fusionné : Fin du tour : ajoute à votre main [1] copies de vos Mécas, au hasard, et la Puissance gagne +1/+1.
 
 Nom : Alien
 Code : alien
@@ -2263,7 +2263,7 @@ Coût : 4
 Attaque : 4
 Vie : 8
 Type : aucun
-Effet : Chaque fois que vous avez dépensé 5 or : donne +[1]/+[1] à tous vos serviteurs, 2 fois.
+Effet : Chaque fois que vous avez dépensé 10 or : donne +[1]/+[1] à tous vos serviteurs.
 
 Nom : Enchanteresse
 Code : w_enchanteresse

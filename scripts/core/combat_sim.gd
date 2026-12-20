@@ -934,8 +934,10 @@ func _on_damaged(u: CardInst, n: int, reflect: bool) -> void:
 	if reflect:
 		return
 	if u.id == "porkipic":
+		# Sans la Puissance : toute l'équipe la recevait à chaque coup.
+		var quill := Cards.mult(u.stars, u.id)
 		for a in _alive(u.side):
-			_give(a, u, 1, 1)
+			_buff(a, quill, quill)
 	if u != _boss:
 		return
 	match u.id:
@@ -1279,13 +1281,15 @@ func _on_kill(u: CardInst, victim: CardInst) -> void:
 			var n := 2 * Cards.mult(u.stars, u.id) * (2 if u.stars >= 10 else 1)
 			_buff(u, n, n)
 		"trex", "rhyno":
-			# Chaque victime rapporte 1 de plus que la précédente.
+			# T-Rex : +6, puis +3 de plus à chaque victime. Rhyno : +4, puis +2. Sans la Puissance.
 			u.counter += 1
-			_give(u, u, 1 + u.counter, 1 + u.counter)
+			var n := (3 if u.id == "trex" else 2) * (1 + u.counter) * Cards.mult(u.stars, u.id)
+			_buff(u, n, n)
 		"vague":
 			_add_forest(u, 1, 1)
 		"leviathan":
-			_give(u, u, 3, 3)
+			var n := 9 * Cards.mult(u.stars, u.id)
+			_buff(u, n, n)
 		"boss_croco":
 			_heal(u, u.max_hp)
 		"boss_devoreur":

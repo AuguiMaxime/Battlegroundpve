@@ -921,6 +921,47 @@ func _titanic_fixes() -> void:
 		fen.append(trio[0].atk - had_atk)
 	_expect(fen == [1, 1, 1, 1, 2, 2] and Cards.progress(trio[0], {}) == Vector2i(1, 5), "Fenrir : +1/+1 par mort, +1/+1 de plus tous les 5, sans la Puissance %s" % [fen])
 	_expect(trio[1].atk == 1 and trio[1].max_hp == 512 and trio[2].atk == 25 and trio[2].max_hp == 524, "Croco +2 PV et Dragon +4/+4 par Bête morte, sans la Puissance %s" % [[trio[1].max_hp, trio[2].atk]])
+	# Porkipic, T-Rex, Rhyno et Léviathan : sans la Puissance.
+	for row: Array in [["porkipic", 1, 0], ["trex", 6, 15], ["rhyno", 4, 10], ["leviathan", 9, 18]]:
+		var den := CombatSim.new()
+		den.power = Vector2i(100, 100)
+		den._place([_unit(row[0], 1, 500), _unit("b_louveteau", 1, 500)], 0)
+		den._place([_unit("chope", 1, 900)], 1)
+		var hero: CardInst = den.sides[0][0]
+		if row[0] == "porkipic":
+			den._on_damaged(hero, 1, false)
+			_expect(hero.atk == 2 and den.sides[0][1].atk == 2, "Porkipic : +1/+1 à l'équipe, sans la Puissance")
+			continue
+		den._on_kill(hero, den.sides[1][0])
+		var first_kill := hero.atk - 1
+		den._on_kill(hero, den.sides[1][0])
+		_expect(first_kill == row[1] and hero.atk - 1 == row[2], "%s : bonus sans la Puissance (%d puis %d)" % [row[0], first_kill, hero.atk - 1])
+	# Thor : une fois tous les 10 or. Usine : une seule fois. Turbine : +1/+1 de Puissance.
+	_fresh(["sorcier"])
+	Game.spent = 0
+	var storm := _put("thor", 0)
+	var storm_atk: int = storm.atk
+	Game._spend(9)
+	_expect(storm.atk == storm_atk, "Thor attend 10 or dépensés")
+	Game._spend(1)
+	_expect(storm.atk == storm_atk + Game.bonus("thor", 1, 1, 1, storm).x, "Thor : son bonus une seule fois tous les 10 or")
+	_fresh(["meca"])
+	var plant := _put("k_usine", 0)
+	plant.stars = 3
+	var plant_atk: int = plant.atk
+	Game.end_of_turn()
+	_expect(plant.atk == plant_atk + Cards.mult(3, "k_usine"), "Usine fusionnée : une seule fois")
+	_fresh(["meca"])
+	_put("k_turbine", 0).stars = 4
+	var old_power: int = Game.power_atk
+	Game.end_of_turn()
+	_expect(Game.power_atk == old_power + 1, "Turbine fusionnée : +1/+1 de Puissance")
+	_fresh(["meca"])
+	var gen := _put("k_generateur", 0)
+	gen.stars = 4
+	Game.end_of_turn()
+	Game.end_of_turn()
+	_expect(gen.memo == 2, "Générateur fusionné : son bonus monte de 1 par tour")
 	# Mammouth : +3/+3, puis +1/+1 de plus à chaque déclenchement, sans la Puissance.
 	var herd := CombatSim.new()
 	herd.power = Vector2i(50, 50)

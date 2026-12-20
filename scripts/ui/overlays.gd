@@ -82,7 +82,7 @@ static func _text(card: CardInst, evolutions := true) -> String:
 	if card.temp_lives > 0:
 		has.append("Renaissance au prochain combat")
 	if card.id == "k_generateur" and card.memo > 0:
-		has.append("bonus actuel de +%d/+%d par charge de Bouclier" % [1 + card.memo, 1 + card.memo])
+		has.append("bonus actuel de +%d/+%d par charge de Bouclier" % [Cards.mult(card.stars, card.id) + card.memo, Cards.mult(card.stars, card.id) + card.memo])
 	if card.wolves > 0:
 		has.append("« À sa mort : invoque %d Loup%s »" % [card.wolves, "s" if card.wolves > 1 else ""])
 	if card.recruits > 0:
