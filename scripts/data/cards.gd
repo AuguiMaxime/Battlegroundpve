@@ -565,6 +565,11 @@ static func targets(stars: int) -> int:
 	return 2 if stars >= 2 else 1
 
 
+## Bonus que donnera le prochain allié mort, pour une carte dont le montant grandit pendant le combat.
+static func current(c: CardInst) -> int:
+	return mult(c.stars, c.id) * (1 + (c.counter + 1) / 3) if c.id == "loup_garou" else 0
+
+
 ## Compteur d'une carte qui se déclenche toutes les X fois : [où elle en est, X], ou (0, 0).
 ## tally : compteurs de la partie (voir CombatSim.tally), avec l'or dépensé et les Technologies.
 static func progress(c: CardInst, tally: Dictionary) -> Vector2i:

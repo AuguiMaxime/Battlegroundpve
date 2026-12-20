@@ -529,6 +529,7 @@ func _event(e: Dictionary) -> void:
 			if v:
 				var moved: bool = v.card.count != e["n"]
 				v.card.count = e["n"]
+				v.card.now = e["now"]
 				if moved:
 					v.pulse("count")
 				v.redraw()

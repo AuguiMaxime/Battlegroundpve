@@ -95,6 +95,8 @@ static func _text(card: CardInst, evolutions := true) -> String:
 		t = "Coup large : inflige aussi %d %% de son ATQ aux voisins de sa cible.\n%s" % [roundi(card.area_k * 100), t]
 	elif card.area == "explosion":
 		t = "Explosion : à sa mort, inflige %d %% de son ATQ à 2 adversaires au hasard.\n%s" % [roundi(card.area_k * 100), t]
+	if card.now > 0:
+		t = "Prochain bonus : +%d/+%d.\n%s" % [card.now, card.now, t]
 	if card.count.y > 0:
 		t = "Compteur : %d / %d.\n%s" % [card.count.x, card.count.y, t]
 	return t

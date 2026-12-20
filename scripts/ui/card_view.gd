@@ -473,6 +473,8 @@ func _draw_over() -> void:
 			_text(str(icons[i][2]), at + Vector2(6, 9) * big, int(11 * big), Color.WHITE)
 	if card.count.y > 0:
 		_counter(k)
+	if card.now > 0:
+		_bonus_now(k, row_y + 27 * k)
 	if stunned:
 		_text("Z z z", Vector2(w * 0.5, h * 0.32), int(28 * k), UiKit.ICE)
 
@@ -538,6 +540,22 @@ func _counter(k: float, y := 0.0) -> void:
 	var at := Vector2(size.x * 0.5, y if y > 0.0 else size.y - 25 * k)
 	_over.draw_style_box(pill, Rect2(at - Vector2(w * 0.5, 13 * k * p), Vector2(w, 26 * k * p)))
 	_text(s, at, fs, Color.WHITE if near else UiKit.GOLD)
+
+
+## Montant actuel d'un bonus qui grandit, sous les icônes du haut : « +4/+4 ».
+func _bonus_now(k: float, y: float) -> void:
+	var p: float = _pulse["count"]
+	var s := "+%s/+%s" % [UiKit.short(card.now), UiKit.short(card.now)]
+	var fs := int(17 * k * p)
+	var w := UiKit.bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12 * k
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color(0.07, 0.2, 0.06, 0.95)
+	pill.border_color = UiKit.GOOD
+	pill.set_border_width_all(maxi(1, int(2 * k)))
+	pill.set_corner_radius_all(int(12 * k))
+	var at := Vector2(size.x * 0.5, y)
+	_over.draw_style_box(pill, Rect2(at - Vector2(w * 0.5, 13 * k * p), Vector2(w, 26 * k * p)))
+	_text(s, at, fs, Color.WHITE)
 
 
 ## Étiquette de prix accrochée sous la carte, posée sur l'étagère.

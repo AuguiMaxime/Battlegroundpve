@@ -294,9 +294,10 @@ func _counts(side: int) -> Dictionary:
 func _show_counts() -> void:
 	for u in _alive(0):
 		var n := Cards.progress(u, tally)
-		if n != _shown.get(u.uid, Vector2i.ZERO):
-			_shown[u.uid] = n
-			_ev("count", {"u": u.uid, "n": n})
+		var now := Cards.current(u)
+		if [n, now] != _shown.get(u.uid, [Vector2i.ZERO, 0]):
+			_shown[u.uid] = [n, now]
+			_ev("count", {"u": u.uid, "n": n, "now": now})
 
 
 func _set_memo(u: CardInst, n: int) -> void:

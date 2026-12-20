@@ -666,6 +666,7 @@ func _layout_hand(seen: Dictionary) -> void:
 func _view(c: CardInst, at: Vector2, width: float, seen: Dictionary, rot := 0.0, from := Vector2.ZERO, delay := 0.0) -> CardView:
 	seen[c.uid] = true
 	c.count = Game.progress(c)
+	c.now = Cards.current(c)
 	var v: CardView = _views.get(c.uid)
 	if v == null:
 		v = CardView.make(c, width)

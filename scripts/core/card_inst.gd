@@ -42,6 +42,8 @@ var recruits := 0
 var memo := 0
 ## Compteur affiché sur la carte : [où elle en est, combien il en faut] (voir Cards.progress).
 var count := Vector2i.ZERO
+## Bonus que son prochain déclenchement donnera, affiché sur la carte (0 : rien à montrer).
+var now := 0
 var taunt := false
 ## Cible préférée : "" (au hasard), "faible" (le moins de PV) ou "fort" (le plus d'ATQ).
 var focus := ""
@@ -119,6 +121,7 @@ func battle_copy(on_side: int, at_slot: int) -> CardInst:
 	c.recruits = recruits
 	c.memo = memo
 	c.count = count
+	c.now = now
 	c.born = born
 	c.echoes = echoes
 	c.taunt = taunt

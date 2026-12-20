@@ -973,6 +973,7 @@ func _titanic_fixes() -> void:
 		pack.sides[0][1].hp = 0
 		pack._resolve_deaths()
 		gains.append(wolf.atk - had)
+	_expect(Cards.current(wolf) == 3, "Loup-Garou : le montant affiché est celui du prochain allié mort (%d)" % Cards.current(wolf))
 	_expect(gains == [1, 1, 2, 2, 2, 3] and Cards.progress(wolf, {}) == Vector2i(0, 3), "Loup-Garou : le bonus grandit tous les 3 morts, sans la Puissance %s" % [gains])
 	# Fenrir, Croco et Dragon : sans la Puissance.
 	var lair := CombatSim.new()
