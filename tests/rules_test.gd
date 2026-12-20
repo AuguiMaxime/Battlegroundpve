@@ -86,24 +86,36 @@ func _boulon() -> void:
 
 
 func _scaling() -> void:
-	# Humains : la fusion les fait grandir en pourcentage.
+	# Humains : l'Entraînement monte à chaque fusion, et l'Humain qui fusionne le reçoit.
 	_fresh(["humain"])
 	var h := _put("sniper", 0)
-	h.buff(2000 - h.atk, 2000 - h.max_hp)
+	var mate := _put("martyr", 1)
+	h.atk = 100
+	h.max_hp = 100
+	h.hp = 100
+	var d := Cards.DRILL_STEP
 	Game._level_up(h, 1)
-	_expect(absi(h.atk - 3600) < 2 and absi(h.max_hp - 3600) < 2, "un Humain gagne 80 %% aux premières fusions (%d)" % h.atk)
-	h.stars = 5
-	Game._level_up(h, 1)
-	_expect(absi(h.atk - 4708) < 3, "puis 31 %% au niveau 6 (%d)" % h.atk)
-	var slower := true
-	for s in range(3, 60):
-		slower = slower and Cards.human_fusion(s) < Cards.human_fusion(s - 1)
-	_expect(slower and is_equal_approx(Cards.human_fusion(2), 0.8), "chaque niveau de fusion donne moins que le précédent à un Humain")
-	# Plusieurs niveaux d'un coup, en combat, valent autant qu'un par un.
-	var ring := CombatSim.new()
+	_expect(Game.drill == d and h.atk == 100 + d and h.max_hp == 100 + d, "1re fusion d'un Humain : Entraînement +%d" % d)
+	Game._level_up(h, 2)
+	_expect(Game.drill == 3 * d and h.atk == 100 + 6 * d, "puis chaque fusion donne tout le compteur (%d)" % h.atk)
+	var fresh_atk := mate.atk
+	Game._level_up(mate, 1)
+	_expect(mate.atk == fresh_atk + 4 * d and h.atk == 100 + 6 * d, "un autre Humain profite du compteur déjà monté")
+	Game._level_up(_put("robot", 2), 1)
+	_expect(Game.drill == 4 * d, "les autres sets ne font pas monter l'Entraînement")
+	# Un seul Humain nourri toute la partie ne devient plus un monstre.
+	_fresh(["humain"])
+	h = _put("sniper", 0)
+	Game._level_up(h, 17)
+	_expect(h.stars == 18 and h.atk < 800, "un Humain niveau 18 reste raisonnable (%d)" % h.atk)
+	# Niveaux gagnés en combat : même calcul pendant et après.
+	_fresh(["humain"])
+	Game.drill = 10
+	var ring := Game._new_sim()
 	ring._place([_unit("sniper", 1000, 1000)], 0)
+	ring.sides[0][0].origin = 5
 	ring._raise(ring.sides[0][0], 3)
-	_expect(absi(ring.sides[0][0].atk - 4086) < 4, "3 niveaux d'un coup en combat suivent la même baisse (%d)" % ring.sides[0][0].atk)
+	_expect(ring.sides[0][0].atk == 1030 + 6 * d and ring.drill == 10 + 3 * d, "3 niveaux d'un coup en combat suivent le compteur (%d)" % ring.sides[0][0].atk)
 	# Mécas : 5 Boucliers au maximum, les autres s'arrêtent à 3.
 	_fresh(["meca"])
 	var bot := _put("robot", 0)
@@ -209,12 +221,12 @@ func _fusion() -> void:
 	var h := _put("sniper", 0)
 	Game._level_up(h, 1)
 	var raw := CardInst.make("sniper")
-	_expect(h.atk == raw.atk + ceili(raw.atk * 0.8) and h.max_hp == raw.max_hp + ceili(raw.max_hp * 0.8), "les premières fusions donnent 80 % à un Humain")
+	_expect(h.atk == raw.atk + Cards.DRILL_STEP and h.max_hp == raw.max_hp + Cards.DRILL_STEP, "la première fusion donne l'Entraînement")
 	# Le même niveau gagné en combat donne autant.
 	var fight := CombatSim.new()
 	fight._place([_unit("sniper", 10, 10)], 0)
 	fight._raise(fight.sides[0][0], 1)
-	_expect(fight.sides[0][0].atk == 18 and fight.sides[0][0].max_hp == 18, "même en combat")
+	_expect(fight.sides[0][0].atk == 10 + Cards.DRILL_STEP and fight.sides[0][0].max_hp == 10 + Cards.DRILL_STEP, "même en combat")
 	_fresh()
 	h = _put("sniper", 0)
 	var before := h.atk

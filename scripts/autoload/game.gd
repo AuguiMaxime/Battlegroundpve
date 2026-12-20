@@ -73,6 +73,8 @@ var forest_atk := 0
 var forest_hp := 0
 var plague := 0
 var plague_hp := 0
+## Entraînement : monte à chaque fusion d'un Humain, qui gagne alors autant d'ATQ et de PV.
+var drill := 0
 var sell_bonus := 0
 var won := false
 ## Force du Marathon qui suit une campagne gagnée : il reprend là où la difficulté s'est arrêtée.
@@ -196,6 +198,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	held_toasts.clear()
 	plague = 0
 	plague_hp = 0
+	drill = 0
 	sell_bonus = 0
 	won = false
 	over = false
@@ -1137,7 +1140,7 @@ func _rattle(t: CardInst) -> void:
 
 # --- Fusions --------------------------------------------------------------------------------
 
-## Un serviteur gagne des niveaux de fusion. Les Humains gagnent aussi Cards.human_fusion par niveau,
+## Un serviteur gagne des niveaux de fusion. Les Humains font monter l'Entraînement et le reçoivent,
 ## et 50 % de plus en évoluant aux niveaux 5 et 10.
 func _level_up(c: CardInst, n: int) -> void:
 	n = mini(n, Cards.max_stars(c.id) - c.stars)
@@ -1150,11 +1153,10 @@ func _level_up(c: CardInst, n: int) -> void:
 		if c.id == "h_capitaine" and c.stars == 5:
 			_life(c)
 		if c.genre() == "humain":
-			# Passif des Humains, volontairement absent des descriptions : la fusion est leur force.
-			var k := (1.0 + Cards.human_fusion(c.stars)) * (1.5 if c.stars == 5 or c.stars == 10 else 1.0)
-			var a := ceili(c.atk * (k - 1.0))
-			var h := ceili(c.max_hp * (k - 1.0))
-			c.buff(a, h)
+			drill += Cards.DRILL_STEP
+			c.buff(drill, drill)
+			if c.stars == 5 or c.stars == 10:
+				c.buff(ceili(c.atk * 0.5), ceili(c.max_hp * 0.5))
 			if Cards.EVOLUTIONS.has(c.id) and (c.stars == 5 or c.stars == 10):
 				toast.emit("Évolution : %s !" % c.title(), true)
 		if Cards.is_tree(c.id):
@@ -2059,6 +2061,7 @@ func _new_sim() -> CombatSim:
 	sim.blade = hero == "kaito"
 	sim.plague = plague
 	sim.plague_hp = plague_hp
+	sim.drill = drill
 	sim.forest = Vector2i(forest_atk, forest_hp)
 	sim.jungle = jungle
 	sim.tier = level
@@ -2353,7 +2356,7 @@ func abandon() -> void:
 # --- Sauvegarde -----------------------------------------------------------------------------
 
 const SAVED_INTS := ["turn", "hp", "gold", "gold_bonus", "gold_next", "free_rerolls", "level", "upgrade_cost",
-	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "sell_bonus", "run_seed", "spells_turn",
+	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "drill", "sell_bonus", "run_seed", "spells_turn",
 	"spells_last_turn", "tech_turn", "tech_total", "spent", "echo", "last_beasts", "last_dead", "nature_turn",
 	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn"]
 const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried", "_fusions_held"]

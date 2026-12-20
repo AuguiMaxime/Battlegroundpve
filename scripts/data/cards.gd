@@ -509,13 +509,6 @@ static func stat_text(a: int, h: int) -> String:
 
 
 ## Description avec les vrais nombres : niveau de fusion et Puissance. Sans arguments : la forme de base.
-## Part d'ATQ et de PV gagnée par un Humain qui atteint ce niveau de fusion. Elle baisse à chaque
-## niveau (80 %, 57 %, 44 %, 36 %... 19 % au niveau 10), sinon les pourcentages s'emballent : il n'y
-## a pas de niveau maximum.
-static func human_fusion(stars: int) -> float:
-	return 2.0 / (maxi(stars, 2) + 0.5)
-
-
 ## Multiplicateur d'un niveau de fusion : chaque niveau ajoute un pas, plus grand pour les cartes
 ## chères. Pas = 0,3 + 0,14 × niveau de taverne : au niveau 10, une carte de taverne 1 fait ×5,
 ## une de taverne 3 ×8, une de taverne 6 ×12. Les effets qui reviennent chaque tour (Fin du tour,
@@ -652,8 +645,11 @@ const CAPS := {"m_banshee": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_
 const COUNT_CAPS := {"m_cavalier": 3}
 ## Nombre de fois (§ dans les textes) : [au départ, maximum]. Chaque niveau de fusion en ajoute une.
 const REPEATS := {"k_usine": [2, 4], "k_grue": [2, 3], "x_mecene": [3, 5], "brann": [2, 3], "titus": [2, 3], "x_horloger": [2, 3]}
+## Entraînement gagné à chaque fusion d'un Humain : l'Humain qui fusionne reçoit ensuite tout le compteur.
+const DRILL_STEP := 3
 ## Mots expliqués sous la description d'une carte qui les emploie : [mot cherché, titre, explication].
 const GLOSSARY := [
+	["Entraînement", "Entraînement", "Monte à chaque fusion d'un Humain, qui gagne alors autant d'ATQ et de PV."],
 	["Puissance", "Puissance", "S'ajoute à chaque bonus d'ATQ et de PV que vos cartes donnent ou gagnent."],
 	["Forêt", "Forêt", "Bonus reçu par tous vos Arbres, même ceux à venir, pour toute la partie."],
 	["Fléau", "Fléau", "ATQ et PV en plus pour tous vos Morts-vivants, même ceux à venir, pour toute la partie."],

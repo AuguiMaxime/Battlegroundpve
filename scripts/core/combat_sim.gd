@@ -25,6 +25,8 @@ var blade := false
 ## Fléau et Forêt de la partie, au début du combat.
 var plague := 0
 var plague_hp := 0
+## Entraînement des Humains du joueur. Game refait le calcul sur ses cartes après le combat.
+var drill := 0
 var forest := Vector2i.ZERO
 ## Cri du Chef : la première Bête morte compte double. Appel de la Jungle : la Loi de la meute donne autant de plus.
 var chief := false
@@ -316,11 +318,14 @@ func _raise(u: CardInst, n: int) -> void:
 		u.add_lives(n)
 	_ev("level", {"u": u.uid, "stars": u.stars})
 	if u.genre() == "humain":
-		var k := 1.0
+		var gain := 0
+		var count := drill if u.side == 0 else 0
 		for i in n:
-			k *= 1.0 + Cards.human_fusion(u.stars - i)
-		k -= 1.0
-		_buff(u, ceili(u.atk * k), ceili(u.max_hp * k), false)
+			count += Cards.DRILL_STEP
+			gain += count
+		if u.side == 0 and u.origin > 0:
+			drill = count
+		_buff(u, gain, gain, false)
 
 
 ## Copie exacte d'un serviteur, avec ses charges du début du combat.

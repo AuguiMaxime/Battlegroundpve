@@ -1,6 +1,6 @@
 class_name RunHud
 extends PanelContainer
-## Les compteurs de la partie, façon jeu vidéo : Puissance, Forêt, Fléau, relances, cartes en
+## Les compteurs de la partie, façon jeu vidéo : Puissance, Entraînement, Forêt, Fléau, relances, cartes en
 ## attente. Rangés sur deux lignes dans la barre du haut, à droite de la manche. Toucher le panneau ouvre le détail. Les bonus choisis ont leur propre bouton (picks).
 
 const H := 24.0
@@ -54,6 +54,8 @@ func _frame() -> StyleBoxFlat:
 ## Lignes du panneau : [icône, couleur, valeur, légende].
 static func lines() -> Array:
 	var out := [["sword", UiKit.SPELL, "+%s/+%s" % [UiKit.short(Game.power_atk), UiKit.short(Game.power_hp)], "Puissance"]]
+	if "humain" in Game.sets or Game.drill > 0:
+		out.append(["person", Sets.LIST["humain"]["color"], "+%s/+%s" % [UiKit.short(Game.drill), UiKit.short(Game.drill)], "Entraînement"])
 	if "nature" in Game.sets or Game.forest_atk + Game.forest_hp > 0:
 		out.append(["leaf", Sets.LIST["nature"]["color"], "+%s/+%s" % [UiKit.short(Game.forest_atk), UiKit.short(Game.forest_hp)], "Forêt"])
 	if "mort" in Game.sets or Game.plague + Game.plague_hp > 0:
@@ -116,6 +118,7 @@ static func details() -> void:
 	v.add_child(UiKit.label("Vos bonus de partie", 30, UiKit.GOLD, true))
 	var explain := {
 		"Puissance": "Ajoutée à chaque bonus de stats donné par vos cartes et vos sorts.",
+		"Entraînement": "Monte de %d à chaque fusion d'un Humain. Cet Humain gagne alors autant d'ATQ et de PV." % Cards.DRILL_STEP,
 		"Forêt": "Tous vos Arbres la reçoivent, même ceux à venir.",
 		"Fléau": "ATQ et PV en plus pour tous vos Morts-vivants.",
 		"Relances": "Relances de la taverne qui ne coûtent rien.",
