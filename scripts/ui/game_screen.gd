@@ -1219,11 +1219,64 @@ func _start_fight() -> void:
 
 
 func _go_fight() -> void:
-	if _leaving:
+	if _leaving or Game.closing:
 		return
-	_leaving = true
 	Game.save()
+	var steps := Game.start_closing()
+	if not steps.is_empty():
+		await _play_endings(steps)
+	_leaving = true
+	Main.I.clear_toasts()
 	Main.I.go("combat")
+
+
+## Fin du tour : chaque carte joue son effet en taverne, puis une pause avant le combat.
+## Un appui n'importe où passe à la suite.
+var _hurry := false
+
+func _play_endings(steps: Array) -> void:
+	_set_hover(null)
+	_hurry = false
+	var shield := Control.new()
+	_full(shield)
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	shield.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			_hurry = true)
+	_fight.caption("Fin du tour")
+	await _rest(0.2)
+	# Plus il y a d'effets, plus ils s'enchaînent vite.
+	var beat := clampf(2.2 / steps.size(), 0.2, 0.45)
+	for step: Array in steps:
+		var v: CardView = _views.get(step[0])
+		if v and not _hurry:
+			_ending_fx(v)
+			await _rest(0.2)
+		step[1].call()
+		Game.changed.emit()
+		await _rest(beat)
+	await _rest(0.8)
+
+
+func _rest(time: float) -> void:
+	while time > 0.0 and not _hurry:
+		await get_tree().process_frame
+		time -= get_process_delta_time()
+
+
+## La carte se soulève dans un éclat doré avant de donner son effet.
+func _ending_fx(v: CardView) -> void:
+	var at := v.home + v.size * 0.5
+	v.z_index = 9
+	v.flash(UiKit.GOLD, 0.6, 0.4)
+	v.pop(1.35)
+	_fx.rune(at, UiKit.GOLD, v.size.x * 2.0, 0.7)
+	_fx.ring(at, UiKit.GOLD, v.size.x * 1.3, 0.45)
+	_fx.sparks(at, UiKit.GOLD, 16, 300)
+	Sfx.play("power", -8.0)
+	await get_tree().create_timer(0.5).timeout
+	if is_instance_valid(v):
+		v.z_index = 0
 
 
 ## Doigt perdu en route (appel, retour à l'accueil) : la carte reprend sa place.

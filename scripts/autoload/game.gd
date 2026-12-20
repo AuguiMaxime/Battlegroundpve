@@ -192,6 +192,8 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	forest_atk = 0
 	forest_hp = 0
 	_fusions_held = false
+	closing = false
+	held_toasts.clear()
 	plague = 0
 	plague_hp = 0
 	sell_bonus = 0
@@ -1826,26 +1828,55 @@ func _possible(option: String) -> bool:
 # --- Enchaînement des tours -----------------------------------------------------------------
 
 ## Fin du tour : ces effets se déclenchent quand le combat est lancé (Horloger : 2 ou 3 fois).
-func end_of_turn() -> void:
-	_settle()
+## Les effets de fin de tour, dans l'ordre : [[uid de la carte ou -1, effet à appeler]].
+func _endings() -> Array:
+	var out := []
 	var times := _repeat("x_horloger")
-	if minions_on_board().any(func(c: CardInst) -> bool: return "fin" in Cards.tags(c.id)):
-		_show_repeat("x_horloger", times)
 	for c in minions_on_board():
-		if not "fin" in Cards.tags(c.id):
-			continue
-		for i in times:
-			_finale(c)
+		if "fin" in Cards.tags(c.id):
+			out.append([c.uid, func() -> void:
+				for i in times:
+					_finale(c)])
+	if not out.is_empty():
+		_show_repeat("x_horloger", times)
 	# Fortification Générale : un de ces effets au hasard joue une fois de plus.
 	for i in perks.count("all_hp"):
-		var lucky: CardInst = _rnd(minions_on_board().filter(func(c: CardInst) -> bool: return "fin" in Cards.tags(c.id)))
-		if lucky:
-			fx.emit(lucky.uid, "repeat2")
-			_finale(lucky)
-	for i in perks.count("w_buff"):
-		for c in minions_on_board():
-			_buff(c, 1, 1)
+		out.append([-1, func() -> void:
+			var lucky: CardInst = _rnd(minions_on_board().filter(func(c: CardInst) -> bool: return "fin" in Cards.tags(c.id)))
+			if lucky:
+				fx.emit(lucky.uid, "repeat2")
+				_finale(lucky)])
+	if "w_buff" in perks and not minions_on_board().is_empty():
+		out.append([-1, func() -> void:
+			for c in minions_on_board():
+				var n := perks.count("w_buff")
+				_buff(c, n, n)])
+	return out
+
+
+func end_of_turn() -> void:
+	_settle()
+	for step: Array in _endings():
+		step[1].call()
 	changed.emit()
+
+
+## Vrai entre l'appui sur Combat et le combat : la taverne joue elle-même les effets de fin de tour.
+## Rien n'est sauvegardé pendant ce temps, pour ne jamais les jouer deux fois.
+var closing := false
+
+
+## La taverne appelle chaque effet renvoyé, puis fight() ne les rejoue pas.
+func start_closing() -> Array:
+	_settle()
+	closing = true
+	_fusions_held = true
+	return _endings()
+
+
+## Messages des gains d'un combat déjà calculé, gardés pour sa fin.
+var holding := false
+var held_toasts: Array = []
 
 
 func _finale(c: CardInst) -> void:
@@ -1959,7 +1990,9 @@ func _finale(c: CardInst) -> void:
 ## Calcule le combat du tour. L'écran de combat rejoue sim.events puis appelle end_combat().
 func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
 	_fusions_held = true
-	end_of_turn()
+	if not closing:
+		end_of_turn()
+	closing = false
 	# S'entraîner : un effet « À sa mort » au hasard joue une fois de plus pendant ce combat.
 	for i in perks.count("ev_train"):
 		var lucky: CardInst = _rnd(minions_on_board().filter(func(c: CardInst) -> bool: return c.has_rale()))
@@ -1974,7 +2007,9 @@ func fight(enemies: Array[CardInst] = enemy_team()) -> CombatSim:
 	sim.sprout = sprout
 	last_outcome = sim.run(board, enemies, rng.randi() % 1000000000)
 	last_sim = sim
+	holding = true
 	_keep_gains(sim)
+	holding = false
 	return sim
 
 
@@ -2059,6 +2094,9 @@ func _use_boon(id: String) -> void:
 func end_combat() -> String:
 	var outcome := last_outcome
 	results.append(outcome)
+	for t: Array in held_toasts:
+		toast.emit(t[0], t[1])
+	held_toasts.clear()
 	_release_fusions()
 	if mode == "tuto":
 		return _end_tuto_turn()
@@ -2274,7 +2312,7 @@ const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "spr
 
 
 func save() -> void:
-	if not autosave or over or hero == "" or mode == "tuto":
+	if not autosave or over or closing or hero == "" or mode == "tuto":
 		return
 	_settle()
 	var pack := func(arr: Array) -> Array:

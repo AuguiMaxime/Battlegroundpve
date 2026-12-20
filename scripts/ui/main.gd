@@ -163,6 +163,9 @@ func _top() -> Control:
 
 
 func toast(text: String, good := true) -> void:
+	if Game.holding:
+		Game.held_toasts.append([text, good])
+		return
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -177,6 +180,11 @@ func toast(text: String, good := true) -> void:
 	tw.tween_interval(1.5)
 	tw.tween_property(p, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(p.queue_free)
+
+
+func clear_toasts() -> void:
+	for p in _toasts.get_children():
+		p.queue_free()
 
 
 func _notification(what: int) -> void:
@@ -196,7 +204,8 @@ func _back() -> void:
 	elif screen is MenuScreen:
 		get_tree().quit()
 	elif screen is GameScreen:
-		Overlays.pause()
+		if not Game.closing:
+			Overlays.pause()
 	elif screen is HeroScreen:
 		go("sets")
 	elif screen is SetsScreen:

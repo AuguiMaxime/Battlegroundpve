@@ -18,6 +18,7 @@ func _ready() -> void:
 	_sets_v2()
 	_limits()
 	_boons()
+	_closing()
 	_requests()
 	_turns()
 	_economy()
@@ -683,6 +684,27 @@ func _heroes() -> void:
 	_expect(Game.hand.size() == 1 and Game.hand[0].id == "ours", "et la carte choisie arrive en main")
 	Game._next_turn(true)
 	_expect(Game.choices.is_empty(), "Shen : rien au tour 3")
+
+
+## La taverne joue les effets de fin de tour avant le combat : une seule fois, dans le même ordre.
+func _closing() -> void:
+	var ends := []
+	for early in [false, true]:
+		_fresh()
+		Game.rng.seed = 7
+		for i in 4:
+			_put(["chope", "moine", "x_horloger", "x_tresorier"][i], i)
+		Game.perks.append_array(["all_hp", "w_buff", "w_buff"])
+		if early:
+			var steps := Game.start_closing()
+			_expect(steps.size() == 5 and steps[0][0] == Game.board[0].uid and steps[4][0] == -1, "une étape par carte, puis les bonus (%d)" % steps.size())
+			for s: Array in steps:
+				s[1].call()
+		var seen := Game.gold_bonus
+		Game.fight([_unit("zombie3", 1, 1)] as Array[CardInst])
+		_expect(not Game.closing and (not early or seen == Game.gold_bonus), "le combat ne rejoue pas la fin du tour")
+		ends.append([Game.gold_bonus, Game.minions_on_board().map(func(c: CardInst) -> Array: return [c.atk, c.max_hp])])
+	_expect(ends[0] == ends[1], "même résultat en taverne ou juste avant le combat %s" % [ends])
 
 
 ## Bonus, rencontres et souhaits de la version finale de Max.
