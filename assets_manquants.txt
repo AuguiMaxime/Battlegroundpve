@@ -6,27 +6,45 @@ Pour des images .png, envoyez-les à Claude, qui les convertira.
 En attendant, ces cartes empruntent l'image de Reroll I (le gobelin), sauf mention contraire.
 
 
-SERVITEURS SANS IMAGE (11)
+SERVITEURS SANS IMAGE (29)
 
 Humains
+- Instructeur (code : h_instructeur) : un sergent sévère qui entraîne des recrues à l'épée (utilise l'image de Vétéran)
+- Championne (code : h_championne) : une guerrière en armure dorée qui lève sa lance dans une arène (utilise l'image de Paladin)
+- Stratège (code : h_stratege) : un général devant une carte de bataille et des pions (utilise l'image de Général)
 - Sergent Recruteur (code : h_sergent)
 
 Bêtes
+- Matriarche (code : b_matriarche) : une vieille louve blanche couverte de cicatrices devant ses petits (utilise l'image de Louve)
+- Fenrir (code : b_fenrir) : un loup géant noir aux yeux de braise qui brise ses chaînes (utilise l'image de Loup-Garou)
+- Hydre (code : b_hydre) : une hydre à trois têtes qui sort d'un marais (utilise l'image de Serpent à Deux Têtes)
 - Dresseuse (code : b_dresseuse)
 - Maître des Bêtes (code : b_maitre)
 
 Nature
 - Esprit du Marais (code : n_marais)
+- Gardienne des Racines (code : n_gardienne) : une femme d'écorce qui protège de jeunes arbres (utilise l'image de Dryade)
+- Tréant Ancestral (code : n_treant) : un arbre géant très ancien qui marche, visage dans le tronc (utilise l'image de Vieux Chêne)
+- Gaïa (code : n_gaia) : une déesse de la terre couverte de fleurs et de mousse (utilise l'image de Mère Forêt)
 - Semeuse (code : n_semeuse)
 
 Morts-vivants
+- Reine Morte (code : m_reine) : une reine squelette sur un trône d'os, lueur verte (utilise l'image de Banshee)
+- Abomination (code : m_abomination) : un géant cousu de plusieurs corps, crochets et chaînes (utilise l'image de Démon)
+- Roi des Os (code : m_roi_os) : un roi squelette avec une couronne et une épée d'os (utilise l'image de Squelette)
 - Gardien de Crypte (code : m_crypte)
 
 Mécas
 - Usine (code : k_usine) : une petite usine vivante avec des bras mécaniques
+- Forteresse (code : k_forteresse) : un robot château fort avec des tourelles et un grand bouclier (utilise l'image de Tank)
+- Colosse d'Acier (code : k_colosse) : un immense robot d'acier entouré de plaques de bouclier bleues (utilise l'image de Titan Oméga)
+- Vaisseau-Mère (code : k_vaisseau) : un vaisseau mère qui largue des petits robots (utilise l'image de Grue)
 
 Sorciers
 - Familier (code : w_familier)
+- Runiste (code : w_runiste) : un mage qui grave des runes bleues dans l'air (utilise l'image de Enchanteresse)
+- Archonte (code : w_archonte) : un être d'énergie violette en robe de sorcier (utilise l'image de Archimage)
+- Dame des Arcanes (code : w_dame) : une grande sorcière entourée de livres et de cristaux flottants (utilise l'image de Sorcière)
 - Astrologue (code : w_astrologue)
 
 Neutres

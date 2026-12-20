@@ -298,7 +298,7 @@ Effet : Ajoute 1 carte spéciale au hasard à votre main.
 
 
 ============================================================
-SET : HUMAINS (23 cartes, 9 sorts)
+SET : HUMAINS (26 cartes, 9 sorts)
 ============================================================
 Principe : De bonnes cartes simples, renforcées par les sorts Technologie. Le but : monter le niveau de fusion. Chaque fusion d'un Humain fait monter l'Entraînement de +3/+3, puis cet Humain gagne autant d'ATQ et de PV que l'Entraînement. En plus, les niveaux 5 et 10 lui donnent chacun une compétence de plus (une évolution), avec +50 % d'ATQ et de PV.
 
@@ -500,6 +500,16 @@ Effet : Fin du tour : donne +[1]/+[1] à tous vos serviteurs.
 Évolution au niveau 5 : Maître Moine : Donne son bonus 2 fois.
 Évolution au niveau 10 : Grand Sage : Donne son bonus 3 fois.
 
+Nom : Instructeur
+Code : h_instructeur
+Set : Humains
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 7
+Type : Fin du tour
+Effet : Fin du tour : l'Entraînement monte de +[3]/+[3].
+
 Nom : Capitaine
 Code : h_capitaine
 Set : Humains
@@ -536,6 +546,16 @@ Effet : Chaque fois que vous fusionnez des cartes : donne +[3]/+[3] à tous vos 
 Évolution au niveau 5 : GigaStattam : Ne subit plus de riposte, et frappe tous les ennemis une attaque sur deux.
 Évolution au niveau 10 : StattamPrime : Frappe tous les ennemis à chaque attaque.
 
+Nom : Championne
+Code : h_championne
+Set : Humains
+Niveau : 6
+Coût : 5
+Attaque : 7
+Vie : 8
+Type : aucun
+Effet : Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).
+
 Nom : Ingénieure
 Code : h_ingenieure
 Set : Humains
@@ -547,6 +567,16 @@ Type : À sa mort
 Effet : À sa mort : un allié au hasard gagne 1 niveau de fusion pour toute la partie.
 Évolution au niveau 5 : Ingénieure en Chef : Donne 2 niveaux de fusion.
 Évolution au niveau 10 : Génie Mécanique : Donne 3 niveaux de fusion.
+
+Nom : Stratège
+Code : h_stratege
+Set : Humains
+Niveau : 7
+Coût : 6
+Attaque : 8
+Vie : 10
+Type : Début du combat
+Effet : Début du combat : donne [1] fois l'Entraînement à tous vos autres serviteurs, pour ce combat (jusqu'à 3 en fusionnant).
 
 Nom : Paladin
 Code : paladin
@@ -648,7 +678,7 @@ Effet : Donne +[3]/+[3] à tous vos serviteurs, et +1/+1 de plus tous les 5 sort
 
 
 ============================================================
-SET : BÊTES (25 cartes, 9 sorts)
+SET : BÊTES (28 cartes, 9 sorts)
 ============================================================
 Principe : Faibles seules, redoutables ensemble. Tout se joue en combat : qui meurt en premier, qui encaisse, qui est à côté de qui. Les serviteurs attaquent de gauche à droite, donc la place compte. Tous les bonus gagnés en combat sont gardés pour toute la partie, même par les Bêtes déjà tombées.
 
@@ -687,46 +717,6 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : invoque [1] autre Corbeau sur votre plateau.
 
-Nom : Porkipic
-Code : porkipic
-Set : Bêtes
-Niveau : 2
-Coût : 3
-Attaque : 1
-Vie : 6
-Type : aucun
-Effet : Chaque fois qu'il est frappé : donne +[1]/+[1] à vos serviteurs.
-
-Nom : Louve
-Code : b_louve
-Set : Bêtes
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 1
-Type : À sa mort
-Effet : À sa mort : invoque <2> Louveteaux [1]/[1].
-
-Nom : Hyène
-Code : b_hyene
-Set : Bêtes
-Niveau : 2
-Coût : 3
-Attaque : 3
-Vie : 1
-Type : À sa mort
-Effet : À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.
-
-Nom : Berger
-Code : b_berger
-Set : Bêtes
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 4
-Type : Fin du tour
-Effet : Fin du tour : ajoute [1] Bête au hasard à votre main.
-
 Nom : Dresseuse
 Code : b_dresseuse
 Set : Bêtes
@@ -746,6 +736,46 @@ Attaque : 4
 Vie : 4
 Type : Une fois posé
 Effet : Une fois posé : donne +[2]/+[2] à tous vos autres serviteurs.
+
+Nom : Berger
+Code : b_berger
+Set : Bêtes
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 4
+Type : Fin du tour
+Effet : Fin du tour : ajoute [1] Bête au hasard à votre main.
+
+Nom : Hyène
+Code : b_hyene
+Set : Bêtes
+Niveau : 2
+Coût : 3
+Attaque : 3
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : ajoute [1] Bête avec « À sa mort » au hasard à votre main.
+
+Nom : Porkipic
+Code : porkipic
+Set : Bêtes
+Niveau : 2
+Coût : 3
+Attaque : 1
+Vie : 6
+Type : aucun
+Effet : Chaque fois qu'il est frappé : donne +[1]/+[1] à vos serviteurs.
+
+Nom : Louve
+Code : b_louve
+Set : Bêtes
+Niveau : 2
+Coût : 3
+Attaque : 2
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : invoque <2> Louveteaux [1]/[1].
 
 Nom : Lion
 Code : lion
@@ -847,6 +877,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Serpents [3]/[3].
 
+Nom : Matriarche
+Code : b_matriarche
+Set : Bêtes
+Niveau : 5
+Coût : 4
+Attaque : 5
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : donne +[2]/+[2] à tous vos serviteurs, puis invoque <1> Loup [4]/[4].
+
 Nom : Hurleur
 Code : b_hurleur
 Set : Bêtes
@@ -877,6 +917,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : donne +[3]/+[3] à tous vos serviteurs. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.
 
+Nom : Fenrir
+Code : b_fenrir
+Set : Bêtes
+Niveau : 6
+Coût : 5
+Attaque : 6
+Vie : 7
+Type : aucun
+Effet : En combat, chaque fois qu'un allié ou un ennemi meurt : gagne +[1]/+[1].
+
 Nom : Phénix
 Code : phenix
 Set : Bêtes
@@ -897,6 +947,16 @@ Attaque : 7
 Vie : 9
 Type : aucun
 Effet : Chaque fois qu'il tue l'ennemi attaqué : gagne +[3]/+[3] et attaque encore.
+
+Nom : Hydre
+Code : b_hydre
+Set : Bêtes
+Niveau : 7
+Coût : 6
+Attaque : 6
+Vie : 9
+Type : aucun
+Effet : Attaque deux fois. Après chacune de ses attaques : gagne +[2]/+[2].
 
 Nom : Dragon
 Code : dragon
@@ -984,7 +1044,7 @@ Effet : Pour toute la partie, la Loi de la meute donne +1/+1 de plus à chaque f
 
 
 ============================================================
-SET : NATURE (24 cartes, 9 sorts)
+SET : NATURE (27 cartes, 9 sorts)
 ============================================================
 Principe : Tout tourne autour de l'Arbre. « Forêt +1/+1 » veut dire : tous vos Arbres gagnent +1/+1 pour toute la partie, ceux qui sont posés, en main, à venir ou invoqués en combat. Faible au début, énorme avec une bonne économie.
 
@@ -1184,6 +1244,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] carte Nature au hasard à votre main.
 
+Nom : Gardienne des Racines
+Code : n_gardienne
+Set : Nature
+Niveau : 5
+Coût : 4
+Attaque : 3
+Vie : 8
+Type : aucun
+Effet : En combat, chaque fois qu'un de vos Arbres meurt : la Forêt gagne +[2]/+[2].
+
 Nom : Druide de Lune
 Code : n_druide_lune
 Set : Nature
@@ -1204,6 +1274,16 @@ Vie : 9
 Type : Aura
 Effet : Aura : les cartes Nature coûtent [1] or de moins à la taverne.
 
+Nom : Tréant Ancestral
+Code : n_treant
+Set : Nature
+Niveau : 6
+Coût : 5
+Attaque : 5
+Vie : 9
+Type : aucun
+Effet : Reçoit les bonus de Forêt (×3), même ceux déjà gagnés. Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué.
+
 Nom : Cerf Ancien
 Code : n_cerf
 Set : Nature
@@ -1213,6 +1293,16 @@ Attaque : 6
 Vie : 1
 Type : À sa mort
 Effet : À sa mort : la Forêt gagne +[3]/+[3].
+
+Nom : Gaïa
+Code : n_gaia
+Set : Nature
+Niveau : 7
+Coût : 6
+Attaque : 5
+Vie : 12
+Type : Début du combat
+Effet : Début du combat : donne [50] % des bonus de Forêt à tous vos serviteurs, pour ce combat.
 
 Nom : Dieu Nature
 Code : dieu_nature
@@ -1310,7 +1400,7 @@ Effet : Remplit les cases vides de votre plateau avec des Arbres.
 
 
 ============================================================
-SET : MORTS-VIVANTS (22 cartes, 10 sorts)
+SET : MORTS-VIVANTS (25 cartes, 10 sorts)
 ============================================================
 Principe : Peu de PV, beaucoup d'effets Mort et de retours à la vie. « Fléau +1 » veut dire : tous vos Morts-vivants gagnent +1 ATQ pour toute la partie, ceux qui sont posés, à venir ou invoqués. Simple à jouer : faites mourir, revenir, recommencer.
 
@@ -1493,6 +1583,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [1] Mort-vivant au hasard à votre main (jusqu'à 2 en fusionnant).
 
+Nom : Reine Morte
+Code : m_reine
+Set : Morts-vivants
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 6
+Type : Fin du tour
+Effet : Fin du tour : le Fléau gagne +[1]/+[1].
+
 Nom : Sonneur de Glas
 Code : m_glas
 Set : Morts-vivants
@@ -1524,6 +1624,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <1> Destrier [4]/[4] avec Renaissance (jusqu'à 3 en fusionnant).
 
+Nom : Abomination
+Code : m_abomination
+Set : Morts-vivants
+Niveau : 6
+Coût : 5
+Attaque : 6
+Vie : 7
+Type : aucun
+Effet : Chaque fois qu'un effet « À sa mort » d'un allié se déclenche : gagne +[3]/+[3].
+
 Nom : Vlad
 Code : vlad
 Set : Morts-vivants
@@ -1533,6 +1643,16 @@ Attaque : 8
 Vie : 6
 Type : Aura
 Effet : Aura : vos serviteurs invoqués gagnent +[1]/+[1], et +1/+1 de plus toutes les 5 invocations de la partie.
+
+Nom : Roi des Os
+Code : m_roi_os
+Set : Morts-vivants
+Niveau : 7
+Coût : 6
+Attaque : 8
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : le Fléau gagne +[2]/+[2].
 
 Nom : La Faucheuse
 Code : m_faucheuse
@@ -1628,7 +1748,7 @@ Effet : Au début du prochain combat : invoque une copie de votre serviteur le p
 
 
 ============================================================
-SET : MÉCAS (24 cartes, 9 sorts)
+SET : MÉCAS (27 cartes, 9 sorts)
 ============================================================
 Principe : La classe équilibrée : de bonnes stats, quelques sorts, quelques effets Mort, quelques invocations, des Boucliers.
 
@@ -1667,25 +1787,15 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Méca de niveau 1 à votre main. Chaque fois que vous jouez un autre Méca : lui donne +[2]/+[2].
 
-Nom : Soudeur
-Code : k_soudeur
+Nom : Bombe
+Code : bombe
 Set : Mécas
 Niveau : 2
 Coût : 3
-Attaque : 2
-Vie : 4
-Type : Fin du tour
-Effet : Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.
-
-Nom : Assembleur
-Code : k_assembleur
-Set : Mécas
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 3
-Type : Une fois posé
-Effet : Une fois posé : ajoute [1] Méca au hasard à votre main.
+Attaque : 1
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).
 
 Nom : Dogméca
 Code : dogmeca
@@ -1697,45 +1807,25 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque un Robot [2]/[2] avec Bouclier.
 
-Nom : Bombe
-Code : bombe
+Nom : Assembleur
+Code : k_assembleur
 Set : Mécas
 Niveau : 2
 Coût : 3
-Attaque : 1
-Vie : 1
-Type : À sa mort
-Effet : À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).
+Attaque : 2
+Vie : 3
+Type : Une fois posé
+Effet : Une fois posé : ajoute [1] Méca au hasard à votre main.
 
-Nom : Démolisseur
-Code : demolisseur
+Nom : Soudeur
+Code : k_soudeur
 Set : Mécas
-Niveau : 3
-Coût : 3
-Attaque : 4
-Vie : 5
-Type : aucun
-Effet : Gagne +[2]/+[2] chaque fois qu'un de vos serviteurs reçoit ou perd un Bouclier.
-
-Nom : Drone Réparateur
-Code : k_drone
-Set : Mécas
-Niveau : 3
+Niveau : 2
 Coût : 3
 Attaque : 2
-Vie : 1
-Type : À sa mort
-Effet : À sa mort : donne +[2]/+[2] à un allié au hasard et lui rend [1] fois son ATQ en PV.
-
-Nom : Mine
-Code : k_mine
-Set : Mécas
-Niveau : 3
-Coût : 3
-Attaque : 1
-Vie : 1
-Type : À sa mort
-Effet : À sa mort : donne [1] charge de Bouclier à un allié au hasard (jusqu'à 3 en fusionnant).
+Vie : 4
+Type : Fin du tour
+Effet : Fin du tour : donne un Bouclier à [1] serviteur au hasard, parmi ceux qui n'en ont pas.
 
 Nom : Condensateur
 Code : k_condensateur
@@ -1747,6 +1837,36 @@ Vie : 5
 Type : Une fois posé
 Effet : Une fois posé : donne 1 charge de Bouclier à un autre Méca de votre choix (2 en fusionnant).
 Effet fusionné : Une fois posé : donne 1 charge de Bouclier à 2 autres Mécas de votre choix.
+
+Nom : Mine
+Code : k_mine
+Set : Mécas
+Niveau : 3
+Coût : 3
+Attaque : 1
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : donne [1] charge de Bouclier à un allié au hasard (jusqu'à 3 en fusionnant).
+
+Nom : Démolisseur
+Code : demolisseur
+Set : Mécas
+Niveau : 3
+Coût : 3
+Attaque : 4
+Vie : 5
+Type : aucun
+Effet : Tous les 3 Boucliers perdus par vos serviteurs : gagne +[2]/+[2].
+
+Nom : Drone Réparateur
+Code : k_drone
+Set : Mécas
+Niveau : 3
+Coût : 3
+Attaque : 2
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : donne +[2]/+[2] à un allié au hasard et lui rend [1] fois son ATQ en PV.
 
 Nom : Contremaître
 Code : k_contremaitre
@@ -1839,6 +1959,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.
 
+Nom : Forteresse
+Code : k_forteresse
+Set : Mécas
+Niveau : 5
+Coût : 4
+Attaque : 3
+Vie : 9
+Type : Bouclier, Cible
+Effet : Chaque fois qu'elle perd un Bouclier : donne +[3]/+[3] à vos autres Mécas.
+
 Nom : Méca Brasier
 Code : mecafeu
 Set : Mécas
@@ -1849,6 +1979,16 @@ Vie : 10
 Type : Bouclier
 Effet : Gagne +[1]/+[1] pour chaque Bouclier perdu par vos serviteurs depuis le début de la partie.
 
+Nom : Colosse d'Acier
+Code : k_colosse
+Set : Mécas
+Niveau : 6
+Coût : 5
+Attaque : 6
+Vie : 9
+Type : Bouclier, Début du combat
+Effet : Début du combat : gagne +[2]/+[2] pour chaque charge de Bouclier de vos serviteurs, pour toute la partie.
+
 Nom : Mécagodzilla
 Code : mecagodzilla
 Set : Mécas
@@ -1858,6 +1998,16 @@ Attaque : 6
 Vie : 9
 Type : aucun
 Effet : À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.
+
+Nom : Vaisseau-Mère
+Code : k_vaisseau
+Set : Mécas
+Niveau : 7
+Coût : 6
+Attaque : 8
+Vie : 1
+Type : À sa mort
+Effet : À sa mort : donne 1 charge de Bouclier et +[3]/+[3] à tous vos Mécas.
 
 Nom : MécaAnge
 Code : mecaange
@@ -1955,7 +2105,7 @@ Effet : Remplit votre main de Mécas au hasard.
 
 
 ============================================================
-SET : SORCIERS (21 cartes, 10 sorts)
+SET : SORCIERS (24 cartes, 10 sorts)
 ============================================================
 Principe : Remplacent les Mythes. Aucun effet en combat et pas de carte forte au départ : tout sert à monter les stats, avec de l'or et des sorts.
 
@@ -2125,6 +2275,26 @@ Vie : 7
 Type : Une fois posé
 Effet : Une fois posé : donne +[3]/+[3] à tous vos autres serviteurs.
 
+Nom : Runiste
+Code : w_runiste
+Set : Sorciers
+Niveau : 5
+Coût : 4
+Attaque : 4
+Vie : 6
+Type : aucun
+Effet : Chaque fois que vous lancez un sort sur un de vos serviteurs : ce serviteur gagne aussi +[3]/+[3].
+
+Nom : Archonte
+Code : w_archonte
+Set : Sorciers
+Niveau : 6
+Coût : 5
+Attaque : 6
+Vie : 8
+Type : aucun
+Effet : Tous les 3 sorts que vous lancez : gagne +[8]/+[8].
+
 Nom : Poséidon
 Code : poseidon
 Set : Sorciers
@@ -2144,6 +2314,16 @@ Attaque : 5
 Vie : 1
 Type : À sa mort
 Effet : À sa mort : ajoute [2] sorts au hasard à votre main.
+
+Nom : Dame des Arcanes
+Code : w_dame
+Set : Sorciers
+Niveau : 7
+Coût : 6
+Attaque : 7
+Vie : 9
+Type : Fin du tour
+Effet : Fin du tour : gagne [1] fois votre Puissance en ATQ et en PV (jusqu'à 3 en fusionnant).
 
 Nom : Zeus
 Code : zeus

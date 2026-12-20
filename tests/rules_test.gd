@@ -23,6 +23,7 @@ func _ready() -> void:
 	_closing()
 	_late_fusions()
 	_first_turn()
+	_big_units()
 	_requests()
 	_turns()
 	_economy()
@@ -743,6 +744,109 @@ func _closing() -> void:
 	_expect(ends[0] == ends[1], "même résultat en taverne ou juste avant le combat %s" % [ends])
 
 
+## Les unités de taverne 5, 6 et 7 ajoutées le 20/12, et le Démolisseur.
+func _big_units() -> void:
+	var big := {"bete": ["b_matriarche", "b_fenrir", "b_hydre"], "humain": ["h_instructeur", "h_championne", "h_stratege"], "meca": ["k_forteresse", "k_colosse", "k_vaisseau"],
+		"mort": ["m_reine", "m_abomination", "m_roi_os"], "nature": ["n_gardienne", "n_treant", "n_gaia"], "sorcier": ["w_runiste", "w_archonte", "w_dame"]}
+	for g: String in big:
+		_expect(range(3).all(func(i: int) -> bool: return Cards.tier(big[g][i]) == 5 + i and Cards.genre(big[g][i]) == g), "%s : une unité de plus en taverne 5, 6 et 7" % g)
+	# Gain d'ATQ de u après `what`, dans un camp qui contient aussi `mates`.
+	var arena := func(id: String, mates: Array, set_up: Callable, what: Callable) -> Array:
+		var sim := CombatSim.new()
+		sim._plague_now = [0, 0]
+		var all: Array = [_unit(id, 5, 5000)]
+		for m: String in mates:
+			all.append(_unit(m, 1, 50))
+		sim._place(all, 0)
+		sim._place([_unit("chope", 1, 9000), _unit("chope", 1, 1)], 1)
+		set_up.call(sim)
+		var before: Array = sim.sides[0].map(func(c: CardInst) -> int: return c.atk)
+		var team: Array = sim.sides[0].duplicate()
+		what.call(sim)
+		var out := []
+		for i in team.size():
+			out.append(team[i].atk - before[i])
+		return [out, sim]
+	var none := func(_s: CombatSim) -> void: pass
+	var start := func(s: CombatSim) -> void: s._start_of_combat()
+	var r: Array = arena.call("b_fenrir", ["chat"], none, func(s: CombatSim) -> void:
+		s.sides[1][1].hp = 0
+		s._resolve_deaths()
+		s.sides[0][1].hp = 0
+		s._resolve_deaths())
+	_expect(r[0][0] >= 2, "Fenrir : +1/+1 à chaque mort, des deux camps %s" % [r[0]])
+	r = arena.call("b_hydre", [], none, func(s: CombatSim) -> void: s._side_attack(0))
+	_expect(r[0] == [4] and r[1].events.filter(func(e: Dictionary) -> bool: return e["t"] == "attack").size() == 2, "Hydre : deux attaques, +2/+2 chacune")
+	r = arena.call("b_matriarche", ["chope"], none, func(s: CombatSim) -> void:
+		s.sides[0][0].hp = 0
+		s._resolve_deaths())
+	_expect(r[0][1] == 2 and r[1]._alive(0).any(func(c: CardInst) -> bool: return c.id == "b_loup" and c.atk == 4), "Matriarche : +2/+2 et un Loup 4/4")
+	r = arena.call("h_stratege", ["chope"], func(s: CombatSim) -> void: s.drill = 9, start)
+	_expect(r[0] == [0, 9] and r[1].gains.is_empty(), "Stratège : l'Entraînement à ses alliés, pour ce combat")
+	r = arena.call("k_colosse", ["robot"], func(s: CombatSim) -> void:
+		s.sides[0][0].shields = 2
+		s.sides[0][1].shields = 3, start)
+	_expect(r[0][0] == 10, "Colosse : +2 par charge de Bouclier %s" % [r[0]])
+	r = arena.call("k_forteresse", ["dogmeca", "chope"], func(s: CombatSim) -> void: s.sides[0][0].shields = 1, func(s: CombatSim) -> void: s._damage(s.sides[0][0], 3, s.sides[1][0]))
+	_expect(r[0] == [0, 3, 0], "Forteresse : +3/+3 aux autres Mécas quand elle perd un Bouclier %s" % [r[0]])
+	r = arena.call("k_vaisseau", ["dogmeca", "chope"], func(s: CombatSim) -> void: s.sides[0][1].shields = 1, func(s: CombatSim) -> void:
+		s.sides[0][0].hp = 0
+		s._resolve_deaths())
+	_expect(r[0][1] == 3 and r[0][2] == 0 and r[1].sides[0][0].shields == 2, "Vaisseau-Mère : un Bouclier et +3/+3 aux Mécas")
+	r = arena.call("m_abomination", ["m_roi_os", "titus"], none, func(s: CombatSim) -> void:
+		s.sides[0][1].hp = 0
+		s._resolve_deaths())
+	# Titus : 2 effets. Abomination : 2 × 3, et 2 × 2 de Fléau.
+	_expect(r[0][0] == 10 and r[1].plague_gain == 4, "Abomination : +3/+3 par effet « À sa mort », Titus compris %s" % [r[0]])
+	r = arena.call("n_gardienne", ["arbre"], none, func(s: CombatSim) -> void:
+		s.sides[0][1].hp = 0
+		s._resolve_deaths())
+	_expect(r[1].forest_gain == Vector2i(2, 2), "Gardienne : Forêt +2/+2 quand un Arbre meurt")
+	r = arena.call("n_gaia", ["chope"], func(s: CombatSim) -> void: s.forest = Vector2i(20, 10), start)
+	_expect(r[0] == [10, 10] and r[1].gains.is_empty(), "Gaïa : la moitié de la Forêt à tous, pour ce combat")
+	r = arena.call("demolisseur", ["robot"], none, func(s: CombatSim) -> void:
+		for i in 7:
+			s._give_shield(s.sides[0][1])
+			s._damage(s.sides[0][1], 1, s.sides[1][0]))
+	_expect(r[0][0] == 4, "Démolisseur : +2/+2 tous les 3 Boucliers perdus, rien quand ils sont donnés %s" % [r[0]])
+	# En taverne
+	_fresh(["humain"])
+	var champ := _put("h_championne", 0)
+	var pal := _put("sniper", 1)
+	var was := champ.atk
+	Game._level_up(pal, 2)
+	_expect(champ.atk == was + 3 * Cards.DRILL_STEP, "Championne : gagne l'Entraînement quand un autre Humain fusionne")
+	var keep := Game.drill
+	_put("h_instructeur", 2)
+	Game.end_of_turn()
+	_expect(Game.drill == keep + 3, "Instructeur : l'Entraînement monte de 3 en fin de tour")
+	_fresh(["nature"])
+	Game.add_forest(3, 4)
+	_hand("chope")
+	var old := Game._new_card("n_treant")
+	_expect(old.atk == int(Cards.row("n_treant")[1]) + 9 and old.max_hp == int(Cards.row("n_treant")[2]) + 12 and "(×3)" in Cards.describe("n_treant", 1) and "(×6)" in Cards.describe("n_treant", 5) and not "(×3)" in Cards.describe("n_treant", 5), "Tréant : la Forêt en triple, même la passée")
+	_fresh(["mort"])
+	_put("m_reine", 0)
+	Game.end_of_turn()
+	_expect(Game.plague == 1 and Game.plague_hp == 1, "Reine Morte : Fléau +1/+1")
+	_fresh(["sorcier"])
+	var arch := _put("w_archonte", 0)
+	_put("w_runiste", 1)
+	var hit := _put("chope", 2)
+	was = arch.atk
+	var hit0 := hit.atk
+	for i in 3:
+		Game.cast(_hand("x_provoc"), hit)
+	# Arcanes (+20 %) arrondit au-dessus : 8 devient 10, et 3 devient 4.
+	_expect(arch.atk == was + 10 and hit.atk == hit0 + 12, "Archonte : +8/+8 tous les 3 sorts ; Runiste : +3/+3 à la cible %s" % [[arch.atk - was, hit.atk - hit0]])
+	_fresh(["sorcier"])
+	var lady := _put("w_dame", 0)
+	was = lady.atk
+	Game.power_atk = 7
+	Game.end_of_turn()
+	_expect(lady.atk == was + 7, "Dame des Arcanes : gagne la Puissance")
+
+
 ## Au premier tour, on peut toujours acheter deux serviteurs, dans tous les modes.
 func _first_turn() -> void:
 	for m: String in ["campagne", "marathon", "survie"]:
@@ -1355,7 +1459,7 @@ func _new_rules() -> void:
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie"]:
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "w_archonte", "demolisseur"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
@@ -1796,7 +1900,7 @@ func _worth() -> Array:
 		cards += 1 if c.stars == 1 else c.stars + 1
 		fusions += int(c.stars > 1)
 	return [stats, shields, reborn, cards, Game.choices.size(), Game.gold - 3 * fusions, Game.gold_next, Game.gold_bonus,
-		Game.free_rerolls, Game.power_atk + Game.power_hp, Game.plague, Game.forest_atk + Game.forest_hp]
+		Game.free_rerolls, Game.power_atk + Game.power_hp, Game.plague, Game.forest_atk + Game.forest_hp, Game.drill]
 
 
 ## stars : 0 = l'aura ne fait rien (témoin), 1 = elle double, 2 = elle triple.
@@ -1815,6 +1919,8 @@ func _tavern_gain(id: String, amp: String, stars: int) -> Array:
 		_put("w_familier", 0)
 		_put("robot", 1)
 	_put(amp, 3).stars = stars
+	if id == "w_dame":
+		Game.power_atk = 4
 	if id == "n_fee":
 		Game.shop = [_unit("golem", 5, 5)]
 	if id == "k_condensateur":
@@ -1849,7 +1955,7 @@ func _death_gain(id: String, stars: int) -> Array:
 	var titus := _unit("titus", 1, 500)
 	titus.stars = stars
 	var x := _unit(id, 4, 5)
-	var hurt := _unit("golem", 1, 500)
+	var hurt := _unit("robot" if id == "k_vaisseau" else "golem", 1, 500)
 	hurt.stars = 2
 	sim._place([x, titus, hurt, _unit("golem", 1, 500)], 0)
 	for i in 3:

@@ -304,7 +304,7 @@ func _new_card(id: String) -> CardInst:
 
 func _dress(c: CardInst) -> void:
 	if Cards.is_tree(c.id):
-		c.buff(forest_atk * Cards.tree_mult(c.stars), forest_hp * Cards.tree_mult(c.stars))
+		c.buff(forest_atk * Cards.tree_mult(c.stars, c.id), forest_hp * Cards.tree_mult(c.stars, c.id))
 	elif c.genre() == "mort" and not c.is_spell():
 		c.buff(plague, plague_hp)
 	if c.id == "mecafeu":
@@ -660,14 +660,11 @@ func _settle_in(c: CardInst, counted := false) -> CardInst:
 	return c
 
 
-## Donne un Bouclier pour toute la partie. Les Démolisseurs le remarquent.
+## Donne un Bouclier pour toute la partie.
 func _shield_up(c: CardInst) -> void:
 	if c == null or (c.shield and not c.stacks_shields()) or not c.add_shields():
 		return
 	fx.emit(c.uid, "buff")
-	for a in minions_on_board():
-		if a.id == "demolisseur":
-			_give(a, a, 2, 2)
 
 
 ## Donne une charge de Renaissance pour toute la partie.
@@ -856,7 +853,7 @@ func add_forest(a: int, h: int) -> void:
 	forest_hp += h
 	for c: CardInst in minions_on_board() + hand + shop:
 		if c != null and Cards.is_tree(c.id):
-			_buff(c, a * Cards.tree_mult(c.stars), h * Cards.tree_mult(c.stars))
+			_buff(c, a * Cards.tree_mult(c.stars, c.id), h * Cards.tree_mult(c.stars, c.id))
 
 
 ## Fléau : tous vos Morts-vivants, partout, gagnent cette ATQ et ces PV pour toute la partie.
@@ -1161,12 +1158,16 @@ func _level_up(c: CardInst, n: int) -> void:
 		if c.genre() == "humain":
 			drill += Cards.DRILL_STEP
 			c.buff(drill, drill)
+			for s in minions_on_board():
+				if s.id == "h_championne" and s != c:
+					var k := drill * Cards.amount(s.id, 1, s.stars)
+					_buff(s, k, k)
 			if c.stars == 5 or c.stars == 10:
 				c.buff(ceili(c.atk * 0.5), ceili(c.max_hp * 0.5))
 			if Cards.EVOLUTIONS.has(c.id) and (c.stars == 5 or c.stars == 10):
 				toast.emit("Évolution : %s !" % c.title(), true)
 		if Cards.is_tree(c.id):
-			var step := Cards.tree_mult(c.stars) - Cards.tree_mult(c.stars - 1)
+			var step := Cards.tree_mult(c.stars, c.id) - Cards.tree_mult(c.stars - 1, c.id)
 			c.buff(forest_atk * step, forest_hp * step)
 	fx.emit(c.uid, "fusion")
 	for s in minions_on_board():
@@ -1307,7 +1308,7 @@ func _inherit(c: CardInst, from: CardInst) -> void:
 func _forest_part(c: CardInst) -> Vector2i:
 	if not Cards.is_tree(c.id):
 		return Vector2i.ZERO
-	var k := Cards.tree_mult(c.stars)
+	var k := Cards.tree_mult(c.stars, c.id)
 	return Vector2i(mini(forest_atk * k, maxi(0, c.atk - 1)), mini(forest_hp * k, maxi(0, c.max_hp - 1)))
 
 
@@ -1323,7 +1324,7 @@ func _fuse(trio: Array) -> void:
 		_inherit(c, t)
 		_take(t)
 	if Cards.is_tree(c.id):
-		c.buff(forest_atk * Cards.tree_mult(1), forest_hp * Cards.tree_mult(1))
+		c.buff(forest_atk * Cards.tree_mult(1, c.id), forest_hp * Cards.tree_mult(1, c.id))
 	hand.append(c)
 	_level_up(c, 1)
 	fused.emit(trio.map(func(t: CardInst) -> int: return t.uid), c.uid)
@@ -1392,6 +1393,13 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 				c.memo += 1
 				if c.memo % 3 == 0:
 					_give(c, c, int(c.id == "naga"), 1)
+			"w_archonte":
+				c.memo += 1
+				if c.memo % 3 == 0:
+					_give(c, c, 8, 8)
+			"w_runiste":
+				if target != null and target in board:
+					_give(target, c, 3, 3)
 			"poseidon":
 				_give_all(minions_on_board(), c, 1, 1)
 			"jason":
@@ -1941,6 +1949,14 @@ func _finale(c: CardInst) -> void:
 				_buff(a, c.memo, c.memo)
 			if c.stars >= 10:
 				c.memo += 1
+		"h_instructeur":
+			drill += 3 * m
+			fx.emit(c.uid, "buff")
+		"m_reine":
+			add_plague(m, m)
+		"w_dame":
+			var k := Cards.amount(c.id, 1, c.stars)
+			_buff(c, power_atk * k, power_hp * k)
 		"b_chef":
 			for i in m:
 				_add(random_card("spell|"))

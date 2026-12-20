@@ -8,6 +8,7 @@ extends Node
 ##   --sets=humain          : un seul groupe de sets (sinon chaque set seul, puis des mélanges)
 ##   --cartes[=5]           : chaque serviteur est posé au niveau 5 (ou autre) à la manche 6, et on
 ##                            regarde ce qu'il est devenu à la manche 16, lui et le plateau
+##   --ids=chat,ours        : avec --cartes, seulement ces serviteurs
 
 const ROUNDS := 20
 const SHOW := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20]
@@ -109,9 +110,13 @@ func _cards_mode(stars: int) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--runs="):
 			runs = int(a.trim_prefix("--runs="))
+	var ids: Array = Cards.MINIONS.keys()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--ids="):
+			ids = Array(a.trim_prefix("--ids=").split(","))
 	var rows := []
 	var heroes: Array = Heroes.LIST.keys()
-	for id: String in Cards.MINIONS:
+	for id: String in ids:
 		var own := []
 		var board := []
 		for r in runs:

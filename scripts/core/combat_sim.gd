@@ -156,7 +156,7 @@ func _dress(u: CardInst) -> void:
 		if u.side == 0:
 			u.buff(0, plague_hp + plague_hp_gain)
 	if Cards.is_tree(u.id) and u.side == 0:
-		u.buff(forest.x * Cards.tree_mult(u.stars), forest.y * Cards.tree_mult(u.stars))
+		u.buff(forest.x * Cards.tree_mult(u.stars, u.id), forest.y * Cards.tree_mult(u.stars, u.id))
 		u.hp = u.max_hp
 
 
@@ -263,14 +263,15 @@ func _give_shield(u: CardInst, stack := false) -> void:
 	if u == null or (u.shield and not stack and not (u.side == 0 and u.stacks_shields())) or not u.add_shields():
 		return
 	_ev("shield_up", {"u": u.uid, "left": u.shields})
-	_shield_moved(u.side)
 
 
-## Démolisseur : un Bouclier de son camp a été donné ou perdu.
-func _shield_moved(side: int) -> void:
+## Démolisseur : un bonus tous les 3 Boucliers perdus dans son camp.
+func _shield_gone(side: int) -> void:
 	for a in _alive(side):
 		if a.id == "demolisseur":
-			_give(a, a, 2, 2)
+			_set_memo(a, a.memo + 1)
+			if a.memo % 3 == 0:
+				_give(a, a, 2, 2)
 
 
 func _give_life(u: CardInst) -> void:
@@ -326,6 +327,11 @@ func _raise(u: CardInst, n: int) -> void:
 		if u.side == 0 and u.origin > 0:
 			drill = count
 		_buff(u, gain, gain, false)
+		# Game refait ce calcul après le combat, comme pour l'Entraînement.
+		for a in _alive(u.side):
+			if a.id == "h_championne" and a != u:
+				var k := gain * Cards.amount(a.id, 1, a.stars)
+				_buff(a, k, k, false)
 
 
 ## Copie exacte d'un serviteur, avec ses charges du début du combat.
@@ -427,7 +433,7 @@ func _summon(id: String, side: int, index: int, a: int, h: int, src: CardInst = 
 		forest_gain += Vector2i.ONE
 		for t in _alive(0):
 			if Cards.is_tree(t.id):
-				_buff(t, Cards.tree_mult(t.stars), Cards.tree_mult(t.stars), false)
+				_buff(t, Cards.tree_mult(t.stars, t.id), Cards.tree_mult(t.stars, t.id), false)
 		# Germination, palier 3 : en combat seulement, pas pour un Arbre invoqué en taverne.
 		if _fighting and int(synergies.get("nature", 0)) >= 3:
 			_buff(c, ceili(c.atk * 0.5), 0, false)
@@ -456,7 +462,7 @@ func _add_forest(src: CardInst, a: int, h: int) -> void:
 	forest_gain += v
 	for u in _alive(0):
 		if Cards.is_tree(u.id):
-			_buff(u, v.x * Cards.tree_mult(u.stars), v.y * Cards.tree_mult(u.stars), false)
+			_buff(u, v.x * Cards.tree_mult(u.stars, u.id), v.y * Cards.tree_mult(u.stars, u.id), false)
 
 
 func _loot(src: CardInst, what: String, n: int) -> void:
@@ -626,6 +632,26 @@ func _start_of_combat() -> void:
 					var tree := Vector2i(Cards.row("arbre")[1], Cards.row("arbre")[2]) + (forest if side == 0 else Vector2i.ZERO)
 					_say(u, "Les racines du monde !")
 					_buff(u, tree.x * k, tree.y * k, false)
+				"k_colosse":
+					var plates := 0
+					for a in _alive(side):
+						plates += a.shields
+					var n := 2 * plates * Cards.mult(u.stars, u.id)
+					_buff(u, n, n)
+				"h_stratege":
+					var n := (drill if side == 0 else 0) * Cards.amount(u.id, 1, u.stars)
+					if n > 0:
+						_say(u, "En formation !")
+						for a in _alive(side):
+							if a != u:
+								_buff(a, n, n, false)
+				"n_gaia":
+					var k := Cards.amount(u.id, 50, u.stars) / 100.0
+					var gift := forest if side == 0 else Vector2i.ZERO
+					if gift != Vector2i.ZERO:
+						_say(u, "La Forêt vous porte !")
+						for a in _alive(side):
+							_buff(a, ceili(gift.x * k), ceili(gift.y * k), false)
 				"k_titan":
 					var pct := Cards.amount(u.id, 10, u.stars) / 100.0
 					var sa := 0
@@ -657,7 +683,7 @@ func _side_attack(side: int) -> void:
 		u.stunned = false
 		_ev("wake", {"u": u.uid})
 		return
-	var times := 2 if u.id == "sniper" and u.stars >= 10 else 1
+	var times := 2 if (u.id == "sniper" and u.stars >= 10) or u.id == "b_hydre" else 1
 	var chain := 0
 	while times > 0 and u.hp > 0 and not u.dead and not _alive(1 - side).is_empty():
 		times -= 1
@@ -797,7 +823,7 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 	match u.id:
 		"mecagodzilla":
 			_splash(u, target, ceili(u.atk * Cards.amount(u.id, 10, u.stars) / 100.0))
-		"dragon":
+		"dragon", "n_treant":
 			var n := ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0)
 			var near := _neighbours(target)
 			if not near.is_empty():
@@ -837,6 +863,8 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 	if u == _boss:
 		_rage()
 	match u.id:
+		"b_hydre":
+			_give(u, u, 2, 2)
 		"chene":
 			var hurt := _alive(u.side).filter(func(a: CardInst) -> bool: return a.hp < a.max_hp)
 			hurt.shuffle()
@@ -889,8 +917,12 @@ func _on_shield_lost(u: CardInst) -> void:
 	match u.id:
 		"robot":
 			_give(u, u, 1, 1)
+		"k_forteresse":
+			for a in _kin(u.side, "meca"):
+				if a != u:
+					_give(a, u, 3, 3)
 	_counts(u.side)["shields"] += 1
-	_shield_moved(u.side)
+	_shield_gone(u.side)
 	# Le Brasier garde ce bonus pour la partie : Game le rend à tous les Brasiers d'après le compteur.
 	for a in _alive(u.side):
 		if a.id == "mecafeu":
@@ -1104,9 +1136,16 @@ func _watchers(u: CardInst) -> void:
 		loot.append("mort|")
 	if army >= 3 and side == 0 and ally_deaths % 5 == 0:
 		_add_plague(0, 1)
+	# Fenrir compte les morts des deux camps.
+	for a in _alive(0) + _alive(1):
+		if a.id == "b_fenrir":
+			_give(a, a, 1, 1)
 	for a in _alive(side):
 		var m := Cards.mult(a.stars, a.id)
 		match a.id:
+			"n_gardienne":
+				if u.id == "arbre":
+					_add_forest(a, 2, 2)
 			"loup_garou":
 				for b in _alive(side):
 					_give(b, a, 1, 1)
@@ -1259,6 +1298,9 @@ func _burst(u: CardInst, count: int, n: int) -> void:
 func _on_death(u: CardInst) -> void:
 	var m := Cards.mult(u.stars, u.id)
 	var side := u.side
+	for a in _alive(side):
+		if a.id == "m_abomination" and a != u:
+			_give(a, a, 3, 3)
 	var at := u.slot
 	var foes := _alive(1 - side)
 	match u.id:
@@ -1302,6 +1344,17 @@ func _on_death(u: CardInst) -> void:
 				_summon("chat", side, at, 1 + v.x, 1 + v.y, u)
 		"ours_alpha":
 			_loot(u, "bete|", m)
+		"b_matriarche":
+			for a in _alive(side):
+				_give(a, u, 2, 2)
+			for i in Cards.count(1, u.stars):
+				_summon("b_loup", side, at, 4 * m, 4 * m, u)
+		"k_vaisseau":
+			for a in _kin(side, "meca"):
+				_give_shield(a, true)
+				_give(a, u, 3, 3)
+		"m_roi_os":
+			_add_plague(side, 2 * m, 2 * m)
 		"b_mammouth":
 			for a in _alive(side):
 				_give(a, u, 3, 3)

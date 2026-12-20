@@ -30,6 +30,9 @@ const MINIONS := {
 	"clone": ["Clone", 5, 5, 5, 4, ["cri"], "Une fois posé : devient une copie d'un autre Humain de votre choix, mais garde ses propres stats. Il peut fusionner avec lui.", "humain"],
 	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs‹|, 2 fois|, 3 fois›.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fois que vous fusionnez des cartes : donne {3/3} à tous vos serviteurs.", "humain"],
+	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : l'Entraînement monte de +[3]/+[3].", "humain"],
+	"h_championne": ["Championne", 7, 8, 6, 5, [], "Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).", "humain"],
+	"h_stratege": ["Stratège", 8, 10, 7, 6, ["combat"], "Début du combat : donne [1] fois l'Entraînement à tous vos autres serviteurs, pour ce combat (jusqu'à 3 en fusionnant).", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 1, 6, 5, ["rale"], "À sa mort : un allié au hasard gagne ‹1 niveau|2 niveaux|3 niveaux› de fusion pour toute la partie.", "humain"],
 	"paladin": ["Paladin", 10, 14, 7, 5, ["bouclier", "aura"], "Aura : vos sorts Technologie ont leur effet ‹une fois|2 fois|3 fois› de plus.", "humain"],
 	"baron": ["Baron", 13, 11, 8, 5, ["distance"], "Tire ‹2|3|4› balles sur des ennemis au hasard, sans subir de riposte. Chaque balle inflige [50] % de son ATQ.", "humain"],
@@ -57,6 +60,9 @@ const MINIONS := {
 	"phenix": ["Phénix", 5, 5, 7, 5, ["renaissance"], "Quand il renaît : réanime aussi ‹votre dernière Bête morte|vos [1] dernières Bêtes mortes›, avec la moitié des PV.", "bete"],
 	"b_mammouth": ["Mammouth", 6, 1, 6, 5, ["rale"], "À sa mort : donne {3/3} à tous vos serviteurs. Ce bonus augmente ensuite de +[1]/+[1] pour toute la partie.", "bete"],
 	"leviathan": ["Léviathan", 7, 9, 7, 6, [], "Chaque fois qu'il tue l'ennemi attaqué : gagne {3/3} et attaque encore.", "bete"],
+	"b_matriarche": ["Matriarche", 5, 1, 5, 4, ["rale"], "À sa mort : donne {2/2} à tous vos serviteurs, puis invoque <1> Loup [4]/[4].", "bete"],
+	"b_fenrir": ["Fenrir", 6, 7, 6, 5, [], "En combat, chaque fois qu'un allié ou un ennemi meurt : gagne {1/1}.", "bete"],
+	"b_hydre": ["Hydre", 6, 9, 7, 6, [], "Attaque deux fois. Après chacune de ses attaques : gagne {2/2}.", "bete"],
 	"dragon": ["Dragon", 8, 10, 8, 6, [], "Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué. Gagne {2/2} chaque fois qu'une de vos Bêtes meurt.", "bete"],
 
 	# --- Nature : tout fait grandir la Forêt, c'est-à-dire tous vos Arbres ---
@@ -80,6 +86,9 @@ const MINIONS := {
 	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Gèle les ennemis qu'il attaque ou qui l'attaquent : ils sautent leur prochaine attaque (sauf les boss).", "nature"],
 	"n_marais": ["Esprit du Marais", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"n_mere": ["Mère Forêt", 5, 9, 6, 5, ["aura"], "Aura : les cartes Nature coûtent [1] or de moins à la taverne.", "nature"],
+	"n_gardienne": ["Gardienne des Racines", 3, 8, 5, 4, [], "En combat, chaque fois qu'un de vos Arbres meurt : la Forêt gagne {2/2}.", "nature"],
+	"n_treant": ["Tréant Ancestral", 5, 9, 6, 5, [], "Reçoit les bonus de Forêt (×3), même ceux déjà gagnés. Inflige aussi [50] % de son ATQ aux voisins de l'ennemi attaqué.", "nature"],
+	"n_gaia": ["Gaïa", 5, 12, 7, 6, ["combat"], "Début du combat : donne [50] % des bonus de Forêt à tous vos serviteurs, pour ce combat.", "nature"],
 	"n_cerf": ["Cerf Ancien", 6, 1, 6, 5, ["rale"], "À sa mort : la Forêt gagne {3/3}.", "nature"],
 	"dieu_nature": ["Dieu Nature", 6, 1, 7, 6, ["aura", "rale"], "Aura : chaque bonus de Forêt est donné [1] fois de plus (jusqu'à 3 en fusionnant). À sa mort : invoque 3 Arbres.", "nature"],
 	"n_yggdrasil": ["Yggdrasil", 5, 15, 8, 6, ["combat"], "Début du combat : gagne [4] fois les stats d'un Arbre neuf, bonus de Forêt compris.", "nature"],
@@ -106,6 +115,9 @@ const MINIONS := {
 	"m_cavalier": ["Cavalier Sans Tête", 6, 1, 6, 5, ["rale"], "À sa mort : invoque <1> Destrier [4]/[4] avec Renaissance (jusqu'à 3 en fusionnant).", "mort"],
 	"vlad": ["Vlad", 8, 6, 7, 6, ["aura"], "Aura : vos serviteurs invoqués gagnent {1/1}, et +1/+1 de plus toutes les 5 invocations de la partie.", "mort"],
 	"m_faucheuse": ["La Faucheuse", 10, 3, 8, 6, ["aura"], "Aura : toutes les 5 morts d'alliés, ajoute [1] Mort-vivant au hasard à votre main.", "mort"],
+	"m_reine": ["Reine Morte", 4, 6, 5, 4, ["fin"], "Fin du tour : le Fléau gagne +[1]/+[1].", "mort"],
+	"m_abomination": ["Abomination", 6, 7, 6, 5, [], "Chaque fois qu'un effet « À sa mort » d'un allié se déclenche : gagne {3/3}.", "mort"],
+	"m_roi_os": ["Roi des Os", 8, 1, 7, 6, ["rale"], "À sa mort : le Fléau gagne +[2]/+[2].", "mort"],
 
 	# --- Mécas : la classe équilibrée ---
 	"robot": ["Robot", 2, 3, 1, 3, ["bouclier"], "Gagne {1/1} quand il perd son Bouclier.", "meca"],
@@ -114,7 +126,7 @@ const MINIONS := {
 	"bombe": ["Bombe", 1, 1, 2, 3, ["rale"], "À sa mort : inflige [10] % de son ATQ à tous les ennemis (jusqu'à 30 % en fusionnant).", "meca"],
 	"dogmeca": ["Dogméca", 3, 1, 2, 3, ["rale"], "À sa mort : invoque un Robot [2]/[2] avec Bouclier.", "meca"],
 	"k_assembleur": ["Assembleur", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] Méca au hasard à votre main.", "meca"],
-	"demolisseur": ["Démolisseur", 4, 5, 3, 3, [], "Gagne {2/2} chaque fois qu'un de vos serviteurs reçoit ou perd un Bouclier.", "meca"],
+	"demolisseur": ["Démolisseur", 4, 5, 3, 3, [], "Tous les 3 Boucliers perdus par vos serviteurs : gagne {2/2}.", "meca"],
 	"k_drone": ["Drone Réparateur", 2, 1, 3, 3, ["rale"], "À sa mort : donne {2/2} à un allié au hasard et lui rend [1] fois son ATQ en PV.", "meca"],
 	"k_mine": ["Mine", 1, 1, 3, 3, ["rale"], "À sa mort : donne [1] charge de Bouclier à un allié au hasard (jusqu'à 3 en fusionnant).", "meca"],
 	"dino": ["Dino Méca", 7, 9, 4, 4, [], "Inflige aussi [30] % de son ATQ aux voisins de l'ennemi attaqué.", "meca"],
@@ -128,6 +140,9 @@ const MINIONS := {
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 7, 4, [], "À chaque attaque : inflige aussi [10] % de son ATQ à tous les autres ennemis.", "meca"],
 	"k_tank": ["Tank", 5, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.", "meca"],
 	"mecafeu": ["Méca Brasier", 8, 10, 6, 5, ["bouclier"], "Gagne +[1]/+[1] pour chaque Bouclier perdu par vos serviteurs depuis le début de la partie.", "meca"],
+	"k_forteresse": ["Forteresse", 3, 9, 5, 4, ["bouclier", "provocation"], "Chaque fois qu'elle perd un Bouclier : donne {3/3} à vos autres Mécas.", "meca"],
+	"k_colosse": ["Colosse d'Acier", 6, 9, 6, 5, ["bouclier", "combat"], "Début du combat : gagne +[2]/+[2] pour chaque charge de Bouclier de vos serviteurs, pour toute la partie.", "meca"],
+	"k_vaisseau": ["Vaisseau-Mère", 8, 1, 7, 6, ["rale"], "À sa mort : donne 1 charge de Bouclier et {3/3} à tous vos Mécas.", "meca"],
 	"k_reacteur": ["Réacteur Vivant", 5, 9, 4, 2, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main, et la Puissance gagne +[1]/+[1].", "meca"],
 	"mecaange": ["MécaAnge", 7, 12, 7, 6, ["bouclier", "renaissance"], "Après chacune de ses attaques : donne un Bouclier et {2/2} à votre autre serviteur le plus blessé.", "meca"],
 	"k_titan": ["Titan Oméga", 10, 14, 8, 6, ["combat"], "Début du combat : gagne [10] % de l'ATQ et des PV de tous vos autres serviteurs réunis.", "meca"],
@@ -142,6 +157,9 @@ const MINIONS := {
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
 	"genie": ["Génie", 2, 5, 7, 5, ["cri"], "Une fois posé : choisissez [1] souhait parmi 4 (or, or maximum, stats ou carte spéciale).", "sorcier"],
+	"w_runiste": ["Runiste", 4, 6, 5, 4, [], "Chaque fois que vous lancez un sort sur un de vos serviteurs : ce serviteur gagne aussi {3/3}.", "sorcier"],
+	"w_archonte": ["Archonte", 6, 8, 6, 5, [], "Tous les 3 sorts que vous lancez : gagne {8/8}.", "sorcier"],
+	"w_dame": ["Dame des Arcanes", 7, 9, 7, 6, ["fin"], "Fin du tour : gagne [1] fois votre Puissance en ATQ et en PV (jusqu'à 3 en fusionnant).", "sorcier"],
 	"w_sorciere": ["Sorcière", 3, 5, 4, 4, ["aura"], "Aura : à chaque tour, ‹votre premier sort a son effet|vos [1] premiers sorts ont leur effet› une fois de plus (jusqu'à 3 sorts en fusionnant).", "sorcier"],
 	"w_temps": ["Mage du Temps", 3, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque sort lancé ce tour.", "sorcier"],
 	"w_astrologue": ["Astrologue", 2, 3, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
@@ -461,7 +479,10 @@ static var _art := {}
 ## Cartes qui empruntent l'image d'une autre.
 const ART_ALIAS := {"b_loup": "loup_garou", "sp_midas": "gobelin", "sp_bourreau": "boucher", "sp_ravisseur": "mort",
 	"sp_maitre": "photocopieuse", "sp_scribe": "necromancien", "sp_double": "cameleon", "sp_echo": "liche",
-	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann", "s_heritage": "x_sacrificateur", "k_condensateur": "k_blindage", "k_generateur": "k_drone"}
+	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann", "s_heritage": "x_sacrificateur", "k_condensateur": "k_blindage", "k_generateur": "k_drone",
+	"b_matriarche": "b_louve", "b_fenrir": "loup_garou", "b_hydre": "b_serpent", "h_instructeur": "h_veteran", "h_championne": "paladin", "h_stratege": "h_general",
+	"k_forteresse": "k_tank", "k_colosse": "k_titan", "k_vaisseau": "k_grue", "m_reine": "m_banshee", "m_abomination": "demon", "m_roi_os": "squelette",
+	"n_gardienne": "n_dryade", "n_treant": "chene", "n_gaia": "n_mere", "w_runiste": "w_enchanteresse", "w_archonte": "w_archimage", "w_dame": "w_sorciere"}
 
 static func art(id: String) -> Texture2D:
 	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.
@@ -570,7 +591,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"sp_scribe":
 			n = int(tally.get("allies", 0)) + int(tally.get("foes", 0))
 			every = 3
-		"x_veilleur", "sp_midas", "sp_bourreau", "w_apprentie", "naga":
+		"x_veilleur", "sp_midas", "sp_bourreau", "w_apprentie", "naga", "w_archonte", "demolisseur":
 			n = c.memo
 			every = 3
 		"x_investisseur":
@@ -591,7 +612,8 @@ static func count(base: int, stars: int) -> int:
 
 
 ## Effets qui reviennent souvent sans en avoir le mot-clé.
-const STEADY := ["thor", "necromancien", "vampire", "main", "loup_garou", "x_ange", "clown", "sp_midas", "sp_martyr",
+const STEADY := ["b_fenrir", "b_hydre", "h_championne", "k_forteresse", "k_colosse", "m_abomination", "w_runiste", "w_archonte",
+	"thor", "necromancien", "vampire", "main", "loup_garou", "x_ange", "clown", "sp_midas", "sp_martyr",
 	"b_hyene", "n_marais", "m_banshee", "aigle", "alien", "w_familier", "w_erudit", "reroll1", "x_mineur", "reroll2", "x_colporteur", "reroll3", "reroll4", "x_urne", "reroll5", "reroll6", "x_oracle", "reroll7", "reroll8", "sp_bourreau"]
 static var _steady := {}
 
@@ -615,13 +637,14 @@ static func max_stars(id: String) -> int:
 
 ## Part de la Forêt que reçoit un Arbre selon sa fusion : 1 jusqu'au niveau 4, 2 jusqu'au 8, 3 ensuite.
 ## Plus douce que mult() : la Forêt grandit déjà toute la partie.
-static func tree_mult(stars: int) -> int:
-	return ceili(mini(stars, 10) / 4.0)
+## Le Tréant Ancestral reçoit le triple d'un Arbre.
+static func tree_mult(stars: int, id := "") -> int:
+	return ceili(mini(stars, 10) / 4.0) * (3 if id == "n_treant" else 1)
 
 
 ## Les cartes qui profitent de la Forêt.
 static func is_tree(id: String) -> bool:
-	return id in ["arbre", "geant_glace", "vague", "chene"]
+	return id in ["arbre", "geant_glace", "vague", "chene", "n_treant"]
 
 
 static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0, evolutions := true) -> String:
@@ -639,7 +662,7 @@ static func evolution(id: String, i: int) -> String:
 
 
 ## Maximum du nombre [n] d'une carte. Le texte et l'effet le lisent tous les deux ici (voir amount).
-const CAPS := {"m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
+const CAPS := {"h_championne": 3, "h_stratege": 3, "w_dame": 3, "n_treant": 100, "n_gaia": 100, "m_banshee": 2, "n_marais": 2, "x_menestrel": 2, "sapin": 4, "n_ecureuil": 3, "sylvain": 6, "dieu_nature": 3, "m_croque": 3, "demon": 3, "aigle": 3, "bombe": 30,
 	"k_mine": 3, "w_sorciere": 3, "w_archimage": 3, "x_roi_voleurs": 3,
 	"baron": 100, "dragon": 100, "dino": 100, "mecagodzilla": 100, "k_titan": 100}
 ## Maximum du nombre d'unités <n>.
@@ -723,8 +746,8 @@ static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "")
 	if REPEATS.has(id):
 		s = s.replace("§", str(repeats(id, stars)))
 		full = repeats(id, stars) == REPEATS[id][1]
-	if exists(id) and is_tree(id) and tree_mult(stars) > 1:
-		s = s.replace("bonus de Forêt", "bonus de Forêt (×%d)" % tree_mult(stars))
+	if exists(id) and is_tree(id) and tree_mult(stars, id) > 1:
+		s = s.replace("bonus de Forêt (×3)", "bonus de Forêt").replace("bonus de Forêt", "bonus de Forêt (×%d)" % tree_mult(stars, id))
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
 		var forest := "Forêt gagne " + m.get_string() in s
 		var k := forest_mult(stars, id) if forest else mult(stars, id)
