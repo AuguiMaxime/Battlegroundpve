@@ -1876,7 +1876,7 @@ Coût : 4
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : ajoute [2] Mécas au hasard à votre main.
+Effet : Une fois posé : ajoute [1] Méca au hasard à votre main.
 
 Nom : Réacteur Vivant
 Code : k_reacteur
@@ -1947,7 +1947,7 @@ Coût : 4
 Attaque : 5
 Vie : 8
 Type : aucun
-Effet : Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].
+Effet : Tous les 3 ennemis qu'il tue : la Puissance gagne +[1]/+[1].
 
 Nom : Tank
 Code : k_tank

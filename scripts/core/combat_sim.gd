@@ -1028,7 +1028,10 @@ func _victim(k: CardInst, u: CardInst) -> void:
 	var m := Cards.mult(k.stars, k.id)
 	match k.id:
 		"alien":
-			_add_power(k.side, m, m)
+			# Le compteur se garde d'un combat à l'autre.
+			_set_memo(k, k.memo + 1)
+			if k.memo % 3 == 0:
+				_add_power(k.side, m, m)
 		"swat":
 			var chance := 1.0 if k.stars >= 10 else 0.5 if k.stars >= 5 else 0.25
 			if k.side == 0 and rng.randf() < chance:

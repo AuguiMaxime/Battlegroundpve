@@ -1348,6 +1348,19 @@ func _requests() -> void:
 		tide._on_kill(surge, tide.sides[1][0])
 		rise.append(tide.forest_gain.x)
 	_expect(rise == [0, 0, 1, 1, 1, 2] and Cards.progress(surge, {}) == Vector2i(0, 3), "Raz-de-marée : Forêt +1/+1 tous les 3 ennemis tués %s" % [rise])
+	var hunt := CombatSim.new()
+	hunt._place([_unit("alien", 3, 50)], 0)
+	hunt._place([_unit("chope", 1, 50)], 1)
+	var hunter: CardInst = hunt.sides[0][0]
+	var rose := []
+	for i in 6:
+		hunt._victim(hunter, hunt.sides[1][0])
+		rose.append(hunt.power_gain.x)
+	_expect(rose == [0, 0, 1, 1, 1, 2] and Cards.progress(hunter, {}) == Vector2i(0, 3), "Alien : Puissance +1/+1 tous les 3 ennemis tués %s" % [rose])
+	_fresh(["meca"])
+	Game.hand.clear()
+	Game.play_minion(_hand("k_contremaitre"))
+	_expect(Game.hand.size() == 1 and Game.hand[0].genre() == "meca", "Contremaître : un seul Méca")
 	_fresh(["nature"])
 	Game.hand.clear()
 	Game.play_minion(_hand("n_semeuse"))

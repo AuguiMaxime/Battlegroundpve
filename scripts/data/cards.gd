@@ -136,7 +136,7 @@ const MINIONS := {
 	"k_condensateur": ["Condensateur", 3, 5, 3, 3, ["cri"], "Une fois posé : donne 1 charge de Bouclier ‹à un autre Méca de votre choix (2 en fusionnant)|à 2 autres Mécas de votre choix›.", "meca"],
 	"k_generateur": ["Générateur", 5, 8, 5, 4, ["fin"], "Fin du tour : donne 1 charge de Bouclier à un de vos Mécas au hasard. Puis vos Mécas gagnent +[1]/+[1] par charge de Bouclier qu'ils possèdent, sans la Puissance. Ce bonus augmente ensuite de +1/+1 pour toute la partie.", "meca"],
 	"k_turbine": ["Turbine", 6, 6, 5, 4, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos Mécas|[1] copies de vos Mécas›, au hasard, et la Puissance gagne +1/+1.", "meca"],
-	"alien": ["Alien", 5, 8, 5, 4, [], "Chaque fois qu'il tue un ennemi : la Puissance gagne +[1]/+[1].", "meca"],
+	"alien": ["Alien", 5, 8, 5, 4, [], "Tous les 3 ennemis qu'il tue : la Puissance gagne +[1]/+[1].", "meca"],
 	"mecagodzilla": ["Mécagodzilla", 6, 9, 7, 4, [], "À chaque attaque : inflige aussi [25] % de son ATQ à tous les autres ennemis.", "meca"],
 	"k_tank": ["Tank", 5, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Robots [3]/[3] avec Bouclier.", "meca"],
 	"mecafeu": ["Méca Brasier", 8, 10, 6, 5, ["bouclier"], "Gagne +[1]/+[1] pour chaque Bouclier perdu par vos serviteurs depuis le début de la partie.", "meca"],
@@ -228,7 +228,7 @@ const MINIONS := {
 	"b_maitre": ["Maître des Bêtes", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Bêtes au hasard à votre main.", "bete"],
 	"n_semeuse": ["Semeuse", 2, 5, 4, 4, ["cri"], "Une fois posé : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"m_crypte": ["Gardien de Crypte", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Morts-vivants au hasard à votre main.", "mort"],
-	"k_contremaitre": ["Contremaître", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Mécas au hasard à votre main.", "meca"],
+	"k_contremaitre": ["Contremaître", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [1] Méca au hasard à votre main.", "meca"],
 	"w_convocateur": ["Mage Convocateur", 3, 4, 4, 4, ["cri"], "Une fois posé : ajoute [2] Sorciers au hasard à votre main.", "sorcier"],
 	"x_dragon_or": ["Dragon d'Or", 8, 12, 8, 6, ["fin"], "Fin du tour : un de vos serviteurs au hasard gagne « À sa mort : invoque [1] Loup » pour toute la partie. Cet effet se cumule.", ""],
 }
@@ -597,7 +597,7 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"w_apprentie", "naga", "poseidon":
 			n = c.memo
 			every = 5
-		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur", "vague":
+		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur", "vague", "alien":
 			n = c.memo
 			every = 3
 		"b_fenrir":
