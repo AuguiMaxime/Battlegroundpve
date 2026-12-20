@@ -173,11 +173,11 @@ Proposés aux manches 6 et 12 de la campagne, et toutes les 5 étapes du Maratho
 
 Nom : Grimoire Offensif
 Code : spell_atk
-Effet : La Puissance gagne +2 ATQ maintenant, puis à chaque tour.
+Effet : La Puissance gagne +1 ATQ maintenant, puis à chaque tour.
 
 Nom : Grimoire Défensif
 Code : spell_hp
-Effet : La Puissance gagne +2 PV maintenant, puis à chaque tour.
+Effet : La Puissance gagne +1 PV maintenant, puis à chaque tour.
 
 Nom : Cri de Guerre Général
 Code : all_atk
@@ -227,7 +227,7 @@ Effet : Vous ne pouvez rien jouer ce tour-ci. Au prochain tour, tous vos servite
 
 Nom : Prier
 Code : ev_pray
-Effet : La Puissance gagne +5/+5 : tous vos bonus de stats donnent +5/+5 de plus.
+Effet : La Puissance gagne +3/+3 : tous vos bonus de stats donnent +3/+3 de plus.
 
 Nom : Passer son chemin
 Code : ev_wait

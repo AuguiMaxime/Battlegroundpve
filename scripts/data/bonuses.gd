@@ -6,8 +6,8 @@ extends RefCounted
 const ROUNDS := [6, 12]
 
 const LIST := {
-	"spell_atk": ["Grimoire Offensif", "La Puissance gagne +2 ATQ maintenant, puis à chaque tour.", "sword", 1],
-	"spell_hp": ["Grimoire Défensif", "La Puissance gagne +2 PV maintenant, puis à chaque tour.", "heart", 1],
+	"spell_atk": ["Grimoire Offensif", "La Puissance gagne +1 ATQ maintenant, puis à chaque tour.", "sword", 1],
+	"spell_hp": ["Grimoire Défensif", "La Puissance gagne +1 PV maintenant, puis à chaque tour.", "heart", 1],
 	"all_atk": ["Cri de Guerre Général", "À chaque tour, le premier effet « Une fois posé » se déclenche une fois de plus.", "sword", 2],
 	"all_hp": ["Fortification Générale", "À chaque tour, l'effet « Fin du tour » d'un de vos serviteurs au hasard se déclenche une fois de plus.", "shield", 2],
 	"tavern_up": ["Taverne Accélérée", "Améliorer la taverne coûte 3 or de moins à chaque tour qui passe, au lieu de 1.", "up", 2],

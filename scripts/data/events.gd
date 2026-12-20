@@ -41,7 +41,7 @@ const OPTIONS := {
 	"ev_barrel": ["Passer son chemin", "Gagnez 5 or.", "coin", 1],
 	"ev_wait": ["Passer son chemin", "Gagnez 20 or dans 4 tours.", "hourglass", 1],
 	"ev_blood": ["Donner son sang", "Vous ne pouvez rien jouer ce tour-ci. Au prochain tour, tous vos serviteurs se changent en serviteurs de niveau 5 au hasard, en gardant leurs bonus.", "heart", 3],
-	"ev_pray": ["Prier", "La Puissance gagne +5/+5 : tous vos bonus de stats donnent +5/+5 de plus.", "star", 2],
+	"ev_pray": ["Prier", "La Puissance gagne +3/+3 : tous vos bonus de stats donnent +3/+3 de plus.", "star", 2],
 	"ev_chest": ["Tout ouvrir", "Pendant 5 combats, chaque ennemi tué a 50 % de chances de vous rapporter 1 or.", "coin", 3],
 	"ev_bag": ["Prendre la bourse", "Pendant 3 tours, recevez au début du tour une copie neuve d'un de vos serviteurs au hasard.", "coin", 2],
 	"ev_relic": ["Fouiller dessous", "Pendant 4 tours, recevez au début du tour un serviteur au hasard du niveau de votre taverne.", "star", 1],

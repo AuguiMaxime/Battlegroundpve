@@ -1685,8 +1685,8 @@ func choose(id: String) -> void:
 		perks.append(id)
 	var all := minions_on_board()
 	match id:
-		"spell_atk": add_power(2, 0)
-		"spell_hp": add_power(0, 2)
+		"spell_atk": add_power(1, 0)
+		"spell_hp": add_power(0, 1)
 		"tavern_up": upgrade_cost = maxi(0, upgrade_cost - 2)
 		"sell": sell_bonus += 1
 		"gift":
@@ -1705,7 +1705,7 @@ func choose(id: String) -> void:
 		"ev_barrel": gold += 5
 		"ev_wait": seeds.append([turn + 4, 20, "gold"])
 		"ev_blood": blocked = true
-		"ev_pray": add_power(5, 5)
+		"ev_pray": add_power(3, 3)
 		"ev_chest": boons[id] = int(boons.get(id, 0)) + 5
 		"ev_bag":
 			_boon(id)
@@ -2160,7 +2160,7 @@ func _earn(n: int) -> void:
 
 
 func _start_of_turn() -> void:
-	var up := Vector2i(perks.count("spell_atk"), perks.count("spell_hp")) * 2
+	var up := Vector2i(perks.count("spell_atk"), perks.count("spell_hp"))
 	if up != Vector2i.ZERO:
 		add_power(up.x, up.y)
 	for id: String in ["ev_bag", "ev_relic"]:
