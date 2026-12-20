@@ -54,7 +54,7 @@ const MINIONS := {
 	"rhyno": ["Rhyno", 4, 5, 4, 4, ["combat"], "Début du combat : charge l'ennemi d'en face et lui inflige [1] fois son ATQ. Gagne {2/2} pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.", "bete"],
 	"b_sanglier": ["Sanglier", 4, 4, 2, 4, ["cri"], "Une fois posé : donne {2/2} à tous vos autres serviteurs.", "bete"],
 	"trex": ["T-Rex", 5, 5, 5, 4, [], "Attaque l'ennemi qui a le moins de PV. Gagne {2/2} pour son premier ennemi tué, puis +1/+1 de plus à chaque nouvel ennemi tué pendant ce combat.", "bete"],
-	"loup_garou": ["Loup-Garou", 4, 5, 5, 4, [], "Chaque fois qu'un allié meurt : donne {1/1} à tous vos serviteurs.", "bete"],
+	"loup_garou": ["Loup-Garou", 4, 5, 5, 4, [], "Chaque fois qu'un allié meurt : donne +[1]/+[1] à tous vos serviteurs, sans la Puissance. Tous les 3 alliés morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.", "bete"],
 	"b_serpent": ["Serpent à Deux Têtes", 4, 1, 5, 4, ["rale"], "À sa mort : invoque <2> Serpents [3]/[3].", "bete"],
 	"ours_alpha": ["Ours Alpha", 4, 1, 6, 5, ["cri", "rale"], "Une fois posé et à sa mort : ajoute [1] Bête au hasard à votre main.", "bete"],
 	"phenix": ["Phénix", 5, 5, 7, 5, ["renaissance"], "Quand il renaît : réanime aussi ‹votre dernière Bête morte|vos [1] dernières Bêtes mortes›, avec la moitié des PV.", "bete"],
@@ -596,6 +596,10 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 			every = 5
 		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur":
 			n = c.memo
+			every = 3
+		"loup_garou":
+			# Compteur du combat : il repart à zéro en taverne.
+			n = c.counter
 			every = 3
 		"x_investisseur":
 			n = c.memo % 10

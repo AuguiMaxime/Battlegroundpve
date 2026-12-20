@@ -883,6 +883,22 @@ func _titanic_fixes() -> void:
 				Game.sell(c)
 		Game.sell(boss)
 	_expect(played <= 6, "Brann 3 et Contremaîtres fusionnés : la boucle s'arrête (%d achats)" % played)
+	# Loup-Garou : +1/+1, puis +1/+1 de plus tous les 3 alliés morts, sans la Puissance.
+	var pack := CombatSim.new()
+	pack.power = Vector2i(50, 50)
+	var dying: Array = [_unit("loup_garou", 1, 500)]
+	for i in 6:
+		dying.append(_unit("chope", 1, 1))
+	pack._place(dying, 0)
+	pack._place([_unit("chope", 1, 9000)], 1)
+	var wolf: CardInst = pack.sides[0][0]
+	var gains := []
+	for i in 6:
+		var had := wolf.atk
+		pack.sides[0][1].hp = 0
+		pack._resolve_deaths()
+		gains.append(wolf.atk - had)
+	_expect(gains == [1, 1, 2, 2, 2, 3] and Cards.progress(wolf, {}) == Vector2i(0, 3), "Loup-Garou : le bonus grandit tous les 3 morts, sans la Puissance %s" % [gains])
 	# Assassin : sans la Puissance.
 	var sim := CombatSim.new()
 	sim.power = Vector2i(50, 50)
@@ -1525,7 +1541,7 @@ func _new_rules() -> void:
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur"]:
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur", "loup_garou"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said

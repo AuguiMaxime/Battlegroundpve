@@ -1147,8 +1147,11 @@ func _watchers(u: CardInst) -> void:
 				if u.id == "arbre":
 					_add_forest(a, 2, 2)
 			"loup_garou":
+				# Sans la Puissance. Le bonus grandit tous les 3 alliés morts, pour ce combat.
+				a.counter += 1
+				var n := m * (1 + a.counter / 3)
 				for b in _alive(side):
-					_give(b, a, 1, 1)
+					_buff(b, n, n)
 			"croque":
 				_give(a, a, 1, 0)
 			"x_ange":

@@ -865,7 +865,7 @@ Coût : 4
 Attaque : 4
 Vie : 5
 Type : aucun
-Effet : Chaque fois qu'un allié meurt : donne +[1]/+[1] à tous vos serviteurs.
+Effet : Chaque fois qu'un allié meurt : donne +[1]/+[1] à tous vos serviteurs, sans la Puissance. Tous les 3 alliés morts, ce bonus augmente de +[1]/+[1] jusqu'à la fin du combat.
 
 Nom : Serpent à Deux Têtes
 Code : b_serpent
