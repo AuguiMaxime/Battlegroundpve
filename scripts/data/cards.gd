@@ -173,7 +173,7 @@ const MINIONS := {
 
 	# --- Neutres : économie, stats, cartes en plus, Puissance et soutien ---
 	"reroll1": ["Reroll I", 2, 3, 1, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 1 à votre main.", ""],
-	"marchande": ["Marchande", 3, 3, 1, 3, ["cri"], "Une fois posé : +[1] or (20 or bonus par tour au maximum).", ""],
+	"marchande": ["Marchande", 3, 3, 1, 3, ["cri"], "Une fois posé : +[1] or.", ""],
 	"x_mineur": ["Mineur", 3, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll2": ["Reroll II", 2, 3, 2, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 2 à votre main.", ""],
 	"heraut": ["Héraut", 2, 3, 2, 3, ["cri"], "Une fois posé : renvoie dans votre main ‹un autre serviteur de votre choix (2 en fusionnant)|2 autres serviteurs de votre choix›, sauf un Héraut.", ""],

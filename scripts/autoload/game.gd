@@ -204,7 +204,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	over = false
 	last_outcome = ""
 	spells_turn = 0
-	extra_gold = 0
+	half_gold = 0
 	spells_last_turn = 0
 	tech_turn = 0
 	tech_total = 0
@@ -297,6 +297,13 @@ func _rnd(arr: Array) -> Variant:
 
 
 ## Carte neuve : les Arbres reçoivent la Forêt, les Morts-vivants le Fléau.
+## Carte reçue sans l'acheter : elle se vend moitié prix.
+func _created(id: String) -> CardInst:
+	var c := _new_card(id)
+	c.made = true
+	return c
+
+
 func _new_card(id: String) -> CardInst:
 	var c := CardInst.make(id)
 	_dress(c)
@@ -548,33 +555,30 @@ func buy(card: CardInst) -> bool:
 	return true
 
 
-## Or rapporté par une vente (1, ou 2 pour un serviteur fusionné), dans la limite de l'or bonus du tour.
-func sell_value(card: CardInst = null) -> int:
+## Prix de vente en demi-pièces : 1 or, 2 pour un serviteur fusionné. Une carte créée (reçue sans
+## l'acheter) vaut moitié prix : avec Brann, vendre les cartes offertes payait sans fin les suivantes.
+func sell_halves(card: CardInst = null) -> int:
 	var v := 1 + sell_bonus
 	if card and not card.is_spell() and card.stars >= 2:
 		v += 1
 	if card and card.id == "x_tirelire":
 		v += card.stars * card.turns
-	return mini(v, extra_left())
+	return v if card and card.made else v * 2
 
 
-## Or bonus d'un tour : ventes, fusions, sorts et effets de cartes. Au-delà, plus rien : avec Brann,
-## les cartes reçues gratuitement puis vendues payaient sans fin de nouvelles cartes.
-const EXTRA_GOLD := 20
-var extra_gold := 0
+## Demi-pièce gardée jusqu'à la prochaine vente du tour : deux cartes créées rapportent 1 or.
+var half_gold := 0
 
 
-func extra_left() -> int:
-	return maxi(0, EXTRA_GOLD - extra_gold)
+## Pièces entières que cette vente ajoute tout de suite.
+func sell_value(card: CardInst = null) -> int:
+	return (sell_halves(card) + half_gold) / 2
 
 
-## Compte n or bonus et renvoie ce qui est vraiment gagné.
-func _extra(n: int) -> int:
-	var got := mini(n, extra_left())
-	extra_gold += got
-	if got < n:
-		toast.emit("Or bonus du tour : %d au maximum" % EXTRA_GOLD, false)
-	return got
+## Prix affiché : « 1 », « 0,5 »...
+func sell_text(card: CardInst = null) -> String:
+	var n := sell_halves(card)
+	return "%d%s" % [n / 2, ",5" if n % 2 == 1 else ""]
 
 
 func sell(card: CardInst) -> bool:
@@ -588,7 +592,9 @@ func sell(card: CardInst) -> bool:
 		hand.erase(card)
 	else:
 		return false
-	gold += _extra(sell_value(card) if extra_left() > 0 else 1)
+	var halves := sell_halves(card) + half_gold
+	gold += halves / 2
+	half_gold = halves % 2
 	Sfx.play("sell")
 	if hero == "leo" and not card.is_spell():
 		sold += 1
@@ -605,10 +611,8 @@ func sell(card: CardInst) -> bool:
 			if not mine.is_empty():
 				_buff(mine[-1], card.atk, card.max_hp)
 		"x_banquier":
-			var paid := _extra(5 * m)
-			gold_next += paid
-			if paid > 0:
-				toast.emit("+%d or au prochain tour" % paid, true)
+			gold_next += 5 * m
+			toast.emit("+%d or au prochain tour" % (5 * m), true)
 		_:
 			if card.id.begins_with("reroll"):
 				for k in m:
@@ -630,7 +634,7 @@ func _add(id: String) -> CardInst:
 			waiting.append(id)
 			toast.emit("Main pleine : %s attend une place" % Cards.card_name(id), false)
 		return null
-	var c := _new_card(id)
+	var c := _created(id)
 	hand.append(c)
 	_check_fusion(c)
 	return c
@@ -642,7 +646,7 @@ func _flush() -> void:
 		return
 	_flushing = true
 	while not waiting.is_empty() and hand.size() < HAND:
-		var c := _new_card(waiting.pop_front())
+		var c := _created(waiting.pop_front())
 		hand.append(c)
 		_check_fusion(c)
 	_flushing = false
@@ -662,7 +666,7 @@ func minions_on_board() -> Array[CardInst]:
 ## Invoque un serviteur dans la première case vide. Plateau plein : rien, sinon un Corbeau vendu
 ## puis rejoué rapporterait de l'or sans fin.
 func _invoke(id: String) -> CardInst:
-	return _settle_in(_new_card(id))
+	return _settle_in(_created(id))
 
 
 func _settle_in(c: CardInst, counted := false) -> CardInst:
@@ -1128,7 +1132,7 @@ func _cry(card: CardInst) -> void:
 		"w_enchanteresse":
 			_give_all(minions_on_board(), card, 3, 3, card)
 		"marchande":
-			gold += _extra(m)
+			gold += m
 		"x_maitre_armes":
 			add_power(m, 0)
 		"x_herboriste", "w_alchimiste":
@@ -1161,6 +1165,7 @@ func _rattle(t: CardInst) -> void:
 		else:
 			var fresh := u.battle_copy(0, 0)
 			fresh.uid = CardInst.fresh_uid()
+			fresh.made = true
 			_settle_in(fresh, true)
 
 
@@ -1340,6 +1345,8 @@ func _forest_part(c: CardInst) -> Vector2i:
 func _fuse(trio: Array) -> void:
 	var twice := _lucky_fusion()
 	var c := CardInst.make(trio[0].id)
+	# Une seule copie achetée suffit pour que la fusion garde son plein prix.
+	c.made = trio.all(func(t: CardInst) -> bool: return t.made)
 	c.atk = 0
 	c.hp = 0
 	c.max_hp = 0
@@ -1353,10 +1360,9 @@ func _fuse(trio: Array) -> void:
 	hand.append(c)
 	_level_up(c, 1)
 	fused.emit(trio.map(func(t: CardInst) -> int: return t.uid), c.uid)
-	var prize := _extra(3)
-	gold += prize
+	gold += 3
 	Sfx.play("fusion")
-	toast.emit("Fusion : %s !%s" % [c.title(), " +%d or" % prize if prize > 0 else ""], true)
+	toast.emit("Fusion : %s ! +3 or" % c.title(), true)
 	if twice:
 		_double_fusion(c)
 
@@ -1578,7 +1584,7 @@ func _spell(card: CardInst, t: CardInst) -> void:
 					_buff(best, t.atk, t.max_hp)
 		"w_rituel", "x_ordre": add_power(2, 2)
 		# Neutres
-		"s_canard": gold += _extra(2)
+		"s_canard": gold += 2
 		"s_pluie_or":
 			gold_bonus += 3
 			toast.emit("+3 or maximum", true)
@@ -1635,6 +1641,7 @@ func _morph(target: CardInst, into := "") -> void:
 	fresh.hp = fresh.max_hp
 	fresh.stars = mini(target.stars, Cards.max_stars(fresh.id))
 	_inherit(fresh, target)
+	fresh.made = target.made
 	fresh.memo = 0
 	if at_shop >= 0:
 		shop[at_shop] = fresh
@@ -1783,7 +1790,7 @@ func choose(id: String) -> void:
 			var mine := (all + hand).filter(func(c: CardInst) -> bool: return not c.is_spell() and not Cards.is_token(c.id)).map(func(c: CardInst) -> String: return c.id)
 			for i in 3:
 				_add(_rnd(_pool(1, level) if mine.is_empty() else mine))
-		"w_gold": gold += _extra(10)
+		"w_gold": gold += 10
 		"w_cap": gold_bonus += 1
 		"ev_card":
 			gold -= 1
@@ -2242,7 +2249,7 @@ func _next_turn(advance: bool) -> void:
 	power_used = false
 	spells_last_turn = spells_turn
 	spells_turn = 0
-	extra_gold = 0
+	half_gold = 0
 	nature_turn = 0
 	tech_turn = 0
 	spent = 0
@@ -2413,7 +2420,7 @@ func abandon() -> void:
 const SAVED_INTS := ["turn", "hp", "gold", "gold_bonus", "gold_next", "free_rerolls", "level", "upgrade_cost",
 	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "drill", "sell_bonus", "run_seed", "spells_turn",
 	"spells_last_turn", "tech_turn", "tech_total", "spent", "echo", "last_beasts", "last_dead", "nature_turn",
-	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn", "extra_gold"]
+	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn", "half_gold"]
 const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried", "_fusions_held"]
 
 

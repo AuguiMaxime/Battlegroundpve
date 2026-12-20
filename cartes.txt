@@ -282,7 +282,7 @@ SOUHAITS DU GÉNIE (4)
 
 Nom : Richesse
 Code : w_gold
-Effet : Gagnez 10 or tout de suite (20 or bonus par tour au maximum).
+Effet : Gagnez 10 or tout de suite.
 
 Nom : Prospérité
 Code : w_cap
@@ -2463,7 +2463,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : +[1] or (20 or bonus par tour au maximum).
+Effet : Une fois posé : +[1] or.
 
 Nom : Mineur
 Code : x_mineur

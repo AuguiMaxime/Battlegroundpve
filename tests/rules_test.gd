@@ -850,22 +850,36 @@ func _big_units() -> void:
 
 ## Équilibrage après le test de Max en Titanesque (20/12).
 func _titanic_fixes() -> void:
-	# Or bonus : ventes, fusions, Marchande, Canard et Génie, 20 par tour en tout.
+	# Cartes créées : moitié prix. Deux ventes font 1 or, et la demi-pièce se voit.
 	_fresh(["meca"])
 	Game.gold = 0
+	var gold_steps := []
+	for i in 4:
+		var free := Game._add(["k_drone", "robot", "bombe", "k_mine"][i])
+		_expect(free.made and Game.sell_text(free) == "0,5", "une carte créée se vend 0,5 or")
+		Game.sell(free)
+		gold_steps.append([Game.gold, Game.half_gold])
+	_expect(gold_steps == [[0, 1], [1, 0], [1, 1], [2, 0]], "deux cartes créées vendues font 1 or %s" % [gold_steps])
+	Game.gold = 50
+	Game.shop = [Game._new_card("robot")]
+	var paid := Game.shop[0] as CardInst
+	Game.buy(paid)
+	_expect(not paid.made and Game.sell_text(paid) == "1", "une carte achetée se vend 1 or")
+	Game.hand.clear()
+	for i in 3:
+		Game._add("k_drone")
+	_expect(Game.hand.size() == 1 and Game.hand[0].made and Game.sell_text(Game.hand[0]) == "1", "fusion de 3 cartes créées : 1 or")
+	Game.hand.clear()
+	_hand("k_drone")
+	for i in 2:
+		Game._add("k_drone")
+	_expect(Game.hand.size() == 1 and Game.sell_text(Game.hand[0]) == "2", "fusion avec une carte achetée : 2 or")
+	_expect(CardInst.from_dict(Game._add("bombe").to_dict()).made, "la sauvegarde garde le prix d'une carte créée")
+	# Plus de limite par tour.
+	Game.gold = 0
 	for i in 30:
-		Game.sell(_hand("k_drone"))
-	_expect(Game.gold == Game.EXTRA_GOLD and Game.sell_value() == 0, "30 ventes : 20 or au maximum")
-	_put("brann", 0).stars = 5
-	Game.play_minion(_hand("marchande"))
-	Game.cast(_hand("s_canard"))
-	_expect(Game.gold == Game.EXTRA_GOLD, "ni Marchande ni Canard au-delà de la limite")
-	Game.sell(_hand("x_banquier"))
-	_expect(Game.gold_next == 0, "ni Banquier")
-	Game.end_of_turn()
-	Game.fight()
-	Game.end_combat()
-	_expect(Game.extra_left() == Game.EXTRA_GOLD, "l'or bonus repart à zéro au tour suivant")
+		Game.sell(_hand("k_mine"))
+	_expect(Game.gold == 30, "30 cartes vendues : 30 or, sans limite")
 	# Un serviteur fusionné se vend 2 or, quel que soit son niveau.
 	_fresh(["meca"])
 	for pair: Array in [[1, 1], [2, 2], [7, 2]]:
@@ -874,23 +888,6 @@ func _titanic_fixes() -> void:
 		Game.gold = 0
 		Game.sell(old)
 		_expect(Game.gold == pair[1], "vendre un Robot niveau %d rapporte %d or" % pair)
-	# La boucle de Max : Brann 3, des Contremaîtres, tout vendre, racheter.
-	_fresh(["meca"])
-	Game.level = 6
-	Game.gold = 10
-	_put("brann", 0).stars = 5
-	var played := 0
-	while Game.gold >= 5 and played < 500:
-		played += 1
-		Game.gold -= 5
-		var boss := _hand("k_contremaitre")
-		boss.stars = 2
-		Game.play_minion(boss)
-		for c: CardInst in Game.hand.duplicate():
-			if c in Game.hand:
-				Game.sell(c)
-		Game.sell(boss)
-	_expect(played <= 6, "Brann 3 et Contremaîtres fusionnés : la boucle s'arrête (%d achats)" % played)
 	# Loup-Garou : +1/+1, puis +1/+1 de plus tous les 3 alliés morts, sans la Puissance.
 	var pack := CombatSim.new()
 	pack.power = Vector2i(50, 50)

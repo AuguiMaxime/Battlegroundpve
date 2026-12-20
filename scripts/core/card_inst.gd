@@ -49,7 +49,7 @@ var focus := ""
 var turns := 0
 ## Râles en plus au prochain combat (Dernier Souffle, Court-Circuit).
 var extra_rale := 0
-## Carte créée par une autre carte : elle n'en crée pas à son tour.
+## Carte reçue sans l'acheter (créée par une autre carte, un sort, un bonus...) : elle se vend moitié prix.
 var made := false
 
 # État de combat (remis à zéro à chaque copie)

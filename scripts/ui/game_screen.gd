@@ -27,6 +27,7 @@ var _hearts: HBoxContainer
 var _gold: Label
 var _gold_icon: UiKit.Icon
 var _gold_shown := -1
+var _half_shown := ""
 var _sign: PanelContainer
 var _level: Label
 var _level_shown := 0
@@ -480,14 +481,17 @@ func _refresh_all() -> void:
 ## Le compteur d'or défile et la pièce rebondit.
 ## Compteurs de la partie, toujours visibles : Puissance, et Forêt ou Fléau quand ils servent.
 func _count_gold() -> void:
-	if _gold_shown == Game.gold:
+	# Une demi-pièce attend la prochaine vente : « 6,5 ».
+	var tail := ",5" if Game.half_gold > 0 else ""
+	if _gold_shown == Game.gold and _half_shown == tail:
 		return
+	_half_shown = tail
 	var from := _gold_shown
 	_gold_shown = Game.gold
 	if from < 0:
-		_gold.text = UiKit.short(Game.gold)
+		_gold.text = UiKit.short(Game.gold) + tail
 		return
-	create_tween().tween_method(func(v: float) -> void: _gold.text = UiKit.short(roundi(v)), float(from), float(Game.gold), 0.35)
+	create_tween().tween_method(func(v: float) -> void: _gold.text = UiKit.short(roundi(v)) + tail, float(from), float(Game.gold), 0.35)
 	_gold_icon.pivot_offset = _gold_icon.size * 0.5
 	_gold_icon.scale = Vector2.ONE * 1.45
 	_gold_icon.create_tween().tween_property(_gold_icon, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -793,7 +797,7 @@ func _draw_veil() -> void:
 		_veil.draw_rect(r, Color(0.08, 0.04, 0, 0.78 if on else 0.4))
 		if on:
 			_veil.draw_rect(r.grow(-3), UiKit.GOLD, false, 4.0)
-		var price := "+%d or" % Game.sell_value(c)
+		var price := "+%s or" % Game.sell_text(c)
 		if id in ["left", "right"]:
 			_veil_text("Vendre", r.get_center() - Vector2(0, 18), 34 if on else 28, on)
 			_veil_text(price, r.get_center() + Vector2(0, 22), 30 if on else 24, on)
@@ -985,7 +989,7 @@ func _begin_drag(p: Vector2) -> void:
 		_hint.text = "Glissez sur un serviteur posé ou à vendre"
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 	elif not _in_shop(v.card):
-		_hint.text = "Glissez vers l'étal ou le bas de l'écran pour vendre (+%d or)" % Game.sell_value(v.card)
+		_hint.text = "Glissez vers l'étal ou le bas de l'écran pour vendre (+%s or)" % Game.sell_text(v.card)
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
 
@@ -1113,10 +1117,11 @@ func _sell(c: CardInst) -> void:
 	var at := v.center()
 	v.set_meta("sold", true)
 	var value := Game.sell_value(c)
+	var price := Game.sell_text(c)
 	if Game.sell(c):
 		_fx.coins(at, _purse(), value + 2)
 		_fx.sparks(at, UiKit.GOLD, 26, 460)
-		_fx.number(at, "+%d" % value, UiKit.GOLD, 48)
+		_fx.number(at, "+%s" % price, UiKit.GOLD, 48)
 
 
 ## Carte qui attend une cible : un effet « Une fois posé », sinon un sort.
@@ -1197,7 +1202,7 @@ func _details(c: CardInst) -> void:
 		if c in Game.hand:
 			actions.append(["Utiliser" if c.is_spell() else "Poser", "", -1, func() -> void: _tap(c)])
 		if Game.mode != "tuto":
-			actions.append(["Vendre +%d" % Game.sell_value(c), "coin", -1, func() -> void: _sell(c)])
+			actions.append(["Vendre +%s" % Game.sell_text(c), "coin", -1, func() -> void: _sell(c)])
 	Overlays.card_info(c, actions)
 
 
