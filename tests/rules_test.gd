@@ -866,6 +866,14 @@ func _titanic_fixes() -> void:
 	Game.fight()
 	Game.end_combat()
 	_expect(Game.extra_left() == Game.EXTRA_GOLD, "l'or bonus repart à zéro au tour suivant")
+	# Un serviteur fusionné se vend 2 or, quel que soit son niveau.
+	_fresh(["meca"])
+	for pair: Array in [[1, 1], [2, 2], [7, 2]]:
+		var old := _put("robot", 0)
+		old.stars = pair[0]
+		Game.gold = 0
+		Game.sell(old)
+		_expect(Game.gold == pair[1], "vendre un Robot niveau %d rapporte %d or" % pair)
 	# La boucle de Max : Brann 3, des Contremaîtres, tout vendre, racheter.
 	_fresh(["meca"])
 	Game.level = 6

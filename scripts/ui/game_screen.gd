@@ -985,7 +985,7 @@ func _begin_drag(p: Vector2) -> void:
 		_hint.text = "Glissez sur un serviteur posé ou à vendre"
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 	elif not _in_shop(v.card):
-		_hint.text = "Glissez vers l'étal ou le bas de l'écran pour vendre (+%d or)" % Game.sell_value()
+		_hint.text = "Glissez vers l'étal ou le bas de l'écran pour vendre (+%d or)" % Game.sell_value(v.card)
 		_hint.add_theme_color_override("font_color", UiKit.GOLD)
 
 

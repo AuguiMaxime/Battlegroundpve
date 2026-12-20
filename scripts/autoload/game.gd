@@ -548,9 +548,11 @@ func buy(card: CardInst) -> bool:
 	return true
 
 
-## Or rapporté par une vente, dans la limite de l'or bonus du tour.
+## Or rapporté par une vente (1, ou 2 pour un serviteur fusionné), dans la limite de l'or bonus du tour.
 func sell_value(card: CardInst = null) -> int:
 	var v := 1 + sell_bonus
+	if card and not card.is_spell() and card.stars >= 2:
+		v += 1
 	if card and card.id == "x_tirelire":
 		v += card.stars * card.turns
 	return mini(v, extra_left())
