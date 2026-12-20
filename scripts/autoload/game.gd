@@ -834,6 +834,11 @@ func _best(list: Array) -> CardInst:
 	return best
 
 
+## Le serviteur à vendre le plus fort, ou null.
+func _star_of_shop() -> CardInst:
+	return _best(shop.filter(func(c: CardInst) -> bool: return c != null and not c.is_spell()))
+
+
 ## Forêt : tous vos Arbres, partout, gagnent le bonus (selon leur fusion, voir Cards.tree_mult).
 ## La Puissance des sorts ne s'y ajoute pas : la Forêt ne monte qu'avec les cartes Nature.
 func _forest_add(src: CardInst, a: int, h: int) -> void:
@@ -875,6 +880,9 @@ func add_power(a: int, h: int) -> void:
 # --- Cris de guerre -------------------------------------------------------------------------
 
 func valid_targets(src: CardInst) -> Array[CardInst]:
+	# Fée des Bois : sans serviteur à vendre, il n'y a rien à donner.
+	if src.id == "n_fee" and _star_of_shop() == null:
+		return []
 	var g: String = Cards.AIMED.get(src.id, "")
 	var all := minions_on_board().filter(func(c: CardInst) -> bool:
 		return c != src and (g == "" or c.genre() == g) and not (src.id == "m_rat" and not c.has_rale()) and not (src.id == "heraut" and c.id == "heraut"))
@@ -995,6 +1003,11 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			_life(t)
 		"k_condensateur":
 			_shield_up(t)
+		"n_fee":
+			var star := _star_of_shop()
+			if star:
+				_buff(t, star.atk, star.max_hp)
+				toast.emit("%s reçoit +%d/+%d de %s" % [t.title(), star.atk, star.max_hp, star.title()], true)
 		"m_rat":
 			_rattle(t)
 		"heraut":
@@ -1053,15 +1066,8 @@ func _cry(card: CardInst) -> void:
 			_give_all(minions_on_board(), card, 2, 2, card)
 		"champi":
 			_forest_add(card, 1, 1)
-		"n_fee":
-			for i in m:
-				_add(random_card("nature|cri"))
-		"chamane":
+		"chamane", "n_dryade":
 			_forest_add(card, 2, 2)
-		"n_dryade":
-			_forest_add(card, 2, 2)
-			for i in m:
-				_add("arbre")
 		"b_corbeau", "feu_follet":
 			for i in m:
 				_invoke(card.id)

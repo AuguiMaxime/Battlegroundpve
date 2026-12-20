@@ -522,7 +522,7 @@ func _pack_and_discover() -> void:
 func _fused_cries() -> void:
 	var bad := []
 	for id: String in Cards.MINIONS:
-		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "b_corbeau", "feu_follet", "n_dryade"]:
+		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "b_corbeau", "feu_follet"]:
 			continue
 		var got := []
 		for stars in [1, 2]:
@@ -862,7 +862,7 @@ func _boons() -> void:
 	_expect(not Game.play_minion(Game.hand[0]) and not Game.refresh() and not Game.sell(a) and not Game.upgrade() and Game.gold == 50, "Donner son sang : rien à jouer ce tour-ci")
 	Game._next_turn(true)
 	a = Game.board[0]
-	_expect(not Game.blocked and Cards.tier(a.id) == 5 and a.stars == 3 and a.atk >= int(Cards.row(a.id)[1]) + 10 and Cards.tier(Game.hand[0].id) == 5, "au tour suivant, plateau et main passent au niveau 5 avec leurs bonus")
+	_expect(not Game.blocked and Cards.tier(a.id) == 5 and a.stars == mini(3, Cards.max_stars(a.id)) and a.atk >= int(Cards.row(a.id)[1]) + 10 and Cards.tier(Game.hand[0].id) == 5, "au tour suivant, plateau et main passent au niveau 5 avec leurs bonus")
 	# Promesses
 	_fresh()
 	take.call("ev_wait")
@@ -963,6 +963,30 @@ func _requests() -> void:
 		Game.end_of_turn()
 		var served := Game.minions_on_board().filter(func(c: CardInst) -> bool: return c != beer and c.max_hp > int(row[2])).size()
 		_expect(served == step[1], "Chope niveau %d : %d serviteurs servis (%d)" % [step[0], step[1], served])
+	# Fée des Bois et Dryade
+	_fresh()
+	var lucky := _put("chope", 0)
+	_put("ours", 1)
+	Game.shop = [_unit("champi", 2, 2), _unit("golem", 30, 40), null, _unit("chat", 9, 9)] as Array
+	var had := Vector2i(lucky.atk, lucky.max_hp)
+	var fairy := _hand("n_fee")
+	Game.play_minion(fairy)
+	_expect(Game.pending_card() == fairy and Game.pick_target(lucky), "Fée des Bois : attend le choix d'un serviteur")
+	_expect(Vector2i(lucky.atk, lucky.max_hp) == had + Vector2i(30, 40) and Game.shop[1] != null, "Fée des Bois : donne les stats du plus fort à vendre, qui reste à vendre")
+	fairy = _hand("n_fee")
+	fairy.stars = 2
+	Game.play_minion(fairy)
+	_expect(Game.targets_left() == 2, "Fée des Bois fusionnée : 2 serviteurs")
+	Game._settle()
+	_fresh()
+	_put("chope", 0)
+	_put("ours", 1)
+	Game.shop = [null, null]
+	Game.play_minion(_hand("n_fee"))
+	_expect(Game.pending_card() == null, "Fée des Bois : rien à choisir quand le shop est vide")
+	_fresh()
+	Game.play_minion(_hand("n_dryade"))
+	_expect(Game.forest_atk == 2 and Game.forest_hp == 2 and Game.hand.is_empty(), "Dryade : la Forêt seulement, sans Arbre")
 	# Sort Héritage : mêmes règles, et jamais perdu faute d'héritier.
 	_fresh()
 	var elder := _put("ours", 0)
@@ -1791,6 +1815,8 @@ func _tavern_gain(id: String, amp: String, stars: int) -> Array:
 		_put("w_familier", 0)
 		_put("robot", 1)
 	_put(amp, 3).stars = stars
+	if id == "n_fee":
+		Game.shop = [_unit("golem", 5, 5)]
 	if id == "k_condensateur":
 		_put("robot", 1)
 	if id == "k_grue":
@@ -1879,7 +1905,7 @@ func _amplifiers() -> void:
 			for i in got[0].size():
 				var one: int = got[0][i]
 				# Leurs copies fusionnent : les stats quittent le plateau avec elles.
-				if i == 0 and id in ["b_corbeau", "feu_follet", "n_dryade", "k_turbine"]:
+				if i == 0 and id in ["b_corbeau", "feu_follet", "k_turbine"]:
 					continue
 				if one > 0 and (got[1][i] < 2 * one or got[2][i] < 3 * one):
 					bad.append("%s %s" % [id, [one, got[1][i], got[2][i]]])

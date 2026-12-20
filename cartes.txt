@@ -1071,7 +1071,8 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : ajoute [1] carte Nature avec « Une fois posé » au hasard à votre main.
+Effet : Une fois posé : donne à un autre serviteur de votre choix (2 en fusionnant) l'ATQ et les PV du serviteur le plus fort à vendre.
+Effet fusionné : Une fois posé : donne à 2 autres serviteurs de votre choix l'ATQ et les PV du serviteur le plus fort à vendre.
 
 Nom : Chamane
 Code : chamane
@@ -1131,7 +1132,7 @@ Coût : 4
 Attaque : 3
 Vie : 6
 Type : Une fois posé
-Effet : Une fois posé : la Forêt gagne +[2]/+[2], et ajoute [1] Arbre à votre main.
+Effet : Une fois posé : la Forêt gagne +[2]/+[2].
 
 Nom : Raz-de-marée
 Code : vague

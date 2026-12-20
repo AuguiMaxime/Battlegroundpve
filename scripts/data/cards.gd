@@ -66,7 +66,7 @@ const MINIONS := {
 	"n_graine": ["Graine Volante", 2, 1, 1, 3, ["rale"], "À sa mort : la Forêt gagne {1/0}.", "nature"],
 	"bonzai": ["Bonzaï", 2, 5, 2, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1}.", "nature"],
 	"sapin": ["Sapin", 3, 1, 2, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 4 en fusionnant).", "nature"],
-	"n_fee": ["Fée des Bois", 3, 4, 2, 3, ["cri"], "Une fois posé : ajoute [1] carte Nature avec « Une fois posé » au hasard à votre main.", "nature"],
+	"n_fee": ["Fée des Bois", 3, 4, 2, 3, ["cri"], "Une fois posé : donne ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix› l'ATQ et les PV du serviteur le plus fort à vendre.", "nature"],
 	"chamane": ["Chamane", 3, 6, 3, 3, ["cri"], "Une fois posé : la Forêt gagne {2/2}.", "nature"],
 	"golem": ["Golem", 4, 8, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.", "nature"],
 	"n_ecureuil": ["Écureuil", 5, 1, 3, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 3 en fusionnant).", "nature"],
@@ -75,7 +75,7 @@ const MINIONS := {
 	"n_druide_lune": ["Druide de Lune", 4, 6, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte Nature au hasard à votre main.", "nature"],
 	"sylvain": ["Sylvain", 3, 1, 4, 4, ["rale"], "À sa mort : invoque [2] Arbres (jusqu'à 6 en fusionnant).", "nature"],
 	"vague": ["Raz-de-marée", 3, 6, 4, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Chaque fois qu'il tue un ennemi : la Forêt gagne {1/1}.", "nature"],
-	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Une fois posé : la Forêt gagne {2/2}, et ajoute [1] Arbre à votre main.", "nature"],
+	"n_dryade": ["Dryade", 3, 6, 4, 4, ["cri"], "Une fois posé : la Forêt gagne {2/2}.", "nature"],
 	"chene": ["Vieux Chêne", 3, 10, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Après chacune de ses attaques : rend à 2 alliés blessés [1] fois son ATQ en PV.", "nature"],
 	"geant_glace": ["Géant de Glace", 3, 14, 5, 4, [], "Reçoit les bonus de Forêt, comme un Arbre. Gèle les ennemis qu'il attaque ou qui l'attaquent : ils sautent leur prochaine attaque (sauf les boss).", "nature"],
 	"n_marais": ["Esprit du Marais", 4, 1, 5, 4, ["rale"], "À sa mort : ajoute [1] carte Nature au hasard à votre main.", "nature"],
@@ -220,7 +220,7 @@ const MINIONS := {
 const AIMED := {
 	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
 	"clone": "humain", "m_pretre": "", "m_rat": "", "heraut": "", "sp_double": "",
-	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca",
+	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca", "n_fee": "",
 }
 ## Visées facultatives : le joueur peut passer en jouant autre chose.
 const OPTIONAL := ["heraut", "h_garde_nuit", "x_sacrificateur"]
@@ -380,7 +380,7 @@ const KEYWORDS := {
 
 ## Cartes qui en créent d'autres : jamais tirées par une autre carte, sinon les chaînes ne
 ## finiraient jamais.
-const MAKERS := ["h_recruteur", "n_druide_lune", "b_hyene", "n_fee", "m_fossoyeur", "k_assembleur", "w_invocatrice",
+const MAKERS := ["h_recruteur", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_assembleur", "w_invocatrice",
 	"grimoire", "w_familier", "w_erudit", "x_medium", "x_urne", "x_colporteur", "x_menestrel",
 	"photocopieuse", "x_collectionneuse", "h_veteran", "h_scientifique", "n_marais", "m_banshee",
 	"n_mere", "reroll1", "reroll2", "reroll3", "reroll4", "reroll5", "reroll6", "reroll7", "reroll8",
