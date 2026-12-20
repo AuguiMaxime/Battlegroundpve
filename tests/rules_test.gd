@@ -856,7 +856,7 @@ func _titanic_fixes() -> void:
 	var gold_steps := []
 	for i in 4:
 		var free := Game._add(["k_drone", "robot", "bombe", "k_mine"][i])
-		_expect(free.made and Game.sell_text(free) == "0,5", "une carte créée se vend 0,5 or")
+		_expect(free.made and Game.sell_halves(free) == 1 and Game.sell_text(free) == ["1 or pour 2", "+1 or"][i % 2], "le prix d'une carte créée s'affiche sans virgule")
 		Game.sell(free)
 		gold_steps.append([Game.gold, Game.half_gold])
 	_expect(gold_steps == [[0, 1], [1, 0], [1, 1], [2, 0]], "deux cartes créées vendues font 1 or %s" % [gold_steps])
@@ -864,16 +864,16 @@ func _titanic_fixes() -> void:
 	Game.shop = [Game._new_card("robot")]
 	var paid := Game.shop[0] as CardInst
 	Game.buy(paid)
-	_expect(not paid.made and Game.sell_text(paid) == "1", "une carte achetée se vend 1 or")
+	_expect(not paid.made and Game.sell_text(paid) == "+1 or", "une carte achetée se vend 1 or")
 	Game.hand.clear()
 	for i in 3:
 		Game._add("k_drone")
-	_expect(Game.hand.size() == 1 and Game.hand[0].made and Game.sell_text(Game.hand[0]) == "1", "fusion de 3 cartes créées : 1 or")
+	_expect(Game.hand.size() == 1 and Game.hand[0].made and Game.sell_text(Game.hand[0]) == "+1 or", "fusion de 3 cartes créées : 1 or")
 	Game.hand.clear()
 	_hand("k_drone")
 	for i in 2:
 		Game._add("k_drone")
-	_expect(Game.hand.size() == 1 and Game.sell_text(Game.hand[0]) == "2", "fusion avec une carte achetée : 2 or")
+	_expect(Game.hand.size() == 1 and Game.sell_text(Game.hand[0]) == "+2 or", "fusion avec une carte achetée : 2 or")
 	_expect(CardInst.from_dict(Game._add("bombe").to_dict()).made, "la sauvegarde garde le prix d'une carte créée")
 	# Plus de limite par tour.
 	Game.gold = 0

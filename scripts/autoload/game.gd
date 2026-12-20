@@ -575,10 +575,11 @@ func sell_value(card: CardInst = null) -> int:
 	return (sell_halves(card) + half_gold) / 2
 
 
-## Prix affiché : « 1 », « 0,5 »...
+## Prix affiché, toujours en pièces entières : ce que la bourse gagne vraiment, ou « 1 or pour 2 »
+## quand il faut encore vendre une autre carte créée pour toucher la pièce.
 func sell_text(card: CardInst = null) -> String:
-	var n := sell_halves(card)
-	return "%d%s" % [n / 2, ",5" if n % 2 == 1 else ""]
+	var n := sell_value(card)
+	return "+%d or" % n if n > 0 else "1 or pour 2"
 
 
 func sell(card: CardInst) -> bool:
