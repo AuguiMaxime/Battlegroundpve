@@ -1782,7 +1782,9 @@ func _bosses() -> void:
 	for d: String in Campaign.DIFFICULTIES:
 		var satan: CardInst = Campaign.team(20, d, 3).filter(func(c: CardInst) -> bool: return c.id == "boss_satan")[0]
 		_expect(satan.atk + satan.hp > 1000 and satan.hp > satan.atk * 3 and satan.rage > 0.0, "Satan est un sac à PV en %s (%d/%d)" % [d, satan.atk, satan.hp])
-	_expect(Campaign.team(20, "difficile", 3).any(func(c: CardInst) -> bool: return c.atk == 600 and c.max_hp == 10000), "Satan : 600/10000 en Difficile")
+	_expect(Campaign.team(20, "difficile", 3).any(func(c: CardInst) -> bool: return c.atk == 840 and c.max_hp == 14000), "Satan : 840/14000 en Difficile")
+	var rise := [1.0, 1.2, 1.25, 1.3, 1.35, 1.4]
+	_expect(range(15, 21).map(func(n: int) -> float: return Campaign.late(n, 20)) == rise and range(10, 16).map(func(n: int) -> float: return Campaign.late(n, 15)) == rise and Campaign.late(4, 20) == 1.0, "seules les 5 dernières vagues sont renforcées, en campagne et en Survie")
 	for d: String in Campaign.DIFFICULTIES:
 		_expect(Campaign.budget(5, d) <= Campaign.PLAYER[4] * 1.2 and Campaign.budget(10, d) <= Campaign.PLAYER[9] * 2.5, "préparation : pas de mur avant le 2e boss en %s" % d)
 	var devil := _unit("boss_satan", 100, 1000)

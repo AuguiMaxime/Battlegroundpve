@@ -12,7 +12,7 @@ const ROUNDS := 20
 ## size : nombre d'ennemis en début et en fin de campagne. gold : or bonus à chaque manche.
 ## chief : première manche avec un Chef. guard : manche à partir de laquelle un garde avec
 ## Cible protège le Chef. aura : force des auras de Chef.
-## satan : ATQ et PV de Satan.
+## satan : ATQ et PV de Satan, avant la hausse des 5 dernières vagues (LATE).
 ## rage : Colère des boss, en % de leurs stats de départ (voir rage_text).
 const DIFFICULTIES := {
 	"facile": {"name": "Facile", "art": "clown", "color": "green", "hearts": 7, "early": 0.7, "power": 1.2, "rage": 2, "satan": [250, 3500], "gold": 1,
@@ -168,6 +168,16 @@ static func size(turn: int, difficulty: String) -> int:
 	return clampi(roundi(lerpf(s[0], s[1], _ramp(turn, 0.3))), 1, CombatSim.MAX_UNITS)
 
 
+## Les 5 dernières vagues frappent plus fort, en campagne comme en Survie : la force et les PV sont
+## multipliés, de la première des cinq à Satan.
+const LATE := [1.2, 1.25, 1.3, 1.35, 1.4]
+
+
+static func late(turn: int, rounds: int) -> float:
+	var i := turn - (rounds - LATE.size()) - 1
+	return LATE[mini(i, LATE.size() - 1)] if i >= 0 else 1.0
+
+
 ## Force de toute l'équipe ennemie à une manche : les stats d'un joueur, multipliées par la difficulté.
 static func budget(turn: int, difficulty: String) -> float:
 	var t := clampi(turn, 1, ROUNDS) - 1
@@ -176,7 +186,7 @@ static func budget(turn: int, difficulty: String) -> float:
 		return 2.0 * size(turn, difficulty)
 	# Un répit en plus juste après les premières manches, qui s'efface jusqu'à la manche 10.
 	var ease := lerpf(0.75, 1.0, clampf((turn - EVEN - 1) / float(SETUP - EVEN - 1), 0.0, 1.0))
-	return PLAYER[t] * ease * lerpf(d["early"], d["power"], _ramp(turn, 0.08))
+	return PLAYER[t] * ease * lerpf(d["early"], d["power"], _ramp(turn, 0.08)) * late(turn, ROUNDS)
 
 
 ## Premières manches, dans tous les modes : des ennemis 1/1 sans effet, assez nombreux pour tuer
@@ -268,8 +278,8 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 		if has_rage(turn):
 			out[at].rage = float(d["rage"]) / 100.0
 		if turn == ROUNDS:
-			out[at].atk = d["satan"][0]
-			out[at].hp = d["satan"][1]
+			out[at].atk = roundi(d["satan"][0] * late(turn, ROUNDS))
+			out[at].hp = roundi(d["satan"][1] * late(turn, ROUNDS))
 			out[at].max_hp = out[at].hp
 	elif chief:
 		var c := _unit(th["chief"], each * weights[at], 0.45, tough)
