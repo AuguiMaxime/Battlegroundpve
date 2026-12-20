@@ -754,7 +754,7 @@ func _finish() -> void:
 	var outcome := Game.last_outcome
 	var hp_before := Game.hp
 	var spared := outcome == "lose" and Game.mode != "tuto" and Game.defeat_cost() == 0
-	var next := Game.end_combat()
+	var next := Game.end_combat(true)
 	var mid := size * 0.5
 	var top := Fx.new()
 	_fill(top, _hud)

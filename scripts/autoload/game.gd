@@ -1181,14 +1181,30 @@ func _check_fusion(fresh: CardInst = null, quiet := false) -> void:
 	# La carte posée a pu fusionner pendant son propre effet.
 	if fresh and not fresh in board and not fresh in hand:
 		fresh = null
-	if fresh and not fresh.is_spell() and fresh.stars == 1 and Cards.can_fuse(fresh.id):
-		var host: CardInst = null
-		for c: CardInst in minions_on_board() + hand:
-			if c != fresh and c.id == fresh.id and c.stars >= 2 and c.can_level() and (host == null or c.stars > host.stars):
-				host = c
+	if fresh:
+		var host := _host_for(fresh)
 		if host:
 			_absorb(host, fresh, quiet)
 			return
+	var trio := _trio()
+	if not trio.is_empty():
+		_fuse(trio)
+		_check_fusion()
+
+
+## Exemplaire déjà fusionné que cette copie de niveau 1 peut rejoindre, le plus haut d'abord.
+func _host_for(copy: CardInst) -> CardInst:
+	if copy.is_spell() or copy.stars != 1 or not Cards.can_fuse(copy.id):
+		return null
+	var host: CardInst = null
+	for c: CardInst in minions_on_board() + hand:
+		if c != copy and c.id == copy.id and c.stars >= 2 and c.can_level() and (host == null or c.stars > host.stars):
+			host = c
+	return host
+
+
+## Trois copies de niveau 1 de la même carte, ou rien.
+func _trio() -> Array:
 	var groups := {}
 	for c: CardInst in minions_on_board() + hand:
 		if c.is_spell() or c.stars != 1 or not Cards.can_fuse(c.id):
@@ -1196,26 +1212,42 @@ func _check_fusion(fresh: CardInst = null, quiet := false) -> void:
 		if not groups.has(c.id):
 			groups[c.id] = []
 		groups[c.id].append(c)
-	for key: String in groups:
-		if groups[key].size() >= 3:
-			_fuse(groups[key].slice(0, 3))
-			_check_fusion()
-			return
+		if groups[c.id].size() == 3:
+			return groups[c.id]
+	return []
 
 
-## Vrai du lancement du combat à sa fin : une carte reçue en fin de tour ne doit pas retirer du
-## plateau les serviteurs qui vont se battre.
+## Vrai du lancement du combat au début du tour suivant : une carte reçue en fin de tour ne doit
+## pas retirer du plateau les serviteurs qui vont se battre, et la taverne montre ensuite ces
+## fusions une par une.
 var _fusions_held := false
 
 
-## Le combat est fini : les fusions en attente se font.
-func _release_fusions() -> void:
+func fusions_waiting() -> bool:
+	return _fusions_held and (not _trio().is_empty() or (hand + minions_on_board()).any(func(c: CardInst) -> bool: return _host_for(c) != null))
+
+
+## Fait une seule des fusions en attente. Faux s'il n'y en a plus.
+func fuse_next() -> bool:
+	for c: CardInst in hand + minions_on_board():
+		var host := _host_for(c)
+		if host:
+			_absorb(host, c, c in board)
+			return true
+	var trio := _trio()
+	if trio.is_empty():
+		return false
+	_fuse(trio)
+	return true
+
+
+## Fait d'un coup toutes les fusions encore en attente.
+func release_fusions() -> void:
 	if not _fusions_held:
 		return
+	while fuse_next():
+		pass
 	_fusions_held = false
-	for c: CardInst in hand + minions_on_board():
-		if not c.is_spell() and c.stars == 1:
-			_check_fusion(c, c in board)
 
 
 func _take(c: CardInst) -> void:
@@ -2090,19 +2122,23 @@ func _use_boon(id: String) -> void:
 
 
 ## Applique le résultat. Renvoie "next", "victory" (Satan vaincu) ou "over".
-func end_combat() -> String:
+## `live` : la taverne montrera elle-même les fusions en attente (voir GameScreen._reveal_fusions).
+func end_combat(live := false) -> String:
 	var outcome := last_outcome
 	results.append(outcome)
 	for t: Array in held_toasts:
 		toast.emit(t[0], t[1])
 	held_toasts.clear()
-	_release_fusions()
+	# « Donner son sang » change toutes les cartes au tour suivant : les fusions se font avant.
+	if mode == "tuto" or blocked:
+		release_fusions()
 	if mode == "tuto":
 		return _end_tuto_turn()
 	_earn((Progress.WIN_XP + (Progress.BOSS_XP if is_boss() else 0)) if outcome == "win" else Progress.LOSE_XP)
 	if outcome == "lose":
 		hp = maxi(0, hp - defeat_cost())
 	if hp <= 0:
+		release_fusions()
 		over = true
 		_finish(false)
 		return "over"
@@ -2112,8 +2148,11 @@ func end_combat() -> String:
 		# Satan doit tomber : un échec coûte un cœur, et on retente le tour.
 		if outcome != "win":
 			_next_turn(false)
+			if not live:
+				release_fusions()
 			return "next"
 		# Une ancienne partie de survie peut avoir déjà touché sa récompense.
+		release_fusions()
 		var first := not won
 		won = true
 		over = true
@@ -2122,6 +2161,8 @@ func end_combat() -> String:
 		_finish(first)
 		return "victory"
 	_next_turn(true)
+	if not live:
+		release_fusions()
 	return "next"
 
 
@@ -2307,7 +2348,7 @@ const SAVED_INTS := ["turn", "hp", "gold", "gold_bonus", "gold_next", "free_rero
 	"power_atk", "power_hp", "forest_atk", "forest_hp", "plague", "plague_hp", "sell_bonus", "run_seed", "spells_turn",
 	"spells_last_turn", "tech_turn", "tech_total", "spent", "echo", "last_beasts", "last_dead", "nature_turn",
 	"jungle", "rite", "profane", "awakening", "mirror", "lent", "sold", "forge_turn"]
-const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried"]
+const SAVED_BOOLS := ["frozen", "power_used", "won", "froze_once", "chief", "sprout", "blocked", "cried", "_fusions_held"]
 
 
 func save() -> void:

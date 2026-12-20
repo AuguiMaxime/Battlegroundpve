@@ -6,6 +6,8 @@ var _fails := 0
 
 
 func _ready() -> void:
+	# Jamais la vraie sauvegarde du joueur, du premier au dernier test.
+	Profile.path = "user://rules_profile.json"
 	Game.autosave = false
 	_fusion()
 	_power()
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_limits()
 	_boons()
 	_closing()
+	_late_fusions()
 	_requests()
 	_turns()
 	_economy()
@@ -30,6 +33,8 @@ func _ready() -> void:
 	_specials()
 	_every_card()
 	_synergy_fuzz()
+	if FileAccess.file_exists(Profile.path):
+		DirAccess.remove_absolute(Profile.path)
 	print("Tout est bon" if _fails == 0 else "%d échec(s)" % _fails)
 	get_tree().quit(mini(_fails, 1))
 
@@ -335,8 +340,6 @@ func _economy() -> void:
 	Game.new_run("raph", "campagne", "moyen", ["humain"], gone)
 	_expect(Game.removed.is_empty(), "avec un seul set, le deck est complet")
 	# Boutique : les pièces viennent de l'expérience et des niveaux, un achat se fait une fois.
-	var real_path := Profile.path
-	Profile.path = "user://rules_profile.json"
 	var keep := [Profile.xp, Profile.coins, Profile.owned.duplicate()]
 	Profile.xp = 0
 	Profile.coins = 0
@@ -350,8 +353,6 @@ func _economy() -> void:
 	Profile.xp = keep[0]
 	Profile.coins = keep[1]
 	Profile.owned = keep[2]
-	DirAccess.remove_absolute(Profile.path)
-	Profile.path = real_path
 	_fresh()
 	for i in Game.HAND:
 		Game.hand.append(Game._new_card("x_eclaireur"))
@@ -718,6 +719,43 @@ func _closing() -> void:
 		_expect(not Game.closing and (not early or seen == Game.gold_bonus), "le combat ne rejoue pas la fin du tour")
 		ends.append([Game.gold_bonus, Game.minions_on_board().map(func(c: CardInst) -> Array: return [c.atk, c.max_hp])])
 	_expect(ends[0] == ends[1], "même résultat en taverne ou juste avant le combat %s" % [ends])
+
+
+## Les fusions des cartes gagnées en combat attendent la taverne, une par une.
+func _late_fusions() -> void:
+	var setup := func() -> void:
+		_fresh()
+		Game.turn = 4
+		_put("golem", 0).buff(500, 5000)
+		_put("chope", 1).stars = 2
+		for id: String in ["chope", "x_mineur", "x_mineur", "x_mineur", "chat", "chat"]:
+			Game.hand.append(CardInst.make(id))
+		Game._fusions_held = true
+		Game.last_outcome = "win"
+	var ends := []
+	for live in [true, false]:
+		setup.call()
+		_expect(Game.end_combat(live) == "next" and Game.turn == 5, "le tour suivant commence")
+		if live:
+			_expect(Game.fusions_waiting() and Game.hand.size() == 6 and Game.board[1].stars == 2, "les fusions attendent la taverne")
+			_expect(Game.fuse_next() and Game.board[1].stars >= 3 and Game.hand.size() == 5, "d'abord la copie rejoint sa carte")
+			var gold := Game.gold
+			_expect(Game.fuse_next() and Game.hand.size() == 3 and Game.gold == gold + 3, "puis les trois copies fusionnent, avec 3 or")
+			_expect(not Game.fusions_waiting() and not Game.fuse_next(), "puis plus rien")
+			Game.release_fusions()
+		_expect(not Game._fusions_held and Game.hand.size() == 3, "toutes les fusions sont faites")
+		ends.append(Game.gold)
+	_expect(ends[0] == ends[1], "même or avec ou sans la taverne %s" % [ends])
+	# Quitter avant de les avoir vues ne les perd pas.
+	setup.call()
+	Game.mode = "campagne"
+	Game.autosave = true
+	Game.end_combat(true)
+	Game.save()
+	_expect(Game.resume("campagne") and Game.fusions_waiting(), "les fusions en attente sont sauvegardées")
+	Game.release_fusions()
+	_expect(not Game.fusions_waiting() and Game.board[1].stars >= 3, "et se font à la reprise")
+	Game.autosave = false
 
 
 ## Bonus, rencontres et souhaits de la version finale de Max.

@@ -68,6 +68,8 @@ var _leaving := false
 var _time := 0.0
 ## Cartes nées d'une fusion, en attente de leur entrée en scène.
 var _fusing := {}
+## Moment où les copies sont parties se réunir : {uid de la carte fusionnée: ms}.
+var _fused_at := {}
 
 
 func _ready() -> void:
@@ -99,12 +101,49 @@ func _ready() -> void:
 	Game.choice_needed.connect(_on_choice)
 	resized.connect(_refresh_all)
 	_refresh_all.call_deferred()
-	if not Game.choices.is_empty():
-		Overlays.choice.call_deferred()
-	else:
-		_announce.call_deferred()
+	_open_turn.call_deferred()
 	if Game.mode == "tuto":
 		add_child(Guide.new(self))
+
+
+## Début du tour : d'abord les fusions des cartes gagnées en combat, puis les choix ou l'annonce.
+func _open_turn() -> void:
+	if Game.fusions_waiting():
+		await _reveal_fusions()
+	Game.release_fusions()
+	if not Game.choices.is_empty():
+		Overlays.choice()
+	else:
+		_announce()
+
+
+## Les fusions en attente se font une par une sous les yeux du joueur, de plus en plus vite.
+## Un appui n'importe où les fait toutes d'un coup.
+func _reveal_fusions() -> void:
+	var shield := _shield()
+	await _rest(0.7)
+	var n := 0
+	while not _hurry and Game.fuse_next():
+		Game.changed.emit()
+		n += 1
+		await _rest(1.15 if n <= 3 else 0.75 if n <= 7 else 0.5)
+	Game.release_fusions()
+	Game.changed.emit()
+	await get_tree().create_timer(0.5).timeout
+	shield.queue_free()
+
+
+## Bloque les gestes pendant une petite scène. Un appui la termine : voir _hurry.
+func _shield() -> Control:
+	_set_hover(null)
+	_hurry = false
+	var shield := Control.new()
+	_full(shield)
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	shield.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			_hurry = true)
+	return shield
 
 
 func _announce() -> void:
@@ -1186,7 +1225,9 @@ func _use_power() -> void:
 
 ## Les trois cartes convergent vers le centre, puis la carte fusionnée éclate au milieu.
 func _on_fused(uids: Array, into: int) -> void:
-	var center := size * 0.5
+	# Une copie de plus rejoint sa carte. Trois copies se réunissent au centre.
+	var host: CardView = _views.get(into)
+	var center := host.home + host.size * 0.5 if host else size * 0.5
 	var found := 0
 	for uid: int in uids:
 		var v: CardView = _views.get(uid)
@@ -1210,14 +1251,16 @@ func _on_fused(uids: Array, into: int) -> void:
 		tw.parallel().tween_property(v, "scale", Vector2.ONE * 0.5, 0.2)
 		tw.tween_callback(v.queue_free)
 	if found > 0:
-		_fusing[into] = true
+		_fused_at[into] = Time.get_ticks_msec()
+		if host == null:
+			_fusing[into] = true
 
 
 func _on_fx(uid: int, kind: String) -> void:
-	var born := _fusing.has(uid)
 	# La vue n'existe parfois qu'après le signal `changed`.
 	await get_tree().process_frame
-	if born:
+	# L'éclat attend que les copies se soient réunies.
+	if Time.get_ticks_msec() - int(_fused_at.get(uid, -1000)) < 200:
 		await get_tree().create_timer(0.42).timeout
 	var v: CardView = _views.get(uid)
 	if v == null or not is_instance_valid(v) or _leaving:
@@ -1304,14 +1347,7 @@ func _go_fight() -> void:
 var _hurry := false
 
 func _play_endings(steps: Array) -> void:
-	_set_hover(null)
-	_hurry = false
-	var shield := Control.new()
-	_full(shield)
-	shield.mouse_filter = Control.MOUSE_FILTER_STOP
-	shield.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_hurry = true)
+	_shield()
 	_fight.caption("Fin du tour")
 	await _rest(0.2)
 	# Plus il y a d'effets, plus ils s'enchaînent vite.
