@@ -353,6 +353,7 @@ const SPELLS := {
 	"x_ordre": ["Ordre de Tir", 3, 3, "", "La Puissance gagne +2/+2.", ""],
 	"s_grimoire": ["Grimoire", 4, 3, "", "Ajoute à votre main 3 sorts au hasard de niveau 1 à 3.", ""],
 	"s_buff_double": ["Sérum Double", 4, 4, "", "La Puissance gagne +3/+3.", ""],
+	"s_heritage": ["Héritage", 4, 4, "any", "Détruit un de vos serviteurs et donne son ATQ et ses PV à un autre de vos serviteurs, au hasard.", ""],
 	"s_metamorphose": ["Métamorphose", 4, 2, "any", "Change un serviteur, posé ou à vendre, en un serviteur au hasard du niveau au-dessus (niveau 8 au maximum). Il garde ses bonus.", ""],
 	"s_resurrection": ["Résurrection", 5, 4, "any", "Donne Renaissance à un serviteur, pour toute la partie.", ""],
 	"s_imprimante": ["Imprimante", 5, 4, "any", "Ajoute à votre main une copie neuve d'un de vos serviteurs.", ""],
@@ -460,7 +461,7 @@ static var _art := {}
 ## Cartes qui empruntent l'image d'une autre.
 const ART_ALIAS := {"b_loup": "loup_garou", "sp_midas": "gobelin", "sp_bourreau": "boucher", "sp_ravisseur": "mort",
 	"sp_maitre": "photocopieuse", "sp_scribe": "necromancien", "sp_double": "cameleon", "sp_echo": "liche",
-	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann", "k_condensateur": "k_blindage", "k_generateur": "k_drone"}
+	"sp_martyr": "martyr", "sp_peste": "m_faucheuse", "sp_merlin": "poseidon", "s_maitres": "brann", "s_heritage": "x_sacrificateur", "k_condensateur": "k_blindage", "k_generateur": "k_drone"}
 
 static func art(id: String) -> Texture2D:
 	# Un boss emprunte l'image d'une carte, sauf s'il a la sienne.

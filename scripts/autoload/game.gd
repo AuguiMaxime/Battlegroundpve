@@ -1338,6 +1338,9 @@ func spell_targets(spell: CardInst) -> Array[CardInst]:
 		for c: CardInst in shop:
 			if c != null and not c.is_spell():
 				all.append(c)
+	# Héritage : sans autre serviteur, les stats seraient perdues.
+	if spell.id == "s_heritage" and all.size() < 2:
+		return []
 	# Un niveau de fusion serait perdu sur une carte déjà au maximum.
 	if spell.id in ["t_exo", "s_fusion"]:
 		all = all.filter(func(c: CardInst) -> bool: return c.can_level())
@@ -1353,6 +1356,8 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 		return false
 	if Cards.needs_target(card.id) and (target == null or not target in spell_targets(card)):
 		var k := Cards.target_kind(card.id)
+		if card.id == "s_heritage" and minions_on_board().size() < 2:
+			return _fail("Il faut au moins 2 serviteurs sur le plateau")
 		return _fail("Choisissez un de vos serviteurs" if k == "any" else "Choisissez un de vos %s" % (Sets.LIST[k]["name"] if Sets.LIST.has(k) else "Arbres"))
 	hand.erase(card)
 	Sfx.play("spell")
@@ -1391,8 +1396,8 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 	return true
 
 
-## Sorts toujours lancés une seule fois : niveaux de fusion et Métamorphose.
-const ONCE := ["t_exo", "s_fusion", "s_metamorphose"]
+## Sorts toujours lancés une seule fois : niveaux de fusion, Métamorphose et Héritage.
+const ONCE := ["t_exo", "s_fusion", "s_metamorphose", "s_heritage"]
 
 
 ## Ce qui relance ce sort : {carte: nombre de fois en plus}.
@@ -1555,6 +1560,7 @@ func _spell(card: CardInst, t: CardInst) -> void:
 			for i in 3:
 				_add(_random_spell(3))
 		"s_metamorphose": _morph(t)
+		"s_heritage": _devour(t)
 		"s_imprimante": _add(t.id)
 		"s_maitres": _offer("discover", ["brann", "titus", "x_horloger"])
 		"s_fusion":

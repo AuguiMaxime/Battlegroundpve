@@ -1084,7 +1084,8 @@ func _tap(c: CardInst) -> void:
 		Game.play_minion(c)
 	elif Cards.needs_target(c.id):
 		if Game.spell_targets(c).is_empty():
-			Game.toast.emit("Aucun serviteur à cibler", false)
+			var alone: bool = c.id == "s_heritage" and not Game.minions_on_board().is_empty()
+			Game.toast.emit("Il faut au moins 2 serviteurs sur le plateau" if alone else "Aucun serviteur à cibler", false)
 		else:
 			Sfx.play("click")
 			_set_targeting(c)

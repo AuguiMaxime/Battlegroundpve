@@ -2259,7 +2259,7 @@ Effet : La Puissance gagne +2/+2.
 
 
 ============================================================
-CARTES NEUTRES (51 cartes, 21 sorts)
+CARTES NEUTRES (51 cartes, 22 sorts)
 ============================================================
 Principe : Des cartes de soutien qui vont dans presque tous les jeux : doubler les effets, gagner de l'or, copier, monter le niveau de fusion, contrôler les cibles avec Cible, donner Renaissance, et augmenter la Puissance de tous vos bonus.
 
@@ -2884,6 +2884,14 @@ Niveau : 4
 Coût : 4
 Cible : aucune
 Effet : La Puissance gagne +3/+3.
+
+Nom : Héritage
+Code : s_heritage
+Set : Neutre
+Niveau : 4
+Coût : 4
+Cible : un serviteur
+Effet : Détruit un de vos serviteurs et donne son ATQ et ses PV à un autre de vos serviteurs, au hasard.
 
 Nom : Métamorphose
 Code : s_metamorphose

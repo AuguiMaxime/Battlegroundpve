@@ -67,6 +67,7 @@ func _hints() -> Dictionary:
 		"k_condensateur": "un robot bobine qui envoie des éclairs bleus autour de lui",
 		"k_generateur": "un gros générateur sur pattes entouré d'un bouclier d'énergie doré",
 		"x_sacrificateur": "un prêtre encapuchonné avec un poignard de cérémonie",
+		"s_heritage": "une âme lumineuse qui quitte un guerrier pour entrer dans un autre",
 		"s_maitres": "Brann, Titus et l'Horloger côte à côte dans une lumière dorée",
 	}
 	var path := "res://tools/image_hints.txt"

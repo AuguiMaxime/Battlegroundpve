@@ -44,7 +44,7 @@ Neutres
 - Merlin (code : sp_merlin) (utilise l'image de Poséidon)
 
 
-SORTS SANS IMAGE (52)
+SORTS SANS IMAGE (53)
 
 Humains
 - Renforts (code : h_renforts)
@@ -109,6 +109,7 @@ Sorciers
 Neutres
 - Cible (code : x_provoc)
 - Ordre de Tir (code : x_ordre)
+- Héritage (code : s_heritage) : une âme lumineuse qui quitte un guerrier pour entrer dans un autre (utilise l'image de Sacrificateur)
 - Appel des Maîtres (code : s_maitres) : Brann, Titus et l'Horloger côte à côte dans une lumière dorée (utilise l'image de Brann)
 - Spéciale (code : s_speciale)
 

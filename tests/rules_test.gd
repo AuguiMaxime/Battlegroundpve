@@ -963,6 +963,19 @@ func _requests() -> void:
 		Game.end_of_turn()
 		var served := Game.minions_on_board().filter(func(c: CardInst) -> bool: return c != beer and c.max_hp > int(row[2])).size()
 		_expect(served == step[1], "Chope niveau %d : %d serviteurs servis (%d)" % [step[0], step[1], served])
+	# Sort Héritage : mêmes règles, et jamais perdu faute d'héritier.
+	_fresh()
+	var elder := _put("ours", 0)
+	elder.buff(20, 30)
+	var will := _hand("s_heritage")
+	_expect(Cards.tier("s_heritage") == 4 and Cards.cost("s_heritage") == 4, "Héritage : taverne 4, 4 or")
+	_expect(not Game.cast(will, elder) and elder in Game.board and will in Game.hand, "Héritage : refusé avec un seul serviteur")
+	_put("chope", 1)
+	_put("zombie", 2)
+	Game.echo = 1
+	var wealth := func() -> int: return Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk + c.max_hp, 0)
+	var fortune: int = wealth.call()
+	_expect(Game.cast(will, elder) and not elder in Game.board and Game.minions_on_board().size() == 2 and wealth.call() == fortune and Game.echo == 1, "Héritage : la cible disparaît, toutes ses stats passent à un autre, une seule fois")
 	for id: String in ["h_garde_nuit", "x_sacrificateur"]:
 		_fresh()
 		var a := _put("ours", 0)
