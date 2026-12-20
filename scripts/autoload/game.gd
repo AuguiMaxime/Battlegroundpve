@@ -739,6 +739,9 @@ func _repeat(id: String) -> int:
 
 ## Nombre de déclenchements d'un « Une fois posé » : Brann, et le premier du tour avec Cri de Guerre Général.
 func _cry_times(card: CardInst) -> int:
+	# L'Éclaireur ne donne jamais plus de 1 or maximum.
+	if card.id == "x_eclaireur":
+		return 1
 	var times := _repeat("brann")
 	# Le Clone et le Doppelgänger deviennent une autre carte : les répéter ne changerait rien.
 	if not cried and not card.id in ["clone", "sp_double"]:
@@ -1015,7 +1018,7 @@ func targets_left() -> int:
 
 func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 	match card.id:
-		"h_medecin", "b_corbeau":
+		"b_corbeau":
 			_give(t, card, 1, 1)
 		"forgeron":
 			_give(t, card, 3, 0)
@@ -1083,6 +1086,12 @@ func _cry(card: CardInst) -> void:
 			discover(Cards.tier(card.id))
 		return
 	match card.id:
+		"h_medecin":
+			var others := minions_on_board().filter(func(c: CardInst) -> bool: return c != card)
+			for i in mini(Cards.targets(card.stars), others.size()):
+				var t: CardInst = _rnd(others)
+				others.erase(t)
+				_give(t, card, 1, 1)
 		"h_recruteur":
 			for i in m:
 				_add(random_card("humain|cri"))
@@ -1143,7 +1152,10 @@ func _cry(card: CardInst) -> void:
 			for i in m:
 				_add(random_card("|rale"))
 		"x_eclaireur":
-			_gold_max(m)
+			# Une seule fois par carte, même renvoyée en main puis reposée.
+			if card.memo == 0:
+				card.memo = 1
+				_gold_max(1)
 		"x_collectionneuse":
 			for i in m:
 				discover(mini(level + 1, 8))

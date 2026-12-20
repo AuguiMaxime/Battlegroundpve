@@ -13,7 +13,7 @@ const MINIONS := {
 	# --- Humains : de bonnes unités, les sorts Technologie et le niveau de fusion ---
 	"sniper": ["Sniper", 5, 4, 1, 3, ["distance"], "Attaque sans subir de riposte.", "humain"],
 	"chope": ["La Chope", 3, 5, 1, 3, ["fin"], "Fin du tour : donne ‹{0/1}|{2/2}|{4/4}› à ‹2 autres serviteurs au hasard|4 autres serviteurs au hasard|tous vos autres serviteurs›.", "humain"],
-	"h_medecin": ["Médecin", 3, 4, 1, 3, ["cri"], "Une fois posé : donne {1/1} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
+	"h_medecin": ["Médecin", 3, 4, 1, 3, ["cri"], "Une fois posé : donne {1/1} ‹à un autre serviteur au hasard (2 en fusionnant)|à 2 autres serviteurs au hasard›.", "humain"],
 	"forgeron": ["Forgeron", 4, 5, 2, 3, ["cri"], "Une fois posé : donne {3/0} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
 	"swat": ["Swat", 4, 6, 2, 3, [], "Chaque ennemi qu'il tue : ‹25 % de chances de recevoir 1 or|50 % de chances de recevoir 2 or|vous recevez 2 or› au prochain tour.", "humain"],
 	"h_recruteur": ["Recruteur", 3, 4, 2, 3, ["cri"], "Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.", "humain"],
@@ -30,7 +30,7 @@ const MINIONS := {
 	"clone": ["Clone", 5, 5, 5, 6, ["cri"], "Une fois posé : devient une copie d'un autre Humain de votre choix, mais garde ses propres stats. Il peut fusionner avec lui.", "humain"],
 	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs‹|, 2 fois|, 3 fois›.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fois que vous fusionnez des cartes : donne {3/3} à tous vos serviteurs.", "humain"],
-	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : l'Entraînement monte de +[3]/+[3].", "humain"],
+	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : l'Entraînement gagne +[3]/+[3] pour toute la partie. Chaque Humain qui fusionne reçoit tout l'Entraînement en ATQ et en PV.", "humain"],
 	"h_championne": ["Championne", 7, 8, 6, 5, [], "Chaque fois qu'un autre de vos Humains gagne un niveau de fusion : gagne [1] fois l'Entraînement (jusqu'à 3 en fusionnant).", "humain"],
 	"h_stratege": ["Stratège", 8, 10, 7, 6, ["combat"], "Début du combat : donne [1] fois l'Entraînement à tous vos autres serviteurs, pour ce combat (jusqu'à 3 en fusionnant).", "humain"],
 	"h_ingenieure": ["Ingénieure", 6, 1, 6, 5, ["rale"], "À sa mort : un allié au hasard gagne ‹1 niveau|2 niveaux|3 niveaux› de fusion pour toute la partie.", "humain"],
@@ -186,7 +186,7 @@ const MINIONS := {
 	"x_colporteur": ["Colporteur", 2, 1, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll3": ["Reroll III", 3, 3, 3, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 3 à votre main.", ""],
 	"gobelin": ["Gobelin", 2, 4, 3, 3, ["aura"], "Aura : +[1] or maximum tous les 20 ennemis morts depuis qu'il est posé.", ""],
-	"x_eclaireur": ["Éclaireur", 5, 8, 7, 6, ["cri"], "Une fois posé : +[1] or maximum.", ""],
+	"x_eclaireur": ["Éclaireur", 5, 8, 7, 6, ["cri"], "Une fois posé : +1 or maximum, jamais plus, même avec Brann ou en fusionnant.", ""],
 	"x_medium": ["Médium", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_contrebandier": ["Contrebandier", 3, 3, 5, 3, ["fin"], "Fin du tour : la Puissance gagne +[3]/+[3].", ""],
 	"x_aubergiste": ["Aubergiste", 2, 5, 7, 3, ["fin"], "Fin du tour : ajoute [1] carte spéciale à votre main.", ""],
@@ -236,7 +236,7 @@ const MINIONS := {
 ## Cartes dont l'effet « Une fois posé » vise un serviteur choisi. Valeur : le set visé ("" : tous).
 ## Fusionnées, elles gardent leur bonus mais visent 2 serviteurs.
 const AIMED := {
-	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
+	"forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
 	"clone": "humain", "m_pretre": "", "m_rat": "", "heraut": "", "sp_double": "",
 	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca", "n_fee": "",
 }
@@ -540,7 +540,8 @@ static func mult(stars: int, id := "") -> int:
 	var s := clampi(stars, 1, 10)
 	if id == "" or not exists(id):
 		return s
-	if AIMED.has(id):
+	# Médecin : la fusion ajoute un serviteur soigné, pas des stats.
+	if AIMED.has(id) or id == "h_medecin":
 		return 1
 	if "cri" in tags(id):
 		return mini(s, 2)

@@ -339,8 +339,8 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : donne +[1]/+[1] à un autre serviteur de votre choix (2 en fusionnant).
-Effet fusionné : Une fois posé : donne +[1]/+[1] à 2 autres serviteurs de votre choix.
+Effet : Une fois posé : donne +[1]/+[1] à un autre serviteur au hasard (2 en fusionnant).
+Effet fusionné : Une fois posé : donne +[1]/+[1] à 2 autres serviteurs au hasard.
 
 Nom : Forgeron
 Code : forgeron
@@ -508,7 +508,7 @@ Coût : 4
 Attaque : 4
 Vie : 7
 Type : Fin du tour
-Effet : Fin du tour : l'Entraînement monte de +[3]/+[3].
+Effet : Fin du tour : l'Entraînement gagne +[3]/+[3] pour toute la partie. Chaque Humain qui fusionne reçoit tout l'Entraînement en ATQ et en PV.
 
 Nom : Capitaine
 Code : h_capitaine
@@ -2885,7 +2885,7 @@ Coût : 6
 Attaque : 5
 Vie : 8
 Type : Une fois posé
-Effet : Une fois posé : +[1] or maximum.
+Effet : Une fois posé : +1 or maximum, jamais plus, même avec Brann ou en fusionnant.
 
 Nom : Aubergiste
 Code : x_aubergiste

@@ -506,8 +506,29 @@ func _pack_and_discover() -> void:
 	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "bete").size() == 3, "Ruée Sauvage invoque 2 Bêtes")
 	_fresh()
 	_put("ours", 0)
-	_put("h_medecin", 1)
-	_expect(Game.board[0] in Game.valid_targets(Game.board[1]), "le Médecin peut viser une Bête")
+	_put("forgeron", 1)
+	_expect(Game.board[0] in Game.valid_targets(Game.board[1]), "le Forgeron peut viser une Bête")
+	# Médecin : un autre serviteur au hasard, 2 une fois fusionné.
+	for stars in [1, 2]:
+		_fresh()
+		for i in 3:
+			_put(["ours", "chat", "croco"][i], i)
+		var full: int = Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
+		var medic := _hand("h_medecin")
+		medic.stars = stars
+		Game.play_minion(medic)
+		var now: int = Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
+		_expect(Game.pending_card() == null and now - full - medic.atk == stars and medic.atk == 3, "Médecin niveau %d : +1/+1 à %d autre(s) au hasard" % [stars, stars])
+	# Éclaireur : jamais plus de 1 or maximum.
+	_fresh()
+	_put("brann", 0).stars = 5
+	var scout := _hand("x_eclaireur")
+	scout.stars = 2
+	var cap_gold: int = Game.gold_bonus
+	Game.play_minion(scout)
+	Game._return(scout)
+	Game.play_minion(scout)
+	_expect(Game.gold_bonus == cap_gold + 1, "Éclaireur fusionné, avec Brann et reposé : +1 or maximum (%d)" % [Game.gold_bonus - cap_gold])
 	# Découverte : deux serviteurs du bon niveau, le joueur en garde un.
 	_fresh()
 	Game.choices.clear()
@@ -525,7 +546,7 @@ func _pack_and_discover() -> void:
 func _fused_cries() -> void:
 	var bad := []
 	for id: String in Cards.MINIONS:
-		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "b_corbeau", "feu_follet"]:
+		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "b_corbeau", "feu_follet", "x_eclaireur"]:
 			continue
 		var got := []
 		for stars in [1, 2]:
@@ -2038,11 +2059,11 @@ func _targets() -> void:
 	Game.pick_target(d)
 	_expect(a.taunt and d.taunt and not b.taunt, "avec Brann, les deux cibles reçoivent Cible")
 	Game.board[3].stars = 5
-	var hp0 := b.max_hp
-	Game.play_minion(_hand("h_medecin"))
+	var atk0 := b.atk
+	Game.play_minion(_hand("forgeron"))
 	for i in 3:
 		Game.pick_target(b)
-	_expect(b.max_hp == hp0 + 3 and Game.pending_card() == null, "Brann fusionné : 3 bonus, même sur un seul serviteur")
+	_expect(b.atk == atk0 + 9 and Game.pending_card() == null, "Brann fusionné : 3 bonus, même sur un seul serviteur")
 	_fresh()
 	for stars in [1, 2]:
 		_fresh()
@@ -2169,7 +2190,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main", "x_eclaireur"]:
 				continue
 			count += 1
 			var got := []
