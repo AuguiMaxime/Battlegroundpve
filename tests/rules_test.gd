@@ -500,7 +500,7 @@ func _pack_and_discover() -> void:
 func _fused_cries() -> void:
 	var bad := []
 	for id: String in Cards.MINIONS:
-		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "w_alchimiste", "b_corbeau", "feu_follet", "n_dryade"]:
+		if not "cri" in Cards.tags(id) or id in ["clone", "sp_double", "heraut", "h_garde_nuit", "x_sacrificateur", "b_corbeau", "feu_follet", "n_dryade"]:
 			continue
 		var got := []
 		for stars in [1, 2]:
@@ -1646,14 +1646,12 @@ func _targets() -> void:
 		Game.pick_target(b)
 	_expect(b.max_hp == hp0 + 3 and Game.pending_card() == null, "Brann fusionné : 3 bonus, même sur un seul serviteur")
 	_fresh()
-	a = _put("ours", 0)
-	a.atk = 2
-	a.hp = 9
-	a.max_hp = 9
-	var swap := _hand("w_alchimiste")
-	swap.stars = 2
-	Game.play_minion(swap)
-	_expect(a.atk == 9 and a.max_hp == 2, "l'Alchimiste ne défait pas son propre échange")
+	for stars in [1, 2]:
+		_fresh()
+		var brewer := _hand("w_alchimiste")
+		brewer.stars = stars
+		Game.play_minion(brewer)
+		_expect(Game.pending_card() == null and Game.power_hp == stars and Game.power_atk == 0, "Alchimiste niveau %d : Puissance +%d PV" % [stars, stars])
 
 
 ## Mesure tout ce qu'un effet de taverne peut changer.
@@ -1769,7 +1767,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "w_alchimiste", "x_veilleur", "main"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "main"]:
 				continue
 			count += 1
 			var got := []

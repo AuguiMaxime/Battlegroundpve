@@ -888,8 +888,8 @@ func valid_targets(src: CardInst) -> Array[CardInst]:
 	return all
 
 
-## Cible, Renaissance, échange de stats... : viser deux fois le même serviteur serait perdu.
-const ONE_EACH := ["x_porte", "x_pretresse", "m_pretre", "w_alchimiste"]
+## Cible, Renaissance : viser deux fois le même serviteur serait perdu.
+const ONE_EACH := ["x_porte", "x_pretresse", "m_pretre"]
 
 
 ## Brann s'illumine quand il répète un effet, pour que ça se voie.
@@ -1013,14 +1013,6 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			card.taunt = card.taunt or "provocation" in tags
 			fx.emit(card.uid, "fusion")
 			_check_fusion(card)
-		"w_alchimiste":
-			# Un second échange sur le même serviteur annulerait le premier.
-			if not again:
-				var a := t.atk
-				t.atk = t.max_hp
-				t.max_hp = maxi(1, a)
-				t.hp = t.max_hp
-				fx.emit(t.uid, "buff")
 
 
 ## Détruit un serviteur : son ATQ et ses PV passent à un serviteur restant, au hasard.
@@ -1105,7 +1097,7 @@ func _cry(card: CardInst) -> void:
 			gold += m
 		"x_maitre_armes":
 			add_power(m, 0)
-		"x_herboriste":
+		"x_herboriste", "w_alchimiste":
 			add_power(0, m)
 		"x_grand_maitre", "x_crieur":
 			add_power(m, m)

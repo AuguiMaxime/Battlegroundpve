@@ -138,7 +138,7 @@ const MINIONS := {
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} tous les 3 sorts lancés depuis qu'il est posé.", "sorcier"],
-	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : échange l'ATQ et les PV ‹d'un autre serviteur de votre choix (2 en fusionnant)|de 2 autres serviteurs de votre choix›.", "sorcier"],
+	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : la Puissance gagne +[1] PV.", "sorcier"],
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
 	"genie": ["Génie", 2, 5, 7, 5, ["cri"], "Une fois posé : choisissez [1] souhait parmi 4 (or, or maximum, stats ou carte spéciale).", "sorcier"],
@@ -219,7 +219,7 @@ const MINIONS := {
 ## Fusionnées, elles gardent leur bonus mais visent 2 serviteurs.
 const AIMED := {
 	"h_medecin": "", "forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
-	"clone": "humain", "m_pretre": "", "w_alchimiste": "", "m_rat": "", "heraut": "", "sp_double": "",
+	"clone": "humain", "m_pretre": "", "m_rat": "", "heraut": "", "sp_double": "",
 	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca",
 }
 ## Visées facultatives : le joueur peut passer en jouant autre chose.

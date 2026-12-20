@@ -2031,8 +2031,7 @@ Coût : 3
 Attaque : 2
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : échange l'ATQ et les PV d'un autre serviteur de votre choix (2 en fusionnant).
-Effet fusionné : Une fois posé : échange l'ATQ et les PV de 2 autres serviteurs de votre choix.
+Effet : Une fois posé : la Puissance gagne +[1] PV.
 
 Nom : Ifrit
 Code : ifrit
