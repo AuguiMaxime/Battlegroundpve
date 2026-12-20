@@ -119,7 +119,7 @@ Mécas
 Sorciers
 - Appel Arcanique (code : w_appel)
 - Portail Arcanique (code : w_portail)
-- Inversion (code : w_inversion)
+- Résonance (code : w_inversion)
 - Pacte Arcanique (code : w_pacte)
 - Écho (code : w_echo)
 - Sacrifice (code : w_sacrifice)

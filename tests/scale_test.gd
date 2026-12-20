@@ -269,7 +269,7 @@ func _deploy() -> void:
 			continue
 		if c.is_spell():
 			var t := _best_target(c)
-			if c.id in ["w_sacrifice", "w_inversion", "s_heritage"]:
+			if c.id in ["w_sacrifice", "s_heritage"]:
 				t = _weakest()
 			if not Cards.needs_target(c.id) or t:
 				Game.cast(c, t)

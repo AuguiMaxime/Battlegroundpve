@@ -756,7 +756,7 @@ func _attack(u: CardInst, target: CardInst) -> void:
 				if t:
 					_shoot(u, t, ceili(u.atk * Cards.amount(u.id, 50, u.stars) / 100.0))
 		"assassin":
-			var double := u.stars >= 5 and rng.randf() < 0.5
+			var double := u.stars >= 5 and rng.randf() < 0.25
 			if double:
 				_say(u, "Coup double !")
 			_strike(u, target, u.atk * (2 if double else 1))
@@ -1097,7 +1097,7 @@ func _wolves() -> void:
 		_resolve_deaths()
 
 
-## Brann, Titus : un effet de plus par fusion, deux au maximum.
+## Brann, Titus : un effet de plus, deux à partir du niveau de fusion 5.
 func _amplifier(side: int, id: String) -> int:
 	var best := 0
 	for u in _alive(side):
@@ -1268,8 +1268,9 @@ func _revive(u: CardInst, hp: int, keep := false, bonus := 0) -> CardInst:
 func _on_kill(u: CardInst, victim: CardInst) -> void:
 	match u.id:
 		"assassin":
-			for i in (2 if u.stars >= 10 else 1):
-				_give(u, u, 2, 2)
+			# Sans la Puissance : il la recevait à chaque victime, plusieurs fois par combat.
+			var n := 2 * Cards.mult(u.stars, u.id) * (2 if u.stars >= 10 else 1)
+			_buff(u, n, n)
 		"trex", "rhyno":
 			# Chaque victime rapporte 1 de plus que la précédente.
 			u.counter += 1

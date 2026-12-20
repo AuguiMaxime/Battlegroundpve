@@ -282,7 +282,7 @@ SOUHAITS DU GÉNIE (4)
 
 Nom : Richesse
 Code : w_gold
-Effet : Gagnez 10 or tout de suite.
+Effet : Gagnez 10 or tout de suite (20 or bonus par tour au maximum).
 
 Nom : Prospérité
 Code : w_cap
@@ -394,8 +394,8 @@ Coût : 3
 Attaque : 7
 Vie : 4
 Type : aucun
-Effet : Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne +[2]/+[2] s'il le tue.
-Évolution au niveau 5 : Ombre : A 50 % de chances d'infliger le double de dégâts.
+Effet : Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne +[2]/+[2] s'il le tue, sans la Puissance.
+Évolution au niveau 5 : Ombre : A 25 % de chances d'infliger le double de dégâts.
 Évolution au niveau 10 : Maître des Ombres : Gagne son bonus 2 fois par ennemi tué.
 
 Nom : Martyr
@@ -482,7 +482,7 @@ Nom : Clone
 Code : clone
 Set : Humains
 Niveau : 5
-Coût : 4
+Coût : 6
 Attaque : 5
 Vie : 5
 Type : Une fois posé
@@ -1470,17 +1470,6 @@ Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Mort-vivant avec « À sa mort » au hasard à votre main.
 
-Nom : Croque-mort
-Code : m_croque
-Set : Morts-vivants
-Niveau : 2
-Coût : 3
-Attaque : 2
-Vie : 3
-Type : Fin du tour
-Effet : Fin du tour : ajoute à votre main [1] copie d'un de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
-Effet fusionné : Fin du tour : ajoute à votre main [1] copies de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
-
 Nom : Clown
 Code : clown
 Set : Morts-vivants
@@ -1552,6 +1541,16 @@ Vie : 1
 Type : À sa mort
 Effet : À sa mort : invoque <2> Spectres [2]/[2].
 
+Nom : Sonneur de Glas
+Code : m_glas
+Set : Morts-vivants
+Niveau : 5
+Coût : 4
+Attaque : 5
+Vie : 4
+Type : Fin du tour
+Effet : Fin du tour : donne +[1]/+[1] à tous vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.
+
 Nom : Démon
 Code : demon
 Set : Morts-vivants
@@ -1593,16 +1592,6 @@ Vie : 6
 Type : Fin du tour
 Effet : Fin du tour : le Fléau gagne +[1]/+[1].
 
-Nom : Sonneur de Glas
-Code : m_glas
-Set : Morts-vivants
-Niveau : 5
-Coût : 4
-Attaque : 5
-Vie : 4
-Type : Fin du tour
-Effet : Fin du tour : donne +[1]/+[1] à tous vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.
-
 Nom : Nécromancien
 Code : necromancien
 Set : Morts-vivants
@@ -1633,6 +1622,17 @@ Attaque : 6
 Vie : 7
 Type : aucun
 Effet : Chaque fois qu'un effet « À sa mort » d'un allié se déclenche : gagne +[3]/+[3].
+
+Nom : Croque-mort
+Code : m_croque
+Set : Morts-vivants
+Niveau : 6
+Coût : 5
+Attaque : 4
+Vie : 7
+Type : Fin du tour
+Effet : Fin du tour : ajoute à votre main [1] copie d'un de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
+Effet fusionné : Fin du tour : ajoute à votre main [1] copies de vos autres serviteurs, au hasard (jusqu'à 3 en fusionnant).
 
 Nom : Vlad
 Code : vlad
@@ -2132,7 +2132,7 @@ Coût : 3
 Attaque : 1
 Vie : 3
 Type : aucun
-Effet : Gagne +[1] PV tous les 3 sorts lancés depuis qu'elle est posée.
+Effet : Gagne +[1] PV tous les 5 sorts lancés depuis qu'elle est posée.
 
 Nom : Familier
 Code : w_familier
@@ -2162,7 +2162,7 @@ Coût : 3
 Attaque : 2
 Vie : 4
 Type : aucun
-Effet : Gagne +[1]/+[1] tous les 3 sorts lancés depuis qu'il est posé.
+Effet : Gagne +[1]/+[1] tous les 5 sorts lancés depuis qu'il est posé.
 
 Nom : Conjurateur
 Code : w_conjurateur
@@ -2293,7 +2293,7 @@ Coût : 5
 Attaque : 6
 Vie : 8
 Type : aucun
-Effet : Tous les 3 sorts que vous lancez : gagne +[8]/+[8].
+Effet : Chaque fois que vous lancez un sort : gagne +[6]/+[6].
 
 Nom : Poséidon
 Code : poseidon
@@ -2303,7 +2303,7 @@ Coût : 5
 Attaque : 5
 Vie : 9
 Type : aucun
-Effet : Chaque fois que vous lancez un sort : donne +[1]/+[1] à tous vos serviteurs.
+Effet : Tous les 5 sorts que vous lancez : donne +[1]/+[1] à tous vos serviteurs.
 
 Nom : Fantôme Érudit
 Code : w_erudit
@@ -2366,13 +2366,13 @@ Coût : 1
 Cible : un serviteur
 Effet : Donne +[2]/+[2] à un serviteur.
 
-Nom : Inversion
+Nom : Résonance
 Code : w_inversion
 Set : Sorciers
 Niveau : 2
 Coût : 1
 Cible : un serviteur
-Effet : Renvoie un serviteur dans votre main.
+Effet : Donne +[2]/+[2] à un serviteur, et +1/+1 de plus pour chaque sort déjà lancé ce tour.
 
 Nom : Appel Arcanique
 Code : w_appel
@@ -2463,7 +2463,7 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : +[1] or.
+Effet : Une fois posé : +[1] or (20 or bonus par tour au maximum).
 
 Nom : Mineur
 Code : x_mineur
@@ -2681,16 +2681,6 @@ Vie : 4
 Type : Vente
 Effet : Vente : ajoute [1] serviteur de niveau 4 à votre main.
 
-Nom : Horloger
-Code : x_horloger
-Set : Neutre
-Niveau : 4
-Coût : 4
-Attaque : 2
-Vie : 5
-Type : Aura
-Effet : Aura : vos effets « Fin du tour » se déclenchent 2 fois (jusqu'à 3 en fusionnant).
-
 Nom : Prêtresse
 Code : x_pretresse
 Set : Neutre
@@ -2764,6 +2754,16 @@ Vie : 3
 Type : Fin du tour
 Effet : Fin du tour : la Puissance gagne +[3]/+[3].
 
+Nom : Horloger
+Code : x_horloger
+Set : Neutre
+Niveau : 5
+Coût : 4
+Attaque : 2
+Vie : 5
+Type : Aura
+Effet : Aura : vos effets « Fin du tour » se déclenchent 2 fois (3 fois à partir du niveau de fusion 5).
+
 Nom : Reroll V
 Code : reroll5
 Set : Neutre
@@ -2782,7 +2782,7 @@ Coût : 4
 Attaque : 2
 Vie : 4
 Type : Aura
-Effet : Aura : vos effets « Une fois posé » se déclenchent 2 fois (jusqu'à 3 en fusionnant).
+Effet : Aura : vos effets « Une fois posé » se déclenchent 2 fois (3 fois à partir du niveau de fusion 5).
 
 Nom : Maître des Étoiles
 Code : x_maitre_etoiles
@@ -2815,6 +2815,16 @@ Vie : 4
 Type : Fin du tour
 Effet : Fin du tour : ajoute [1] carte avec « Une fois posé » au hasard à votre main.
 
+Nom : Titus
+Code : titus
+Set : Neutre
+Niveau : 5
+Coût : 5
+Attaque : 5
+Vie : 7
+Type : Aura
+Effet : Aura : vos effets « À sa mort » se déclenchent 2 fois (3 fois à partir du niveau de fusion 5).
+
 Nom : Aventurière
 Code : x_decouv5
 Set : Neutre
@@ -2835,16 +2845,6 @@ Attaque : 6
 Vie : 6
 Type : Vente
 Effet : Vente : ajoute [1] serviteur de niveau 6 à votre main.
-
-Nom : Titus
-Code : titus
-Set : Neutre
-Niveau : 6
-Coût : 5
-Attaque : 5
-Vie : 7
-Type : Aura
-Effet : Aura : vos effets « À sa mort » se déclenchent 2 fois (jusqu'à 3 en fusionnant).
 
 Nom : Ange Gardien
 Code : x_ange

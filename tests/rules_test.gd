@@ -24,6 +24,7 @@ func _ready() -> void:
 	_late_fusions()
 	_first_turn()
 	_big_units()
+	_titanic_fixes()
 	_requests()
 	_turns()
 	_economy()
@@ -263,10 +264,10 @@ func _cries() -> void:
 	var gold := Game.gold
 	Game.play_minion(_hand("marchande"))
 	_expect(Game.gold == gold + 2, "Brann double les cris de guerre")
-	Game.board[0].stars = 2
+	Game.board[0].stars = 5
 	gold = Game.gold
 	Game.play_minion(_hand("marchande"))
-	_expect(Game.gold == gold + 3, "Brann fusionné les triple")
+	_expect(Game.gold == gold + 3, "Brann niveau 5 les triple")
 	# Cri de guerre ciblé
 	_fresh(["humain"])
 	var a := _put("sniper", 0)
@@ -316,9 +317,9 @@ func _turns() -> void:
 	Game.end_of_turn()
 	_expect(Game.power_hp == 8, "l'Horloger double les fins de tour")
 	Game.power_hp = 0
-	Game.board[1].stars = 2
+	Game.board[1].stars = 5
 	Game.end_of_turn()
-	_expect(Game.power_hp == 12, "l'Horloger fusionné les triple")
+	_expect(Game.power_hp == 12, "l'Horloger niveau 5 les triple")
 	# Toutes les cartes Fin du tour, ensemble sur le plateau.
 	var fins: Array = Cards.MINIONS.keys().filter(func(id: String) -> bool: return "fin" in Cards.tags(id))
 	for round in 2:
@@ -835,16 +836,81 @@ func _big_units() -> void:
 	var hit := _put("chope", 2)
 	was = arch.atk
 	var hit0 := hit.atk
-	for i in 3:
+	for i in 2:
 		Game.cast(_hand("x_provoc"), hit)
-	# Arcanes (+20 %) arrondit au-dessus : 8 devient 10, et 3 devient 4.
-	_expect(arch.atk == was + 10 and hit.atk == hit0 + 12, "Archonte : +8/+8 tous les 3 sorts ; Runiste : +3/+3 à la cible %s" % [[arch.atk - was, hit.atk - hit0]])
+	# Arcanes (+20 %) arrondit au-dessus : 6 devient 8, et 3 devient 4.
+	_expect(arch.atk == was + 16 and hit.atk == hit0 + 8, "Archonte : +6/+6 à chaque sort ; Runiste : +3/+3 à la cible %s" % [[arch.atk - was, hit.atk - hit0]])
 	_fresh(["sorcier"])
 	var lady := _put("w_dame", 0)
 	was = lady.atk
 	Game.power_atk = 7
 	Game.end_of_turn()
 	_expect(lady.atk == was + 7, "Dame des Arcanes : gagne la Puissance")
+
+
+## Équilibrage après le test de Max en Titanesque (20/12).
+func _titanic_fixes() -> void:
+	# Or bonus : ventes, fusions, Marchande, Canard et Génie, 20 par tour en tout.
+	_fresh(["meca"])
+	Game.gold = 0
+	for i in 30:
+		Game.sell(_hand("k_drone"))
+	_expect(Game.gold == Game.EXTRA_GOLD and Game.sell_value() == 0, "30 ventes : 20 or au maximum")
+	_put("brann", 0).stars = 5
+	Game.play_minion(_hand("marchande"))
+	Game.cast(_hand("s_canard"))
+	_expect(Game.gold == Game.EXTRA_GOLD, "ni Marchande ni Canard au-delà de la limite")
+	Game.sell(_hand("x_banquier"))
+	_expect(Game.gold_next == 0, "ni Banquier")
+	Game.end_of_turn()
+	Game.fight()
+	Game.end_combat()
+	_expect(Game.extra_left() == Game.EXTRA_GOLD, "l'or bonus repart à zéro au tour suivant")
+	# La boucle de Max : Brann 3, des Contremaîtres, tout vendre, racheter.
+	_fresh(["meca"])
+	Game.level = 6
+	Game.gold = 10
+	_put("brann", 0).stars = 5
+	var played := 0
+	while Game.gold >= 5 and played < 500:
+		played += 1
+		Game.gold -= 5
+		var boss := _hand("k_contremaitre")
+		boss.stars = 2
+		Game.play_minion(boss)
+		for c: CardInst in Game.hand.duplicate():
+			if c in Game.hand:
+				Game.sell(c)
+		Game.sell(boss)
+	_expect(played <= 6, "Brann 3 et Contremaîtres fusionnés : la boucle s'arrête (%d achats)" % played)
+	# Assassin : sans la Puissance.
+	var sim := CombatSim.new()
+	sim.power = Vector2i(50, 50)
+	sim._place([_unit("assassin", 10, 10)], 0)
+	sim._place([_unit("chope", 1, 1)], 1)
+	sim._attack(sim.sides[0][0], sim.sides[1][0])
+	sim._resolve_deaths()
+	_expect(sim.sides[0][0].atk == 12, "Assassin : +2/+2 par victime, sans la Puissance")
+	for id: String in ["brann", "titus", "x_horloger"]:
+		_expect(Cards.tier(id) == 5 and range(1, 8).map(func(n: int) -> int: return Cards.repeats(id, n)) == [2, 2, 2, 2, 3, 3, 3], "%s : taverne 5, triple à partir du niveau de fusion 5" % id)
+		_expect("se déclenchent 2 fois (3 fois à partir du niveau de fusion 5)" in Cards.describe(id, 4) and "3 fois." in Cards.describe(id, 5), "et son texte le dit %s" % Cards.describe(id, 5))
+	_expect(Cards.tier("m_croque") == 6 and Cards.cost("clone") == 6 and "clone" in Cards.MAKERS, "Croque-mort en taverne 6, Clone à 6 or et jamais offert")
+	_fresh(["bete"])
+	_put("poseidon", 0)
+	var pal := _put("chope", 1)
+	var was := pal.atk
+	for i in 5:
+		Game.cast(_hand("s_canard"))
+		if i == 3:
+			_expect(pal.atk == was, "Poséidon : rien avant le 5e sort")
+	_expect(pal.atk > was, "Poséidon : un bonus au 5e sort")
+	_fresh(["bete"])
+	pal = _put("chope", 1)
+	was = pal.atk
+	for i in 3:
+		Game.cast(_hand("s_canard"))
+	Game.cast(_hand("w_inversion"), pal)
+	_expect(pal.atk == was + 5, "Résonance : +2/+2, et +1/+1 par sort déjà lancé")
 
 
 ## Au premier tour, on peut toujours acheter deux serviteurs, dans tous les modes.
@@ -1459,7 +1525,7 @@ func _new_rules() -> void:
 	# Compteurs affichés sur les cartes.
 	_fresh()
 	var seen_counts := {}
-	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "w_archonte", "demolisseur"]:
+	for id: String in ["main", "vlad", "m_faucheuse", "gobelin", "x_veilleur", "x_ange", "sp_scribe", "sp_midas", "sp_bourreau", "thor", "naga", "w_apprentie", "poseidon", "demolisseur"]:
 		var need: Vector2i = Game.progress(CardInst.make(id))
 		var said := Cards.describe(id, 1, 0, 0)
 		seen_counts[id] = need.x == 0 and need.y > 0 and (" %d " % need.y) in said
@@ -1468,12 +1534,12 @@ func _new_rules() -> void:
 	var caster := [_put("naga", 0), _put("w_apprentie", 1)]
 	# +1 devient +2 : Arcanes (+20 %) arrondit au-dessus.
 	var grown: Array = []
-	for i in 6:
+	for i in 10:
 		# Un sort sans effet sur leurs stats.
 		_hand("s_canard")
 		Game.cast(Game.hand.back())
 		grown.append([caster[0].atk - int(Cards.row("naga")[1]), caster[1].max_hp - int(Cards.row("w_apprentie")[2]), Game.progress(caster[0]).x])
-	_expect(grown == [[0, 0, 1], [0, 0, 2], [2, 2, 0], [2, 2, 1], [2, 2, 2], [4, 4, 0]], "Naga et Apprentie : un bonus tous les 3 sorts %s" % [grown])
+	_expect(grown == [[0, 0, 1], [0, 0, 2], [0, 0, 3], [0, 0, 4], [2, 2, 0], [2, 2, 1], [2, 2, 2], [2, 2, 3], [2, 2, 4], [4, 4, 0]], "Naga et Apprentie : un bonus tous les 5 sorts %s" % [grown])
 	_fresh()
 	var gob := _put("gobelin", 0)
 	gob.buff(50, 9999)
@@ -1868,7 +1934,7 @@ func _targets() -> void:
 	Game.pick_target(a)
 	Game.pick_target(d)
 	_expect(a.taunt and d.taunt and not b.taunt, "avec Brann, les deux cibles reçoivent Cible")
-	Game.board[3].stars = 2
+	Game.board[3].stars = 5
 	var hp0 := b.max_hp
 	Game.play_minion(_hand("h_medecin"))
 	for i in 3:
@@ -2004,7 +2070,8 @@ func _amplifiers() -> void:
 				continue
 			count += 1
 			var got := []
-			for stars in 3:
+			# Sans l'aura, au niveau 1, puis au niveau 5 qui triple.
+			for stars: int in [0, 1, 5]:
 				got.append(_death_gain(id, stars) if set_up[1] == "titus" else _tavern_gain(id, set_up[1], stars))
 			if got[0].all(func(v: int) -> bool: return v <= 0):
 				mute.append(id)

@@ -616,7 +616,7 @@ func _discoveries() -> void:
 	Game.hand.clear()
 	Game.waiting.clear()
 	var b := Game._new_card("brann")
-	b.stars = 2
+	b.stars = 5
 	Game.board[0] = b
 	var f := Game._new_card("x_decouv3")
 	f.stars = 2

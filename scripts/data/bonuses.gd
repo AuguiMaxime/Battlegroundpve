@@ -21,7 +21,7 @@ const RETIRED := {
 }
 
 const WISHES := {
-	"w_gold": ["Richesse", "Gagnez 10 or tout de suite.", "coin", 1],
+	"w_gold": ["Richesse", "Gagnez 10 or tout de suite (20 or bonus par tour au maximum).", "coin", 1],
 	"w_cap": ["Prospérité", "Recevez 1 or de plus à chaque tour, pour toute la partie.", "up", 2],
 	"w_buff": ["Puissance", "À la fin de chaque tour, tous vos serviteurs gagnent +1/+1.", "sword", 2],
 	"w_card": ["Destin", "Ajoute 1 carte spéciale au hasard à votre main.", "star", 3],

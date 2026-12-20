@@ -17,7 +17,7 @@ const MINIONS := {
 	"forgeron": ["Forgeron", 4, 5, 2, 3, ["cri"], "Une fois posé : donne {3/0} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
 	"swat": ["Swat", 4, 6, 2, 3, [], "Chaque ennemi qu'il tue : ‹25 % de chances de recevoir 1 or|50 % de chances de recevoir 2 or|vous recevez 2 or› au prochain tour.", "humain"],
 	"h_recruteur": ["Recruteur", 3, 4, 2, 3, ["cri"], "Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.", "humain"],
-	"assassin": ["Assassin", 7, 4, 3, 3, [], "Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne {2/2} s'il le tue.", "humain"],
+	"assassin": ["Assassin", 7, 4, 3, 3, [], "Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne +[2]/+[2] s'il le tue, sans la Puissance.", "humain"],
 	"martyr": ["Martyr", 5, 1, 3, 3, ["rale"], "À sa mort : donne un Bouclier à ‹1 allié|2 alliés|3 alliés› au hasard.", "humain"],
 	"h_veteran": ["Vétéran", 5, 1, 3, 3, ["rale"], "À sa mort : ajoute ‹1 sort|2 sorts|3 sorts› Technologie au hasard à votre main.", "humain"],
 	"h_sentinelle": ["Sentinelle", 4, 6, 3, 3, ["fin"], "Fin du tour : donne {1/1} à vos ‹2|4|4› serviteurs les plus à gauche.", "humain"],
@@ -27,7 +27,7 @@ const MINIONS := {
 	"jason": ["Jason", 6, 7, 6, 4, [], "Gagne {2/2} chaque fois que vous lancez un sort Technologie.", "humain"],
 	"h_scientifique": ["Scientifique", 3, 6, 4, 4, ["fin"], "Fin du tour : ajoute ‹1 sort|2 sorts|2 sorts› Technologie au hasard à votre main‹||, et la Puissance gagne +1/+1›.", "humain"],
 	"h_general": ["Général", 5, 6, 5, 4, ["cri"], "Une fois posé : donne {2/2} à tous vos autres serviteurs.", "humain"],
-	"clone": ["Clone", 5, 5, 5, 4, ["cri"], "Une fois posé : devient une copie d'un autre Humain de votre choix, mais garde ses propres stats. Il peut fusionner avec lui.", "humain"],
+	"clone": ["Clone", 5, 5, 5, 6, ["cri"], "Une fois posé : devient une copie d'un autre Humain de votre choix, mais garde ses propres stats. Il peut fusionner avec lui.", "humain"],
 	"moine": ["Moine", 5, 11, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs‹|, 2 fois|, 3 fois›.", "humain"],
 	"megastattam": ["MégaStattam", 11, 10, 6, 5, [], "Chaque fois que vous fusionnez des cartes : donne {3/3} à tous vos serviteurs.", "humain"],
 	"h_instructeur": ["Instructeur", 4, 7, 5, 4, ["fin"], "Fin du tour : l'Entraînement monte de +[3]/+[3].", "humain"],
@@ -103,7 +103,7 @@ const MINIONS := {
 	"clown": ["Clown", 3, 1, 3, 3, ["rale"], "À sa mort : donne Renaissance à [1] allié au hasard, pour ce combat (une seule fois par allié).", "mort"],
 	"croque": ["Croque-mitaine", 3, 3, 3, 3, [], "Gagne {1/0} chaque fois qu'un autre de vos serviteurs meurt.", "mort"],
 	"m_goule": ["Goule", 3, 3, 3, 3, ["fin"], "Fin du tour : ajoute à votre main [1] serviteur au hasard du niveau au-dessus de votre taverne.", "mort"],
-	"m_croque": ["Croque-mort", 2, 3, 2, 3, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (jusqu'à 3 en fusionnant).", "mort"],
+	"m_croque": ["Croque-mort", 4, 7, 6, 5, ["fin"], "Fin du tour : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (jusqu'à 3 en fusionnant).", "mort"],
 	"m_glas": ["Sonneur de Glas", 5, 4, 5, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque allié mort au dernier combat.", "mort"],
 	"liche": ["Liche", 3, 1, 4, 4, ["rale"], "À sa mort : invoque <2> Spectres [2]/[2].", "mort"],
 	"boucher": ["Le Boucher", 5, 1, 4, 4, ["rale"], "À sa mort : inflige [1] fois son ATQ à un ennemi au hasard.", "mort"],
@@ -149,16 +149,16 @@ const MINIONS := {
 
 	# --- Sorciers : rien en combat, tout pour les stats, les sorts et l'or ---
 	"feu_follet": ["Feu Follet", 2, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Feu Follet sur votre plateau.", "sorcier"],
-	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} tous les 3 sorts lancés depuis qu'elle est posée.", "sorcier"],
+	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} tous les 5 sorts lancés depuis qu'elle est posée.", "sorcier"],
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", "sorcier"],
 	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main.", "sorcier"],
-	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} tous les 3 sorts lancés depuis qu'il est posé.", "sorcier"],
+	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} tous les 5 sorts lancés depuis qu'il est posé.", "sorcier"],
 	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : la Puissance gagne +[1] PV.", "sorcier"],
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
 	"genie": ["Génie", 2, 5, 7, 5, ["cri"], "Une fois posé : choisissez [1] souhait parmi 4 (or, or maximum, stats ou carte spéciale).", "sorcier"],
 	"w_runiste": ["Runiste", 4, 6, 5, 4, [], "Chaque fois que vous lancez un sort sur un de vos serviteurs : ce serviteur gagne aussi {3/3}.", "sorcier"],
-	"w_archonte": ["Archonte", 6, 8, 6, 5, [], "Tous les 3 sorts que vous lancez : gagne {8/8}.", "sorcier"],
+	"w_archonte": ["Archonte", 6, 8, 6, 5, [], "Chaque fois que vous lancez un sort : gagne {6/6}.", "sorcier"],
 	"w_dame": ["Dame des Arcanes", 7, 9, 7, 6, ["fin"], "Fin du tour : gagne [1] fois votre Puissance en ATQ et en PV (jusqu'à 3 en fusionnant).", "sorcier"],
 	"w_sorciere": ["Sorcière", 3, 5, 4, 4, ["aura"], "Aura : à chaque tour, ‹votre premier sort a son effet|vos [1] premiers sorts ont leur effet› une fois de plus (jusqu'à 3 sorts en fusionnant).", "sorcier"],
 	"w_temps": ["Mage du Temps", 3, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque sort lancé ce tour.", "sorcier"],
@@ -166,14 +166,14 @@ const MINIONS := {
 	"w_sablier": ["Sablier Enchanté", 4, 6, 4, 4, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
 	"thor": ["Thor", 4, 8, 5, 4, [], "Chaque fois que vous avez dépensé 5 or : donne {1/1} à tous vos serviteurs, 2 fois.", "sorcier"],
 	"w_enchanteresse": ["Enchanteresse", 4, 7, 5, 4, ["cri"], "Une fois posé : donne {3/3} à tous vos autres serviteurs.", "sorcier"],
-	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Chaque fois que vous lancez un sort : donne {1/1} à tous vos serviteurs.", "sorcier"],
+	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Tous les 5 sorts que vous lancez : donne {1/1} à tous vos serviteurs.", "sorcier"],
 	"w_erudit": ["Fantôme Érudit", 5, 1, 6, 5, ["rale"], "À sa mort : ajoute [2] sorts au hasard à votre main.", "sorcier"],
 	"zeus": ["Zeus", 7, 10, 7, 6, ["combat"], "Début du combat : ‹double son ATQ et ses PV (les triple en fusionnant)|triple son ATQ et ses PV›, pour ce combat.", "sorcier"],
 	"w_archimage": ["Archimage", 8, 12, 8, 6, ["aura"], "Aura : vos sorts qui donnent des stats ont leur effet [1] fois de plus (jusqu'à 3 en fusionnant).", "sorcier"],
 
 	# --- Neutres : économie, stats, cartes en plus, Puissance et soutien ---
 	"reroll1": ["Reroll I", 2, 3, 1, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 1 à votre main.", ""],
-	"marchande": ["Marchande", 3, 3, 1, 3, ["cri"], "Une fois posé : +[1] or.", ""],
+	"marchande": ["Marchande", 3, 3, 1, 3, ["cri"], "Une fois posé : +[1] or (20 or bonus par tour au maximum).", ""],
 	"x_mineur": ["Mineur", 3, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
 	"reroll2": ["Reroll II", 2, 3, 2, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 2 à votre main.", ""],
 	"heraut": ["Héraut", 2, 3, 2, 3, ["cri"], "Une fois posé : renvoie dans votre main ‹un autre serviteur de votre choix (2 en fusionnant)|2 autres serviteurs de votre choix›, sauf un Héraut.", ""],
@@ -193,7 +193,7 @@ const MINIONS := {
 	"x_veilleur": ["Veilleur", 2, 3, 2, 3, ["fin"], "Fin du tour : +[1] or maximum, une fois tous les 3 tours.", ""],
 	"x_tavernier": ["Tavernier", 3, 4, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[4] PV.", ""],
 	"reroll4": ["Reroll IV", 4, 4, 4, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 4 à votre main.", ""],
-	"x_horloger": ["Horloger", 2, 5, 4, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (jusqu'à 3 en fusionnant).", ""],
+	"x_horloger": ["Horloger", 2, 5, 5, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
 	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", ""],
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
@@ -201,12 +201,12 @@ const MINIONS := {
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Toutes les 3 fusions de vos serviteurs : +1 or maximum, 1 fois par tour au plus.", ""],
 	"photocopieuse": ["Photocopieuse", 1, 4, 4, 5, ["cri"], "Une fois posé : ajoute à votre main ‹[1] copie d'un de vos autres serviteurs|[1] copies de vos autres serviteurs›, au hasard (sauf une Photocopieuse ou un Héraut).", ""],
 	"reroll5": ["Reroll V", 5, 5, 5, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 5 à votre main.", ""],
-	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos effets « Une fois posé » se déclenchent § fois (jusqu'à 3 en fusionnant).", ""],
+	"brann": ["Brann", 2, 4, 5, 4, ["aura"], "Aura : vos effets « Une fois posé » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_maitre_etoiles": ["Maître des Étoiles", 3, 5, 5, 5, ["cri"], "Une fois posé : donne 1 niveau de fusion et {3/3} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
 	"x_collectionneuse": ["Collectionneuse", 3, 6, 5, 4, ["cri"], "Une fois posé : découvrez [1] serviteur du niveau au-dessus de votre taverne.", ""],
 	"x_menestrel": ["Ménestrel", 4, 4, 5, 4, ["fin"], "Fin du tour : ajoute [1] carte avec « Une fois posé » au hasard à votre main.", ""],
 	"reroll6": ["Reroll VI", 6, 6, 6, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 6 à votre main.", ""],
-	"titus": ["Titus", 5, 7, 6, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent § fois (jusqu'à 3 en fusionnant).", ""],
+	"titus": ["Titus", 5, 7, 5, 5, ["aura"], "Aura : vos effets « À sa mort » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_ange": ["Ange Gardien", 5, 8, 6, 5, [], "En combat, toutes les 3 morts d'alliés : invoque à sa gauche [1] serviteur au hasard de niveau 1.", ""],
 	"x_oracle": ["Oracle", 3, 1, 6, 5, ["rale"], "À sa mort : la Puissance gagne +[3]/+[3].", ""],
 	"x_roi_voleurs": ["Roi des Voleurs", 4, 7, 6, 5, ["aura"], "Aura : vos sorts qui visent un serviteur ont leur effet [1] fois de plus (jusqu'à 3 en fusionnant).", ""],
@@ -248,7 +248,7 @@ const OPTIONAL := ["heraut", "h_garde_nuit", "x_sacrificateur"]
 const EVOLUTIONS := {
 	"sniper": [["Tireur d'Élite", "Vise l'ennemi qui a le plus d'ATQ."], ["Fantôme", "Attaque deux fois."]],
 	"swat": [["Commandant Swat", "50 % de chances de recevoir 2 or par ennemi tué."], ["Chasseur de Primes", "Reçoit toujours 2 or par ennemi tué."]],
-	"assassin": [["Ombre", "A 50 % de chances d'infliger le double de dégâts."], ["Maître des Ombres", "Gagne son bonus 2 fois par ennemi tué."]],
+	"assassin": [["Ombre", "A 25 % de chances d'infliger le double de dégâts."], ["Maître des Ombres", "Gagne son bonus 2 fois par ennemi tué."]],
 	"jason": [["Champion Jason", "Frappe aussi un voisin de l'ennemi attaqué."], ["Légende du Ring", "L'ennemi attaqué saute sa prochaine attaque (sauf un boss)."]],
 	"chope": [["Chope Dorée", "Donne {2/2} à 4 autres serviteurs au hasard."], ["Tonneau Royal", "Donne {4/4} à tous vos autres serviteurs."]],
 	"martyr": [["Martyr Béni", "Donne un Bouclier à 2 alliés."], ["Saint Martyr", "Donne un Bouclier à 3 alliés."]],
@@ -350,7 +350,7 @@ const SPELLS := {
 	"k_reacteur_s": ["Réacteur", 6, 10, "", "Remplit votre main de Mécas au hasard.", "meca"],
 	# Sorciers
 	"w_etincelle": ["Étincelle", 1, 1, "any", "Donne {2/2} à un serviteur.", "sorcier"],
-	"w_inversion": ["Inversion", 2, 1, "any", "Renvoie un serviteur dans votre main.", "sorcier"],
+	"w_inversion": ["Résonance", 2, 1, "any", "Donne {2/2} à un serviteur, et +1/+1 de plus pour chaque sort déjà lancé ce tour.", "sorcier"],
 	"w_pacte": ["Pacte Arcanique", 3, 2, "any", "Donne {4/4} à un serviteur.", "sorcier"],
 	"w_echo": ["Écho", 3, 2, "", "Le prochain sort que vous lancez a son effet une fois de plus.", "sorcier"],
 	"w_pluie": ["Pluie d'Étoiles", 4, 3, "", "Donne {2/2} à tous vos serviteurs.", "sorcier"],
@@ -407,7 +407,7 @@ const MAKERS := ["h_recruteur", "n_druide_lune", "b_hyene", "m_fossoyeur", "k_as
 	"w_appel", "h_renforts", "b_ruee", "n_bourgeon", "k_ligne", "w_portail", "s_imprimante",
 	"t_clonage", "s_sabbat", "m_rat", "m_croque", "m_goule", "b_berger", "b_chef", "k_turbine",
 	"aigle", "x_mineur", "k_reacteur", "heraut", "x_mecene", "x_aubergiste", "m_faucheuse", "b_os",
-	"k_huile", "k_reacteur_s", "m_fosse", "s_speciale", "s_maitres"]
+	"k_huile", "k_reacteur_s", "clone", "m_fosse", "s_speciale", "s_maitres"]
 
 
 static func is_spell(id: String) -> bool:
@@ -591,7 +591,10 @@ static func progress(c: CardInst, tally: Dictionary) -> Vector2i:
 		"sp_scribe":
 			n = int(tally.get("allies", 0)) + int(tally.get("foes", 0))
 			every = 3
-		"x_veilleur", "sp_midas", "sp_bourreau", "w_apprentie", "naga", "w_archonte", "demolisseur":
+		"w_apprentie", "naga", "poseidon":
+			n = c.memo
+			every = 5
+		"x_veilleur", "sp_midas", "sp_bourreau", "demolisseur":
 			n = c.memo
 			every = 3
 		"x_investisseur":
@@ -700,7 +703,11 @@ static func units(id: String, base: int, stars: int) -> int:
 
 
 ## Nombre de fois d'un effet répété, plafonné.
+## Brann, Titus et l'Horloger ne triplent qu'au niveau de fusion 5 : avant, c'était trop fort trop tôt.
+const MASTERS := ["brann", "titus", "x_horloger"]
 static func repeats(id: String, stars: int) -> int:
+	if id in MASTERS:
+		return 3 if stars >= 5 else mini(1 + stars, 2)
 	return mini(REPEATS[id][0] + stars - 1, REPEATS[id][1])
 
 
@@ -746,6 +753,8 @@ static func fill(s: String, stars := 1, power_atk := 0, power_hp := 0, id := "")
 	if REPEATS.has(id):
 		s = s.replace("§", str(repeats(id, stars)))
 		full = repeats(id, stars) == REPEATS[id][1]
+	if id in MASTERS and full:
+		s = s.replace(" (3 fois à partir du niveau de fusion 5)", "")
 	if exists(id) and is_tree(id) and tree_mult(stars, id) > 1:
 		s = s.replace("bonus de Forêt (×3)", "bonus de Forêt").replace("bonus de Forêt", "bonus de Forêt (×%d)" % tree_mult(stars, id))
 	for m in RegEx.create_from_string("\\{(\\d+)/(\\d+)\\}").search_all(s):
