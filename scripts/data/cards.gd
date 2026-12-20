@@ -191,7 +191,7 @@ const MINIONS := {
 	"x_contrebandier": ["Contrebandier", 3, 3, 5, 3, ["fin"], "Fin du tour : la Puissance gagne +[3]/+[3].", ""],
 	"x_aubergiste": ["Aubergiste", 2, 5, 7, 3, ["fin"], "Fin du tour : ajoute [1] carte spéciale à votre main.", ""],
 	"x_veilleur": ["Veilleur", 2, 3, 2, 3, ["fin"], "Fin du tour : +[1] or maximum, une fois tous les 3 tours.", ""],
-	"x_tavernier": ["Tavernier", 3, 4, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[4] PV.", ""],
+	"x_tavernier": ["Tavernier", 3, 4, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[2] PV.", ""],
 	"reroll4": ["Reroll IV", 4, 4, 4, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 4 à votre main.", ""],
 	"x_horloger": ["Horloger", 2, 5, 5, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
@@ -701,6 +701,9 @@ const COUNTED := ["Arbre", "Bête", "Humain", "Méca", "Sorcier", "Loup", "Squel
 
 ## Valeur de [base] pour ce niveau de fusion, plafonnée.
 static func amount(id: String, base: int, stars: int) -> int:
+	# Tavernier : +1 par niveau de fusion, au lieu de se multiplier.
+	if id == "x_tavernier":
+		return base + clampi(stars, 1, 10) - 1
 	return mini(base * mult(stars, id), CAPS.get(id, 1 << 50))
 
 

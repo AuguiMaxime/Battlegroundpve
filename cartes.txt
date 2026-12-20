@@ -2659,7 +2659,7 @@ Coût : 3
 Attaque : 3
 Vie : 4
 Type : Fin du tour
-Effet : Fin du tour : la Puissance gagne +[4] PV.
+Effet : Fin du tour : la Puissance gagne +[2] PV.
 
 Nom : Reroll IV
 Code : reroll4

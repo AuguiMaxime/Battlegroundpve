@@ -311,15 +311,16 @@ func _turns() -> void:
 	_fresh()
 	_put("x_tavernier", 0)
 	Game.end_of_turn()
-	_expect(Game.power_hp == 4, "Fin du tour : le Tavernier donne Puissance +4 PV")
+	_expect(Game.power_hp == 2, "Fin du tour : le Tavernier donne Puissance +2 PV")
+	_expect(Cards.amount("x_tavernier", 2, 6) == 7 and "+7 PV" in Cards.describe("x_tavernier", 6), "Tavernier : +1 par niveau de fusion, soit +7 au niveau 6")
 	Game.power_hp = 0
 	_put("x_horloger", 1)
 	Game.end_of_turn()
-	_expect(Game.power_hp == 8, "l'Horloger double les fins de tour")
+	_expect(Game.power_hp == 4, "l'Horloger double les fins de tour")
 	Game.power_hp = 0
 	Game.board[1].stars = 5
 	Game.end_of_turn()
-	_expect(Game.power_hp == 12, "l'Horloger niveau 5 les triple")
+	_expect(Game.power_hp == 6, "l'Horloger niveau 5 les triple")
 	# Toutes les cartes Fin du tour, ensemble sur le plateau.
 	var fins: Array = Cards.MINIONS.keys().filter(func(id: String) -> bool: return "fin" in Cards.tags(id))
 	for round in 2:

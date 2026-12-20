@@ -2083,7 +2083,7 @@ func _finale(c: CardInst) -> void:
 			if c.memo % 3 == 0:
 				_gold_max(m)
 		"x_tavernier":
-			add_power(0, 4 * m)
+			add_power(0, Cards.amount(c.id, 2, c.stars))
 		"x_contrebandier":
 			add_power(3 * m, 3 * m)
 
