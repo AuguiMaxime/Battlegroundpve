@@ -272,11 +272,11 @@ func _cries() -> void:
 	_fresh(["humain"])
 	var a := _put("sniper", 0)
 	var b := _put("chope", 1)
-	Game.play_minion(_hand("forgeron"))
-	_expect(Game.pending_card() != null and Game.pending_card().id == "forgeron", "le Forgeron attend sa cible")
+	Game.play_minion(_hand("x_maitre_etoiles"))
+	_expect(Game.pending_card() != null and Game.pending_card().id == "x_maitre_etoiles", "le Maître des Étoiles attend sa cible")
 	Game.pick_target(b)
 	_expect(b.atk >= (Cards.row("chope")[1] as int) + 3 and a.atk == Cards.row("sniper")[1], "la cible choisie reçoit le bonus (Discipline comprise)")
-	Game.play_minion(_hand("forgeron"))
+	Game.play_minion(_hand("x_maitre_etoiles"))
 	Game.refresh()
 	_expect(Game.pending_card() == null, "une autre action vise toute seule")
 	# Provocation
@@ -506,19 +506,20 @@ func _pack_and_discover() -> void:
 	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "bete").size() == 3, "Ruée Sauvage invoque 2 Bêtes")
 	_fresh()
 	_put("ours", 0)
-	_put("forgeron", 1)
-	_expect(Game.board[0] in Game.valid_targets(Game.board[1]), "le Forgeron peut viser une Bête")
-	# Médecin : un autre serviteur au hasard, 2 une fois fusionné.
-	for stars in [1, 2]:
+	_put("x_maitre_etoiles", 1)
+	_expect(Game.board[0] in Game.valid_targets(Game.board[1]), "le Maître des Étoiles peut viser une Bête")
+	# Médecin et Forgeron : un autre serviteur au hasard, 2 une fois fusionné.
+	for kind: Array in [["h_medecin", 1, 1], ["h_medecin", 2, 1], ["forgeron", 1, 3], ["forgeron", 2, 3]]:
+		var stars: int = kind[1]
 		_fresh()
 		for i in 3:
 			_put(["ours", "chat", "croco"][i], i)
 		var full: int = Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
-		var medic := _hand("h_medecin")
+		var medic := _hand(kind[0])
 		medic.stars = stars
 		Game.play_minion(medic)
 		var now: int = Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
-		_expect(Game.pending_card() == null and now - full - medic.atk == stars and medic.atk == 3, "Médecin niveau %d : +1/+1 à %d autre(s) au hasard" % [stars, stars])
+		_expect(Game.pending_card() == null and now - full - medic.atk == stars * int(kind[2]) and medic.atk == int(Cards.row(kind[0])[1]), "%s niveau %d : +%d ATQ à %d autre(s) au hasard" % [medic.title(), stars, kind[2], stars])
 	# Éclaireur : jamais plus de 1 or maximum.
 	_fresh()
 	_put("brann", 0).stars = 5
@@ -2070,7 +2071,7 @@ func _targets() -> void:
 	_expect(a.taunt and d.taunt and not b.taunt, "avec Brann, les deux cibles reçoivent Cible")
 	Game.board[3].stars = 5
 	var atk0 := b.atk
-	Game.play_minion(_hand("forgeron"))
+	Game.play_minion(_hand("x_maitre_etoiles"))
 	for i in 3:
 		Game.pick_target(b)
 	_expect(b.atk == atk0 + 9 and Game.pending_card() == null, "Brann fusionné : 3 bonus, même sur un seul serviteur")

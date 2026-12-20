@@ -350,8 +350,8 @@ Coût : 3
 Attaque : 4
 Vie : 5
 Type : Une fois posé
-Effet : Une fois posé : donne +[3] ATQ à un autre serviteur de votre choix (2 en fusionnant).
-Effet fusionné : Une fois posé : donne +[3] ATQ à 2 autres serviteurs de votre choix.
+Effet : Une fois posé : donne +[3] ATQ à un autre serviteur au hasard (2 en fusionnant).
+Effet fusionné : Une fois posé : donne +[3] ATQ à 2 autres serviteurs au hasard.
 
 Nom : Swat
 Code : swat

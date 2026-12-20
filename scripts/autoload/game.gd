@@ -1020,8 +1020,6 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 	match card.id:
 		"b_corbeau":
 			_give(t, card, 1, 1)
-		"forgeron":
-			_give(t, card, 3, 0)
 		"x_porte":
 			t.taunt = true
 			_give(t, card, 0, 2)
@@ -1086,12 +1084,15 @@ func _cry(card: CardInst) -> void:
 			discover(Cards.tier(card.id))
 		return
 	match card.id:
-		"h_medecin":
+		"h_medecin", "forgeron":
 			var others := minions_on_board().filter(func(c: CardInst) -> bool: return c != card)
 			for i in mini(Cards.targets(card.stars), others.size()):
 				var t: CardInst = _rnd(others)
 				others.erase(t)
-				_give(t, card, 1, 1)
+				if card.id == "forgeron":
+					_give(t, card, 3, 0)
+				else:
+					_give(t, card, 1, 1)
 		"h_recruteur":
 			for i in m:
 				_add(random_card("humain|cri"))

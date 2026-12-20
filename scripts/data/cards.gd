@@ -14,7 +14,7 @@ const MINIONS := {
 	"sniper": ["Sniper", 5, 4, 1, 3, ["distance"], "Attaque sans subir de riposte.", "humain"],
 	"chope": ["La Chope", 3, 5, 1, 3, ["fin"], "Fin du tour : donne ‹{0/1}|{2/2}|{4/4}› à ‹2 autres serviteurs au hasard|4 autres serviteurs au hasard|tous vos autres serviteurs›.", "humain"],
 	"h_medecin": ["Médecin", 3, 4, 1, 3, ["cri"], "Une fois posé : donne {1/1} ‹à un autre serviteur au hasard (2 en fusionnant)|à 2 autres serviteurs au hasard›.", "humain"],
-	"forgeron": ["Forgeron", 4, 5, 2, 3, ["cri"], "Une fois posé : donne {3/0} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", "humain"],
+	"forgeron": ["Forgeron", 4, 5, 2, 3, ["cri"], "Une fois posé : donne {3/0} ‹à un autre serviteur au hasard (2 en fusionnant)|à 2 autres serviteurs au hasard›.", "humain"],
 	"swat": ["Swat", 4, 6, 2, 3, [], "Chaque ennemi qu'il tue : ‹25 % de chances de recevoir 1 or|50 % de chances de recevoir 2 or|vous recevez 2 or› au prochain tour.", "humain"],
 	"h_recruteur": ["Recruteur", 3, 4, 2, 3, ["cri"], "Une fois posé : ajoute [1] Humain avec « Une fois posé » au hasard à votre main.", "humain"],
 	"assassin": ["Assassin", 7, 4, 3, 3, [], "Attaque l'ennemi qui a le moins de PV, sans subir de riposte. Gagne +[2]/+[2] s'il le tue, sans la Puissance.", "humain"],
@@ -236,7 +236,7 @@ const MINIONS := {
 ## Cartes dont l'effet « Une fois posé » vise un serviteur choisi. Valeur : le set visé ("" : tous).
 ## Fusionnées, elles gardent leur bonus mais visent 2 serviteurs.
 const AIMED := {
-	"forgeron": "", "x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
+	"x_porte": "", "x_pretresse": "", "x_maitre_etoiles": "",
 	"clone": "humain", "m_pretre": "", "m_rat": "", "heraut": "", "sp_double": "",
 	"h_garde_nuit": "", "x_sacrificateur": "", "k_condensateur": "meca", "n_fee": "",
 }
@@ -540,8 +540,8 @@ static func mult(stars: int, id := "") -> int:
 	var s := clampi(stars, 1, 10)
 	if id == "" or not exists(id):
 		return s
-	# Médecin : la fusion ajoute un serviteur soigné, pas des stats.
-	if AIMED.has(id) or id == "h_medecin":
+	# Médecin et Forgeron : la fusion ajoute un serviteur, pas des stats.
+	if AIMED.has(id) or id in ["h_medecin", "forgeron"]:
 		return 1
 	if "cri" in tags(id):
 		return mini(s, 2)
