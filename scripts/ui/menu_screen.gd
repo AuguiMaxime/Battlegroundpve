@@ -13,7 +13,7 @@ func _ready() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var name_l := UiKit.title("Mini Battleground", 58)
+	var name_l := UiKit.title("Cards Battleground", 58)
 	name_l.add_theme_constant_override("outline_size", 18)
 	name_l.add_theme_color_override("font_outline_color", UiKit.BG)
 	box.add_child(name_l)
@@ -26,7 +26,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 18)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(row)
-	var camp := "20 manches, 4 boss, 3 difficultés"
+	var camp := "20 manches, 4 boss, %d difficultés" % Campaign.DIFFICULTIES.size()
 	if Game.has_save("campagne"):
 		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
 	_tile(row, "campagne", "Campagne", camp, "flag", _campaign)
