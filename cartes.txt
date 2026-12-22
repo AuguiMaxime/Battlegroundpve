@@ -1068,7 +1068,7 @@ Code : champi
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : la Forêt gagne +[1]/+[1].
@@ -1108,7 +1108,7 @@ Code : bonzai
 Set : Nature
 Niveau : 2
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 5
 Type : Fin du tour
 Effet : Fin du tour : la Forêt gagne +[1]/+[1].
@@ -1149,10 +1149,10 @@ Code : golem
 Set : Nature
 Niveau : 3
 Coût : 3
-Attaque : 4
-Vie : 8
-Type : Fin du tour
-Effet : Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.
+Attaque : 2
+Vie : 7
+Type : Cible
+Effet : Reçoit les bonus de Forêt, comme un Arbre.
 
 Nom : Écureuil
 Code : n_ecureuil
@@ -2119,7 +2119,7 @@ Code : feu_follet
 Set : Sorciers
 Niveau : 1
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : invoque [1] autre Feu Follet sur votre plateau.
@@ -2149,7 +2149,7 @@ Code : grimoire
 Set : Sorciers
 Niveau : 2
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] sort au hasard à votre main.
@@ -2159,7 +2159,7 @@ Code : naga
 Set : Sorciers
 Niveau : 2
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 4
 Type : aucun
 Effet : Gagne +[1]/+[1] tous les 5 sorts lancés depuis qu'il est posé.
@@ -2222,7 +2222,7 @@ Coût : 4
 Attaque : 4
 Vie : 6
 Type : Fin du tour
-Effet : Fin du tour : la Puissance gagne +[1]/+[1].
+Effet : Fin du tour : la Puissance gagne +[1]/+[1], deux fois si vous avez lancé au moins 2 sorts ce tour.
 
 Nom : Astrologue
 Code : w_astrologue
@@ -2576,7 +2576,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : ajoute [1] sort au hasard à votre main.
+Effet : À sa mort : ajoute à votre main [1] copie du dernier sort que vous avez lancé (un sort au hasard si vous n'en avez lancé aucun).
 
 Nom : Veilleur
 Code : x_veilleur
@@ -2637,8 +2637,8 @@ Coût : 3
 Attaque : 3
 Vie : 3
 Type : Une fois posé
-Effet : Une fois posé : détruit un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV à un serviteur restant au hasard.
-Effet fusionné : Une fois posé : détruit 2 autres serviteurs de votre choix et donne leur ATQ et leurs PV à un serviteur restant au hasard.
+Effet : Une fois posé : détruit un autre serviteur de votre choix avec « À sa mort » (2 en fusionnant) et déclenche 2 fois son effet.
+Effet fusionné : Une fois posé : détruit 2 autres serviteurs de votre choix avec « À sa mort » et déclenche 2 fois son effet.
 
 Nom : Cartographe
 Code : x_decouv3

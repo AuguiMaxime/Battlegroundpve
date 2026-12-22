@@ -1464,8 +1464,10 @@ func _on_death(u: CardInst) -> void:
 			for i in Cards.count(2, u.stars):
 				_give_shield(_summon("robot", side, at, 3 * m, 3 * m, u))
 		# Sorciers et neutres
-		"w_familier", "x_colporteur", "x_mineur":
+		"w_familier", "x_mineur":
 			_loot(u, "spell|", m)
+		"x_colporteur":
+			_loot(u, "dernier_sort", m)
 		"w_erudit":
 			_loot(u, "spell|", 2 * m)
 		"x_oracle":

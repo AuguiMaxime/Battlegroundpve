@@ -67,14 +67,14 @@ const MINIONS := {
 
 	# --- Nature : tout fait grandir la Forêt, c'est-à-dire tous vos Arbres ---
 	"arbre": ["Arbre", 1, 3, 1, 3, [], "Reçoit tous les bonus de Forêt. Chaque Arbre posé, ou invoqué en combat, donne +1/+1 à la Forêt. Les Arbres ne fusionnent pas : posez-en le plus possible.", "nature"],
-	"champi": ["Champi", 2, 3, 1, 3, ["cri"], "Une fois posé : la Forêt gagne {1/1}.", "nature"],
+	"champi": ["Champi", 3, 3, 1, 3, ["cri"], "Une fois posé : la Forêt gagne {1/1}.", "nature"],
 	"nuage": ["Nuage", 3, 4, 1, 3, ["vente"], "Vente : la Forêt gagne {1/1}.", "nature"],
 	"n_graine": ["Graine Volante", 2, 1, 1, 3, ["rale"], "À sa mort : la Forêt gagne {1/0}.", "nature"],
-	"bonzai": ["Bonzaï", 2, 5, 2, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1}.", "nature"],
+	"bonzai": ["Bonzaï", 3, 5, 2, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1}.", "nature"],
 	"sapin": ["Sapin", 3, 1, 2, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).", "nature"],
 	"n_fee": ["Fée des Bois", 3, 4, 2, 3, ["cri"], "Une fois posé : donne ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix› l'ATQ et les PV du serviteur le plus fort à vendre.", "nature"],
 	"chamane": ["Chamane", 3, 6, 3, 3, ["cri"], "Une fois posé : la Forêt gagne {2/2}.", "nature"],
-	"golem": ["Golem", 4, 8, 3, 3, ["fin"], "Fin du tour : donne Renaissance à [1] serviteur au hasard, ou une charge de plus s'ils l'ont déjà tous.", "nature"],
+	"golem": ["Golem", 2, 7, 3, 3, ["provocation"], "Reçoit les bonus de Forêt, comme un Arbre.", "nature"],
 	"n_ecureuil": ["Écureuil", 5, 1, 3, 3, ["rale"], "À sa mort : invoque [1] Arbre (jusqu'à 2 en fusionnant).", "nature"],
 	"n_jardinier": ["Jardinier", 3, 7, 3, 3, ["fin"], "Fin du tour : la Forêt gagne {1/1} pour chaque Arbre sur votre plateau (3 Arbres comptés au maximum).", "nature"],
 	"n_goutte": ["Goutte de Rosée", 2, 4, 1, 3, ["tour"], "Début du tour : la Forêt gagne +1 PV, jamais plus.", "nature"],
@@ -148,11 +148,11 @@ const MINIONS := {
 	"k_titan": ["Titan Oméga", 10, 14, 8, 6, ["combat"], "Début du combat : gagne [10] % de l'ATQ et des PV de tous vos autres serviteurs réunis.", "meca"],
 
 	# --- Sorciers : rien en combat, tout pour les stats, les sorts et l'or ---
-	"feu_follet": ["Feu Follet", 2, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Feu Follet sur votre plateau.", "sorcier"],
+	"feu_follet": ["Feu Follet", 3, 3, 1, 3, ["cri"], "Une fois posé : invoque [1] autre Feu Follet sur votre plateau.", "sorcier"],
 	"w_apprentie": ["Apprentie", 1, 3, 1, 3, [], "Gagne {0/1} tous les 5 sorts lancés depuis qu'elle est posée.", "sorcier"],
 	"w_familier": ["Familier", 2, 1, 1, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", "sorcier"],
-	"grimoire": ["Grimoire Vivant", 2, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main.", "sorcier"],
-	"naga": ["Naga", 2, 4, 2, 3, [], "Gagne {1/1} tous les 5 sorts lancés depuis qu'il est posé.", "sorcier"],
+	"grimoire": ["Grimoire Vivant", 3, 3, 2, 3, ["cri"], "Une fois posé : ajoute [1] sort au hasard à votre main.", "sorcier"],
+	"naga": ["Naga", 3, 4, 2, 3, [], "Gagne {1/1} tous les 5 sorts lancés depuis qu'il est posé.", "sorcier"],
 	"w_alchimiste": ["Alchimiste", 2, 5, 3, 3, ["cri"], "Une fois posé : la Puissance gagne +[1] PV.", "sorcier"],
 	"ifrit": ["Ifrit", 4, 3, 3, 3, ["vente"], "Vente : donne son ATQ et ses PV à votre serviteur le plus à droite.", "sorcier"],
 	"w_invocatrice": ["Invocatrice", 3, 3, 3, 3, ["cri"], "Une fois posé : ajoute [1] Sorcier avec « Une fois posé » au hasard à votre main.", "sorcier"],
@@ -163,7 +163,7 @@ const MINIONS := {
 	"w_sorciere": ["Sorcière", 3, 5, 4, 4, ["aura"], "Aura : à chaque tour, ‹votre premier sort a son effet|vos [1] premiers sorts ont leur effet› une fois de plus (jusqu'à 3 sorts en fusionnant).", "sorcier"],
 	"w_temps": ["Mage du Temps", 3, 5, 4, 4, ["fin"], "Fin du tour : donne {1/1} à tous vos serviteurs, et +[1]/+[1] de plus pour chaque sort lancé ce tour.", "sorcier"],
 	"w_astrologue": ["Astrologue", 2, 3, 4, 3, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
-	"w_sablier": ["Sablier Enchanté", 4, 6, 4, 4, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1].", "sorcier"],
+	"w_sablier": ["Sablier Enchanté", 4, 6, 4, 4, ["fin"], "Fin du tour : la Puissance gagne +[1]/+[1], deux fois si vous avez lancé au moins 2 sorts ce tour.", "sorcier"],
 	"thor": ["Thor", 4, 8, 5, 4, [], "Chaque fois que vous avez dépensé 10 or : donne {1/1} à tous vos serviteurs.", "sorcier"],
 	"w_enchanteresse": ["Enchanteresse", 4, 7, 5, 4, ["cri"], "Une fois posé : donne {3/3} à tous vos autres serviteurs.", "sorcier"],
 	"poseidon": ["Poséidon", 5, 9, 6, 5, [], "Tous les 5 sorts que vous lancez : donne {1/1} à tous vos serviteurs.", "sorcier"],
@@ -183,7 +183,7 @@ const MINIONS := {
 	"x_herboriste": ["Herboriste", 1, 5, 2, 3, ["tour"], "Début du tour : la Puissance gagne +[1] PV.", ""],
 	"x_crieur": ["Crieur Public", 2, 3, 2, 3, ["cri"], "Une fois posé : la Puissance gagne +[1]/+[1].", ""],
 	"x_tirelire": ["Tirelire", 0, 4, 2, 3, ["vente"], "Vente : rapporte [1] or de plus pour chaque tour passé sur le plateau.", ""],
-	"x_colporteur": ["Colporteur", 2, 1, 2, 3, ["rale"], "À sa mort : ajoute [1] sort au hasard à votre main.", ""],
+	"x_colporteur": ["Colporteur", 2, 1, 2, 3, ["rale"], "À sa mort : ajoute à votre main [1] copie du dernier sort que vous avez lancé (un sort au hasard si vous n'en avez lancé aucun).", ""],
 	"reroll3": ["Reroll III", 3, 3, 3, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 3 à votre main.", ""],
 	"gobelin": ["Gobelin", 2, 4, 3, 3, ["aura"], "Aura : +[1] or maximum tous les 20 ennemis morts depuis qu'il est posé.", ""],
 	"x_eclaireur": ["Éclaireur", 5, 8, 7, 6, ["cri"], "Une fois posé : +1 or maximum, jamais plus, même avec Brann ou en fusionnant.", ""],
@@ -195,7 +195,7 @@ const MINIONS := {
 	"reroll4": ["Reroll IV", 4, 4, 4, 3, ["vente"], "Vente : ajoute [1] serviteur de niveau 4 à votre main.", ""],
 	"x_horloger": ["Horloger", 2, 5, 5, 4, ["aura"], "Aura : vos effets « Fin du tour » se déclenchent § fois (3 fois à partir du niveau de fusion 5).", ""],
 	"x_pretresse": ["Prêtresse", 2, 6, 4, 4, ["cri"], "Une fois posé : donne Renaissance et {0/2} ‹à un autre serviteur de votre choix (2 en fusionnant)|à 2 autres serviteurs de votre choix›.", ""],
-	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix (2 en fusionnant) et donne son ATQ et ses PV|2 autres serviteurs de votre choix et donne leur ATQ et leurs PV› à un serviteur restant au hasard.", ""],
+	"x_sacrificateur": ["Sacrificateur", 3, 3, 3, 3, ["cri"], "Une fois posé : détruit ‹un autre serviteur de votre choix avec « À sa mort » (2 en fusionnant)|2 autres serviteurs de votre choix avec « À sa mort »› et déclenche 2 fois son effet.", ""],
 	"x_grand_maitre": ["Grand Maître", 4, 4, 4, 4, ["tour"], "Début du tour : la Puissance gagne +[1]/+[1].", ""],
 	"x_urne": ["Urne Funéraire", 1, 1, 4, 4, ["rale"], "À sa mort : ajoute [1] carte avec « À sa mort » au hasard à votre main.", ""],
 	"x_investisseur": ["Investisseur", 3, 4, 4, 5, [], "Toutes les 3 fusions de vos serviteurs : +1 or maximum, 1 fois par tour au plus.", ""],
@@ -657,7 +657,7 @@ static func tree_mult(stars: int, id := "") -> int:
 
 ## Les cartes qui profitent de la Forêt.
 static func is_tree(id: String) -> bool:
-	return id in ["arbre", "geant_glace", "vague", "chene", "n_treant"]
+	return id in ["arbre", "geant_glace", "vague", "chene", "n_treant", "golem"]
 
 
 static func describe(id: String, stars := 1, power_atk := 0, power_hp := 0, evolutions := true) -> String:

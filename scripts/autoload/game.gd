@@ -107,6 +107,8 @@ var auto_aim := false
 
 # Compteurs du tour et de la partie
 var spells_turn := 0
+## Dernier sort lancé, pour le Colporteur.
+var last_spell := ""
 var spells_last_turn := 0
 var tech_turn := 0
 var tech_total := 0
@@ -206,6 +208,7 @@ func new_run(hero_id: String, run_mode := "survie", run_difficulty := "moyen", r
 	over = false
 	last_outcome = ""
 	spells_turn = 0
+	last_spell = ""
 	treasure_turn = 0
 	half_gold = 0
 	spells_last_turn = 0
@@ -367,6 +370,8 @@ func random_card(kind: String) -> String:
 		return "arbre"
 	if kind == "special":
 		return _rnd(Cards.specials(sets))
+	if kind == "dernier_sort":
+		return last_spell if Cards.exists(last_spell) else random_card("spell|")
 	if kind.begins_with("id:"):
 		return kind.substr(3)
 	var top := mini(level, 8)
@@ -922,7 +927,7 @@ func valid_targets(src: CardInst) -> Array[CardInst]:
 		return []
 	var g: String = Cards.AIMED.get(src.id, "")
 	var all := minions_on_board().filter(func(c: CardInst) -> bool:
-		return c != src and (g == "" or c.genre() == g) and not (src.id == "m_rat" and not c.has_rale()) and not (src.id == "heraut" and c.id == "heraut"))
+		return c != src and (g == "" or c.genre() == g) and not (src.id in ["m_rat", "x_sacrificateur"] and not c.has_rale()) and not (src.id == "heraut" and c.id == "heraut"))
 	# Les effets qui ne servent qu'une fois par serviteur passent au suivant tant qu'il en reste un.
 	if src.id in ONE_EACH:
 		var done: Array = []
@@ -1047,8 +1052,16 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			_rattle(t)
 		"heraut":
 			_return(t)
-		"h_garde_nuit", "x_sacrificateur":
+		"h_garde_nuit":
 			_devour(t)
+		"x_sacrificateur":
+			# Deux fois l'effet « À sa mort », puis le serviteur est détruit.
+			toast.emit("%s est sacrifié : son effet « À sa mort » se déclenche 2 fois" % t.title(), true)
+			_rattle(t)
+			_rattle(t)
+			var at := board.find(t)
+			if at >= 0:
+				board[at] = null
 		"sp_double":
 			# Copie exacte : stats, fusion, charges et bonus.
 			var copy := CardInst.from_dict(t.to_dict())
@@ -1443,6 +1456,7 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 	for i in times:
 		_spell(card, target)
 	spells_turn += 1
+	last_spell = card.id
 	if tech:
 		tech_turn += 1
 		tech_total += 1
@@ -2034,7 +2048,7 @@ func _finale(c: CardInst) -> void:
 		"m_goule":
 			for i in m:
 				_add(random_card("up"))
-		"lion", "golem":
+		"lion":
 			_life_random(m)
 		"bonzai":
 			_forest_add(c, 1, 1)
@@ -2109,8 +2123,12 @@ func _finale(c: CardInst) -> void:
 				var mecas := _kin("meca")
 				_add(c.id if mecas.is_empty() else _rnd(mecas).id)
 			add_power(1, 1)
-		"w_astrologue", "w_sablier":
+		"w_astrologue":
 			add_power(m, m)
+		"w_sablier":
+			add_power(m, m)
+			if spells_turn >= 2:
+				add_power(m, m)
 		"x_veilleur":
 			c.memo += 1
 			if c.memo % 3 == 0:
@@ -2469,7 +2487,7 @@ func save() -> void:
 	var pack := func(arr: Array) -> Array:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
 	var d := {
-		"version": 2, "endless_k": endless_k, "perks": perks, "picks": picks, "boons": boons, "mode": mode, "difficulty": difficulty, "mission": mission, "results": results, "max_hearts": max_hearts,
+		"version": 2, "endless_k": endless_k, "perks": perks, "picks": picks, "boons": boons, "mode": mode, "difficulty": difficulty, "mission": mission, "last_spell": last_spell, "results": results, "max_hearts": max_hearts,
 		"sets": sets, "removed": removed, "run_xp": run_xp, "start_level": start_level, "told": told,
 		"score": score, "score_to_beat": score_to_beat, "hero": hero, "choices": choices, "seeds": seeds, "waiting": waiting, "last_fallen": last_fallen, "tally": tally,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
@@ -2496,6 +2514,7 @@ func resume(which := "survie") -> bool:
 	mode = which
 	difficulty = d.get("difficulty", "moyen")
 	mission = d.get("mission", Missions.SATAN)
+	last_spell = d.get("last_spell", "")
 	results = d.get("results", [])
 	max_hearts = int(d.get("max_hearts", START_HP))
 	sets = Sets.clean(d.get("sets", []))

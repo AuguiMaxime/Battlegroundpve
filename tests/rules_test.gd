@@ -1383,7 +1383,7 @@ func _requests() -> void:
 	var wealth := func() -> int: return Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk + c.max_hp, 0)
 	var fortune: int = wealth.call()
 	_expect(Game.cast(will, elder) and not elder in Game.board and Game.minions_on_board().size() == 2 and wealth.call() == fortune and Game.echo == 1, "Héritage : la cible disparaît, toutes ses stats passent à un autre, une seule fois")
-	for id: String in ["h_garde_nuit", "x_sacrificateur"]:
+	for id: String in ["h_garde_nuit"]:
 		_fresh()
 		var a := _put("ours", 0)
 		a.buff(20, 30)
@@ -1646,6 +1646,25 @@ func _new_rules() -> void:
 	Game.play_minion(_hand("m_rat"))
 	# Le Rat, « Une fois posé », ne peut prendre qu'un des deux niveaux.
 	_expect((b.stars == 3 or Game.board[2].stars == 2) and a.stars == 1, "les fusions données par un effet « À sa mort » restent")
+	# Sacrificateur : 2 fois l'effet « À sa mort », puis il détruit le serviteur.
+	_fresh()
+	a = _put("dogmeca", 0)
+	_put("chope", 1)
+	Game.play_minion(_hand("x_sacrificateur"))
+	_expect(Game.valid_targets(Game.pending_card()).size() == 1 and Game.pick_target(a), "le Sacrificateur ne vise que les serviteurs avec « À sa mort »")
+	var bots := Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.id == "robot").size()
+	_expect(not a in Game.board and bots == 2, "le Sacrificateur détruit le Chien Méca et déclenche 2 fois son effet (%d Robots)" % bots)
+	# Golem : un Arbre qui protège.
+	_fresh()
+	a = _put("golem", 0)
+	Game._forest_add(a, 2, 2)
+	_expect(a.atk == 4 and a.max_hp == 9 and a.taunt, "le Golem reçoit la Forêt et protège (%d/%d)" % [a.atk, a.max_hp])
+	# Colporteur : le dernier sort lancé.
+	var sp: String = Cards.SPELLS.keys()[0]
+	Game.last_spell = sp
+	_expect(Game.random_card("dernier_sort") == sp, "le Colporteur rend le dernier sort lancé")
+	Game.last_spell = ""
+	_expect(Cards.SPELLS.has(Game.random_card("dernier_sort")), "sans sort lancé, le Colporteur donne un sort au hasard")
 	# Héraut
 	_fresh()
 	a = _put("ours", 0)
