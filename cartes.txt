@@ -3315,7 +3315,7 @@ Effet : Protège l'Arbre Maudit.
 BOSS (24)
 ============================================================
 Les boss sont tirés au hasard à chaque partie, et le même ne revient pas deux fois avant d'avoir vu les autres.
-- Campagne : manches 5, 10 et 15 au hasard, Satan à la manche 20.
+- Campagne : 10 missions, boss des manches 5, 10 et 15 au hasard, boss final de la mission à la manche 20 (Satan pour la dernière).
 - Survie : tours 5, 10 et 13 au hasard, Satan au tour 15.
 - Marathon : un boss au hasard toutes les 5 étapes, Satan compris.
 Leur force dépend de la manche. Leur pouvoir est affiché avant le combat pour que vous puissiez vous préparer.

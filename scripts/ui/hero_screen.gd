@@ -125,5 +125,6 @@ func _show(id: String) -> void:
 func _start() -> void:
 	Sfx.play("power")
 	Profile.last_hero = _picked
+	Game.mission = Main.I.next_mission
 	Game.new_run(_picked, Main.I.next_mode, Main.I.next_difficulty, Main.I.next_sets, Profile.removed_for(Main.I.next_sets))
 	Main.I.go("map" if Main.I.next_mode == "campagne" else "game")

@@ -14,6 +14,7 @@ var _switching := false
 ## Mode choisi dans les menus, lu par l'écran des héros.
 var next_mode := "survie"
 var next_difficulty := "moyen"
+var next_mission := Missions.SATAN
 var next_sets: Array = []
 var _warm: Array[Texture2D] = []
 
@@ -97,6 +98,7 @@ func go(screen_name: String) -> void:
 		"combat": screen = CombatScreen.new()
 		"collection": screen = CollectionScreen.new()
 		"campaign": screen = CampaignScreen.new()
+		"missions": screen = MissionScreen.new()
 		"marathon": screen = MarathonScreen.new()
 		"map": screen = MapScreen.new()
 		"sets": screen = SetsScreen.new()

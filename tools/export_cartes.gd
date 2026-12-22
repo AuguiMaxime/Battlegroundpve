@@ -41,7 +41,7 @@ func _init() -> void:
 	t += _title("INVOCATIONS (%d cartes)" % Cards.TOKENS.size()) + "Jamais vendues à la taverne.\n" + _minions(Cards.TOKENS.keys(), false)
 	t += _title("BOSS (%d)" % Bosses.LIST.size())
 	t += "Les boss sont tirés au hasard à chaque partie, et le même ne revient pas deux fois avant d'avoir vu les autres.\n"
-	t += "- Campagne : manches 5, 10 et 15 au hasard, Satan à la manche 20.\n- Survie : tours 5, 10 et 13 au hasard, Satan au tour 15.\n"
+	t += "- Campagne : 10 missions, boss des manches 5, 10 et 15 au hasard, boss final de la mission à la manche 20 (Satan pour la dernière).\n- Survie : tours 5, 10 et 13 au hasard, Satan au tour 15.\n"
 	t += "- Marathon : un boss au hasard toutes les 5 étapes, Satan compris.\n"
 	t += "Leur force dépend de la manche. Leur pouvoir est affiché avant le combat pour que vous puissiez vous préparer.\n"
 	for id: String in Bosses.LIST:

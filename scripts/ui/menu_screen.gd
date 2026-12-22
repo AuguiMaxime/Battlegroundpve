@@ -26,7 +26,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 18)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(row)
-	var camp := "20 manches, 4 boss, %d difficultés" % Campaign.DIFFICULTIES.size()
+	var camp := "%d missions, %d difficultés" % [Missions.ids().size(), Campaign.DIFFICULTIES.size()]
 	if Game.has_save("campagne"):
 		camp = "En cours : manche %d" % int(Profile.campaign_run["turn"])
 	_tile(row, "campagne", "Campagne", camp, "flag", _campaign)
@@ -88,5 +88,5 @@ func _offer_tuto(then: Callable) -> void:
 
 
 func _campaign() -> void:
-	_offer_tuto(func() -> void: Main.I.go("campaign"))
+	_offer_tuto(func() -> void: Main.I.go("missions"))
 

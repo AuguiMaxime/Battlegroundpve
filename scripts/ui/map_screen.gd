@@ -33,7 +33,7 @@ func _ready() -> void:
 	_board.draw.connect(_draw_map)
 	_board.gui_input.connect(_tap)
 	var diff: Dictionary = Campaign.DIFFICULTIES[Game.difficulty]
-	UiKit.header(self, "Campagne · %s" % diff["name"], func() -> void:
+	UiKit.header(self, "%s · %s" % [Campaign.mission()["name"], diff["name"]], func() -> void:
 		Game.save()
 		Main.I.go("menu"))
 	_build_hearts()
@@ -124,8 +124,8 @@ func _draw_map() -> void:
 	var r := _paper()
 	b.draw_texture_rect(UiKit.tex("parchment"), r, false)
 	var font := UiKit.title_font()
-	for c in Campaign.CHAPTERS.size():
-		var info: Dictionary = Campaign.CHAPTERS[c]
+	for c in Campaign.chapters().size():
+		var info: Dictionary = Campaign.chapters()[c]
 		var mid := (_node(c * 5 + 2) + _node(c * 5 + 4)) * 0.5
 		var w := font.get_string_size(info["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 		var at := Vector2(mid.x - w * 0.5, r.position.y + r.size.y * (0.15 if c < 2 else 0.61))
@@ -162,7 +162,7 @@ func _draw_node(t: int) -> void:
 	var b := _board
 	var at := _node(t)
 	var rad := _radius(t)
-	var tint: Color = Campaign.CHAPTERS[Campaign.chapter(t)]["color"]
+	var tint: Color = Campaign.chapters()[Campaign.chapter(t)]["color"]
 	var done := t <= Game.results.size() and t < Game.turn
 	if t == Game.turn:
 		var pulse := 0.5 + 0.5 * sin(_time * 4.0)
@@ -218,7 +218,7 @@ func _show(turn: int) -> void:
 	_title.text = Campaign.round_name(turn, Game.run_seed)
 	UiKit.fit(_title, 290, 30)
 	var chief := Campaign.has_chief(turn, Game.difficulty)
-	var th: Dictionary = Campaign.THEMES[Campaign.theme(turn)]
+	var th: Dictionary = Campaign.theme_info(Campaign.theme(turn))
 	if boss:
 		_rule.text = Bosses.LIST[Campaign.boss(turn, Game.run_seed)]["power"] + (" " + Campaign.rage_text(Game.difficulty, Campaign.boss(turn, Game.run_seed)) if Campaign.has_rage(turn) else "")
 	elif chief:
@@ -249,7 +249,7 @@ func _tell() -> bool:
 		return false
 	Game.told = c
 	Game.save()
-	var info: Dictionary = Campaign.CHAPTERS[c - 1]
+	var info: Dictionary = Campaign.chapters()[c - 1]
 	Overlays.story("Chapitre %d : %s" % [c, info["name"]], info["intro"], Cards.art(Campaign.lead(c * 5, Game.run_seed, Game.difficulty)), Campaign.round_name(c * 5, Game.run_seed), (info["color"] as Color).lightened(0.3))
 	return true
 

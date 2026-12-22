@@ -37,7 +37,9 @@ const DIFFICULTIES := {
 const AREA_FROM := 6
 const AREA := {"facile": 0.25, "moyen": 0.35, "difficile": 0.45, "titan": 0.55, "cauchemar": 0.7}
 ## Façon de toucher de chaque thème, la première étant la plus fréquente.
-const AREA_KINDS := {"morts": ["explosion", "fente"], "meute": ["fente", "explosion"], "ombres": ["fente", "explosion"],
+const AREA_KINDS := {"foret": ["fente", "explosion"], "marais": ["explosion", "fente"], "garde": ["fente", "explosion"], "mages": ["explosion", "fente"],
+	"usine": ["explosion", "fente"], "glace": ["fente", "explosion"], "chasse": ["fente", "explosion"], "abysses": ["fente", "explosion"],
+	"morts": ["explosion", "fente"], "meute": ["fente", "explosion"], "ombres": ["fente", "explosion"],
 	"mecas": ["explosion", "fente"], "feu": ["explosion", "fente"], "demons": ["fente", "explosion"]}
 ## Ces créatures frappent déjà plusieurs cibles.
 const AREA_OWN := ["dino", "mecagodzilla", "bombe", "dragon", "baron", "box"]
@@ -81,6 +83,42 @@ const THEMES := {
 		"aura": "Début du combat : +{p} % d'ATQ et de PV à tous les ennemis. Tant que le Chef vit, encore +{q} % toutes les 3 attaques ennemies."},
 }
 
+## Thèmes des missions (voir Missions). kind : l'aura de Chef qu'ils reprennent.
+const MORE_THEMES := {
+	"foret": {"name": "La Forêt", "kind": "meute", "chief": "n_treant", "guard": "chene", "troops": ["champi", "golem", "n_dryade", "sylvain", "geant_glace", "n_cerf"]},
+	"marais": {"name": "Le Marais", "kind": "morts", "chief": "m_reine", "guard": "zombie", "troops": ["champi", "zombie2", "m_goule", "n_marais", "liche", "m_abomination"]},
+	"garde": {"name": "La Garde", "kind": "demons", "chief": "paladin", "guard": "h_sentinelle", "troops": ["chope", "sniper", "h_veteran", "swat", "h_capitaine", "h_general"]},
+	"mages": {"name": "Les Mages", "kind": "feu", "chief": "w_archimage", "guard": "w_familier", "troops": ["feu_follet", "w_apprentie", "grimoire", "ifrit", "w_sorciere", "genie"]},
+	"usine": {"name": "L'Usine", "kind": "mecas", "chief": "k_titan", "guard": "k_tank", "troops": ["robot", "k_drone", "dogmeca", "k_soudeur", "k_forteresse", "k_colosse"]},
+	"glace": {"name": "Les Glaces", "kind": "mecas", "chief": "geant_glace", "guard": "golem", "troops": ["nuage", "b_louve", "ours", "geant_glace", "rhyno"]},
+	"chasse": {"name": "La Chasse", "kind": "meute", "chief": "b_matriarche", "guard": "rhyno", "troops": ["b_hyene", "lion", "gorille", "b_sanglier", "trex", "b_mammouth"]},
+	"abysses": {"name": "Les Abysses", "kind": "ombres", "chief": "poseidon", "guard": "b_serpent", "troops": ["naga", "croco", "vague", "b_serpent", "leviathan"]},
+}
+
+
+## Un thème, d'origine ou de mission.
+static func theme_info(id: String) -> Dictionary:
+	return THEMES[id] if THEMES.has(id) else MORE_THEMES[id]
+
+
+## Aura de Chef d'un thème : celle d'un thème d'origine.
+static func aura_kind(id: String) -> String:
+	return theme_info(id).get("kind", id)
+
+
+## Mission en cours (voir Missions).
+static func mission() -> Dictionary:
+	return Missions.get_mission(Game.mission)
+
+
+static func chapters() -> Array:
+	return mission()["chapters"]
+
+
+static func ending() -> String:
+	return mission()["ending"]
+
+
 ## [nom, thème]. Les manches de boss gardent le thème de leur chapitre pour l'escorte.
 const LIST := [
 	["Les Rampants", "morts"],
@@ -123,23 +161,31 @@ static func is_boss(turn: int) -> bool:
 
 
 static func boss(turn: int, seed_value: int) -> String:
-	return Bosses.pick(BOSS_TURNS[turn], 0, seed_value) if is_boss(turn) else ""
+	if not is_boss(turn):
+		return ""
+	var final: String = mission()["final"]
+	if turn == ROUNDS:
+		return final
+	# Le boss final de la mission ne se montre pas avant la fin.
+	var b := Bosses.pick(BOSS_TURNS[turn], 0, seed_value)
+	return Bosses.pick(BOSS_TURNS[turn], 1, seed_value) if b == final else b
 
 
 static func round_name(turn: int, seed_value := -1) -> String:
 	if is_boss(turn) and seed_value >= 0:
 		return Bosses.LIST[boss(turn, seed_value)]["name"]
-	return LIST[clampi(turn, 1, ROUNDS) - 1][0]
+	return Missions.rounds(Game.mission)[clampi(turn, 1, ROUNDS) - 1][0]
 
 
 static func theme(turn: int) -> String:
-	return LIST[clampi(turn, 1, ROUNDS) - 1][1]
+	return Missions.rounds(Game.mission)[clampi(turn, 1, ROUNDS) - 1][1]
 
 
 ## Texte de l'aura d'un thème, avec ses vrais pourcentages pour une force d'aura.
 static func aura_text(theme_id: String, k: float) -> String:
-	var p := aura_value(theme_id, k)
-	return (THEMES[theme_id]["aura"] as String).replace("{p}", str(p)).replace("{q}", str(maxi(1, roundi(p * 0.4))))
+	var kind := aura_kind(theme_id)
+	var p := aura_value(kind, k)
+	return (THEMES[kind]["aura"] as String).replace("{p}", str(p)).replace("{q}", str(maxi(1, roundi(p * 0.4))))
 
 
 ## Pourcentage d'une aura, selon sa force.
@@ -156,7 +202,7 @@ static func has_chief(turn: int, difficulty: String) -> bool:
 static func lead(turn: int, seed_value := 0, difficulty := "moyen") -> String:
 	if is_boss(turn):
 		return boss(turn, seed_value)
-	var th: Dictionary = THEMES[theme(turn)]
+	var th: Dictionary = theme_info(theme(turn))
 	return th["chief"] if has_chief(turn, difficulty) else th["troops"][0]
 
 
@@ -246,7 +292,7 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 	var t := clampi(turn, 1, ROUNDS) - 1
 	var d: Dictionary = DIFFICULTIES[difficulty]
 	var th_id := theme(turn)
-	var th: Dictionary = THEMES[th_id]
+	var th: Dictionary = theme_info(th_id)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, turn, difficulty, "vague"])
 	var n := size(turn, difficulty)
@@ -279,12 +325,13 @@ static func team(turn: int, difficulty: String, seed_value := 0) -> Array[CardIn
 		if has_rage(turn):
 			out[at].rage = float(d["rage"]) / 100.0
 		if turn == ROUNDS:
-			out[at].atk = roundi(d["satan"][0] * late(turn, ROUNDS))
-			out[at].hp = roundi(d["satan"][1] * late(turn, ROUNDS))
+			var k: Array = mission()["stats"]
+			out[at].atk = roundi(d["satan"][0] * late(turn, ROUNDS) * float(k[0]))
+			out[at].hp = roundi(d["satan"][1] * late(turn, ROUNDS) * float(k[1]))
 			out[at].max_hp = out[at].hp
 	elif chief:
 		var c := _unit(th["chief"], each * weights[at], 0.45, tough)
-		c.chief = th_id
+		c.chief = aura_kind(th_id)
 		c.aura = d["aura"]
 		out[at] = c
 		# Un garde avec Cible devant le Chef : il faut le percer pour atteindre le Chef.

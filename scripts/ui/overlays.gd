@@ -165,7 +165,7 @@ static func first_time(then: Callable) -> void:
 
 static func tuto_done() -> void:
 	_ask("Vous êtes prêt !", "Vous connaissez l'essentiel. Le reste s'apprend en jouant : testez des fusions, des sorts et des combinaisons.",
-		["Campagne", "flag", func() -> void: Main.I.go("campaign")], ["Menu", "home", func() -> void: Main.I.go("menu")])
+		["Campagne", "flag", func() -> void: Main.I.go("missions")], ["Menu", "home", func() -> void: Main.I.go("menu")])
 
 
 ## Page d'histoire : une illustration et quelques phrases.
@@ -190,7 +190,7 @@ static func records() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 50)
 	v.add_child(cols)
-	var lists := [["Campagne", []]]
+	var lists := [["La Chute de Satan", []]]
 	for id: String in Campaign.DIFFICULTIES:
 		var r: Dictionary = Profile.campaign.get(id, {})
 		lists[0][1].append([Campaign.DIFFICULTIES[id]["name"], "%d / %d" % [int(r.get("best", 0)), Campaign.ROUNDS], int(r.get("wins", 0))])
@@ -500,12 +500,12 @@ static func finish(victory: bool) -> void:
 	var pv := _panel(16)
 	var v: VBoxContainer = pv[1]
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(UiKit.title("Satan est vaincu !" if victory else "Nouveau record !" if record else "Fin de partie", 56, UiKit.GOLD if victory or record else UiKit.BAD))
+	v.add_child(UiKit.title("%s est vaincu !" % Bosses.LIST[Campaign.mission()["final"]]["name"] if victory else "Nouveau record !" if record else "Fin de partie", 56, UiKit.GOLD if victory or record else UiKit.BAD))
 	var text := "Vous avez triomphé des %d %s avec %s." % [Game.final_turn(), "manches" if campaign else "tours", Heroes.LIST[Game.hero]["name"]]
 	if not victory:
 		text = "%s tombe %s %d, face à « %s »." % [Heroes.LIST[Game.hero]["name"], "à la manche" if campaign else "à l'étape" if marathon else "au tour", Game.turn, Game.wave_name()]
 	if campaign and victory:
-		text += "\n" + Campaign.ENDING
+		text += "\n" + Campaign.ending()
 	var l := UiKit.paragraph(text, 640, 21)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
@@ -518,7 +518,7 @@ static func finish(victory: bool) -> void:
 		team.add_child(holder)
 	v.add_child(team)
 	if campaign:
-		v.add_child(_centered("Campagne %s : %d / %d manches" % [Campaign.DIFFICULTIES[Game.difficulty]["name"].to_lower(), int(Profile.campaign.get(Game.difficulty, {}).get("best", 0)), Campaign.ROUNDS]))
+		v.add_child(_centered("%s, %s : %d / %d manches" % [Campaign.mission()["name"], Campaign.DIFFICULTIES[Game.difficulty]["name"].to_lower(), int(Profile.campaign.get(Missions.record_key(Game.mission, Game.difficulty), {}).get("best", 0)), Campaign.ROUNDS]))
 	elif marathon:
 		v.add_child(UiKit.title("%s points" % UiKit.short(Game.score), 36, UiKit.GOLD))
 		v.add_child(_centered("Meilleur score : %s points" % UiKit.short(maxi(Game.score, Game.score_to_beat))))
@@ -554,7 +554,7 @@ static func finish(victory: bool) -> void:
 	var next := UiKit.NeonButton.make("Campagne" if campaign else "Rejouer", "play" if campaign and victory else "replay", 22, Vector2(200, 60)).paint("green")
 	next.pressed.connect(func() -> void:
 		if campaign or marathon:
-			Main.I.go("campaign" if campaign else "marathon")
+			Main.I.go("missions" if campaign else "marathon")
 			return
 		Main.I.next_mode = "survie"
 		Main.I.go("sets"))

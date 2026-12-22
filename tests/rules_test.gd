@@ -2038,6 +2038,23 @@ func _bosses() -> void:
 func _modes() -> void:
 	_expect(Campaign.DIFFICULTIES.keys().all(func(d: String) -> bool: return Progress.VICTORY_XP.has(d)), "chaque difficulté a sa récompense de victoire")
 	_expect(Campaign.boss(20, 1) == "boss_satan" and Waves.boss(15, 77) == "boss_satan", "Satan ferme la campagne et la survie")
+	_expect(Missions.ids().size() == 10 and Missions.ids().back() == Missions.SATAN, "10 missions, Satan en dernier")
+	for id: String in Missions.ids():
+		Game.mission = id
+		var m := Missions.get_mission(id)
+		var plan := Missions.rounds(id)
+		var ok: bool = plan.size() == 20 and Bosses.LIST.has(m["final"]) and Campaign.boss(20, 3) == m["final"] and Campaign.chapters().size() == 4
+		for t in [5, 10, 15]:
+			ok = ok and Campaign.boss(t, 3) != m["final"] and Campaign.boss(t, 3) != ""
+		for r: Array in plan:
+			var th := Campaign.theme_info(r[1])
+			ok = ok and Campaign.THEMES.has(Campaign.aura_kind(r[1])) and Campaign.AREA_KINDS.has(r[1]) and Cards.exists(th["chief"]) and Cards.exists(th["guard"]) and (th["troops"] as Array).all(func(x: String) -> bool: return Cards.exists(x))
+		for d: String in Campaign.DIFFICULTIES:
+			for t in [4, 9, 12, 20]:
+				ok = ok and not Campaign.team(t, d, 3).is_empty()
+		var last: CardInst = Campaign.team(20, "titan", 3).filter(func(c: CardInst) -> bool: return c.id == m["final"])[0]
+		_expect(ok and last.hp > 5000, "mission %s : 20 manches, ses boss, des ennemis qui existent (boss final %d/%d en Titanesque)" % [id, last.atk, last.hp])
+	Game.mission = Missions.SATAN
 	_expect(Bosses.LIST[Campaign.boss(10, 5)]["when"] == "milieu", "la manche 10 a un boss de milieu de partie")
 	var seen := {}
 	for s in 40:

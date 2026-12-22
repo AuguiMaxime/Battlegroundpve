@@ -21,16 +21,16 @@ func _ready() -> void:
 	for id: String in Campaign.DIFFICULTIES:
 		row.add_child(_panel(id, i))
 		i += 1
-	UiKit.header(self, "Campagne : choisissez la difficulté", func() -> void: Main.I.go("menu"))
+	UiKit.header(self, "%s : choisissez la difficulté" % Missions.get_mission(Main.I.next_mission)["name"], func() -> void: Main.I.go("missions"))
 
 
 func _saved(id: String) -> bool:
-	return Game.has_save("campagne") and Profile.campaign_run.get("difficulty", "") == id
+	return Game.has_save("campagne") and Profile.campaign_run.get("difficulty", "") == id and Profile.campaign_run.get("mission", Missions.SATAN) == Main.I.next_mission
 
 
 func _panel(id: String, index: int) -> Control:
 	var d: Dictionary = Campaign.DIFFICULTIES[id]
-	var rec: Dictionary = Profile.campaign.get(id, {})
+	var rec: Dictionary = Profile.campaign.get(Missions.record_key(Main.I.next_mission, id), {})
 	var best := int(rec.get("best", 0))
 	var wins := int(rec.get("wins", 0))
 	var tint: Color = {"green": UiKit.GOOD, "orange": UiKit.GOLD, "red": UiKit.BAD, "purple": UiKit.SPELL, "gray": UiKit.ICE}[d["color"]]
@@ -95,7 +95,7 @@ func _choose(id: String) -> void:
 					Main.I.go("map"),
 			_new.bind(id))
 	elif Game.has_save("campagne"):
-		Overlays.confirm("Une campagne est en cours dans une autre difficulté. La remplacer ?", "Remplacer", _new.bind(id))
+		Overlays.confirm("Une autre partie de campagne est en cours. La remplacer ?", "Remplacer", _new.bind(id))
 	else:
 		_new(id)
 

@@ -30,6 +30,8 @@ const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "su
 ## "survie" (15 tours), "campagne" (20 manches), "marathon" (sans fin) ou "tuto" (deux tours guidés).
 var mode := "survie"
 var difficulty := "moyen"
+## Mission de la Campagne (voir Missions).
+var mission := Missions.SATAN
 ## Résultat de chaque manche jouée : "win", "lose" ou "draw".
 var results: Array = []
 var max_hearts := START_HP
@@ -2411,7 +2413,7 @@ func _record(victory: bool) -> void:
 	if not autosave or mode == "tuto":
 		return
 	if mode == "campagne":
-		Profile.record_campaign(difficulty, Campaign.ROUNDS if victory else turn - 1, victory, hp)
+		Profile.record_campaign(Missions.record_key(mission, difficulty), Campaign.ROUNDS if victory else turn - 1, victory, hp)
 	elif mode == "marathon":
 		if score > 0:
 			Profile.record_marathon(run_seed, score, turn, hero, sets)
@@ -2467,7 +2469,7 @@ func save() -> void:
 	var pack := func(arr: Array) -> Array:
 		return arr.map(func(c: CardInst) -> Variant: return null if c == null else c.to_dict())
 	var d := {
-		"version": 2, "endless_k": endless_k, "perks": perks, "picks": picks, "boons": boons, "mode": mode, "difficulty": difficulty, "results": results, "max_hearts": max_hearts,
+		"version": 2, "endless_k": endless_k, "perks": perks, "picks": picks, "boons": boons, "mode": mode, "difficulty": difficulty, "mission": mission, "results": results, "max_hearts": max_hearts,
 		"sets": sets, "removed": removed, "run_xp": run_xp, "start_level": start_level, "told": told,
 		"score": score, "score_to_beat": score_to_beat, "hero": hero, "choices": choices, "seeds": seeds, "waiting": waiting, "last_fallen": last_fallen, "tally": tally,
 		"shop": pack.call(shop), "board": pack.call(board), "hand": pack.call(hand),
@@ -2493,6 +2495,7 @@ func resume(which := "survie") -> bool:
 	hero = d["hero"]
 	mode = which
 	difficulty = d.get("difficulty", "moyen")
+	mission = d.get("mission", Missions.SATAN)
 	results = d.get("results", [])
 	max_hearts = int(d.get("max_hearts", START_HP))
 	sets = Sets.clean(d.get("sets", []))
