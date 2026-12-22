@@ -7,10 +7,10 @@ extends RefCounted
 ## Ajouter une mission : une entrée de plus dans LIST, avec 4 chapitres de 5 manches chacun.
 ## Chaque manche est [nom, thème] (thèmes : Campaign.THEMES). La 5e manche d'un chapitre est
 ## celle du boss : son nom est remplacé par celui du boss, son thème donne l'escorte.
-## final : le boss de la manche 20. stats : son ATQ et ses PV par rapport à Satan.
+## bosses : les boss possibles aux manches 5, 10 et 15, tirés au hasard. final : le boss de la manche 20. stats : son ATQ et ses PV par rapport à Satan.
 
 const LIST := [
-	{"id": "foret", "name": "La Forêt Interdite", "final": "boss_arbre", "stats": [0.8, 0.85],
+	{"id": "foret", "bosses": [["boss_champi", "boss_croco", "boss_golem"], ["boss_geant", "boss_devoreur", "boss_phenix"], ["boss_charognard", "boss_liche"]], "name": "La Forêt Interdite", "final": "boss_arbre", "stats": [0.8, 0.85],
 		"desc": "Les arbres se sont réveillés, et ils n'aiment pas les visiteurs.",
 		"ending": "L'Arbre Maudit s'effondre dans un craquement immense. Les sentiers s'ouvrent à nouveau, et les oiseaux reviennent chanter.",
 		"chapters": [
@@ -23,7 +23,7 @@ const LIST := [
 			{"name": "Le Cœur de la Forêt", "color": Color("2e5a2a"), "intro": "Au centre, un arbre plus vieux que le monde vous attend. Ses racines tiennent toute la forêt.",
 				"rounds": [["Racines", "foret"], ["Les Anciens", "foret"], ["La Grande Chasse", "chasse"], ["Le Bois Sacré", "foret"], ["L'Arbre Maudit", "foret"]]},
 		]},
-	{"id": "royaume", "name": "Le Royaume Déchu", "final": "boss_briseur", "stats": [0.8, 0.85],
+	{"id": "royaume", "bosses": [["boss_assassin", "boss_boucher", "boss_golem"], ["boss_reflet", "boss_vampire", "boss_pilleur"], ["boss_titan", "boss_thor"]], "name": "Le Royaume Déchu", "final": "boss_briseur", "stats": [0.8, 0.85],
 		"desc": "Le roi a disparu, et sa garde attaque tous ceux qui approchent du château.",
 		"ending": "Le Briseur tombe à genoux devant le trône vide. La garde dépose les armes, et le royaume vous acclame.",
 		"chapters": [
@@ -36,7 +36,7 @@ const LIST := [
 			{"name": "La Salle du Trône", "color": Color("b3342a"), "intro": "Le Briseur a pris le trône. Il écrase les boucliers comme du verre.",
 				"rounds": [["Les Gardes d'Élite", "garde"], ["Trahison", "ombres"], ["Le Conseil", "mages"], ["Les Portes d'Or", "garde"], ["Le Briseur", "garde"]]},
 		]},
-	{"id": "tour", "name": "La Tour des Mages", "final": "boss_thor", "stats": [0.7, 0.85],
+	{"id": "tour", "bosses": [["boss_champi", "boss_clown", "boss_golem"], ["boss_reflet", "boss_phenix", "boss_dragon", "boss_necro"], ["boss_liche", "boss_briseur"]], "name": "La Tour des Mages", "final": "boss_thor", "stats": [0.7, 0.85],
 		"desc": "Les apprentis ont perdu le contrôle de leurs sorts. La tour gronde.",
 		"ending": "Le tonnerre se tait enfin. Les mages rangent leurs grimoires et vous offrent une place à leur table.",
 		"chapters": [
@@ -49,7 +49,7 @@ const LIST := [
 			{"name": "Le Sommet", "color": Color("8a3ab8"), "intro": "Tout en haut, le Dieu du Tonnerre a pris la place de l'Archimage.",
 				"rounds": [["L'Orage", "mages"], ["Les Archimages", "mages"], ["Foudre", "mages"], ["Le Dernier Escalier", "mages"], ["Le Dieu du Tonnerre", "mages"]]},
 		]},
-	{"id": "usine", "name": "L'Usine Infernale", "final": "boss_alien", "stats": [0.35, 0.9],
+	{"id": "usine", "bosses": [["boss_golem", "boss_boucher", "boss_clown"], ["boss_reflet", "boss_dragon", "boss_geant"], ["boss_titan", "boss_briseur"]], "name": "L'Usine Infernale", "final": "boss_alien", "stats": [0.35, 0.9],
 		"desc": "Une usine fabrique des robots jour et nuit. Personne ne sait qui la dirige.",
 		"ending": "L'Alien Suprême explose dans un nuage d'étincelles. Les machines s'arrêtent une à une.",
 		"chapters": [
@@ -62,7 +62,7 @@ const LIST := [
 			{"name": "La Salle de Contrôle", "color": Color("4fa88a"), "intro": "Ce n'est pas un humain qui dirige l'usine. C'est quelque chose venu d'ailleurs.",
 				"rounds": [["Les Écrans", "usine"], ["Signal Inconnu", "mecas"], ["La Forteresse", "usine"], ["Le Noyau", "mecas"], ["L'Alien Suprême", "usine"]]},
 		]},
-	{"id": "marais", "name": "Les Marais Maudits", "final": "boss_liche", "stats": [0.8, 0.85],
+	{"id": "marais", "bosses": [["boss_champi", "boss_croco", "boss_clown"], ["boss_necro", "boss_pilleur", "boss_vampire"], ["boss_mort", "boss_charognard", "boss_arbre"]], "name": "Les Marais Maudits", "final": "boss_liche", "stats": [0.8, 0.85],
 		"desc": "Les morts sortent de l'eau noire, et une reine glacée les commande.",
 		"ending": "La Reine Liche se brise comme de la glace. L'eau du marais redevient claire.",
 		"chapters": [
@@ -75,7 +75,7 @@ const LIST := [
 			{"name": "Le Palais de Glace", "color": Color("4f94b8"), "intro": "Au fond du marais, un palais de glace. La Reine Liche y attend ses nouveaux sujets.",
 				"rounds": [["Le Givre", "glace"], ["Les Revenants", "morts"], ["La Cour Glacée", "glace"], ["Les Portes Gelées", "marais"], ["La Reine Liche", "morts"]]},
 		]},
-	{"id": "chasse", "name": "La Grande Chasse", "final": "boss_devoreur", "stats": [0.7, 0.8],
+	{"id": "chasse", "bosses": [["boss_croco", "boss_boucher", "boss_assassin"], ["boss_geant", "boss_phenix", "boss_dragon"], ["boss_charognard", "boss_abysses", "boss_briseur"]], "name": "La Grande Chasse", "final": "boss_devoreur", "stats": [0.7, 0.8],
 		"desc": "Les bêtes sauvages ont un nouveau chef. Il ne laisse rien derrière lui.",
 		"ending": "Le Dévoreur pousse un dernier hurlement. Les bêtes retournent dans leurs tanières.",
 		"chapters": [
@@ -88,7 +88,7 @@ const LIST := [
 			{"name": "La Tanière", "color": Color("8a3a2a"), "intro": "Le Dévoreur garde sa tanière. Chaque proie le rend plus fort.",
 				"rounds": [["Les Os", "chasse"], ["Pleine Lune", "meute"], ["Les Géants", "chasse"], ["Le Repaire", "chasse"], ["Le Dévoreur", "meute"]]},
 		]},
-	{"id": "abysses", "name": "Les Abysses", "final": "boss_abysses", "stats": [0.8, 0.85],
+	{"id": "abysses", "bosses": [["boss_croco", "boss_champi", "boss_clown"], ["boss_geant", "boss_dragon", "boss_vampire"], ["boss_liche", "boss_thor"]], "name": "Les Abysses", "final": "boss_abysses", "stats": [0.8, 0.85],
 		"desc": "La mer avale les bateaux, et quelque chose remonte des profondeurs.",
 		"ending": "La Bête des Abysses redescend au fond des mers pour très longtemps. Les bateaux reprennent la mer.",
 		"chapters": [
@@ -101,7 +101,7 @@ const LIST := [
 			{"name": "Le Fond des Mers", "color": Color("1f3a6a"), "intro": "Tout au fond, la Bête des Abysses ouvre les yeux.",
 				"rounds": [["Abysses", "abysses"], ["Les Nagas", "abysses"], ["Le Temple Englouti", "mages"], ["Le Gouffre", "abysses"], ["La Bête des Abysses", "abysses"]]},
 		]},
-	{"id": "glacier", "name": "Le Glacier Éternel", "final": "boss_dragon", "stats": [0.85, 0.85],
+	{"id": "glacier", "bosses": [["boss_golem", "boss_croco", "boss_boucher"], ["boss_geant", "boss_phenix", "boss_devoreur"], ["boss_titan", "boss_thor", "boss_briseur"]], "name": "Le Glacier Éternel", "final": "boss_dragon", "stats": [0.85, 0.85],
 		"desc": "Un hiver sans fin descend des montagnes. Un dragon dort sous la glace.",
 		"ending": "Le Dragon Ancestral s'envole loin vers le nord. Le printemps revient enfin.",
 		"chapters": [
@@ -114,7 +114,7 @@ const LIST := [
 			{"name": "Le Nid du Dragon", "color": Color("b33a2a"), "intro": "Sous le glacier, un dragon plus vieux que les montagnes se réveille.",
 				"rounds": [["Les Œufs", "feu"], ["Les Écailles", "glace"], ["Souffle de Feu", "feu"], ["Le Trésor", "glace"], ["Le Dragon Ancestral", "feu"]]},
 		]},
-	{"id": "nuit", "name": "La Nuit Rouge", "final": "boss_mort", "stats": [0.8, 0.85],
+	{"id": "nuit", "bosses": [["boss_assassin", "boss_clown", "boss_boucher"], ["boss_vampire", "boss_necro", "boss_pilleur"], ["boss_liche", "boss_charognard"]], "name": "La Nuit Rouge", "final": "boss_mort", "stats": [0.8, 0.85],
 		"desc": "La lune est rouge, les vampires sortent, et la Mort elle-même marche avec eux.",
 		"ending": "La Mort range sa faux et disparaît dans la brume. Le soleil se lève sur le village.",
 		"chapters": [

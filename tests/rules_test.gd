@@ -2045,7 +2045,9 @@ func _modes() -> void:
 		var plan := Missions.rounds(id)
 		var ok: bool = plan.size() == 20 and Bosses.LIST.has(m["final"]) and Campaign.boss(20, 3) == m["final"] and Campaign.chapters().size() == 4
 		for t in [5, 10, 15]:
-			ok = ok and Campaign.boss(t, 3) != m["final"] and Campaign.boss(t, 3) != ""
+			for s in 12:
+				var b := Campaign.boss(t, s)
+				ok = ok and b != m["final"] and Bosses.LIST.has(b) and (not m.has("bosses") or b in m["bosses"][t / 5 - 1])
 		for r: Array in plan:
 			var th := Campaign.theme_info(r[1])
 			ok = ok and Campaign.THEMES.has(Campaign.aura_kind(r[1])) and Campaign.AREA_KINDS.has(r[1]) and Cards.exists(th["chief"]) and Cards.exists(th["guard"]) and (th["troops"] as Array).all(func(x: String) -> bool: return Cards.exists(x))

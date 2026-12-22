@@ -166,6 +166,13 @@ static func boss(turn: int, seed_value: int) -> String:
 	var final: String = mission()["final"]
 	if turn == ROUNDS:
 		return final
+	# Chaque mission tire ses boss dans sa propre liste.
+	var m := mission()
+	if m.has("bosses"):
+		var pool: Array = m["bosses"][int(turn / 5.0) - 1]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([seed_value, turn, m["id"], "boss"])
+		return pool[rng.randi() % pool.size()]
 	# Le boss final de la mission ne se montre pas avant la fin.
 	var b := Bosses.pick(BOSS_TURNS[turn], 0, seed_value)
 	return Bosses.pick(BOSS_TURNS[turn], 1, seed_value) if b == final else b
