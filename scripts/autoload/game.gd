@@ -1124,7 +1124,10 @@ func _cry(card: CardInst) -> void:
 		"h_general":
 			_give_all(minions_on_board(), card, 2, 2, card)
 		"b_sanglier":
-			_give_all(minions_on_board(), card, 2, 2, card)
+			var others := minions_on_board().filter(func(c: CardInst) -> bool: return c != card)
+			var tough := others.filter(func(c: CardInst) -> bool: return c.reborn or c.has_rale())
+			_give_all(tough, card, 2, 2)
+			_give_all(others.filter(func(c: CardInst) -> bool: return not c in tough), card, 1, 1)
 		"champi":
 			_forest_add(card, 1, 1)
 		"chamane":
@@ -2179,6 +2182,7 @@ func _new_sim() -> CombatSim:
 	sim.sets = sets
 	sim.tally = tally.duplicate()
 	sim.tally["spent"] = spent
+	sim.tally["spells"] = spells_turn
 	return sim
 
 

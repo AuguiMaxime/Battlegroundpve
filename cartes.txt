@@ -735,7 +735,7 @@ Coût : 4
 Attaque : 4
 Vie : 4
 Type : Une fois posé
-Effet : Une fois posé : donne +[2]/+[2] à tous vos autres serviteurs.
+Effet : Une fois posé : donne +[2]/+[2] à vos autres serviteurs qui ont Renaissance ou « À sa mort », et +[1]/+[1] aux autres.
 
 Nom : Berger
 Code : b_berger
@@ -1098,7 +1098,7 @@ Code : n_goutte
 Set : Nature
 Niveau : 1
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 4
 Type : Début du tour
 Effet : Début du tour : la Forêt gagne +1 PV, jamais plus.
@@ -2110,9 +2110,9 @@ SET : SORCIERS (24 cartes, 10 sorts)
 Principe : Remplacent les Mythes. Aucun effet en combat et pas de carte forte au départ : tout sert à monter les stats, avec de l'or et des sorts.
 
 Synergie « Arcanes » : Rien en combat : des sorts, de l'or et de très grosses stats.
-- 1 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 20 %.
-- 3 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 50 %.
-- 5 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 100 %.
+- 1 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 30 %.
+- 3 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 60 %.
+- 5 Sorciers sur le plateau : Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de 120 %.
 
 Nom : Feu Follet
 Code : feu_follet
@@ -2129,7 +2129,7 @@ Code : w_apprentie
 Set : Sorciers
 Niveau : 1
 Coût : 3
-Attaque : 1
+Attaque : 2
 Vie : 3
 Type : aucun
 Effet : Gagne +[1] PV tous les 5 sorts lancés depuis qu'elle est posée.
@@ -2142,7 +2142,7 @@ Coût : 3
 Attaque : 2
 Vie : 1
 Type : À sa mort
-Effet : À sa mort : ajoute [1] sort au hasard à votre main.
+Effet : À sa mort : ajoute [1] sort au hasard à votre main, 2 fois si vous avez lancé au moins 2 sorts ce tour.
 
 Nom : Grimoire Vivant
 Code : grimoire
@@ -2169,7 +2169,7 @@ Code : w_conjurateur
 Set : Sorciers
 Niveau : 2
 Coût : 3
-Attaque : 2
+Attaque : 3
 Vie : 3
 Type : Une fois posé
 Effet : Une fois posé : ajoute [1] Sorcier au hasard à votre main.
@@ -2229,8 +2229,8 @@ Code : w_astrologue
 Set : Sorciers
 Niveau : 4
 Coût : 3
-Attaque : 2
-Vie : 3
+Attaque : 3
+Vie : 4
 Type : Fin du tour
 Effet : Fin du tour : la Puissance gagne +[1]/+[1].
 

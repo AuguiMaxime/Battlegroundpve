@@ -47,7 +47,7 @@ const LIST := {
 	"sorcier": {
 		"name": "Sorciers", "icon": "spark", "color": Color("ffd75a"), "art": "zeus",
 		"desc": "Rien en combat : des sorts, de l'or et de très grosses stats.", "power": "Arcanes",
-		"synergy": "Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de {v} %.", "values": [20, 50, 100], "steps": [1, 3, 5],
+		"synergy": "Les bonus d'ATQ et de PV donnés par vos cartes et sorts Sorciers sont augmentés de {v} %.", "values": [30, 60, 120], "steps": [1, 3, 5],
 	},
 }
 
