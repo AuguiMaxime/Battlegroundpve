@@ -21,15 +21,15 @@ const RETIRED := {
 }
 
 const WISHES := {
-	"w_gold": ["Richesse", "Gagnez 10 or tout de suite.", "coin", 1],
+	"w_gold": ["Richesse", "Gagnez 7 or tout de suite.", "coin", 1],
 	"w_cap": ["Prospérité", "Recevez 1 or de plus à chaque tour, pour toute la partie.", "up", 2],
-	"w_buff": ["Puissance", "À la fin de chaque tour, tous vos serviteurs gagnent +1/+1.", "sword", 2],
-	"w_card": ["Destin", "Ajoute 1 carte spéciale au hasard à votre main.", "star", 3],
+	"w_buff": ["Puissance", "À la fin de chaque tour, tous vos serviteurs gagnent +5/+5.", "sword", 2],
+	"w_card": ["Destin", "Découvrez 2 cartes spéciales, l'une après l'autre.", "star", 3],
 }
 
 
 ## Choix qui donnent tout, tout de suite : rien ne reste actif ensuite.
-const INSTANT := ["gift", "w_gold", "w_card", "ev_card", "ev_spells", "ev_barrel", "ev_heal", "ev_bet", "ev_twin"]
+const INSTANT := ["gift", "w_gold", "w_card", "ev_card", "ev_spells", "ev_barrel", "ev_heal", "ev_bet", "ev_twin", "ev_safe"]
 
 
 static func info(id: String) -> Array:

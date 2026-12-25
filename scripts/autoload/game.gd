@@ -23,9 +23,9 @@ const L_QUOTES := ["Je sais.", "Intéressant.", "Exactement comme prévu.", "Hmm
 const SET_SHARE := 0.6
 
 ## Cartes qui créent des serviteurs de leur set : id: [set, nombre].
-const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 1], "m_crypte": ["mort", 2], "k_contremaitre": ["meca", 1], "w_convocateur": ["sorcier", 1]}
+const GENERATORS := {"b_dresseuse": ["bete", 1], "w_conjurateur": ["sorcier", 1], "h_sergent": ["humain", 1], "b_maitre": ["bete", 2], "n_semeuse": ["nature", 1], "k_contremaitre": ["meca", 1], "w_convocateur": ["sorcier", 1]}
 ## Sorts de set : "add" ajoute un ou plusieurs serviteurs du set à la main, "summon" en invoque deux sur le plateau.
-const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "summon"], "b_ruee": ["bete", "summon"], "n_bourgeon": ["nature", "summon"], "k_ligne": ["meca", "summon"], "w_portail": ["sorcier", "add", 2]}
+const SET_SPELLS := {"w_appel": ["sorcier", "add"], "h_renforts": ["humain", "add", 2], "b_ruee": ["bete", "add", 2], "n_bourgeon": ["nature", "add", 2], "k_ligne": ["meca", "add", 2], "w_portail": ["sorcier", "add", 2]}
 
 ## "survie" (15 tours), "campagne" (20 manches), "marathon" (sans fin) ou "tuto" (deux tours guidés).
 var mode := "survie"
@@ -1048,8 +1048,6 @@ func _aimed(card: CardInst, t: CardInst, again := false) -> void:
 			if star:
 				_buff(t, star.atk, star.max_hp)
 				toast.emit("%s reçoit +%d/+%d de %s" % [t.title(), star.atk, star.max_hp, star.title()], true)
-		"m_rat":
-			_rattle(t)
 		"heraut":
 			_return(t)
 		"h_garde_nuit":
@@ -1132,8 +1130,12 @@ func _cry(card: CardInst) -> void:
 			_forest_add(card, 1, 1)
 		"chamane":
 			_forest_add(card, 2, 2)
+		"m_rat":
+			for i in Cards.targets(card.stars):
+				if _invoke("main") == null:
+					break
 		"n_dryade":
-			_forest_add(card, 1, 1)
+			_forest_add(card, 0, 4)
 		"b_corbeau", "feu_follet":
 			for i in m:
 				_invoke(card.id)
@@ -1218,10 +1220,16 @@ func _rattle(t: CardInst) -> void:
 
 ## Un serviteur gagne des niveaux de fusion. Les Humains font monter l'Entraînement et le reçoivent,
 ## et 50 % de plus en évoluant aux niveaux 5 et 10.
-func _level_up(c: CardInst, n: int) -> void:
+func _level_up(c: CardInst, n: int, chain := true) -> void:
 	n = mini(n, Cards.max_stars(c.id) - c.stars)
 	if n <= 0:
 		return
+	# Championne : un niveau de plus (2 au niveau 5, 3 au niveau 10), sans relancer son effet.
+	if chain and c.genre() == "humain":
+		for s in minions_on_board():
+			if s.id == "h_championne" and s != c:
+				n += 1 + int(s.stars >= 5) + int(s.stars >= 10)
+		n = mini(n, Cards.max_stars(c.id) - c.stars)
 	for i in n:
 		c.stars += 1
 		if c.eternal:
@@ -1231,10 +1239,6 @@ func _level_up(c: CardInst, n: int) -> void:
 		if c.genre() == "humain":
 			drill += Cards.DRILL_STEP
 			c.buff(drill, drill)
-			for s in minions_on_board():
-				if s.id == "h_championne" and s != c:
-					var k := drill * Cards.amount(s.id, 1, s.stars)
-					_buff(s, k, k)
 			if c.stars == 5 or c.stars == 10:
 				c.buff(ceili(c.atk * 0.5), ceili(c.max_hp * 0.5))
 			if Cards.EVOLUTIONS.has(c.id) and (c.stars == 5 or c.stars == 10):
@@ -1421,7 +1425,7 @@ func spell_targets(spell: CardInst) -> Array[CardInst]:
 			if c != null and not c.is_spell():
 				all.append(c)
 	# Héritage : sans autre serviteur, les stats seraient perdues.
-	if spell.id == "s_heritage" and all.size() < 2:
+	if spell.id in ["s_heritage", "b_os"] and all.size() < 2:
 		return []
 	# Un niveau de fusion serait perdu sur une carte déjà au maximum.
 	if spell.id in ["t_exo", "s_fusion"]:
@@ -1438,7 +1442,7 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 		return false
 	if Cards.needs_target(card.id) and (target == null or not target in spell_targets(card)):
 		var k := Cards.target_kind(card.id)
-		if card.id == "s_heritage" and minions_on_board().size() < 2:
+		if card.id in ["s_heritage", "b_os"] and minions_on_board().size() < 2:
 			return _fail("Il faut au moins 2 serviteurs sur le plateau")
 		return _fail("Choisissez un de vos serviteurs" if k == "any" else "Choisissez un de vos %s" % (Sets.LIST[k]["name"] if Sets.LIST.has(k) else "Arbres"))
 	hand.erase(card)
@@ -1479,8 +1483,10 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 				if c.memo % 5 == 0:
 					_give_all(minions_on_board(), c, 1, 1)
 			"chene":
-				var grow := Cards.amount(c.id, 1, c.stars)
-				add_forest(grow, grow)
+				c.memo += 1
+				if c.memo % 4 == 0:
+					var grow := Cards.amount(c.id, 1, c.stars)
+					add_forest(grow, grow)
 			"jason":
 				if tech:
 					_give(c, c, 4, 4)
@@ -1490,7 +1496,7 @@ func cast(card: CardInst, target: CardInst = null) -> bool:
 
 
 ## Sorts toujours lancés une seule fois : niveaux de fusion, Métamorphose et Héritage.
-const ONCE := ["t_exo", "s_fusion", "s_metamorphose", "s_heritage"]
+const ONCE := ["t_exo", "s_fusion", "s_metamorphose", "s_heritage", "b_os"]
 
 
 ## Ce qui relance ce sort : {carte: nombre de fois en plus}.
@@ -1532,10 +1538,14 @@ func _spell(card: CardInst, t: CardInst) -> void:
 		return
 	match card.id:
 		# Technologie
-		"t_lame": _give(t, card, 3, 0)
-		"t_gilet": _give(t, card, 0, 3)
+		"t_lame": _give_all(minions_on_board(), card, 3, 0)
+		"t_gilet": _give_all(minions_on_board(), card, 0, 3)
 		"t_recrutement": _add(random_card("humain|"))
-		"t_exo": _level_up(t, 1)
+		"t_exo":
+			var up: CardInst = _rnd(minions_on_board().filter(func(c: CardInst) -> bool: return c.can_level()))
+			if up:
+				_level_up(up, 1)
+				toast.emit("Exosquelette : %s gagne 1 niveau de fusion" % up.title(), true)
 		"t_drone": _give_all(minions_on_board(), card, 2, 2)
 		"t_clonage":
 			_add(t.id)
@@ -1550,7 +1560,8 @@ func _spell(card: CardInst, t: CardInst) -> void:
 				_give(c, card, 3, 3)
 				_buff(c, extra, extra)
 		# Bêtes
-		"b_os", "k_huile": _add(random_card(t.genre() + "|" if t.genre() != "" else "neutre"))
+		"b_os": _devour(t)
+		"k_huile": _add(random_card(t.genre() + "|" if t.genre() != "" else "neutre"))
 		"b_traque":
 			t.temp_lives = 1
 			fx.emit(t.uid, "buff")
@@ -1565,9 +1576,14 @@ func _spell(card: CardInst, t: CardInst) -> void:
 		"b_jungle": jungle += 1
 		# Nature
 		"n_engrais": _forest_add(card, 1, 1)
-		"n_graine_s": seeds.append([turn + 2, 2, "arbre"])
+		"n_graine_s":
+			var loot := shop.filter(func(c: CardInst) -> bool: return c != null and not c.is_spell())
+			loot.shuffle()
+			for c: CardInst in loot.slice(0, 2):
+				shop[shop.find(c)] = null
+				_add(c.id)
 		"s_botanique": _add("arbre")
-		"n_rosee": _forest_add(card, 0, 2)
+		"n_rosee": gold += 3
 		"n_seve": _add(random_card("nature|"))
 		"n_pousse": sprout = true
 		"n_pluies":
@@ -1588,7 +1604,7 @@ func _spell(card: CardInst, t: CardInst) -> void:
 		"m_souffle": t.extra_rale += 1
 		"m_linceul":
 			_life_random(1)
-		"m_rituel": rite += 1
+		"m_rituel": add_plague(2, 2)
 		"m_festin":
 			for id: String in last_fallen:
 				_add(id)
@@ -1712,13 +1728,17 @@ func _auto_power() -> void:
 			if all.is_empty():
 				return
 			var c: CardInst = _rnd(all)
-			_buff(c, turn + 1, turn + 1)
-			toast.emit("Galvaniser : %s gagne +%d/+%d" % [c.title(), turn + 1, turn + 1], true)
-		"djinn": add_power(1, 1)
-		"gingerina":
-			_add(_random_spell(mini(level, 6)))
-		"shen":
+			_buff(c, turn, turn)
+			toast.emit("Galvaniser : %s gagne +%d/+%d" % [c.title(), turn, turn], true)
+		"djinn":
+			add_power(1, 1)
 			if turn % 2 == 0:
+				add_power(1, 1)
+		"gingerina":
+			if turn % 2 == 1:
+				_add(_random_spell(mini(level, 6)))
+		"shen":
+			if turn % 3 == 0:
 				var ids := []
 				for c in minions_on_board():
 					if not c.id in ids and not Cards.is_token(c.id):
@@ -1769,7 +1789,7 @@ func use_power() -> bool:
 				var c: CardInst = _rnd(all)
 				_life(c)
 	elif hero == "lucky":
-		gold += 2 if rng.randf() < 0.5 else 1
+		gold += rng.randi() % 3
 	else:
 		if hand.size() >= HAND:
 			return _fail("Votre main est pleine")
@@ -1840,7 +1860,7 @@ func choose(id: String) -> void:
 			var mine := (all + hand).filter(func(c: CardInst) -> bool: return not c.is_spell() and not Cards.is_token(c.id)).map(func(c: CardInst) -> String: return c.id)
 			for i in 3:
 				_add(_rnd(_pool(1, level) if mine.is_empty() else mine))
-		"w_gold": gold += 10
+		"w_gold": gold += 7
 		"w_cap": gold_bonus += 1
 		"ev_card":
 			gold -= 1
@@ -1849,8 +1869,8 @@ func choose(id: String) -> void:
 			gold -= 1
 			for i in 2:
 				_add(_random_spell(mini(level, 6)))
-		"ev_barrel": gold += 5
-		"ev_wait": seeds.append([turn + 4, 20, "gold"])
+		"ev_barrel": gold += 3
+		"ev_wait": seeds.append([turn + 4, 10, "gold"])
 		"ev_blood": blocked = true
 		"ev_pray": add_power(3, 3)
 		"ev_chest": boons[id] = int(boons.get(id, 0)) + 5
@@ -1859,7 +1879,7 @@ func choose(id: String) -> void:
 			boons[id] = int(boons.get(id, 0)) + 2
 		"ev_relic":
 			_boon(id)
-			boons[id] = int(boons.get(id, 0)) + 3
+			boons[id] = int(boons.get(id, 0)) + 2
 		"ev_heal": hp = mini(max_hearts, hp + 1)
 		"ev_train": perks.append(id)
 		"ev_forge":
@@ -1867,16 +1887,16 @@ func choose(id: String) -> void:
 				forge_turn = turn
 			perks.append(id)
 			_forge()
-		"ev_bet": _add(random_card("special"))
+		"ev_bet": _discover(Cards.specials(sets))
 		"ev_twin":
-			if rng.randf() < 0.5:
-				toast.emit("Gagné : 2 cartes spéciales !", true)
-				for i in 2:
-					_add(random_card("special"))
-			else:
-				toast.emit("Le reflet s'efface : rien du tout...", false)
-		"ev_safe": seeds.append([turn + 2, 2, "special"])
-		"w_card": _add(random_card("special"))
+			for i in 3:
+				_add(_random_spell(mini(level, 6)))
+		"ev_safe":
+			for i in 2:
+				_add(random_card("special"))
+		"w_card":
+			for i in 2:
+				_discover(Cards.specials(sets))
 	Sfx.play("power")
 	save()
 	changed.emit()
@@ -1994,7 +2014,7 @@ func _endings() -> Array:
 	if "w_buff" in perks and not minions_on_board().is_empty():
 		out.append([-1, func() -> void:
 			for c in minions_on_board():
-				var n := perks.count("w_buff")
+				var n := 5 * perks.count("w_buff")
 				_buff(c, n, n)])
 	return out
 
@@ -2098,7 +2118,9 @@ func _finale(c: CardInst) -> void:
 				_add(random_card("bete|"))
 		"b_hurleur":
 			if last_dead > 0:
-				_give_all(minions_on_board(), c, last_dead, last_dead)
+				# Sans la Puissance.
+				for a in minions_on_board():
+					_buff(a, last_dead, last_dead)
 		"n_druide_lune":
 			for i in m:
 				_add(random_card("nature|"))
@@ -2109,11 +2131,9 @@ func _finale(c: CardInst) -> void:
 		"m_glas":
 			_give_all(minions_on_board(), c, 1 + last_dead, 1 + last_dead)
 		"k_soudeur":
-			for i in m:
-				var bare := minions_on_board().filter(func(a: CardInst) -> bool: return not a.shield)
-				if bare.is_empty():
-					break
-				_shield_up(_rnd(bare))
+			var open := minions_on_board().filter(func(a: CardInst) -> bool: return (not a.shield or a.stacks_shields()) and a.can_gain_shield())
+			if not open.is_empty():
+				_shield_up(_rnd(open))
 		"k_generateur":
 			var lucky: CardInst = _rnd(_kin("meca").filter(func(a: CardInst) -> bool: return a.can_gain_shield()))
 			_shield_up(lucky)
@@ -2397,7 +2417,7 @@ func _start_of_turn() -> void:
 					_discover_spell()
 			"n_goutte":
 				# Jamais plus de +1 PV, même fusionnée.
-				add_forest(0, 1)
+				add_forest(1, 1)
 			"x_herboriste":
 				add_power(0, m)
 			"x_grand_maitre":

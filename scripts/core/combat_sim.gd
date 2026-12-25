@@ -330,11 +330,6 @@ func _raise(u: CardInst, n: int) -> void:
 		if u.side == 0 and u.origin > 0:
 			drill = count
 		_buff(u, gain, gain, false)
-		# Game refait ce calcul après le combat, comme pour l'Entraînement.
-		for a in _alive(u.side):
-			if a.id == "h_championne" and a != u:
-				var k := gain * Cards.amount(a.id, 1, a.stars)
-				_buff(a, k, k, false)
 
 
 ## Copie exacte d'un serviteur, avec ses charges du début du combat.
@@ -636,11 +631,18 @@ func _start_of_combat() -> void:
 					_say(u, "Les racines du monde !")
 					_buff(u, tree.x * k, tree.y * k, false)
 				"k_colosse":
-					var plates := 0
+					# Copie conforme du voisin de droite, stats comprises, pour ce combat.
+					var right: CardInst = null
 					for a in _alive(side):
-						plates += a.shields
-					var n := 2 * plates * Cards.mult(u.stars, u.id)
-					_buff(u, n, n)
+						if a.slot > u.slot and (right == null or a.slot < right.slot):
+							right = a
+					if right and not right.id.begins_with("boss_"):
+						_say(u, "Copie conforme !")
+						for k: String in ["id", "stars", "atk", "hp", "max_hp", "shields", "lives", "taunt", "focus", "wolves", "trees", "recruits", "memo"]:
+							u.set(k, right.get(k))
+						u.born = Vector2i(u.lives, u.shields)
+						_ev("morph", {"u": u.uid, "id": u.id, "stars": u.stars, "shields": u.shields, "lives": u.lives, "taunt": u.taunt})
+						_ev("buff", {"u": u.uid, "a": 0, "h": 0, "atk": u.atk, "hp": u.hp, "max": u.max_hp})
 				"n_gaia":
 					var k := Cards.amount(u.id, 50, u.stars) / 100.0
 					var gift := forest if side == 0 else Vector2i.ZERO
@@ -864,13 +866,10 @@ func _after_attack(u: CardInst, target: CardInst) -> void:
 			var n := 6 * Cards.mult(u.stars, u.id)
 			_buff(u, n, n)
 		"mecaange":
-			var worst: CardInst = null
 			for a in _alive(u.side):
-				if a != u and (worst == null or float(a.hp) / a.max_hp < float(worst.hp) / worst.max_hp):
-					worst = a
-			if worst:
-				_give_shield(worst)
-				_give(worst, u, 2, 2)
+				if a != u:
+					_give_shield(a)
+					_give(a, u, 2, 2)
 		"boss_golem":
 			u.counter += 1
 			_buff(u, ceili(u.atk * 0.15) + u.counter, 0)
@@ -1149,7 +1148,7 @@ func _watchers(u: CardInst) -> void:
 	for a in _alive(0) + _alive(1):
 		if a.id == "b_fenrir":
 			a.counter += 1
-			var n := Cards.mult(a.stars, a.id) * (1 + a.counter / 5)
+			var n := Cards.mult(a.stars, a.id) * (1 + a.counter / 7)
 			_buff(a, n, n)
 	for a in _alive(side):
 		var m := Cards.mult(a.stars, a.id)
@@ -1158,13 +1157,20 @@ func _watchers(u: CardInst) -> void:
 				if u.id == "arbre":
 					_add_forest(a, 2, 2)
 			"loup_garou":
-				# Sans la Puissance. Le bonus grandit tous les 3 alliés morts, pour ce combat.
-				a.counter += 1
-				var n := m * (1 + a.counter / 3)
+				# Sans la Puissance. Le bonus grandit tous les 5 alliés morts, pour toute la partie.
+				_set_memo(a, a.memo + 1)
+				var n := m * (1 + a.memo / 5)
 				for b in _alive(side):
 					_buff(b, n, n)
 			"croque":
-				_give(a, a, 1, 0)
+				_set_memo(a, a.memo + 1)
+				if a.memo % 7 == 0:
+					_add_plague(side, 1, 1)
+			"m_crypte":
+				if fallen % 5 == 0:
+					for i in Cards.amount(a.id, 1, a.stars):
+						var id: String = _pick_id(Cards.minions(1, 1, ["mort"], false))
+						_summon(id, side, a.slot, Cards.row(id)[1], Cards.row(id)[2], a)
 			"x_ange":
 				if fallen % 3 == 0:
 					for i in m:
@@ -1245,14 +1251,14 @@ func _bring_back(u: CardInst) -> void:
 		if back and u.id == "phenix":
 			_say(back, "Renaissance !")
 			var dead_beasts: Array = _grave[u.side].filter(func(d: CardInst) -> bool: return d.genre() == "bete" and d != u)
-			for d: CardInst in dead_beasts.slice(maxi(0, dead_beasts.size() - Cards.mult(u.stars, u.id))):
+			for d: CardInst in dead_beasts.slice(maxi(0, dead_beasts.size() - mini(4, Cards.mult(u.stars, u.id)))):
 				_grave[u.side].erase(d)
 				_revive(d, maxi(1, ceili(d.max_hp / 2.0)))
 		return
 	if u.genre() == "mort":
 		for a in _alive(u.side):
 			if a.id == "necromancien":
-				var left: int = _necro_left.get(a.uid, Cards.mult(a.stars, a.id))
+				var left: int = _necro_left.get(a.uid, mini(4, Cards.mult(a.stars, a.id)))
 				if left > 0:
 					_necro_left[a.uid] = left - 1
 					_say(a, "Relève-toi !")
@@ -1378,7 +1384,7 @@ func _on_death(u: CardInst) -> void:
 		"m_roi_os":
 			_add_plague(side, 2 * m, 2 * m)
 		"h_stratege":
-			_loot(u, "special", Cards.amount(u.id, 1, u.stars))
+			_loot(u, "special", 1 + int(u.stars >= 5) + int(u.stars >= 10))
 		"x_roi_voleurs":
 			# Comme le Mammouth : sans la Puissance, seul son propre bonus grandit.
 			for a in _alive(side):
@@ -1391,7 +1397,7 @@ func _on_death(u: CardInst) -> void:
 			_set_memo(u, u.memo + m)
 		# Nature
 		"n_graine":
-			_add_forest(u, 1, 0)
+			_add_forest(u, 1, 1)
 		"sapin":
 			for i in Cards.amount(u.id, 1, u.stars):
 				_summon("arbre", side, at, Cards.row("arbre")[1], Cards.row("arbre")[2], u)
@@ -1418,7 +1424,7 @@ func _on_death(u: CardInst) -> void:
 		"box":
 			_summon("clown", side, at, 2 * m, 2 * m, u)
 		"zombie":
-			_summon("zombie2", side, at, m, m, u)
+			_give_life(_summon("zombie2", side, at, m, m, u))
 		"zombie2":
 			_summon("zombie3", side, at, 1, 1, u)
 		"clown":
@@ -1429,7 +1435,7 @@ func _on_death(u: CardInst) -> void:
 					_give_life(lucky)
 		"liche":
 			for i in Cards.count(2, u.stars):
-				_summon("spectre", side, at, 2 * m, 2 * m, u)
+				_give_life(_summon("spectre", side, at, 2 * m, 2 * m, u))
 		"boucher":
 			_burst(u, 1, u.atk * m)
 		"demon":
@@ -1452,17 +1458,21 @@ func _on_death(u: CardInst) -> void:
 			var c := _summon("robot", side, at, 2 * m, 2 * m, u)
 			_give_shield(c)
 		"k_drone":
-			var t := _pick(_alive(side))
-			if t:
-				_give(t, u, 2, 2)
-				_heal(t, u.atk * m)
+			for t in _alive(side):
+				if t != u:
+					_give(t, u, 2, 2)
 		"k_mine":
 			var lucky := _pick(_alive(side).filter(func(a: CardInst) -> bool: return a != u))
+			# Peut dépasser la limite de charges.
 			for i in Cards.amount(u.id, 1, u.stars):
-				_give_shield(lucky, true)
+				if lucky:
+					lucky.shields += 1
+					_ev("shield_up", {"u": lucky.uid, "left": lucky.shields})
 		"k_tank":
 			for i in Cards.count(2, u.stars):
-				_give_shield(_summon("robot", side, at, 3 * m, 3 * m, u))
+				var bot := _summon("robot", side, at, 3 * m, 3 * m, u)
+				_give_shield(bot)
+				_give_life(bot)
 		# Sorciers et neutres
 		"x_mineur":
 			_loot(u, "spell|", m)

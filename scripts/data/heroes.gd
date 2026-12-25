@@ -5,15 +5,15 @@ extends RefCounted
 const LIST := {
 	"raph": {
 		"name": "Raph", "title": "Le Protecteur", "cost": 0, "power": "Galvaniser", "auto": "automatique",
-		"desc": "Début du tour : un de vos serviteurs au hasard gagne +{r}/+{r}. Ce bonus augmente de +1/+1 à chaque tour. Au tour 1, le premier serviteur posé le reçoit.",
+		"desc": "Début du tour : un de vos serviteurs au hasard gagne +{n}/+{n}. Ce bonus augmente de +1/+1 à chaque tour. Au tour 1, le premier serviteur posé le reçoit.",
 	},
 	"sultan": {
-		"name": "Le Sultan", "title": "Maître des trésors", "cost": 3, "power": "Trésor royal",
+		"name": "Le Sultan", "title": "Maître des trésors", "cost": 4, "power": "Trésor royal",
 		"desc": "Ajoute à votre main un serviteur au hasard du niveau au-dessus de votre taverne.",
 	},
 	"gingerina": {
 		"name": "Gingerina", "title": "La Princesse rousse", "cost": 0, "power": "Enchantement", "auto": "automatique",
-		"desc": "Début du tour : ajoute un sort au hasard à votre main.",
+		"desc": "Début du tour, un tour sur deux : ajoute un sort au hasard à votre main.",
 	},
 	"vlady": {
 		"name": "Vlady", "title": "Le Dompteur d'ours", "cost": 3, "power": "Appel de l'Ours",
@@ -25,7 +25,7 @@ const LIST := {
 	},
 	"lucky": {
 		"name": "Lucky", "title": "Le Gobelin verni", "cost": 0, "power": "Pile ou or",
-		"desc": "Gagnez 1 or, ou 2 avec de la chance.",
+		"desc": "Gagnez 0, 1 ou 2 or, selon votre chance.",
 	},
 	"kaito": {
 		"name": "Kaito", "title": "L'Ombre", "cost": 0, "power": "Lame cachée", "auto": "automatique",
@@ -53,11 +53,11 @@ const LIST := {
 	},
 	"djinn": {
 		"name": "Djinn", "title": "Le Maître des sorts", "cost": 0, "power": "Savoir ancien", "auto": "automatique",
-		"desc": "Début du tour : la Puissance gagne +1/+1, pour toute la partie. Tous vos bonus de stats sont donc plus forts à chaque tour.",
+		"desc": "Début du tour : la Puissance gagne +1/+1, et +1/+1 de plus un tour sur deux.",
 	},
 	"shen": {
 		"name": "Shen", "title": "Le Moine patient", "cost": 0, "power": "Méditation", "auto": "automatique",
-		"desc": "Tous les 2 tours, choisissez un de vos serviteurs posés et recevez-en une copie neuve.",
+		"desc": "Tous les 3 tours, choisissez un de vos serviteurs posés et recevez-en une copie neuve.",
 	},
 }
 

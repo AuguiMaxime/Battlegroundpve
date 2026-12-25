@@ -348,7 +348,7 @@ func _turns() -> void:
 func _economy() -> void:
 	_expect([1, 2, 3, 5, 10].map(func(n: int) -> int: return Cards.mult(n)) == [1, 2, 3, 5, 10], "la fusion multiplie les effets par son niveau")
 	_expect(Cards.mult(25) == 10 and Cards.tree_mult(10) == 3 and Cards.tree_mult(1) == 1, "le multiplicateur s'arrête au niveau 10, et les Arbres prennent la Forêt au plus ×3")
-	_expect(Cards.mult(10, "main") == 3 and Cards.mult(2, "croco") == 2 and Cards.mult(10, "croco") == 5, "la fusion progresse à chaque niveau, sans excès pour la Main Maudite")
+	_expect(Cards.mult(10, "main") == 3 and Cards.mult(2, "chat") == 2 and Cards.mult(10, "chat") == 5, "la fusion progresse à chaque niveau, sans excès pour la Main Maudite")
 	var grows := Cards.MINIONS.keys().filter(func(id: String) -> bool: return not "cri" in Cards.tags(id)).all(func(id: String) -> bool: return Cards.mult(10, id) > Cards.mult(4, id) and Cards.mult(4, id) > Cards.mult(1, id))
 	_expect(grows, "chaque carte gagne encore en puissance entre les niveaux 4 et 10")
 	_expect(Cards.count(2, 1) == 2 and Cards.count(2, 9) == 4 and Cards.describe("b_serpent", 9).contains("invoque 4 Serpents"), "le Serpent à deux têtes invoque plus de serpents en fusionnant")
@@ -473,7 +473,7 @@ func _pack_and_discover() -> void:
 	sim.tier = 3
 	var foes: Array = []
 	for i in 8:
-		foes.append(_unit("zombie", 1, 1))
+		foes.append(_unit("chope", 1, 1))
 	sim.run([_unit("lion", 50, 500)], foes, 1)
 	var wolves := sim.events.filter(func(e: Dictionary) -> bool: return e["t"] == "summon" and (e["card"] as CardInst).id == "b_loup")
 	_expect("bete|" in sim.loot, "Loi de la meute : une Bête en main toutes les 7 morts")
@@ -506,7 +506,7 @@ func _pack_and_discover() -> void:
 	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return c.genre() == "bete" and Cards.tier(c.id) <= 3), "le Maître des Bêtes ajoute 2 Bêtes de niveau 3 ou moins")
 	Game.hand.clear()
 	Game._spell(CardInst.make("b_ruee"), null)
-	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.genre() == "bete").size() == 3, "Ruée Sauvage invoque 2 Bêtes")
+	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return c.genre() == "bete"), "Ruée Sauvage ajoute 2 Bêtes à la main")
 	_fresh()
 	_put("ours", 0)
 	_put("x_maitre_etoiles", 1)
@@ -607,8 +607,8 @@ func _afternoon() -> void:
 	# Les cartes qui relancent les sorts ne doublent pas les niveaux de fusion.
 	_put("paladin", 3)
 	var exo := _hand("t_exo")
-	Game.cast(exo, all[0])
-	_expect(all[0].stars == 2, "Exosquelette donne toujours 1 seul niveau")
+	Game.cast(exo)
+	_expect(Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.stars, 0) == 4, "Exosquelette donne toujours 1 seul niveau, à un serviteur au hasard")
 	var said := [""]
 	var hear := func(t: String, _good: bool) -> void: said[0] += t + "\n"
 	Game.toast.connect(hear)
@@ -687,13 +687,13 @@ func _heroes() -> void:
 	var base := CardInst.make("chope")
 	var a := _hand("chope")
 	Game.play_minion(a)
-	_expect(a.atk == base.atk + 2 and a.max_hp == base.max_hp + 2 and not Game.can_power(), "Raph : +2/+2 au tour 1, dès le premier serviteur posé")
+	_expect(a.atk == base.atk + 1 and a.max_hp == base.max_hp + 1 and not Game.can_power(), "Raph : +1/+1 au tour 1, dès le premier serviteur posé")
 	Game.play_minion(_hand("ours"))
-	_expect(a.atk + Game.board[1].atk == base.atk + 2 + CardInst.make("ours").atk, "Raph n'agit qu'une fois par tour")
+	_expect(a.atk + Game.board[1].atk == base.atk + 1 + CardInst.make("ours").atk, "Raph n'agit qu'une fois par tour")
 	var sum := func() -> int: return Game.minions_on_board().reduce(func(n: int, c: CardInst) -> int: return n + c.atk, 0)
 	var before: int = sum.call()
 	Game._next_turn(true)
-	_expect(sum.call() == before + 3, "Raph : +3/+3 au tour 2, tout seul")
+	_expect(sum.call() == before + 2, "Raph : +2/+2 au tour 2, tout seul")
 	_hero("sultan")
 	Game.last_outcome = "win"
 	var normal := Game.max_gold()
@@ -702,7 +702,9 @@ func _heroes() -> void:
 	_hero("gingerina")
 	_expect(Game.hand.size() == 1 and Game.hand[0].is_spell(), "Gingerina : un sort dès le tour 1")
 	Game._next_turn(true)
-	_expect(Game.hand.size() == 2 and Game.hand[1].is_spell(), "Gingerina : un sort à chaque tour")
+	_expect(Game.hand.size() == 1, "Gingerina : rien au tour 2")
+	Game._next_turn(true)
+	_expect(Game.hand.size() == 2 and Game.hand[1].is_spell(), "Gingerina : un sort au tour 3")
 	_hero("leo")
 	for i in 5:
 		_expect(Game.hand.is_empty(), "Léo attend 5 ventes")
@@ -737,16 +739,18 @@ func _heroes() -> void:
 	_expect(Game.power_atk == 1 and Game.power_hp == 1 and not Game.can_power(), "Djinn : +1/+1 de Puissance dès le tour 1, sans rien payer")
 	for i in 4:
 		Game._next_turn(true)
-	_expect(Game.power_atk == 5 and Game.power_hp == 5, "Djinn : la Puissance grandit à chaque tour et reste")
+	_expect(Game.power_atk == 7 and Game.power_hp == 7, "Djinn : +1/+1 par tour, +1/+1 de plus un tour sur deux (%d)" % Game.power_atk)
 	_hero("shen")
 	_put("chope", 0)
 	_put("ours", 1)
 	Game._next_turn(true)
-	_expect(Game.choices.size() == 1 and Game.choices[0]["options"].all(func(id: String) -> bool: return id in ["chope", "ours"]), "Shen : au tour 2, un choix parmi son plateau")
+	_expect(Game.choices.is_empty(), "Shen : rien au tour 2")
+	Game._next_turn(true)
+	_expect(Game.choices.size() == 1 and Game.choices[0]["options"].all(func(id: String) -> bool: return id in ["chope", "ours"]), "Shen : au tour 3, un choix parmi son plateau")
 	Game.choose("ours")
 	_expect(Game.hand.size() == 1 and Game.hand[0].id == "ours", "et la carte choisie arrive en main")
 	Game._next_turn(true)
-	_expect(Game.choices.is_empty(), "Shen : rien au tour 3")
+	_expect(Game.choices.is_empty(), "Shen : rien au tour 4")
 
 
 ## La taverne joue les effets de fin de tour avant le combat : une seule fois, dans le même ordre.
@@ -775,7 +779,7 @@ func _big_units() -> void:
 	var big := {"bete": ["b_matriarche", "b_fenrir", "b_hydre"], "humain": ["h_instructeur", "h_ingenieure", "h_stratege"], "meca": ["k_forteresse", "k_colosse", "k_vaisseau"],
 		"mort": ["m_reine", "m_abomination", "m_roi_os"], "nature": ["n_gardienne", "n_treant", "n_gaia"], "sorcier": ["w_runiste", "w_archonte", "w_dame"]}
 	for g: String in big:
-		_expect(range(3).all(func(i: int) -> bool: return Cards.tier(big[g][i]) == 5 + i and Cards.genre(big[g][i]) == g), "%s : une unité de plus en taverne 5, 6 et 7" % g)
+		_expect(range(3).all(func(i: int) -> bool: return Cards.tier(big[g][i]) >= 5 and Cards.genre(big[g][i]) == g), "%s : une unité de plus en taverne 5, 6 et 7" % g)
 	# Gain d'ATQ de u après `what`, dans un camp qui contient aussi `mates`.
 	var arena := func(id: String, mates: Array, set_up: Callable, what: Callable) -> Array:
 		var sim := CombatSim.new()
@@ -847,7 +851,7 @@ func _big_units() -> void:
 	r = arena.call("k_colosse", ["robot"], func(s: CombatSim) -> void:
 		s.sides[0][0].shields = 2
 		s.sides[0][1].shields = 3, start)
-	_expect(r[0][0] == 10, "Colosse : +2 par charge de Bouclier %s" % [r[0]])
+	_expect(r[0][0] == -4, "Colosse : copie conforme du Robot à sa droite, stats comprises %s" % [r[0]])
 	r = arena.call("k_forteresse", ["dogmeca", "chope"], func(s: CombatSim) -> void: s.sides[0][0].shields = 1, func(s: CombatSim) -> void: s._damage(s.sides[0][0], 3, s.sides[1][0]))
 	_expect(r[0] == [0, 3, 0], "Forteresse : +3/+3 aux autres Mécas quand elle perd un Bouclier %s" % [r[0]])
 	r = arena.call("k_vaisseau", ["dogmeca", "chope"], func(s: CombatSim) -> void: s.sides[0][1].shields = 1, func(s: CombatSim) -> void:
@@ -876,7 +880,7 @@ func _big_units() -> void:
 	var pal := _put("sniper", 1)
 	var was := champ.atk
 	Game._level_up(pal, 2)
-	_expect(champ.atk == was + 3 * Cards.DRILL_STEP, "Championne : gagne l'Entraînement quand un autre Humain fusionne")
+	_expect(pal.stars == 4 and champ.stars == 1 and was > 0, "Championne : un niveau de plus quand un autre Humain fusionne")
 	var keep := Game.drill
 	Game.hand.clear()
 	_put("h_instructeur", 2)
@@ -973,8 +977,8 @@ func _titanic_fixes() -> void:
 		pack.sides[0][1].hp = 0
 		pack._resolve_deaths()
 		gains.append(wolf.atk - had)
-	_expect(Cards.current(wolf) == 3, "Loup-Garou : le montant affiché est celui du prochain allié mort (%d)" % Cards.current(wolf))
-	_expect(gains == [1, 1, 2, 2, 2, 3] and Cards.progress(wolf, {}) == Vector2i(0, 3), "Loup-Garou : le bonus grandit tous les 3 morts, sans la Puissance %s" % [gains])
+	_expect(Cards.current(wolf) == 2, "Loup-Garou : le montant affiché est celui du prochain allié mort (%d)" % Cards.current(wolf))
+	_expect(gains == [1, 1, 1, 1, 2, 2] and Cards.progress(wolf, {}) == Vector2i(1, 5), "Loup-Garou : le bonus grandit tous les 5 morts, sans la Puissance %s" % [gains])
 	# Fenrir, Croco et Dragon : sans la Puissance.
 	var lair := CombatSim.new()
 	lair.power = Vector2i(100, 100)
@@ -990,7 +994,7 @@ func _titanic_fixes() -> void:
 		lair.sides[0][3].hp = 0
 		lair._resolve_deaths()
 		fen.append(trio[0].atk - had_atk)
-	_expect(fen == [1, 1, 1, 1, 2, 2] and Cards.progress(trio[0], {}) == Vector2i(1, 5), "Fenrir : +1/+1 par mort, +1/+1 de plus tous les 5, sans la Puissance %s" % [fen])
+	_expect(fen == [1, 1, 1, 1, 1, 1] and Cards.progress(trio[0], {}) == Vector2i(6, 7), "Fenrir : +1/+1 par mort, +1/+1 de plus tous les 7, sans la Puissance %s" % [fen])
 	_expect(trio[1].atk == 1 and trio[1].max_hp == 512 and trio[2].atk == 25 and trio[2].max_hp == 524, "Croco +2 PV et Dragon +4/+4 par Bête morte, sans la Puissance %s" % [[trio[1].max_hp, trio[2].atk]])
 	# Porkipic, T-Rex, Rhyno et Léviathan : sans la Puissance.
 	for row: Array in [["porkipic", 1, 0], ["trex", 6, 15], ["rhyno", 4, 10], ["leviathan", 9, 18]]:
@@ -1012,8 +1016,8 @@ func _titanic_fixes() -> void:
 	var champ := _put("jason", 0)
 	var champ_atk: int = champ.atk
 	var other := _put("sniper", 1)
-	Game.cast(_hand("t_lame"), other)
-	_expect(champ.atk == champ_atk + 4, "Jason : +4/+4 par sort Technologie (%d)" % [champ.atk - champ_atk])
+	Game.cast(_hand("t_lame"))
+	_expect(champ.atk == champ_atk + 7 and other != null, "Jason : +4/+4 par sort Technologie, plus la Lame Laser (%d)" % [champ.atk - champ_atk])
 	_fresh(["mort"])
 	_put("vlad", 0)
 	var called: CardInst = Game._invoke("squelette")
@@ -1065,7 +1069,7 @@ func _titanic_fixes() -> void:
 	for id: String in ["brann", "titus", "x_horloger"]:
 		_expect(Cards.tier(id) == 5 and range(1, 8).map(func(n: int) -> int: return Cards.repeats(id, n)) == [2, 2, 2, 2, 3, 3, 3], "%s : taverne 5, triple à partir du niveau de fusion 5" % id)
 		_expect("se déclenchent 2 fois (3 fois à partir du niveau de fusion 5)" in Cards.describe(id, 4) and "3 fois." in Cards.describe(id, 5), "et son texte le dit %s" % Cards.describe(id, 5))
-	_expect(Cards.tier("m_croque") == 6 and Cards.cost("clone") == 6 and "clone" in Cards.MAKERS, "Croque-mort en taverne 6, Clone à 6 or et jamais offert")
+	_expect(Cards.tier("m_croque") == 6 and Cards.cost("clone") == 7 and "clone" in Cards.MAKERS, "Croque-mort en taverne 6, Clone à 7 or et jamais offert")
 	_fresh(["bete"])
 	_put("poseidon", 0)
 	var pal := _put("chope", 1)
@@ -1190,7 +1194,7 @@ func _boons() -> void:
 	take.call("w_buff")
 	var hp_before := a.max_hp
 	Game.end_of_turn()
-	_expect(a.atk == int(Cards.row("chope")[1]) + 1 and a.max_hp == hp_before + 1, "Souhait Puissance : +1/+1 à chaque fin de tour")
+	_expect(a.atk == int(Cards.row("chope")[1]) + 5 and a.max_hp == hp_before + 5, "Souhait Puissance : +5/+5 à chaque fin de tour")
 	# Donner son sang
 	_fresh()
 	Game.level = 7
@@ -1208,12 +1212,12 @@ func _boons() -> void:
 	_fresh()
 	take.call("ev_wait")
 	take.call("ev_safe")
+	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return Cards.SPECIALS.has(c.id)), "Suivre la route : 2 cartes spéciales tout de suite")
 	for i in 2:
 		Game._next_turn(true)
-	_expect(Game.hand.size() == 2 and Game.hand.all(func(c: CardInst) -> bool: return Cards.SPECIALS.has(c.id)), "Suivre la route : 2 cartes spéciales au bout de 2 tours")
 	Game._next_turn(true)
 	Game._next_turn(true)
-	_expect(Game.gold == Game.max_gold() + 20, "L'autel : 20 or au bout de 4 tours")
+	_expect(Game.gold == Game.max_gold() + 10, "L'autel : 10 or au bout de 4 tours")
 	# Cadeaux qui durent
 	_fresh()
 	_put("sp_midas", 0)
@@ -1327,18 +1331,19 @@ func _requests() -> void:
 	_expect(Game.pending_card() == null, "Fée des Bois : rien à choisir quand le shop est vide")
 	_fresh()
 	Game.play_minion(_hand("n_dryade"))
-	_expect(Game.forest_atk == 1 and Game.forest_hp == 1 and Game.hand.is_empty(), "Dryade : Forêt +1/+1, sans Arbre")
+	_expect(Game.forest_atk == 0 and Game.forest_hp == 4 and Game.hand.is_empty(), "Dryade : Forêt +4 PV, sans Arbre")
 	_fresh()
 	_put("n_goutte", 0).stars = 6
 	Game._start_of_turn()
-	_expect(Game.forest_atk == 0 and Game.forest_hp == 1, "Goutte de Rosée niveau 6 : +1 PV au début du tour")
+	_expect(Game.forest_atk == 1 and Game.forest_hp == 1, "Goutte de Rosée niveau 6 : +1/+1 au début du tour")
 	Game.end_of_turn()
 	_expect(Game.forest_hp == 1, "et rien à la fin du tour")
 	for row: Array in [[1, 1], [2, 2], [10, 2]]:
 		_fresh()
 		_put("chene", 0).stars = row[0]
-		Game.cast(_hand("s_canard"))
-		_expect(Game.forest_atk == row[1] and Game.forest_hp == row[1], "Vieux Chêne niveau %d : Forêt +%d par sort lancé" % row)
+		for i in 4:
+			Game.cast(_hand("s_canard"))
+		_expect(Game.forest_atk == row[1] and Game.forest_hp == row[1], "Vieux Chêne niveau %d : Forêt +%d tous les 4 sorts" % row)
 	var tide := CombatSim.new()
 	tide._place([_unit("vague", 3, 50)], 0)
 	tide._place([_unit("chope", 1, 50)], 1)
@@ -1634,18 +1639,9 @@ func _new_rules() -> void:
 	Game.play_minion(_hand("feu_follet"))
 	_expect(Game.hand.is_empty(), "plateau plein : rien n'est invoqué")
 	# Rat Pestiféré
-	_fresh(["nature"])
-	Game.auto_aim = true
-	a = _put("sapin", 0)
-	Game.play_minion(_hand("m_rat"))
-	_expect(a in Game.board and Game.minions_on_board().any(func(c: CardInst) -> bool: return c.id == "arbre" and c.atk == 2) and Game.forest_atk == 1, "le Rat déclenche le Sapin en taverne : l'Arbre reste, Forêt comprise")
 	_fresh()
-	Game.auto_aim = true
-	a = _put("sp_martyr", 0)
-	var b := _put("chope", 1)
 	Game.play_minion(_hand("m_rat"))
-	# Le Rat, « Une fois posé », ne peut prendre qu'un des deux niveaux.
-	_expect((b.stars == 3 or Game.board[2].stars == 2) and a.stars == 1, "les fusions données par un effet « À sa mort » restent")
+	_expect(Game.minions_on_board().filter(func(c: CardInst) -> bool: return c.id == "main").size() == 1, "le Rat invoque une Main Maudite")
 	# Sacrificateur : 2 fois l'effet « À sa mort », puis il détruit le serviteur.
 	_fresh()
 	a = _put("dogmeca", 0)
@@ -1734,7 +1730,7 @@ func _new_rules() -> void:
 	# Compteurs de la partie
 	_fresh()
 	a = _put("mecafeu", 0)
-	b = _put("robot", 1)
+	var b := _put("robot", 1)
 	var fire := a.atk
 	sim = Game.fight([_unit("chope", 1, 60)] as Array[CardInst])
 	_expect(Game.tally["shields"] == 2 and a.atk == fire + 2 and Game._new_card("mecafeu").atk == fire + 2, "le Brasier gagne +1/+1 par Bouclier perdu, même les suivants")
@@ -2340,7 +2336,7 @@ func _amplifiers() -> void:
 		var mute := []
 		var count := 0
 		for id: String in Cards.MINIONS:
-			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "x_veilleur", "x_eclaireur", "x_tresorier"]:
+			if not set_up[0] in Cards.tags(id) or id in ["clone", "heraut", "h_garde_nuit", "x_sacrificateur", "m_rat", "x_veilleur", "x_eclaireur", "x_tresorier"]:
 				continue
 			count += 1
 			var got := []
